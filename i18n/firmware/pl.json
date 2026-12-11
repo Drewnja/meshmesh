@@ -1424,6 +1424,11 @@
   "ru": "Ошибка шифрования",
   "text": "Błąd testu szyfrowania"
  },
+ "48fa6389": {
+  "en": "Latin letters, digits and symbols only",
+  "ru": "Только латиница, цифры и символы",
+  "text": "Tylko litery łacińskie, cyfry i symbole"
+ },
  "47cf8db9": {
   "en": "New message from ",
   "ru": "Сообщение от ",
@@ -8510,11 +8515,6 @@
   "en": "Post not stored",
   "ru": "Пост не сохранён",
   "text": "Post niezapisany"
- },
- "48fa6389": {
-  "en": "Latin letters, digits and symbols only",
-  "ru": "Только латиница, цифры и символы",
-  "text": "Tylko litery łacińskie, cyfry i symbole"
  },
  "30da29b9": {
   "en": "Admin password cannot be empty",

@@ -1424,6 +1424,11 @@
   "ru": "Ошибка шифрования",
   "text": "加密测试失败"
  },
+ "48fa6389": {
+  "en": "Latin letters, digits and symbols only",
+  "ru": "Только латиница, цифры и символы",
+  "text": "仅限拉丁字母,数字和符号"
+ },
  "47cf8db9": {
   "en": "New message from ",
   "ru": "Сообщение от ",
@@ -8456,11 +8461,6 @@
   "en": "Post not stored",
   "ru": "Пост не сохранён",
   "text": "帖子未保存"
- },
- "48fa6389": {
-  "en": "Latin letters, digits and symbols only",
-  "ru": "Только латиница, цифры и символы",
-  "text": "仅限拉丁字母,数字和符号"
  },
  "30da29b9": {
   "en": "Admin password cannot be empty",

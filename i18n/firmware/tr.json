@@ -1424,6 +1424,11 @@
   "ru": "Ошибка шифрования",
   "text": "Şifreleme testi başarısız"
  },
+ "48fa6389": {
+  "en": "Latin letters, digits and symbols only",
+  "ru": "Только латиница, цифры и символы",
+  "text": "Yalnızca Latin harf, rakam ve simge"
+ },
  "47cf8db9": {
   "en": "New message from ",
   "ru": "Сообщение от ",
@@ -8483,11 +8488,6 @@
   "en": "Post not stored",
   "ru": "Пост не сохранён",
   "text": "İleti kaydedilmedi"
- },
- "48fa6389": {
-  "en": "Latin letters, digits and symbols only",
-  "ru": "Только латиница, цифры и символы",
-  "text": "Yalnızca Latin harf, rakam ve simge"
  },
  "30da29b9": {
   "en": "Admin password cannot be empty",

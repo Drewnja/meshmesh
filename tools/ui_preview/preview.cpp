@@ -47,6 +47,8 @@ void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps
 #include "T5Screen.h"
 #include "PaperFrame.h"
 void Hardware::flush(){t5screen::compose(canvas->getBuffer());} // the panel frame, as HardwareT5.cpp hands it to paper::show
+// The panel driver as Ui.cpp sees it: idle unless a check holds it busy (paper::idle gates composing on the T5).
+namespace paper{bool previewBusy=false;bool idle(){return !previewBusy;}}
 #else
 void Hardware::flush(){}
 #endif

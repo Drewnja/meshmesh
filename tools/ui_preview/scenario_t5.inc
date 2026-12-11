@@ -1,5 +1,8 @@
+namespace paper{extern bool previewBusy;}
+#include <algorithm>
 // T5 (T5Screen.h): taps in 960x540 panel coordinates on the composed frame - the key strip, the chat and the
 // on-screen keyboard. Each step checks the state the production UI reached; text goes in as UTF-8 from the keyboard.
+static bool t5Latin(const String& toast){return toast.indexOf("Latin")>=0||toast.indexOf("латиница")>=0;} // either UI language
 static void t5Fail(const char* what){printf("FAIL t5 %s: %s\n",what,uiStatus().c_str());exit(1);}
 static void t5Expect(const char* what,const char* part){if(uiStatus().indexOf(part)<0)t5Fail(what);}
 static void t5Tap(int x,int y){uiTouch('t',x,y);tick();}
@@ -90,6 +93,82 @@ static void t5Scenario(){
   t5Press(0x82);{StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());int s0=d["selected"];uiTouch('l',480,270);tick();
    deserializeJson(d,uiStatus());if(d["selected"].as<int>()!=s0+1)t5Fail("a swipe on the turned panel");}
   config.rotate180=false;tick();if(t5screen::rotated())t5Fail("the rotation is off again");
+ }
+ // Latin-only fields (stage 6a review, item 8 and 10): the region of Settings > Radio takes ASCII as typed. The keyboard
+ // is held on EN there (the user's RU choice is kept for the next field), the RU/EN strip key is drawn off and only
+ // explains, Cyrillic text is refused, and the field limit says so.
+ {
+  t5Press(0x82);t5Press(0x90);t5Expect("settings","\"page\":\"settings\"");
+  {StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());for(int i=d["selected"].as<int>();i>0;i--)t5Press(0xb5);}
+  t5Press(13);t5Expect("radio settings","\"page\":\"radio\"");
+  for(int i=0;i<8;i++)t5Press(0xb6);t5Expect("region row","\"selected\":8");
+  t5Press(13);t5Expect("region editor","\"editing\":true");
+  if(!t5screen::keyboard().russian()&&status("keyboard_language")!="RU")t5Fail("test needs the RU choice");
+  t5Expect("latin-only field","\"t5_latin_only\":true");
+  if(t5screen::keyboard().russian())t5Fail("the keyboard is EN on a Latin-only field");
+  t5Expect("the user's choice is kept","\"keyboard_language\":\"RU\"");
+  shot("t5-region-latin");
+  for(int i=0;i<40;i++)t5TapKey(t5KeyOf(touchkb::Type::Erase));
+  t5TapKey(t5KeyOf(touchkb::Type::Lang));
+  if(t5screen::keyboard().russian())t5Fail("the language key does not switch a Latin-only field");
+  if(!t5Latin(status("toast")))t5Fail("the language key explains the Latin-only field");
+  t5TapKey(t5KeyOf(touchkb::Type::Hide));shot("t5-region-strip"); // the strip shows RU/EN with the keyboard hidden
+  t5Press(0x83);if(t5screen::keyboard().russian())t5Fail("RU/EN strip key keeps EN on a Latin-only field");
+  t5Press(t5screen::KeyKeyboard);t5Expect("keyboard back","\"t5_keyboard\":true");
+  t5Expect("RU/EN keeps the user's choice","\"keyboard_language\":\"RU\"");
+  t5Type("msk");t5Expect("Latin typed","\"edit_bytes\":3");
+  if(uiInsertText("ж"))t5Fail("Cyrillic refused in a Latin-only field");
+  t5Expect("nothing added","\"edit_bytes\":3");if(!t5Latin(status("toast")))t5Fail("a notice for refused text");
+  {int n=0;while(uiInsertText("a")&&n<200)n++;if(n>=200)t5Fail("the field has a limit");
+   if(status("toast").indexOf("UTF-8")<0)t5Fail("a notice at the field limit");}
+  t5Press(0x86);t5Expect("region editor closed","\"editing\":false");t5Press(0x86);
+  // A free-text field again: the RU choice comes back, and the RU/EN strip key switches it directly.
+  t5Press(0x90);t5Press(0xb6);t5Press(13);t5Expect("screen settings again","\"page\":\"display\"");t5Press(13);t5Expect("name editor again","\"editing\":true");
+  t5Expect("not latin-only","\"t5_latin_only\":false");if(!t5screen::keyboard().russian())t5Fail("RU back on a free-text field");
+  t5TapKey(t5KeyOf(touchkb::Type::Hide));
+  t5Press(0x83);t5Expect("RU/EN strip key switches","\"keyboard_language\":\"EN\"");if(t5screen::keyboard().russian())t5Fail("keyboard follows the strip key");
+  t5Press(0x83);t5Expect("and back","\"keyboard_language\":\"RU\"");
+  t5Press(0x86);t5Press(0x86);t5Press(0x82);
+ }
+ // Touch against the frame on the panel (item 9): while the panel still shows an older frame, a keyboard key is the one
+ // drawn there and a canvas tap is not taken for the newer interface.
+ {
+  t5Press(0x81);t5Tap(320,t5screen::UiTop+44*2);t5Expect("chat for the panel check","\"page\":\"chat\"");
+  if(!t5screen::keyboard().russian())t5TapKey(t5KeyOf(touchkb::Type::Lang));
+  uint32_t shownSeq=t5screen::sequence();int yo=t5KeyOf(touchkb::Type::Char,"й");if(yo<0)t5Fail("RU letter key");
+  auto k=t5screen::keyboard().key(yo);
+  t5screen::displayed(shownSeq);       // the panel keeps this frame
+  t5TapKey(t5KeyOf(touchkb::Type::Lang)); // the UI moves on: an EN keyboard is composed but not yet shown
+  if(t5screen::keyboard().russian()||t5screen::sequence()==shownSeq)t5Fail("a newer EN frame");
+  String before=status("composer");uiTouch('t',k.x+k.w/2,k.y+k.h/2); // the finger on the shown RU key
+  if(status("composer")!=before+"й")t5Fail("a key of the shown frame types what was drawn");
+  t5screen::displayed(shownSeq);hardware.flush();int a,b;
+  if(t5screen::hit(320,60,a,b)!=t5screen::Area::None)t5Fail("a canvas tap on an outdated frame is not taken");
+  t5screen::displayed(t5screen::sequence());
+  if(t5screen::hit(320,60,a,b)!=t5screen::Area::Ui)t5Fail("a canvas tap on the shown frame");
+  t5screen::displayed(0);
+  while(status("composer").length())uiErase();
+ }
+ // B/W shapes (item 11): an emoji is a one-colour silhouette on the T5, a failed module a hollow dot (shots).
+ {
+  uiInsertText("A");tick();
+  auto colours=[](){std::vector<uint16_t> c;const uint16_t* px=hardware.canvas->getBuffer();
+   for(int y=150;y<220;y++)for(int x=8;x<312;x++){uint16_t v=px[y*320+x];if(std::find(c.begin(),c.end(),v)==c.end())c.push_back(v);}return c;};
+  auto base=colours();uiErase();uiInsertText("\xF0\x9F\x99\x82\xF0\x9F\x94\xA5");tick(); // 🙂🔥
+  for(uint16_t v:colours())if(std::find(base.begin(),base.end(),v)==base.end()){char m[64];snprintf(m,sizeof m,"emoji colour 0x%04x on the mono panel",v);t5Fail(m);}
+  shot("t5-emoji-mono");
+  while(status("composer").length())uiErase();
+  t5Press(0x86);t5Press(0x90);
+  {StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());for(int i=d["selected"].as<int>();i<4;i++)t5Press(0xb6);}
+  t5Press(13);t5Expect("module health","\"page\":\"diagnostics\"");shot("t5-diagnostics");
+  t5Press(0x82);
+ }
+ // Animated pages compose at most once a second on the T5 and never while the panel is busy (item 4).
+ {
+  paper::previewBusy=true;uint32_t s0=t5screen::sequence();t5Press(0x81);
+  if(t5screen::sequence()!=s0)t5Fail("no composing while the panel is busy");
+  paper::previewBusy=false;tick();if(t5screen::sequence()==s0)t5Fail("composed once the panel is idle");
+  t5Press(0x82);
  }
  printf("t5 touch and keyboard checks passed\n");
 }

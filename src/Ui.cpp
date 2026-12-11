@@ -31,6 +31,7 @@
 #include "Emoji.h"
 #if defined(MM_BOARD_T5)
 #include "T5Screen.h"
+#include "Paper.h" // paper::idle: no composing while the panel is busy
 #endif
 #include <algorithm>
 // Defined in U8g2_for_Adafruit_GFX.cpp; used to fall back to Latin-1 and placeholders for missing glyphs.
@@ -74,6 +75,15 @@ unsigned nodeOrder[24],nodeTotal=0;
 
 // Palette: neutral dark surfaces, colour reserved for focus and state.
 constexpr uint16_t rgb(uint32_t v){return ((v>>8)&0xf800)|((v>>5)&0x07e0)|((v>>3)&0x1f);}
+// B/W e-paper (T5: T5Screen maps every colour to black or white): a state shown only by its colour would be lost, so
+// such places add a shape when monoUi is set (a cut through an icon, a hollow dot, an underline, a bold frame) and
+// emoji are drawn as one-colour silhouettes. Chat delivery marks (statusMark), toggles, unread pills and the
+// settings' changed-dot are shapes already. Colour screens are unchanged (the branches are compiled out).
+#if defined(MM_BOARD_T5)
+constexpr bool monoUi=true;
+#else
+constexpr bool monoUi=false;
+#endif
 const uint16_t bg=rgb(0x080c11),bar=rgb(0x000000),card=rgb(0x131a22),cardHi=rgb(0x1c2835),line=rgb(0x2a3542),ink=rgb(0xe4e9ee),dim=rgb(0x8d99a6),faint=rgb(0x56626e);
 const uint16_t accent=rgb(0x1fc2ae),ok=rgb(0x4cc26b),warn=rgb(0xe9b13b),bad=rgb(0xe5564d),info=rgb(0x4f9df7),violet=rgb(0xa78bfa),outBubble=rgb(0x103a35),inBubble=rgb(0x1a232d);
 const uint16_t avatarHues[]={rgb(0x2f7d6f),rgb(0x3f6fb5),rgb(0x8a5cc2),rgb(0xb5693f),rgb(0x4f8a3a),rgb(0xa8466a),rgb(0x3a8aa0),rgb(0x8f7a2e)};
@@ -96,7 +106,9 @@ int glyph(int x,int y,uint32_t cp,const Face& f,uint16_t color,bool paint){
   if(emoji::modifier(cp))return 0;
   int e=emoji::find(cp);
   if(e>=0){int s=f.main==small.main?8:emoji::Size;uint8_t px[emoji::Size*emoji::Size];
-   if(paint&&emoji::decode(e,px))emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,rgb(emoji::palette[v-1]));});
+   if(paint&&emoji::decode(e,px)){
+    if(monoUi){emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});} // silhouette in the text colour
+    else emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,rgb(emoji::palette[v-1]));});}
    return s+2;}
  }
  if(cp<=0xffff){useFont(f.main);if(u8g2_IsGlyph(&u.u8g2,cp))use=f.main;else if(f.latin){useFont(f.latin);if(u8g2_IsGlyph(&u.u8g2,cp))use=f.latin;}}
@@ -137,6 +149,10 @@ void notice(const String& value,uint16_t color=accent){toast=value;toastAt=milli
 // Drawing primitives and icons (drawn, not font glyphs, so they scale and take state colours).
 GFXcanvas16& g(){return *hardware.canvas;}
 void panel(int x,int y,int w,int h,uint16_t fill,int r=6){g().fillRoundRect(x,y,w,h,r,fill);}
+// monoUi: a 2 px gap in the bar colour cut through an icon (one diagonal; cross: both) - "off" without colour.
+void monoCut(int cx,int cy,int r,bool cross){
+ for(int k=0;k<2;k++){g().drawLine(cx-r+k,cy+r,cx+r+k,cy-r,bar);if(cross)g().drawLine(cx-r+k,cy-r,cx+r+k,cy+r,bar);}
+}
 void ring(int x,int y,int w,int h,int r=6,uint16_t color=accent){g().drawRoundRect(x,y,w,h,r,color);g().drawRoundRect(x+1,y+1,w-2,h-2,max(r-1,1),color);}
 void tri(int x,int y,int dir,int s,uint16_t c){if(dir==0)g().fillTriangle(x-s,y+s/2,x+s,y+s/2,x,y-s/2-1,c);else if(dir==2)g().fillTriangle(x-s,y-s/2,x+s,y-s/2,x,y+s/2+1,c);else if(dir==1)g().fillTriangle(x-s/2,y-s,x-s/2,y+s,x+s/2+1,y,c);else g().fillTriangle(x+s/2,y-s,x+s/2,y+s,x-s/2-1,y,c);}
 void arc(int cx,int cy,int r,int a0,int a1,uint16_t c){for(int a=a0;a<=a1;a+=3){float rad=a*M_PI/180;g().drawPixel(cx+roundf(r*sinf(rad)),cy-roundf(r*cosf(rad)),c);}}
@@ -278,9 +294,9 @@ void statusBar(){
  bool fresh=meshRadio.lastRxAt&&millis()-meshRadio.lastRxAt<600000;bars(x-15,15,meshRadio.ready&&fresh?max(1u,snrLevel(meshRadio.lastSnr)):0,ok);
  if(!meshRadio.ready){d.drawLine(x-15,5,x-4,15,bad);d.drawLine(x-4,5,x-15,15,bad);}
  x-=21;if(meshRadio.busy()){tri(x+2,10,0,3,accent);x-=9;}
- if(config.gps){icon(IcPin,x-5,10,6,hardware.gpsFix()?ok:hardware.clockConflict?bad:warn,bar);x-=15;}
+ if(config.gps){icon(IcPin,x-5,10,6,hardware.gpsFix()?ok:hardware.clockConflict?bad:warn,bar);if(monoUi&&!hardware.gpsFix())monoCut(x-5,10,7,hardware.clockConflict);x-=15;} // mono: no fix = cut, a date conflict = crossed
  if(portalActive()){icon(IcWifi,x-6,10,7,accent,bar);x-=17;}
- else if(internet.state!=Internet::Off&&internet.state!=Internet::Paused){icon(IcWifi,x-6,10,7,internet.online()?ok:faint,bar);x-=17;}
+ else if(internet.state!=Internet::Off&&internet.state!=Internet::Paused){icon(IcWifi,x-6,10,7,internet.online()?ok:faint,bar);if(monoUi&&!internet.online())monoCut(x-6,10,7,false);x-=17;}
  if(bleActive()){icon(IcBle,x-3,10,6,info,bar);x-=12;}
  unsigned n=page==Threads||page==Chat?0:unreadTotal();
  if(n){String c=String(n);textRight(x,14,c,warn,small);x-=measure(c,small)+2;icon(IcMail,x-7,10,7,warn,bar);x-=19;}
@@ -289,6 +305,7 @@ void statusBar(){
 void drawToast(){
  if(!toast.length()||millis()-toastAt>=3500)return;String s=fit(toast,280);int w=measure(s)+26,x=160-w/2;
  panel(x,193,w,23,cardHi,6);g().drawRoundRect(x,193,w,23,6,line);g().fillRoundRect(x+5,198,3,13,1,toastColor);text(x+15,209,s,ink);
+ if(monoUi&&(toastColor==bad||toastColor==warn))ring(x,193,w,23,6,toastColor); // mono: an error or a warning has a bold frame
 }
 void scrollbar(int first,int visible,int total,int y,int h){if(total<=visible)return;int th=max(12,h*visible/total),ty=y+(h-th)*first/max(1,total-visible);g().fillRoundRect(315,y,3,h,1,card);g().fillRoundRect(315,ty,3,th,1,faint);}
 void listRow(int y,int h,bool focus){panel(8,y,304,h,focus?cardHi:bg,7);if(focus)g().fillRoundRect(8,y+6,3,h-12,1,accent);}
@@ -501,6 +518,7 @@ void drawNodes(){
  for(unsigned i=first;i<nodeTotal&&i<unsigned(first+4);i++){
   auto& p=meshRadio.peers[nodeOrder[i]];int y=24+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
   String age=p.heard?ago(now-p.seen):t("saved","сохранён");textRight(306,y+18,age,p.heard&&now-p.seen<1800000?ok:dim,small);
+  if(monoUi&&p.heard&&now-p.seen<1800000)g().drawFastHLine(306-measure(age,small),y+21,measure(age,small),ok); // heard in 30 min: underlined
   if(p.heard)bars(286-measure(age,small),y+18,snrLevel(p.snr),ok);
   text(56,y+18,fit(p.name,200-measure(age,small),bold),ink,bold);
   float metres,bearing;String detail=typeText(p.type)+" · "+pathText(p);
@@ -888,7 +906,7 @@ String keyName(uint32_t k){
 void drawDiagnostics(){
  const char* names[]={"LoRa",nullptr,"SD","LittleFS","RTC","GPS / NMEA",nullptr,"IMU"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t("Keyboard","Клавиатура"):t("Compass","Компас");
  bool state[8];moduleStates(state);
- for(int i=0;i<8;i++){int x=8+(i%2)*154,y=25+(i/2)*22;panel(x,y,150,19,card,5);g().fillCircle(x+11,y+9,4,state[i]?ok:bad);text(x+21,y+14,label[i],ink);textRight(x+144,y+14,state[i]?"OK":t("n/a","нет"),state[i]?ok:bad,small);}
+ for(int i=0;i<8;i++){int x=8+(i%2)*154,y=25+(i/2)*22;panel(x,y,150,19,card,5);if(state[i]||!monoUi)g().fillCircle(x+11,y+9,4,state[i]?ok:bad);else{g().drawCircle(x+11,y+9,4,bad);g().drawCircle(x+11,y+9,3,bad);}/* mono: a failed module is a hollow dot */text(x+21,y+14,label[i],ink);textRight(x+144,y+14,state[i]?"OK":t("n/a","нет"),state[i]?ok:bad,small);}
  panel(8,116,304,74,card,8);uint32_t up=millis()/1000;char uptime[16];snprintf(uptime,sizeof uptime,"%lu:%02lu:%02lu",(unsigned long)(up/3600),(unsigned long)(up/60%60),(unsigned long)(up%60));
  String cells[][2]={{"RX",String(meshRadio.rxCount)},{"TX",String(meshRadio.txCount)},{t("Relayed","Переслано"),String(meshRadio.relayed)},{t("Rejected","Отклонено"),String(meshRadio.rejected)},
   {"RSSI",String(int(meshRadio.lastRssi))+" dBm"},{"SNR",String(meshRadio.lastSnr,1)+" dB"},{"RAM",String(ESP.getFreeHeap()/1024)+" K"},{t("Uptime","Работа"),uptime}};
@@ -956,12 +974,21 @@ String tourTitle(){return tourOpen&&tourOpen->state!=tour::Free?String(tourOpen-
 String chessTitle(){return chessOpen&&chessOpen->state!=ChessMatch::Free?t("Chess · ","Шахматы · ")+chessOpen->name:t("Chess","Шахматы");}
 // T5: what the compositor shows around the canvas. A text field (an edited value or the chat composer) brings the
 // keyboard and a window over the field; the keyboard's language is keyboardRussian (NVS "kb_ru").
+// The edited field takes ASCII as typed (keys, passwords, regions, server commands): no phonetic Russian, and on the T5
+// the touch keyboard is held on EN for it (t5View) and non-ASCII text is refused (uiInsertText).
+static bool rawField(){return page==Network||page==NetList||page==Remote||page==Radio||page==ChannelInfo||(page==DiceView&&diceEditRaw())||(page==ServerHome&&!serverPostEdit())||(page==ChannelAdd&&channelEditRaw());}
+// A Latin-only field (rawField: keys, Wi-Fi password, regions, commands) holds the keyboard on EN while it is open;
+// keyboardRussian (the user's choice, NVS) is left alone, so the next text field gets it back.
+#if defined(MM_BOARD_T5)
+static bool t5LatinOnly(){return editing&&rawField();}
+#endif
 void t5View(){
 #if defined(MM_BOARD_T5)
  auto& v=t5screen::view;auto& kb=t5screen::keyboard();bool text=!locked&&!layoutHelp&&!powerOffPending()&&(editing||page==Chat);int field=text?int(page)*2+editing:-1;
  if(field!=kbField){kbField=field;kbHidden=false;kb.reset();}
- if(kb.russian()!=keyboardRussian)kb.setRussian(keyboardRussian);
- v.rotate=config.rotate180;v.textPage=text;v.keyboard=text&&!kbHidden;v.focusBottom=editing?182:218;v.russian=keyboardRussian;
+ bool latin=text&&t5LatinOnly(),ru=latin?false:keyboardRussian;
+ if(kb.russian()!=ru)kb.setRussian(ru);
+ v.rotate=config.rotate180;v.textPage=text;v.keyboard=text&&!kbHidden;v.focusBottom=editing?182:218;v.russian=ru;v.langLocked=latin;
 #endif
 }
 void draw(){
@@ -1062,7 +1089,7 @@ void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config
 void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
 String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
 #if defined(MM_BOARD_T5)
- d["t5_keyboard"]=t5screen::keyboardShown();d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
+ d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
@@ -1076,7 +1103,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
  if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
- if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=page==Network||page==NetList||page==Remote||page==Radio||page==ChannelInfo||(page==DiceView&&diceEditRaw())||(page==ServerHome&&!serverPostEdit())||(page==ChannelAdd&&channelEditRaw());if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
+ if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=rawField();if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
  if(page==Node&&playMenu){ // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
   if(key==KeyUp||key==KeyDown||key==KeyLeft||key==KeyRight){playSel=(playSel+(key==KeyUp||key==KeyLeft?playGames-1:1))%playGames;return;}
   if(key==Enter||key==KeyHold){playChoose();return;}if(key==KeyBack||key==Erase){playMenu=false;return;}}
@@ -1159,7 +1186,10 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
 static void touchCanvas(char gesture,int x,int y);
 bool uiInsertText(const String& s){
  if(!s.length()||powerOffPending()||locked||wakeOnly)return false;lastInput=millis();dirty=true;
- if(editing){if(edit.length()+s.length()>editLimit())return false;edit+=s;return true;}
+ if(editing){
+  if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t("Latin letters, digits and symbols only","Только латиница, цифры и символы"),warn);return false;}
+  if(edit.length()+s.length()>editLimit()){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(editLimit()),warn);return false;}
+  edit+=s;return true;}
  if(page!=Chat)return false;
  if(composer.length()+s.length()>meshRadio.messageLimit(recipient)){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);return false;}
  composer+=s;return true;
@@ -1181,13 +1211,18 @@ void uiTouch(char gesture,int px,int py){
   touchCanvas(gesture,a,b);return;
  case t5screen::Area::Key:
   if(a==t5screen::KeyKeyboard){if(!locked&&!wakeOnly&&kbHidden){kbHidden=false;dirty=true;}lastInput=millis();return;}
-  if(a==KeyAt&&!t5screen::view.textPage)return; // RU/EN: the input language only (the M9 @ opens the module health)
+  // RU/EN: the input language only (the M9 @ opens the module health). It switches the keyboard directly on every text
+  // field (the M9 KeyAt path knows only some pages); a Latin-only field keeps EN and says why.
+  if(a==KeyAt){if(!t5screen::view.textPage||locked||wakeOnly)return;lastInput=millis();dirty=true;
+   if(t5LatinOnly())notice(t("Latin letters, digits and symbols only","Только латиница, цифры и символы"),warn);else toggleLanguage();return;}
   if(gesture=='h'&&a==Enter)a=KeyHold;
   uiKey(a);return;
  case t5screen::Area::Keyboard:{
   if(locked||wakeOnly){uiKey(0);return;}
-  auto& kb=t5screen::keyboard();touchkb::Event e=kb.press(a);lastInput=millis();dirty=true;
-  if(kb.russian()!=keyboardRussian){keyboardRussian=kb.russian();Preferences p;if(p.begin("meshmesh-ui",false)){p.putBool("kb_ru",keyboardRussian);p.end();}}
+  // The key of the keyboard on the panel (t5screen::press: that frame's page, Shift and language).
+  auto& kb=t5screen::keyboard();touchkb::Event e=t5screen::press(a);lastInput=millis();dirty=true;
+  if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t("Latin letters, digits and symbols only","Только латиница, цифры и символы"),warn);}} // the field stays EN, the choice is kept
+  else if(kb.russian()!=keyboardRussian){keyboardRussian=kb.russian();Preferences p;if(p.begin("meshmesh-ui",false)){p.putBool("kb_ru",keyboardRussian);p.end();}}
   switch(e.kind){
   case touchkb::Kind::Text:uiInsertText(e.text);break;
   case touchkb::Kind::Erase:uiErase();break;
@@ -1266,5 +1301,12 @@ void uiTick(){uint32_t now=millis();
  bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=30000;
 #else
  bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=1000;
+#endif
+#if defined(MM_BOARD_T5)
+ // E-paper: compose only when the panel can take the frame (a refresh is running or one is queued: the newest frame
+ // would replace it anyway, and touch is hit-tested against the frame shown). Pages that only animate (radar sweep,
+ // pet, dice) redraw at most once a second; a real change (dirty) keeps the 150 ms gap.
+ bool changed=dirty||meshRadio.dirty||maps.dirty||internet.dirty;
+ if(update&&(!paper::idle()||now-lastDraw<(changed?150u:1000u)))update=false;
 #endif
 if(update&&!wakeOnly&&now-lastDraw>=150){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}}
