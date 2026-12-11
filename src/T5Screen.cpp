@@ -1,0 +1,176 @@
+// The T5 e-paper frame from the M9 canvas: x2 interface, the key strip and the on-screen keyboard (T5Screen.h).
+// Built for the T5 and for the host preview (tools/ui_preview/build.sh t5).
+#if defined(MM_BOARD_T5)
+#include "T5Screen.h"
+#include "T5Touch.h"
+#include "UiIcons.h"
+#include <Adafruit_GFX.h>
+#include <U8g2_for_Adafruit_GFX.h>
+#include <math.h>
+
+// Stand-ins until stage 3 (paper::show with the gray frame) and stage 5 (t5touch::read) are merged: their strong
+// definitions replace these at link time.
+__attribute__((weak)) void paper::show(const uint8_t*, int, int) {}
+__attribute__((weak)) char t5touch::read(int&, int&) { return 0; }
+
+namespace t5screen {
+View view;
+namespace {
+// M9 key codes (Ui.cpp enum Key).
+enum : int { Enter = 13, Erase = 8, KeyMsg = 0x81, KeyHome = 0x82, KeyAt = 0x83, KeyAdv = 0x84, KeyMap = 0x85, KeyBack = 0x86,
+             KeyMic = 0x88, KeySet = 0x90, KeyLeft = 0xb4, KeyUp = 0xb5, KeyDown = 0xb6, KeyRight = 0xb7 };
+enum class Look : uint8_t { Text, Up, Down, Left, Right, Icon };
+struct StripKey { int16_t x, y, w, h; int code; const char* label; Look look; Icon icon; };
+constexpr int MaxStrip = 18;
+StripKey strip[MaxStrip];
+int stripCount = 0;
+GFXcanvas8* canvas = nullptr;
+U8G2_FOR_ADAFRUIT_GFX font;
+touchkb::Keyboard kb;
+uint8_t curve[256];
+bool composed = false, shownKeyboard = false;
+int top = 0;  // first canvas row of the frame
+
+void add(int x, int y, int w, int h, int code, const char* label, Look look = Look::Text, Icon icon = IcChat) {
+  if (stripCount < MaxStrip) strip[stripCount++] = {int16_t(x), int16_t(y), int16_t(w), int16_t(h), code, label, look, icon};
+}
+// The strip for the frame being composed: rows of whole cells, no gaps (as the keyboard: every pixel is a key).
+void layoutStrip(bool keyboard) {
+  stripCount = 0;
+  const int x = StripX, w2 = StripW / 2, w3 = StripW / 3;
+  if (keyboard) {  // 320x240 beside the window: the keyboard has its own Enter, erase and language keys
+    add(x, 0, w2, 120, KeyBack, "BACK");
+    add(x + w2, 0, StripW - w2, 120, KeyUp, "", Look::Up);
+    add(x, 120, w2, 120, Enter, "OK");
+    add(x + w2, 120, StripW - w2, 120, KeyDown, "", Look::Down);
+    return;
+  }
+  const int h = Height / 6;  // 90 px rows
+  add(x, 0, w2, h, KeyBack, "BACK");
+  add(x + w2, 0, StripW - w2, h, KeyHome, "HOME");
+  add(x, h, w2, h, KeyMsg, "MSG", Look::Icon, IcChat);
+  add(x + w2, h, StripW - w2, h, KeyMap, "MAP", Look::Icon, IcPin);
+  add(x, 2 * h, w3, h, Erase, "DEL");
+  add(x + w3, 2 * h, w3, h, KeyUp, "", Look::Up);
+  add(x + 2 * w3, 2 * h, StripW - 2 * w3, h, KeyKeyboard, "KBD");
+  add(x, 3 * h, w3, h, KeyLeft, "", Look::Left);
+  add(x + w3, 3 * h, w3, h, Enter, "OK");
+  add(x + 2 * w3, 3 * h, StripW - 2 * w3, h, KeyRight, "", Look::Right);
+  add(x, 4 * h, w3, h, KeySet, "CTRL", Look::Icon, IcGear);
+  add(x + w3, 4 * h, w3, h, KeyDown, "", Look::Down);
+  add(x + 2 * w3, 4 * h, StripW - 2 * w3, h, KeyAdv, "ADV", Look::Icon, IcRadio);
+  add(x, 5 * h, w2, Height - 5 * h, KeyMic, "LOCK", Look::Icon, IcLock);
+  add(x + w2, 5 * h, StripW - w2, Height - 5 * h, KeyAt, "RU/EN");
+}
+void drawKey(const StripKey& k) {
+  auto& g = *canvas;
+  bool off = (k.code == KeyKeyboard && (!view.textPage || view.keyboard)) || (k.code == KeyAt && !view.textPage);
+  uint16_t ink = off ? 170 : 0;
+  int x = k.x + 5, y = k.y + 5, w = k.w - 10, h = k.h - 10, cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+  g.fillRoundRect(x, y, w, h, 10, 255);
+  for (int i = 0; i < 3; i++) g.drawRoundRect(x + i, y + i, w - 2 * i, h - 2 * i, 10 - i, ink);
+  const int s = 18;
+  switch (k.look) {
+    case Look::Up: g.fillTriangle(cx - s, cy + s / 2, cx + s, cy + s / 2, cx, cy - s, ink); return;
+    case Look::Down: g.fillTriangle(cx - s, cy - s / 2, cx + s, cy - s / 2, cx, cy + s, ink); return;
+    case Look::Left: g.fillTriangle(cx + s / 2, cy - s, cx + s / 2, cy + s, cx - s, cy, ink); return;
+    case Look::Right: g.fillTriangle(cx - s / 2, cy - s, cx - s / 2, cy + s, cx + s, cy, ink); return;
+    default: break;
+  }
+  const char* label = k.code == KeyAt ? (view.russian ? "RU" : "EN") : k.label;
+  bool big = k.code == Enter, stacked = k.look == Look::Icon && k.w < 150;  // a third of the strip: icon over the name
+  font.setFont(big ? u8g2_font_helvB24_tr : stacked ? u8g2_font_helvB14_tr : u8g2_font_helvB18_tr);
+  font.setFontMode(1);
+  font.setForegroundColor(ink);
+  int tw = font.getUTF8Width(label), asc = font.getFontAscent();
+  if (stacked) {
+    drawIcon(g, k.icon, cx, cy - 12, 13, ink, 255, 128);
+    font.setCursor(cx - tw / 2, cy + 26);
+  } else if (k.look == Look::Icon) {
+    drawIcon(g, k.icon, k.x + 34, cy, 14, ink, 255, 128);
+    font.setCursor(k.x + 58 + (k.w - 58 - 10 - tw) / 2, cy + asc / 2);
+  } else
+    font.setCursor(cx - tw / 2, cy + asc / 2);
+  font.print(label);
+}
+}  // namespace
+
+uint8_t gray(uint16_t c, bool natural) {
+  int r = (c >> 11) * 255 / 31, g = (c >> 5 & 63) * 255 / 63, b = (c & 31) * 255 / 31;
+  int l = (r * 77 + g * 150 + b * 29) >> 8;
+  int v = natural ? l : curve[255 - l];
+  return uint8_t((v * 15 + 127) / 255 * 17);  // 16 levels, as the panel shows them
+}
+
+bool begin() {
+  if (canvas) return true;
+  // Inverted luminance through a darkening curve: the M9 ink (0xe4e9ee) black, dim text dark gray, cards light gray,
+  // the background (0x080c11) and the black bars pure white.
+  for (int v = 0; v < 256; v++) curve[v] = v >= 236 ? 255 : uint8_t(lroundf(255.f * powf(v / 255.f, 1.6f)));
+  canvas = new GFXcanvas8(Width, Height);
+  if (!canvas || !canvas->getBuffer()) { delete canvas; canvas = nullptr; return false; }
+  font.begin(*canvas);
+  kb.begin(0, KeyboardY, Width, KeyboardH);
+  return true;
+}
+touchkb::Keyboard& keyboard() { return kb; }
+const uint8_t* frame() { return composed && canvas ? canvas->getBuffer() : nullptr; }
+int windowTop() { return top; }
+bool keyboardShown() { return shownKeyboard; }
+
+const uint8_t* compose(const uint16_t* src) {
+  if (!begin()) return nullptr;
+  auto& g = *canvas;
+  uint8_t* px = g.getBuffer();
+  memset(px, 255, Width * Height);
+  shownKeyboard = view.keyboard;
+  int rows = shownKeyboard ? WindowRows : CanvasH, y0 = shownKeyboard ? 0 : UiTop;
+  top = shownKeyboard ? constrain(view.focusBottom + 1 - WindowRows, 0, CanvasH - WindowRows) : 0;
+  for (int r = 0; r < rows; r++) {
+    int cy = top + r;
+    const uint16_t* in = src + cy * CanvasW;
+    uint8_t* out = px + (y0 + r * Scale) * Width;
+    bool natRow = view.natW > 0 && cy >= view.natY && cy < view.natY + view.natH;
+    for (int cx = 0; cx < CanvasW; cx++) {
+      bool nat = natRow && cx >= view.natX && cx < view.natX + view.natW;
+      uint8_t v = gray(in[cx], nat);
+      out[cx * 2] = out[cx * 2 + 1] = v;
+    }
+    memcpy(out + Width, out, UiW);
+  }
+  // The interface and the strip apart: a 2 px rule; the keyboard has its own top edge.
+  g.fillRect(UiW, 0, 2, shownKeyboard ? KeyboardY : Height, 0);
+  if (!shownKeyboard) {
+    g.drawFastHLine(0, UiTop - 1, UiW, 0);
+    g.drawFastHLine(0, UiTop + UiH, UiW, 0);
+  }
+  layoutStrip(shownKeyboard);
+  for (int i = 0; i < stripCount; i++) drawKey(strip[i]);
+  if (shownKeyboard) {
+    g.fillRect(0, KeyboardY - 2, Width, 2, 0);
+    kb.draw(g, font);
+  }
+  composed = true;
+  return px;
+}
+
+Area hit(int px, int py, int& a, int& b) {
+  a = b = 0;
+  if (px < 0 || py < 0 || px >= Width || py >= Height) return Area::None;
+  if (shownKeyboard && kb.inside(px, py)) {
+    a = kb.hit(px, py);
+    return a < 0 ? Area::None : Area::Keyboard;
+  }
+  for (int i = 0; i < stripCount; i++) {
+    const StripKey& k = strip[i];
+    if (px >= k.x && px < k.x + k.w && py >= k.y && py < k.y + k.h) { a = k.code; return Area::Key; }
+  }
+  if (px >= UiW) return Area::None;
+  int y0 = shownKeyboard ? 0 : UiTop, rows = shownKeyboard ? WindowRows : CanvasH;
+  if (py < y0 || py >= y0 + rows * Scale) return Area::None;
+  a = px / Scale;
+  b = top + (py - y0) / Scale;
+  return Area::Ui;
+}
+}  // namespace t5screen
+#endif  // MM_BOARD_T5

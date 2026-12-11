@@ -29,6 +29,9 @@
 #include <math.h>
 #include <initializer_list>
 #include "Emoji.h"
+#if defined(MM_BOARD_T5)
+#include "T5Screen.h"
+#endif
 #include <algorithm>
 // Defined in U8g2_for_Adafruit_GFX.cpp; used to fall back to Latin-1 and placeholders for missing glyphs.
 uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2,uint16_t encoding);
@@ -53,6 +56,10 @@ uint32_t lastDraw=0,lastInput=0,toastAt=0;String toast,eventSeen;uint16_t toastC
 int selected=0,chatOffset=0,action=0;
 uint64_t recipient=meshmesh::Broadcast,focusNode=0,focusChannel=0;
 String composer,edit;bool editing=false,dirty=true,locked=false,wakeOnly=false,keyboardRussian=true,deleteArmed=false,layoutHelp=false;uint32_t lastSpace=0;
+#if defined(MM_BOARD_T5)
+// T5 e-paper (T5Screen.h): the composer's top row; the keyboard hidden by its key, until another text field opens.
+int t5Composer=216,kbField=-1;bool kbHidden=false;
+#endif
 Config draft;
 struct ComposerDraft{uint64_t recipient=0;String text;uint32_t touched=0;} drafts[16];
 struct ReadMark{uint64_t id;uint32_t at;} marks[65];unsigned markCount=0;
@@ -393,6 +400,10 @@ void drawChat(){
  String sub=channels::isChannel(recipient)?(ch&&!channels::isPublic(ch->secret)&&!channels::isHashtag(*ch)?t("Private channel · senders unverified · no ACK","Закрытый канал · без подтверждений"):t("Open channel · senders unverified · no ACK","Открытый канал · без подтверждений")):p&&p->type==3?typeText(p->type)+" · "+(remote::find(p->id)&&remote::find(p->id)->login==remote::Done?t("logged in","вход выполнен"):t("log in: node card > Server","войдите: карточка узла > Сервер")):p?typeText(p->type)+" · "+pathText(*p)+(p->heard?" · "+ago(millis()-p->seen):String()):t("Not in contacts","Нет в контактах");
  text(8,33,fit(sub,270,small),dim,small);String lang=keyboardRussian?"RU":"EN";d.fillRoundRect(292,24,22,13,3,keyboardRussian?rgb(0x14524b):line);textCenter(303,34,lang,ink,small);
  String rows[6];unsigned inputRows=max(1u,wrap(composer,rows,6,276));unsigned shown=min(inputRows,3u);int boxH=shown*13+11,boxY=216-boxH;
+#if defined(MM_BOARD_T5)
+ t5Composer=boxY;
+#endif
+
  int indices[64],total=0;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))indices[total++]=i;
  int end=max(0,total-chatOffset),bottom=boxY-5;const int top=41;
  for(int j=end-1;j>=0&&bottom>top+20;j--){
@@ -421,6 +432,10 @@ void drawChat(){
 // Map: north-up tiles with HUD chips, own position, node markers and a scale bar.
 void drawMap(){
  auto& d=g();maps.draw(0,21,320,199);
+#if defined(MM_BOARD_T5)
+ if(maps.visibleTiles)t5screen::view.natX=0,t5screen::view.natY=21,t5screen::view.natW=320,t5screen::view.natH=199; // tiles keep their colours on the paper
+#endif
+
  bool online=internet.online();
  if(!maps.haveCenter||(!maps.available&&!online)){
   panel(30,70,260,86,card,10);icon(IcPin,160,96,12,faint,card);
@@ -861,7 +876,7 @@ void drawHelp(){
   {"ADV",t("Announce this node; hold: GPS on/off","Объявить узел; удерж.: GPS вкл/выкл")},{"@",t("function key, not Sym+@: RU/EN in chat","функц. клавиша (не Sym+@): RU/EN в чате")},{"MIC",t("Lock screen (there is no microphone)","Блокировка (микрофона нет)")},
   {"OK",t("Open / send; twice or hold: unlock","Открыть / отправить; дважды или удерж.: вход")},{tr("2x space","2×пробел"),t("in text: switch RU/EN; Right: capital","в тексте: RU/EN; -> : заглавная")}};
 #endif
- for(int i=0;i<10;i++){int y=24+i*19;int kw=max(30,measure(keys[i].key,small)+10);g().fillRoundRect(10,y,kw,15,3,line);textCenter(10+kw/2,y+11,keys[i].key,ink,small);text(max(50,kw+16),y+12,fit(keys[i].action,258),i%2?dim:ink);}
+ for(int i=0;i<int(sizeof keys/sizeof *keys);i++){int y=24+i*19;int kw=max(30,measure(keys[i].key,small)+10);g().fillRoundRect(10,y,kw,15,3,line);textCenter(10+kw/2,y+11,keys[i].key,ink,small);text(max(50,kw+16),y+12,fit(keys[i].action,258),i%2?dim:ink);}
  footer({{"OK",t("Russian layout","Русская раскладка")},{"BACK",t("Settings","Настройки")}});
 }
 void drawLayoutHelp();
@@ -901,9 +916,22 @@ void drawEditing(){
 #include "UiTally.inc"
 String tourTitle(){return tourOpen&&tourOpen->state!=tour::Free?String(tourOpen->name):t("Tournament","Турнир");}
 String chessTitle(){return chessOpen&&chessOpen->state!=ChessMatch::Free?t("Chess · ","Шахматы · ")+chessOpen->name:t("Chess","Шахматы");}
+// T5: what the compositor shows around the canvas. A text field (an edited value or the chat composer) brings the
+// keyboard and a window over the field; the keyboard's language is keyboardRussian (NVS "kb_ru").
+void t5View(){
+#if defined(MM_BOARD_T5)
+ auto& v=t5screen::view;auto& kb=t5screen::keyboard();bool text=!locked&&!layoutHelp&&!powerOffPending()&&(editing||page==Chat);int field=text?int(page)*2+editing:-1;
+ if(field!=kbField){kbField=field;kbHidden=false;kb.reset();}
+ if(kb.russian()!=keyboardRussian)kb.setRussian(keyboardRussian);
+ v.textPage=text;v.keyboard=text&&!kbHidden;v.focusBottom=editing?182:218;v.russian=keyboardRussian;
+#endif
+}
 void draw(){
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;
- if(powerOffPending()){drawOff();hardware.flush();return;}
+#if defined(MM_BOARD_T5)
+ t5screen::view.natW=0;
+#endif
+ if(powerOffPending()){drawOff();t5View();hardware.flush();return;}
  if(locked)drawLocked();
  else switch(page){
  case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:drawMap();break;case Library:drawLibrary();break;
@@ -915,7 +943,7 @@ void draw(){
  case ChannelAdd:drawChannelAdd();break;case ChannelInfo:drawChannelInfo();break;case Remote:drawRemote();break;
  case Folder:drawFolder();break;case CheckersList:case SeaList:drawDuelList();break;case DuelPick:drawDuelPick();break;case CheckersBoard:case SeaBoard:drawDuelGame();break;
  }
- statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();hardware.flush();
+ statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();t5View();hardware.flush();
 }
 // Russian input for Latin keycaps: phonetic, as in WadaMesh (privet -> привет). The seven letters
 // without a Latin sound-alike are on 1-7 (ч щ ъ ь э ю ё). M9 Sym symbols such as @ # $ are separate
@@ -979,24 +1007,30 @@ void runNodeAction(){
  }
 }
 }
+// The byte limit of the edited field (UTF-8 bytes, as the receiver of each value checks).
+static unsigned editLimit(){return page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
 static bool realErase=false; // DEL tapped in the footer: a real delete, also on the T-Deck
 bool uiRadarPage(){return page==Scope||page==Homing||page==Motion;}
 bool uiScreenOff(){return wakeOnly;}
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
 void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
-String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
+String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
+#if defined(MM_BOARD_T5)
+ d["t5_keyboard"]=t5screen::keyboardShown();d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
+#endif
+if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
   static uint32_t firstOk=0;bool twice=key==Enter&&firstOk&&millis()-firstOk<1000;firstOk=key==Enter&&!twice?millis():0;
   if(key==KeyHold||twice){locked=false;int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}if(asleep)return;
-#if defined(MM_TOUCH_UI)
- // The touch boards (T-Deck, T5) have no BACK key: DEL goes back when there is no text here to delete (DEL tapped in the footer stays DEL).
+#if defined(MM_TOUCH_UI) && !defined(MM_BOARD_T5) // the T5 strip has BACK: its DEL is the M9 DEL
+ // The touch board (T-Deck) has no BACK key: DEL goes back when there is no text here to delete (DEL tapped in the footer stays DEL).
  bool erase=realErase;realErase=false;
  if(key==Erase&&!erase&&!editing&&!(page==Chat&&composer.length()))key=KeyBack;
 #endif
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
  if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
- if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=page==Network||page==NetList||page==Remote||page==Radio||page==ChannelInfo||(page==DiceView&&diceEditRaw())||(page==ServerHome&&!serverPostEdit())||(page==ChannelAdd&&channelEditRaw());if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=(page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u))edit+=ch;}return;}
+ if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=page==Network||page==NetList||page==Remote||page==Radio||page==ChannelInfo||(page==DiceView&&diceEditRaw())||(page==ServerHome&&!serverPostEdit())||(page==ChannelAdd&&channelEditRaw());if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
  if(page==Node&&playMenu){ // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
   if(key==KeyUp||key==KeyDown||key==KeyLeft||key==KeyRight){playSel=(playSel+(key==KeyUp||key==KeyLeft?playGames-1:1))%playGames;return;}
   if(key==Enter||key==KeyHold){playChoose();return;}if(key==KeyBack||key==Erase){playMenu=false;return;}}
@@ -1067,7 +1101,53 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
 // Touch: the title bar goes back, footer hints are their keys, a tap on a list item or tile opens it
 // (settings rows, the mode choice and challenge contacts: the first tap selects), the chess board
 // takes a tap as the cursor and OK; swipes are the arrows and a hold is "hold OK", as on the ball.
+#if defined(MM_BOARD_T5)
+static void touchCanvas(char gesture,int x,int y);
+bool uiInsertText(const String& s){
+ if(!s.length()||powerOffPending()||locked||wakeOnly)return false;lastInput=millis();dirty=true;
+ if(editing){if(edit.length()+s.length()>editLimit())return false;edit+=s;return true;}
+ if(page!=Chat)return false;
+ if(composer.length()+s.length()>meshRadio.messageLimit(recipient)){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);return false;}
+ composer+=s;return true;
+}
+void uiErase(){
+ if(powerOffPending()||locked||wakeOnly)return;lastInput=millis();dirty=true;
+ String& s=editing?edit:composer;if(editing||page==Chat)s.remove(meshmesh::previousCharacter(s.c_str(),s.length()));
+}
+// Panel coordinates (T5Screen.h): swipes are arrows wherever they start; a tap or hold goes to the keyboard, a strip
+// key (hold on OK: hold OK) or the interface, divided by two as on the T-Deck. A tap on the text field brings the
+// hidden keyboard back.
+void uiTouch(char gesture,int px,int py){
+ if(gesture!='t'&&gesture!='h'){touchCanvas(gesture,px/2,py/2);return;}
+ int a=0,b=0;
+ switch(t5screen::hit(px,py,a,b)){
+ case t5screen::Area::Ui:
+  if(gesture=='t'&&kbHidden&&!locked&&!wakeOnly&&!editing&&page==Chat&&b>=t5Composer&&b<220){kbHidden=false;lastInput=millis();dirty=true;return;}
+  touchCanvas(gesture,a,b);return;
+ case t5screen::Area::Key:
+  if(a==t5screen::KeyKeyboard){if(!locked&&!wakeOnly&&kbHidden){kbHidden=false;dirty=true;}lastInput=millis();return;}
+  if(a==KeyAt&&!t5screen::view.textPage)return; // RU/EN: the input language only (the M9 @ opens the module health)
+  if(gesture=='h'&&a==Enter)a=KeyHold;
+  uiKey(a);return;
+ case t5screen::Area::Keyboard:{
+  if(locked||wakeOnly){uiKey(0);return;}
+  auto& kb=t5screen::keyboard();touchkb::Event e=kb.press(a);lastInput=millis();dirty=true;
+  if(kb.russian()!=keyboardRussian){keyboardRussian=kb.russian();Preferences p;if(p.begin("meshmesh-ui",false)){p.putBool("kb_ru",keyboardRussian);p.end();}}
+  switch(e.kind){
+  case touchkb::Kind::Text:uiInsertText(e.text);break;
+  case touchkb::Kind::Erase:uiErase();break;
+  case touchkb::Kind::Enter:uiKey(Enter);break;
+  case touchkb::Kind::Hide:kbHidden=true;break;
+  default:break;
+  }
+  return;}
+ default:return;
+ }
+}
+static void touchCanvas(char gesture,int x,int y){
+#else
 void uiTouch(char gesture,int x,int y){
+#endif
  if(locked||wakeOnly){uiKey(gesture=='h'?KeyHold:0);return;} // a tap only wakes; a hold unlocks
  if(gesture=='h'){uiKey(KeyHold);return;}
  if(page==PeopleView&&!editing&&(gesture=='l'||gesture=='r')){uiKey(gesture=='l'?KeyRight:KeyLeft);return;} // cards follow the finger
@@ -1124,4 +1204,12 @@ void uiTick(){uint32_t now=millis();
  // The network list refreshes itself while open; a scan briefly pauses traffic.
  if(page==NetList&&!locked&&internet.enabled&&(!internet.scannedAt||now-internet.scannedAt>20000)&&now-netScanAt>20000){netScanAt=now;internet.rescan();}
  // A dark screen is not drawn: a key lights it and redraws (and light sleep stays short).
- bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=1000;if(update&&!wakeOnly&&now-lastDraw>=150){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}}
+ // E-paper (T5): no redraw every second - the clock shows minutes, so a new minute and the changes above redraw it,
+ // and a 30 s refresh catches the slow values (battery, signal age). The animated pages above still redraw each frame.
+#if defined(MM_BOARD_T5)
+ {static long minute=-1;long m=long(time(nullptr)/60);if(m!=minute){minute=m;dirty=true;}}
+ bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=30000;
+#else
+ bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=1000;
+#endif
+if(update&&!wakeOnly&&now-lastDraw>=150){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}}

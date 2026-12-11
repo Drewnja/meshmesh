@@ -8,6 +8,9 @@ static void tile(const char* id){
  int f=app<0?-1:appsFolderOf(uint8_t(app));
  for(unsigned i=0;i<n&&f>=0;i++)if(o[i]==(AppFolder|f)){pick(i);key(13);uint8_t in[AppEntriesMax];unsigned m=appsShown(in,f);for(unsigned j=0;j<m;j++)if(in[j]==app){pick(j);return;}}
  printf("FAIL no home tile %s\n",id);exit(1);}
+#if defined(MM_BOARD_T5)
+#include "scenario_t5.inc"
+#endif
 static void scenario(){
 #if defined(MM_JOYSTICK)
  // GAT562: joystick arrows 0xb4..0xb7, centre 13 (hold 0xa3), Back 0x86 (hold 0x82).
@@ -654,6 +657,9 @@ static void scenario(){
   key(0x85);bool follow=maps.follow;maps.follow=false;maps.center(55.7975,49.1137);shot("wardrive-map");maps.follow=follow;key(0x82);
 #endif
   {StaticJsonDocument<64>d;d["action"]="stop";wardrive::command(d.as<JsonObjectConst>());}config.apps[0]=0;printf("wardrive UI checks passed\n");}
+#if defined(MM_BOARD_T5)
+ t5Scenario();
+#endif
 // Power off last: the screens stop taking keys once it is requested.
 #if defined(MM_HELTEC_V4)
  powerOff();shot("heltec-poweroff");uiFarewell();shot("heltec-poweroff-done");

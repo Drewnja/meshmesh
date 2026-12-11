@@ -1,0 +1,62 @@
+#pragma once
+// Compositor of the LilyGO T5 E-Paper S3 Pro frame (docs/t5-plan.md, stage 4). The M9 interface (Ui.cpp) keeps
+// drawing into its 320x240 RGB565 canvas; compose() turns it into the 960x540 landscape 8-bit gray frame that
+// paper::show takes (0 black, 255 white, 1 byte a pixel, rows top to bottom):
+//
+//   normal                                   text input (chat composer, an edited field)
+//   +----------------------------+---------+  +----------------------------+---------+
+//   | 30 px margin               | BACK HOME|  | canvas rows top..top+119   | BACK  ^ |
+//   | canvas x2 (nearest), 640x480| MSG  MAP |  | x2: 640x240, the text field|  OK   v |
+//   |                            | DEL ^ KBD|  +----------------------------+---------+
+//   |                            | <  OK  > |  | on-screen keyboard 960x300 (TouchKeyboard.h): |
+//   |                            | CTRL v ADV|  | keys 75 px high (8 mm), 80 px wide on the RU  |
+//   | 30 px margin               | LOCK RU/EN|  | top row                                       |
+//   +----------------------------+---------+  +----------------------------------------------+
+//
+// Integer x2 keeps the 6x13 / 10x20 bitmap fonts crisp (12x26 px letters). The strip holds the M9 function row:
+// a tap on a key is uiKey(code) with the M9 key code. Colours: the M9 dark theme is inverted into black on white
+// (luminance, then a darkening curve and 16 gray levels for the panel); the area set in View::natural (map tiles)
+// keeps its own luminance. The module knows no UI state: Ui.cpp fills `view` before each hardware.flush().
+#include <Arduino.h>
+#include <stdint.h>
+#include "TouchKeyboard.h"
+
+namespace paper {
+// The frame of stage 3 (PaperT5.cpp): queue it (the driver copies it and compares it with the last one); returns at
+// once. Declared here until Paper.h takes this signature; T5Screen.cpp has a weak no-op stand-in.
+void show(const uint8_t* gray, int w, int h);
+}
+
+namespace t5screen {
+constexpr int Width = 960, Height = 540, Scale = 2;
+constexpr int CanvasW = 320, CanvasH = 240;
+constexpr int UiW = CanvasW * Scale, UiH = CanvasH * Scale, UiTop = (Height - UiH) / 2;  // 640x480 at y 30
+constexpr int StripX = UiW, StripW = Width - UiW;                                       // 320 px on the right
+constexpr int KeyboardH = 300, KeyboardY = Height - KeyboardH;                          // 4 rows of 75 px
+constexpr int WindowRows = KeyboardY / Scale;  // canvas rows shown above the keyboard: 120
+// Strip key codes that are not M9 keys.
+constexpr int KeyKeyboard = 0x1f0;  // brings the hidden keyboard back
+
+struct View {
+  bool keyboard = false;    // show the keyboard and the window over the text field
+  bool textPage = false;    // a text field is open (the KBD key is live)
+  int focusBottom = 239;    // keyboard: the last canvas row of the text field (the window ends there)
+  int16_t natX = 0, natY = 0, natW = 0, natH = 0;  // canvas area in its real colours (map tiles), not inverted
+  bool russian = true;      // the RU/EN key legend
+};
+extern View view;
+
+bool begin();                       // the frame and fonts (PSRAM on the board); false: no memory
+touchkb::Keyboard& keyboard();      // placed at 0,KeyboardY 960x300
+const uint8_t* compose(const uint16_t* canvas);  // the whole frame from the canvas and `view`
+const uint8_t* frame();             // the last composed frame (nullptr before the first)
+int windowTop();                    // first canvas row of the last composed frame (0 without the keyboard)
+bool keyboardShown();               // the last composed frame has the keyboard
+
+enum class Area : uint8_t { None, Ui, Key, Keyboard };
+// A panel point of the last composed frame: Ui -> a,b canvas x,y; Key -> a = key code (M9 or KeyKeyboard);
+// Keyboard -> a = key index for keyboard().press(); None: a margin or a gap.
+Area hit(int px, int py, int& a, int& b);
+
+uint8_t gray(uint16_t rgb565, bool natural);  // the colour mapping (exposed for the checks)
+}  // namespace t5screen

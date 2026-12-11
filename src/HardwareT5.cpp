@@ -8,6 +8,8 @@
 #include "Config.h"
 #include "Storage.h"
 #include "Paper.h"
+#include "T5Screen.h"
+#include "T5Touch.h"
 #include "Pca9535.h"
 #include <Wire.h>
 #include <driver/rtc_io.h>
@@ -45,14 +47,15 @@ void Hardware::tick() {
 }
 // TODO stage 5: the BOOT button as a key (it is also the download-mode strap, so a short press only).
 int Hardware::readKey() {return 0;}
-// TODO stage 5: GT911 on I2C 0x5D (INT 3, RST 9); the gestures of uiTouch(): 't','h','u','d','l','r' at x,y of the 320x240 frame.
-char Hardware::readTouch(int&,int&) {return 0;}
+// GT911 (T5Touch.h, stage 5): the gestures of the T-Deck in 960x540 panel coordinates; uiTouch routes them (T5Screen.h).
+char Hardware::readTouch(int& x,int& y) {return t5touch::read(x,y);}
 // Off: the radio/GPS rail is released with the other pins; BOOT (GPIO0) wakes.
 void Hardware::powerDown(bool) {pca::set(pins::pcaLoraEn,false);}
 int Hardware::wakePin() const {return pins::button;}
 void Hardware::beep() {}
 void Hardware::ping(uint16_t,uint16_t) {}
-void Hardware::flush() {paper::show(canvas->getBuffer(),320,240);}
+// The canvas composed into the 960x540 gray frame (T5Screen.h: x2 interface, key strip, keyboard) for the panel task.
+void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height);}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}
 #endif // MM_BOARD_T5
