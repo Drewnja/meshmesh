@@ -192,7 +192,7 @@ void appLoop() {
 #endif
   maps.tick();navigation.tick();radar.tick();people::tick();wardrive::tick();notifications::tick();creature.tick();dicer.tick();
   int key=hardware.readKey();if(key){powerWake();uiKey(key);}
-#if defined(MM_BOARD_TDECK)
+#if defined(MM_TOUCH_UI)
   {int x=0,y=0;char touch=hardware.readTouch(x,y);if(touch){powerWake();uiTouch(touch,x,y);}}
 #endif
   static String command;

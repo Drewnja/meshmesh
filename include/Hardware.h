@@ -4,7 +4,7 @@
 #include "BoardPins.h"
 #if defined(MM_HELTEC_V4)
 #include <Adafruit_SSD1306.h>
-#elif defined(MM_COMPACT)
+#elif defined(MM_COMPACT) || defined(MM_BOARD_T5)
 #include <Adafruit_GFX.h>
 #else
 #include <Adafruit_ST7789.h>
@@ -20,6 +20,8 @@ class Hardware {
  public:
 #if defined(MM_HELTEC_V4)
   Adafruit_SSD1306 display;
+#elif defined(MM_BOARD_T5)
+  // No TFT: the canvas goes to the e-paper through paper::show (Paper.h).
 #elif defined(MM_COMPACT)
   Adafruit_GFX* panel=nullptr; // the board's screen; nullptr when it has none or it did not answer
 #else
@@ -44,7 +46,7 @@ class Hardware {
   uint8_t keyboardHw=0, keyboardFw=0;
 #if defined(MM_HELTEC_V4)
   Hardware():display(128,64,&Wire,pins::oledReset) {}
-#elif defined(MM_COMPACT)
+#elif defined(MM_COMPACT) || defined(MM_BOARD_T5)
   Hardware() {}
 #else
   Hardware():display(&SPI,pins::lcdCs,pins::lcdDc,pins::lcdReset) {}
@@ -61,7 +63,7 @@ class Hardware {
   void begin();
   void tick();
   int readKey();
-#if defined(MM_BOARD_TDECK)
+#if defined(MM_TOUCH_UI)
   char readTouch(int& x,int& y);
 #endif
   void brightness(uint8_t level);

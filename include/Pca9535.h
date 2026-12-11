@@ -1,0 +1,15 @@
+#pragma once
+// PCA9535 16-bit I2C expander of the LilyGO T5 E-Paper S3 Pro (address pins::pcaAddress, docs/t5-hardware.md).
+// One owner for all users: LoRa/GPS supply (IO0_0), the panel's TPS65185 control pins and the side button.
+// The output and direction registers are cached, every change is a read-modify-write of the cache plus one
+// write, so a user never clobbers another's pins. Pin numbers are linear: port 0 = 0..7, port 1 = 8..15.
+// Thread-safe (the panel task and the main loop share the bus). Wire must be started by the caller.
+#include <Arduino.h>
+namespace pca {
+bool begin();              // the chip answered; sets the T5 default directions and LORA_EN high; idempotent
+bool present();            // begin() found the expander
+bool set(int pin,bool level);   // output level (cached); the pin must be an output
+bool mode(int pin,bool output); // direction (cached); outputs keep their last level
+bool get(int pin);         // input level, read from the chip; false when absent
+uint16_t outputs();        // cached output levels, for diagnostics
+}

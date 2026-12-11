@@ -31,6 +31,15 @@
 #define MM_NODE_NAME "T-Deck"
 #define MM_GPS_DEFAULT true
 #define MM_ABSENT 4,6,7,
+#elif defined(MM_BOARD_T5)
+// LilyGO T5 E-Paper S3 Pro H752-01 (docs/t5-hardware.md): 4.7" 960x540 e-paper, GT911 touch, no keyboard.
+// The M9 interface (Ui.cpp) is drawn into a 320x240 canvas and handed to paper::show (Paper.h).
+// Modules are reported absent until their drivers exist (stage 5 of docs/t5-plan.md).
+#define MM_BOARD_ID "t5"
+#define MM_BOARD_NAME "LilyGO T5 E-Paper S3 Pro"
+#define MM_BUTTON "BOOT"
+#define MM_NODE_NAME "T5"
+#define MM_ABSENT 1,2,4,5,6,7,
 #elif defined(MM_BOARD_TBEAM)
 #define MM_BOARD_ID "tbeam"
 #define MM_BOARD_NAME "LilyGO T-Beam"
@@ -139,10 +148,15 @@
 // LoRa transceiver.
 #if defined(MM_BOARD_TLORA)
 #define MM_RADIO_SX1276 1
-#elif defined(MM_COMPACT) || defined(MM_BOARD_TDECK)
+#elif defined(MM_COMPACT) || defined(MM_BOARD_TDECK) || defined(MM_BOARD_T5)
 #define MM_RADIO_SX1262 1
 #else
 #define MM_RADIO_LR1110 1
+#endif
+// Touch screen without a BACK key: the M9 interface with the touch gestures of uiTouch (Ui.cpp), DEL as back.
+// Family flag: shared code tests this, not the board. Trackball and keyboard controller stay MM_BOARD_TDECK.
+#if defined(MM_BOARD_TDECK) || defined(MM_BOARD_T5)
+#define MM_TOUCH_UI 1
 #endif
 // Five-way joystick and a back button instead of the single button of the compact boards.
 #if defined(MM_BOARD_GAT562)

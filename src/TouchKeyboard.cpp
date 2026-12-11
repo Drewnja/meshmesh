@@ -1,3 +1,5 @@
+// Compiled for the T5 and for the host preview/tests only: the other boards have no touch keyboard.
+#if defined(MM_BOARD_T5) || defined(MM_UI_PREVIEW) || defined(MM_TKB_NO_DRAW)
 #include "TouchKeyboard.h"
 #include <string.h>
 #ifndef MM_TKB_NO_DRAW
@@ -285,3 +287,4 @@ void Keyboard::draw(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& f, const uint8_t* fo
 #endif
 
 }  // namespace touchkb
+#endif // MM_BOARD_T5 || MM_UI_PREVIEW || MM_TKB_NO_DRAW

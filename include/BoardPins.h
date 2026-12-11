@@ -162,6 +162,28 @@ constexpr int sdCs=39, keyboardSda=18, keyboardScl=8;
 constexpr int ballUp=3, ballDown=15, ballLeft=1, ballRight=2, ballClick=0, touchInt=16;
 constexpr int gpsRx=44, gpsTx=43, battery=4;
 constexpr unsigned keyboardAddress=0x55;
+#elif defined(MM_BOARD_T5)
+// LilyGO T5 E-Paper S3 Pro H752-01 (docs/t5-hardware.md, LilyGO pinmap SHA 87436b5). SX1262, SD and the GT911
+// share SPI/I2C buses; the supply of LoRa and GPS is one rail switched by PCA9535 IO0_0 (Pca9535.h).
+// DIO2 drives the RF switch (RadioLib sets it in begin()), DIO3 the 2.4 V TCXO (radioTcxo).
+constexpr float radioTcxo=2.4f;
+constexpr int spiClock=14, spiMiso=21, spiMosi=13;
+constexpr int radioCs=46, radioIrq=10, radioReset=1, radioBusy=47, radioRxEn=-1;
+constexpr int sdCs=12;
+constexpr int sda=39, scl=40;
+constexpr int touchInt=3, touchReset=9, touchAddress=0x5d;
+constexpr int rtcInt=2, rtcAddress=0x51;       // PCF8563
+constexpr int pcaInt=38, pcaAddress=0x20;      // PCA9535 expander
+constexpr int gpsRx=44, gpsTx=43;              // ESP-side names; L76K 9600 baud (MIA-M10Q 38400: not confirmed)
+constexpr int backlight=11;                    // frontlight, PWM up to ~1 kHz
+constexpr int button=0;                        // BOOT, active low
+// PCA9535 linear pin numbers (port 0 = 0..7, port 1 = 8..15).
+constexpr int pcaLoraEn=0;                     // IO0_0: LoRa + GPS 3.3 V rail, HIGH = on
+constexpr int pcaEpOe=8, pcaEpMode=9, pcaButton=10, pcaTpsPwrup=11, pcaVcomCtrl=12, pcaTpsWakeup=13;
+constexpr int pcaTpsPwrGood=14, pcaTpsInt=15;  // the last two are inputs
+// Panel ED047TC1 parallel bus (driven by FastEPD, stage 3).
+constexpr int epCkh=4, epD0=5, epD1=6, epD2=7, epD3=15, epD4=16, epD5=17, epD6=18, epD7=8;
+constexpr int epStv=45, epCkv=48, epSth=41, epLe=42;
 #else
 constexpr float radioTcxo=3.3f;
 constexpr int spiClock=40, spiMiso=38, spiMosi=47;
