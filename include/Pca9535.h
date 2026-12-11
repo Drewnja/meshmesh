@@ -12,4 +12,13 @@ bool set(int pin,bool level);   // output level (cached); the pin must be an out
 bool mode(int pin,bool output); // direction (cached); outputs keep their last level
 bool get(int pin);         // input level, read from the chip; false when absent
 uint16_t outputs();        // cached output levels, for diagnostics
+uint16_t directions();     // cached direction bits (1 = input), for diagnostics
+// The I2C bus lock (recursive). Every user of Wire on the T5 (GT911, RTC, BQ chips, the panel's TPS65185)
+// takes it around its transactions; set/get/mode take it themselves. The panel driver holds it around
+// FastEPD calls, which write the expander and the TPS65185 directly and may restart Wire (PaperT5.cpp).
+void take();
+void give();
+// Another writer (FastEPD) changed the chip: take over its bits under `mask` into the caches so the next
+// set()/mode() write does not undo them. Call while holding take().
+void adopt(uint16_t mask,uint16_t outBits,uint16_t dirBits);
 }

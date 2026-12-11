@@ -16,10 +16,11 @@ bool write16(uint8_t reg,uint16_t value){
   Wire.beginTransmission(uint8_t(pins::pcaAddress));Wire.write(reg);Wire.write(value&0xff);Wire.write(value>>8);
   return Wire.endTransmission()==0;
 }
-struct Guard{Guard(){if(lock)xSemaphoreTake(lock,portMAX_DELAY);}~Guard(){if(lock)xSemaphoreGive(lock);}};
+// Recursive: a holder of pca::lock() (the panel driver around FastEPD) may still call set/get.
+struct Guard{Guard(){if(lock)xSemaphoreTakeRecursive(lock,portMAX_DELAY);}~Guard(){if(lock)xSemaphoreGiveRecursive(lock);}};
 }
 bool begin(){
-  if(!lock)lock=xSemaphoreCreateMutex();
+  if(!lock)lock=xSemaphoreCreateRecursiveMutex();
   Guard g;
   if(ok)return true;
   Wire.beginTransmission(uint8_t(pins::pcaAddress));if(Wire.endTransmission())return false;
@@ -56,5 +57,13 @@ bool get(int pin){
   return (Wire.read()>>(pin&7))&1;
 }
 uint16_t outputs(){return out;}
+uint16_t directions(){return dir;}
+void take(){if(!lock)lock=xSemaphoreCreateRecursiveMutex();xSemaphoreTakeRecursive(lock,portMAX_DELAY);}
+void give(){if(lock)xSemaphoreGiveRecursive(lock);}
+void adopt(uint16_t mask,uint16_t outBits,uint16_t dirBits){
+  Guard g;
+  out=(out&~mask)|(outBits&mask);
+  dir=(dir&~mask)|(dirBits&mask);
+}
 }
 #endif
