@@ -13,6 +13,9 @@
 //   | 30 px margin               | LOCK RU/EN|  | top row                                       |
 //   +----------------------------+---------+  +----------------------------------------------+
 //
+// Rotation (View::rotate): the finished 960x540 frame is turned half a circle in place (that is a byte reversal, since the
+// frame is 1 byte a pixel); hit() maps the panel point back before it looks at the strip, the keyboard and the canvas.
+//
 // Integer x2 keeps the 6x13 / 10x20 bitmap fonts crisp (12x26 px letters). The strip holds the M9 function row:
 // a tap on a key is uiKey(code) with the M9 key code. Colours: the M9 dark theme is inverted into black on white
 // (luminance, then a darkening curve and 16 gray levels for the panel); the area set in View::natural (map tiles)
@@ -39,6 +42,7 @@ struct View {
   int focusBottom = 239;    // keyboard: the last canvas row of the text field (the window ends there)
   int16_t natX = 0, natY = 0, natW = 0, natH = 0;  // canvas area in its real colours (map tiles), not inverted
   bool russian = true;      // the RU/EN key legend
+  bool rotate = false;      // the whole frame is turned 180 degrees (USB on the other side), touch is mapped back
 };
 extern View view;
 
@@ -48,6 +52,7 @@ const uint8_t* compose(const uint16_t* canvas);  // the whole frame from the can
 const uint8_t* frame();             // the last composed frame (nullptr before the first)
 int windowTop();                    // first canvas row of the last composed frame (0 without the keyboard)
 bool keyboardShown();               // the last composed frame has the keyboard
+bool rotated();                     // the last composed frame is turned 180 degrees: hit() takes panel points of it, swipes flip
 
 enum class Area : uint8_t { None, Ui, Key, Keyboard };
 // A panel point of the last composed frame: Ui -> a,b canvas x,y; Key -> a = key code (M9 or KeyKeyboard);

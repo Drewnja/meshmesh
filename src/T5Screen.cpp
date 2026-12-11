@@ -7,6 +7,7 @@
 #include <Adafruit_GFX.h>
 #include <U8g2_for_Adafruit_GFX.h>
 #include <math.h>
+#include <algorithm>
 
 
 namespace t5screen {
@@ -24,7 +25,7 @@ GFXcanvas8* canvas = nullptr;
 U8G2_FOR_ADAFRUIT_GFX font;
 touchkb::Keyboard kb;
 uint8_t curve[256];
-bool composed = false, shownKeyboard = false;
+bool composed = false, shownKeyboard = false, shownRotated = false;
 int top = 0;  // first canvas row of the frame
 
 void add(int x, int y, int w, int h, int code, const char* label, Look look = Look::Text, Icon icon = IcChat) {
@@ -61,7 +62,7 @@ void layoutStrip(bool keyboard) {
 void drawKey(const StripKey& k) {
   auto& g = *canvas;
   bool off = (k.code == KeyKeyboard && (!view.textPage || view.keyboard)) || (k.code == KeyAt && !view.textPage);
-  uint16_t ink = off ? 170 : 0;
+  uint16_t ink = off ? 128 : 0;  // a disabled key: one uniform 50% tone (a regular pattern in 1 bit)
   int x = k.x + 5, y = k.y + 5, w = k.w - 10, h = k.h - 10, cx = k.x + k.w / 2, cy = k.y + k.h / 2;
   g.fillRoundRect(x, y, w, h, 10, 255);
   for (int i = 0; i < 3; i++) g.drawRoundRect(x + i, y + i, w - 2 * i, h - 2 * i, 10 - i, ink);
@@ -91,11 +92,45 @@ void drawKey(const StripKey& k) {
 }
 }  // namespace
 
-uint8_t gray(uint16_t c, bool natural) {
+namespace {
+inline int lum(uint16_t c) {
   int r = (c >> 11) * 255 / 31, g = (c >> 5 & 63) * 255 / 63, b = (c & 31) * 255 / 31;
-  int l = (r * 77 + g * 150 + b * 29) >> 8;
+  return (r * 77 + g * 150 + b * 29) >> 8;
+}
+// The M9 colours by luminance: the background and black bars (l <= 19), the surfaces - cards, bubbles, focus fills, hint
+// chips (l 20..72), the colours (accents, dim and faint text, l 73..199: ink on paper, a fill on a badge) and the light ink of
+// M9 (text and icons, l >= 200: black on paper, but white where it stands on a colour fill, like the number of a badge).
+enum Cls : uint8_t { Bg, Surf, Ink, Light };
+inline Cls cls(uint16_t c) { int l = lum(c); return l <= 19 ? Bg : l <= 72 ? Surf : l < 200 ? Ink : Light; }
+}  // namespace
+
+uint8_t gray(uint16_t c, bool natural) {
+  int l = lum(c);
   int v = natural ? l : curve[255 - l];
   return uint8_t((v * 15 + 127) / 255 * 17);  // 16 levels, as the panel shows them
+}
+// The interface in pure black and white (1 bit: a Bayer-dithered gray is a noisy pattern on text and cards, and any
+// frame with many mid tones would need the flashing 4-bpp refresh): ink black, backgrounds white, a surface white with a
+// 1 canvas px (2 panel px) black outline where it meets the background.
+static uint8_t mono(const uint16_t* in, int cx, int cy) {
+  switch (cls(in[cx])) {
+    case Bg: return 255;
+    case Ink: return 0;
+    case Light:  // light ink: white on a colour fill (an Ink pixel within 2 px), otherwise black text
+      for (int d = 1; d <= 2; d++) {
+        if (cx - d >= 0 && cls(in[cx - d]) == Ink) return 255;
+        if (cx + d < CanvasW && cls(in[cx + d]) == Ink) return 255;
+        if (cy - d >= 0 && cls(in[cx - d * CanvasW]) == Ink) return 255;
+        if (cy + d < CanvasH && cls(in[cx + d * CanvasW]) == Ink) return 255;
+      }
+      return 0;
+    default: break;
+  }
+  if (cx > 0 && cls(in[cx - 1]) == Bg) return 0;
+  if (cx < CanvasW - 1 && cls(in[cx + 1]) == Bg) return 0;
+  if (cy > 0 && cls(in[cx - CanvasW]) == Bg) return 0;
+  if (cy < CanvasH - 1 && cls(in[cx + CanvasW]) == Bg) return 0;
+  return 255;
 }
 
 bool begin() {
@@ -113,6 +148,7 @@ touchkb::Keyboard& keyboard() { return kb; }
 const uint8_t* frame() { return composed && canvas ? canvas->getBuffer() : nullptr; }
 int windowTop() { return top; }
 bool keyboardShown() { return shownKeyboard; }
+bool rotated() { return shownRotated; }
 
 const uint8_t* compose(const uint16_t* src) {
   if (!begin()) return nullptr;
@@ -129,7 +165,7 @@ const uint8_t* compose(const uint16_t* src) {
     bool natRow = view.natW > 0 && cy >= view.natY && cy < view.natY + view.natH;
     for (int cx = 0; cx < CanvasW; cx++) {
       bool nat = natRow && cx >= view.natX && cx < view.natX + view.natW;
-      uint8_t v = gray(in[cx], nat);
+      uint8_t v = nat ? gray(in[cx], true) : mono(in, cx, cy);
       out[cx * 2] = out[cx * 2 + 1] = v;
     }
     memcpy(out + Width, out, UiW);
@@ -146,12 +182,15 @@ const uint8_t* compose(const uint16_t* src) {
     g.fillRect(0, KeyboardY - 2, Width, 2, 0);
     kb.draw(g, font);
   }
+  shownRotated = view.rotate;
+  if (shownRotated) std::reverse(px, px + Width * Height);  // 180 degrees = the bytes in reverse order
   composed = true;
   return px;
 }
 
 Area hit(int px, int py, int& a, int& b) {
   a = b = 0;
+  if (shownRotated) { px = Width - 1 - px; py = Height - 1 - py; }  // the point of the frame before it was turned
   if (px < 0 || py < 0 || px >= Width || py >= Height) return Area::None;
   if (shownKeyboard && kb.inside(px, py)) {
     a = kb.hit(px, py);

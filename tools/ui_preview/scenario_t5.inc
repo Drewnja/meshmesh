@@ -5,7 +5,7 @@ static void t5Expect(const char* what,const char* part){if(uiStatus().indexOf(pa
 static void t5Tap(int x,int y){uiTouch('t',x,y);tick();}
 // A strip key by its code, found through the compositor's own hit test.
 static void t5Press(int code){
- for(int y=5;y<t5screen::Height;y+=10)for(int x=t5screen::StripX+5;x<t5screen::Width;x+=10){int a,b;
+ for(int y=5;y<t5screen::Height;y+=10)for(int x=5;x<t5screen::Width;x+=10){int a,b;
   if(t5screen::hit(x,y,a,b)==t5screen::Area::Key&&a==code){t5Tap(x,y);return;}}
  char b[48];snprintf(b,sizeof b,"no strip key 0x%x",code);t5Fail(b);}
 static int t5KeyOf(touchkb::Type type,const String& text=String()){auto& kb=t5screen::keyboard();
@@ -64,5 +64,32 @@ static void t5Scenario(){
  t5Press(0x82);t5Press(0xb6);t5Press(0xb7);t5Expect("arrows","\"selected\":4");
  t5Tap(260*2,t5screen::UiTop+100*2);t5Expect("tile tap","\"page\":\"nodes\"");shot("t5-nodes");
  t5Press(0x82);
+ // Rotation by 180 degrees (Settings > Screen > Rotate screen 180: config.rotate180): the frame is the turned one, taps and swipes
+ // are mapped back, so a tap lands on the key that is drawn under the finger.
+ {
+  t5Press(0x82);t5Expect("home before the rotation","\"page\":\"home\"");
+  static uint8_t straight[t5screen::Width*t5screen::Height];
+  memcpy(straight,t5screen::frame(),sizeof straight);
+  config.rotate180=true;tick();
+  if(!t5screen::rotated())t5Fail("the frame is rotated");
+  const uint8_t* turned=t5screen::frame();
+  for(int i=0;i<t5screen::Width*t5screen::Height;i++)if(turned[i]!=straight[t5screen::Width*t5screen::Height-1-i])t5Fail("rotated frame is the straight one turned");
+  shot("t5-home-rot");
+  // The MSG key is drawn at x 640..799, y 90..179 of the straight frame: its centre on the turned panel.
+  t5Tap(t5screen::Width-1-(t5screen::StripX+80),t5screen::Height-1-135);t5Expect("MSG key on the turned panel","\"page\":\"threads\"");
+  shot("t5-threads-rot");
+  // A tap on the first conversation (canvas row 44 of the straight UI) and the keyboard keys of the turned frame.
+  t5Tap(t5screen::Width-1-320,t5screen::Height-1-(t5screen::UiTop+44*2));t5Expect("a list row on the turned panel","\"page\":\"chat\"");
+  t5Expect("keyboard on the turned panel","\"t5_keyboard\":true");shot("t5-chat-rot");
+  {auto& k=t5screen::keyboard();int i=t5KeyOf(touchkb::Type::Space);if(i<0)t5Fail("no space key");
+   unsigned before=status("composer").length();
+   t5Tap(t5screen::Width-1-(k.key(i).x+k.key(i).w/2),t5screen::Height-1-(k.key(i).y+k.key(i).h/2));
+   if(status("composer").length()!=before+1)t5Fail("the space key on the turned panel");}
+  t5Tap(t5screen::Width-1-(t5screen::StripX+80),t5screen::Height-1-45);t5Expect("BACK key on the turned panel","\"page\":\"threads\"");
+  // Swipes turn too: a swipe to the left on the panel is a swipe to the right of the picture.
+  t5Press(0x82);{StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());int s0=d["selected"];uiTouch('l',480,270);tick();
+   deserializeJson(d,uiStatus());if(d["selected"].as<int>()!=s0+1)t5Fail("a swipe on the turned panel");}
+  config.rotate180=false;tick();if(t5screen::rotated())t5Fail("the rotation is off again");
+ }
  printf("t5 touch and keyboard checks passed\n");
 }

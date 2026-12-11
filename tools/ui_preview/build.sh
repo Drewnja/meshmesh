@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build and render the screen UI on the host: tools/ui_preview/build.sh m9|tdeck|t5|heltec|gat562|t114 OUTDIR [LANG]
 # t5: the M9 interface as the T5 e-paper board builds it (MM_BOARD_T5, MM_TOUCH_UI); frames are the composed 960x540
-# gray panel images (T5Screen.h) as PGM, and PNG next to them when Python has PIL; then the T5 touch and keyboard checks.
+# gray panel images (T5Screen.h) as PGM, <name>-panel.pgm next to them: what the panel shows (PaperFrame.h: 1-bit dither or 16 levels),
+# and PNG of both when Python has PIL; then the T5 touch and keyboard checks.
 # tdeck: the M9 interface with the T-Deck keys and the touch checks (it stops at the first failure).
 # LANG is a code of include/I18n.h (ru by default); a list with spaces ("ru en de") renders each into OUTDIR/<code>/.
 set -e
@@ -56,6 +57,7 @@ eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/Clock.cpp" -o "$B/clock.
 if [ "$BOARD" = t5 ];then
  eval c++ -std=gnu++17 -O1 -Wall -Wextra $DEF $INC -c "$ROOT/src/T5Screen.cpp" -o "$B/t5screen.o"
  eval c++ -std=gnu++17 -O1 -Wall -Wextra $DEF $INC -c "$ROOT/src/TouchKeyboard.cpp" -o "$B/touchkb.o"
+ eval c++ -std=gnu++17 -O1 -Wall -Wextra $DEF $INC -c "$ROOT/src/PaperFrame.cpp" -o "$B/paperframe.o"
 fi
 for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/Crypto/$f.cpp" -o "$B/crypto-$f.o";done
 c++ "$B"/*.o -o "$B/preview"

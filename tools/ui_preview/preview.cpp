@@ -40,11 +40,12 @@ bool traceable(uint64_t id){Peer* p=nullptr;for(unsigned i=0;i<meshRadio.peerCou
 bool saved(uint64_t){return true;}void tick(){}String json(){return "{}";}String usbCommand(const String&){return "OK";}}
 String bleName(){return String("MeshCore-")+config.name+" 5EA1";}void bleRename(){}
 String configJson(bool){return "{}";}
-String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];return "OK settings saved";} // the switches the checks read back
+String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];if(v.containsKey("rotate180"))config.rotate180=v["rotate180"];return "OK settings saved";} // the switches the checks read back
 // Hardware
 void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
 #if defined(MM_BOARD_T5)
 #include "T5Screen.h"
+#include "PaperFrame.h"
 void Hardware::flush(){t5screen::compose(canvas->getBuffer());} // the panel frame, as HardwareT5.cpp hands it to paper::show
 #else
 void Hardware::flush(){}
@@ -93,7 +94,12 @@ void Navigation::begin(){}void Navigation::tick(){}void Navigation::start(){cali
 static void save(const std::string& path){
 #if defined(MM_BOARD_T5)
  {const uint8_t* px=t5screen::frame();std::string pgm=path.substr(0,path.size()-4)+".pgm";FILE* f=fopen(pgm.c_str(),"wb");fprintf(f,"P5 %d %d 255\n",t5screen::Width,t5screen::Height);
-  if(px)fwrite(px,1,t5screen::Width*t5screen::Height,f);fclose(f);return;}
+  if(px)fwrite(px,1,t5screen::Width*t5screen::Height,f);fclose(f);
+  // What the panel shows (PaperT5.cpp policy: 16 levels for a map or a picture, otherwise 1 bit with the Bayer dither): next to it, "-panel".
+  if(px){static uint8_t shown[paperframe::Width*paperframe::Height];bool gray=paperframe::needsGray(px,t5screen::Width,t5screen::Height);
+   paperframe::preview(px,t5screen::Width,t5screen::Height,gray?paperframe::Depth::Gray4:paperframe::Depth::Mono,shown);
+   std::string panel=path.substr(0,path.size()-4)+"-panel.pgm";f=fopen(panel.c_str(),"wb");fprintf(f,"P5 %d %d 255\n",t5screen::Width,t5screen::Height);fwrite(shown,1,sizeof shown,f);fclose(f);}
+  return;}
 #endif
 #if defined(MM_HIRES)
  {const uint8_t* px=hardware.canvas->getBuffer();FILE* f=fopen(path.c_str(),"wb");fprintf(f,"P6 %d %d 255\n",HiresCanvas::Width,HiresCanvas::Height);
