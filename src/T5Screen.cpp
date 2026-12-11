@@ -25,8 +25,25 @@ GFXcanvas8* canvas = nullptr;
 U8G2_FOR_ADAFRUIT_GFX font;
 touchkb::Keyboard kb;
 uint8_t curve[256];
-bool composed = false, shownKeyboard = false, shownRotated = false;
-int top = 0;  // first canvas row of the frame
+bool composed = false;
+// The layout of a composed frame, for hit() (T5Screen.h: sequence / displayed). Four frames: one on the panel, one
+// waiting, and slack for frames composed while a refresh runs (Ui.cpp skips composing then, so two are normal).
+struct Layout {
+  uint32_t seq = 0, at = 0;          // compose sequence (0: empty slot), millis() of compose
+  bool keyboard = false, rotated = false;
+  int top = 0;                       // first canvas row
+  int stripCount = 0;
+  StripKey strip[MaxStrip];
+  touchkb::Keyboard kb;
+};
+constexpr int Layouts = 4;
+Layout layouts[Layouts];
+uint32_t seqNow = 0, seqShown = 0;
+const Layout& newest() { return layouts[seqNow % Layouts]; }
+const Layout& onPanel() {
+  const Layout& l = layouts[seqShown % Layouts];
+  return seqShown && l.seq == seqShown ? l : newest();
+}
 
 void add(int x, int y, int w, int h, int code, const char* label, Look look = Look::Text, Icon icon = IcChat) {
   if (stripCount < MaxStrip) strip[stripCount++] = {int16_t(x), int16_t(y), int16_t(w), int16_t(h), code, label, look, icon};
@@ -61,7 +78,7 @@ void layoutStrip(bool keyboard) {
 }
 void drawKey(const StripKey& k) {
   auto& g = *canvas;
-  bool off = (k.code == KeyKeyboard && (!view.textPage || view.keyboard)) || (k.code == KeyAt && !view.textPage);
+  bool off = (k.code == KeyKeyboard && (!view.textPage || view.keyboard)) || (k.code == KeyAt && (!view.textPage || view.langLocked));
   uint16_t ink = off ? 128 : 0;  // a disabled key: one uniform 50% tone (a regular pattern in 1 bit)
   int x = k.x + 5, y = k.y + 5, w = k.w - 10, h = k.h - 10, cx = k.x + k.w / 2, cy = k.y + k.h / 2;
   g.fillRoundRect(x, y, w, h, 10, 255);
@@ -146,18 +163,27 @@ bool begin() {
 }
 touchkb::Keyboard& keyboard() { return kb; }
 const uint8_t* frame() { return composed && canvas ? canvas->getBuffer() : nullptr; }
-int windowTop() { return top; }
-bool keyboardShown() { return shownKeyboard; }
-bool rotated() { return shownRotated; }
+int windowTop() { return newest().top; }
+bool keyboardShown() { return newest().keyboard; }
+bool rotated() { return onPanel().rotated; }
+uint32_t sequence() { return seqNow; }
+void displayed(uint32_t seq) { seqShown = seq; }
+touchkb::Event press(int index) {
+  touchkb::Keyboard k = onPanel().kb;  // the keyboard as it was drawn
+  k.setPressed(-1);
+  touchkb::Event e = k.press(index);
+  kb = k;                              // its new state becomes the live one (t5View re-applies the language rule)
+  return e;
+}
 
 const uint8_t* compose(const uint16_t* src) {
   if (!begin()) return nullptr;
   auto& g = *canvas;
   uint8_t* px = g.getBuffer();
   memset(px, 255, Width * Height);
-  shownKeyboard = view.keyboard;
+  const bool shownKeyboard = view.keyboard;
   int rows = shownKeyboard ? WindowRows : CanvasH, y0 = shownKeyboard ? 0 : UiTop;
-  top = shownKeyboard ? constrain(view.focusBottom + 1 - WindowRows, 0, CanvasH - WindowRows) : 0;
+  const int top = shownKeyboard ? constrain(view.focusBottom + 1 - WindowRows, 0, CanvasH - WindowRows) : 0;
   for (int r = 0; r < rows; r++) {
     int cy = top + r;
     const uint16_t* in = src + cy * CanvasW;
@@ -182,29 +208,37 @@ const uint8_t* compose(const uint16_t* src) {
     g.fillRect(0, KeyboardY - 2, Width, 2, 0);
     kb.draw(g, font);
   }
-  shownRotated = view.rotate;
-  if (shownRotated) std::reverse(px, px + Width * Height);  // 180 degrees = the bytes in reverse order
+  if (view.rotate) std::reverse(px, px + Width * Height);  // 180 degrees = the bytes in reverse order
   composed = true;
+  // Remember how this frame is laid out, for touches while it is the one on the panel.
+  Layout& l = layouts[++seqNow % Layouts];
+  if (!seqNow) l = layouts[++seqNow % Layouts];  // 0 means "none": skip it on wrap-around
+  l.seq = seqNow; l.at = millis(); l.keyboard = shownKeyboard; l.rotated = view.rotate; l.top = top;
+  l.stripCount = stripCount; std::copy(strip, strip + stripCount, l.strip); l.kb = kb;
   return px;
 }
 
 Area hit(int px, int py, int& a, int& b) {
   a = b = 0;
-  if (shownRotated) { px = Width - 1 - px; py = Height - 1 - py; }  // the point of the frame before it was turned
+  const Layout& l = onPanel();
+  if (l.rotated) { px = Width - 1 - px; py = Height - 1 - py; }  // the point of the frame before it was turned
   if (px < 0 || py < 0 || px >= Width || py >= Height) return Area::None;
-  if (shownKeyboard && kb.inside(px, py)) {
-    a = kb.hit(px, py);
+  if (l.keyboard && l.kb.inside(px, py)) {
+    a = l.kb.hit(px, py);
     return a < 0 ? Area::None : Area::Keyboard;
   }
-  for (int i = 0; i < stripCount; i++) {
-    const StripKey& k = strip[i];
+  for (int i = 0; i < l.stripCount; i++) {  // strip keys are fixed M9 key codes: valid whatever the page now
+    const StripKey& k = l.strip[i];
     if (px >= k.x && px < k.x + k.w && py >= k.y && py < k.y + k.h) { a = k.code; return Area::Key; }
   }
   if (px >= UiW) return Area::None;
-  int y0 = shownKeyboard ? 0 : UiTop, rows = shownKeyboard ? WindowRows : CanvasH;
+  int y0 = l.keyboard ? 0 : UiTop, rows = l.keyboard ? WindowRows : CanvasH;
   if (py < y0 || py >= y0 + rows * Scale) return Area::None;
+  // The interface under the finger is older than the one the UI now holds: its rows and tiles may have moved.
+  const Layout& n = newest();
+  if (&l != &n && millis() - n.at < 2000) return Area::None;
   a = px / Scale;
-  b = top + (py - y0) / Scale;
+  b = l.top + (py - y0) / Scale;
   return Area::Ui;
 }
 }  // namespace t5screen

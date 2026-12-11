@@ -43,6 +43,7 @@ struct View {
   int16_t natX = 0, natY = 0, natW = 0, natH = 0;  // canvas area in its real colours (map tiles), not inverted
   bool russian = true;      // the RU/EN key legend
   bool rotate = false;      // the whole frame is turned 180 degrees (USB on the other side), touch is mapped back
+  bool langLocked = false;  // the field takes Latin only (keys, passwords, commands): RU/EN drawn disabled
 };
 extern View view;
 
@@ -52,12 +53,24 @@ const uint8_t* compose(const uint16_t* canvas);  // the whole frame from the can
 const uint8_t* frame();             // the last composed frame (nullptr before the first)
 int windowTop();                    // first canvas row of the last composed frame (0 without the keyboard)
 bool keyboardShown();               // the last composed frame has the keyboard
-bool rotated();                     // the last composed frame is turned 180 degrees: hit() takes panel points of it, swipes flip
+bool rotated();                     // the frame on the panel is turned 180 degrees: hit() takes panel points of it, swipes flip
+
+// Touch is hit-tested against the frame the panel shows, not the newest composed one: an e-paper refresh takes
+// hundreds of ms, and a finger aims at what it sees. compose() numbers frames (sequence(), handed to paper::show as
+// the tag) and keeps the layout of the last few: strip, keyboard (a copy with its page, Shift and language), window
+// and rotation. displayed(tag) says which one is on the panel (paper::shown(); 0 or an unknown tag: the newest).
+uint32_t sequence();                // the number of the last composed frame
+void displayed(uint32_t seq);       // the frame on the panel now
 
 enum class Area : uint8_t { None, Ui, Key, Keyboard };
-// A panel point of the last composed frame: Ui -> a,b canvas x,y; Key -> a = key code (M9 or KeyKeyboard);
-// Keyboard -> a = key index for keyboard().press(); None: a margin or a gap.
+// A panel point of the displayed frame: Ui -> a,b canvas x,y; Key -> a = key code (M9 or KeyKeyboard);
+// Keyboard -> a = key index of that frame's keyboard, for press(); None: a margin or a gap, or a canvas tap on a frame
+// older than the newest one (the interface under the finger has changed since: like the M9 "dirty" guard), unless
+// the newest frame has waited for the panel for more than 2 s (a failing panel must not lock the interface).
 Area hit(int px, int py, int& a, int& b);
+// Applies a key index from hit() as the keyboard of the displayed frame: the live keyboard() takes that frame's
+// state (page, Shift, language) first, so a letter typed during a refresh is the one that was drawn under the finger.
+touchkb::Event press(int index);
 
 uint8_t gray(uint16_t rgb565, bool natural);  // the colour mapping (exposed for the checks)
 }  // namespace t5screen
