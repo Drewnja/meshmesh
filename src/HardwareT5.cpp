@@ -9,15 +9,13 @@
 #include "Config.h"
 #include "Storage.h"
 #include "Paper.h"
+#include "T5Screen.h"
+#include "T5Touch.h"
 #include "Pca9535.h"
 #include "I2cLock.h"
-#include "T5Touch.h"
 #include <Wire.h>
 #include <SD.h>
 #include <driver/rtc_io.h>
-// paper::sleep() belongs to the panel driver (stage 3). Bound by its mangled name as a weak reference, so this file
-// links with or without it (no declaration of ours to clash with Paper.h).
-extern void paperSleepWeak() __asm__("_ZN5paper5sleepEv") __attribute__((weak));
 Hardware hardware;
 namespace {
 // ---- Frontlight: GPIO11 -> EN of the PT4103B23F, PWM up to ~1 kHz (0 % off, 100 % full current) -----------------------
@@ -174,7 +172,8 @@ int Hardware::readKey() {
   if(!key)return 0;
   lastKey=key;keyCount++;brightness(config.brightness);return key;
 }
-char Hardware::readTouch(int&,int&) {return 0;} // stage 4: calls t5touch::read
+// GT911 (T5Touch.h): the gestures of the T-Deck in 960x540 panel coordinates; uiTouch routes them (T5Screen.h).
+char Hardware::readTouch(int& x,int& y) {return t5touch::read(x,y);}
 // Off: the frontlight, the panel and the GPS off, then the LoRa/GPS rail released; the levels are held through deep
 // sleep. BOOT (GPIO0, an RTC pin) wakes; the side key sits behind the expander and cannot.
 void Hardware::powerDown(bool started) {
@@ -182,14 +181,15 @@ void Hardware::powerDown(bool started) {
   else{ // a wake that goes straight back to sleep: Wire and the expander are not up yet
     Wire.begin(pins::sda,pins::scl,400000);Wire.setTimeOut(20);pca::begin();
   }
-  if(paperSleepWeak)paperSleepWeak(); // the panel driver sleeps the TPS65185 itself; absent in stage 2/3 builds
+  paper::sleep(); // the panel driver waits for a running refresh and powers the TPS65185 down
   pca::set(pins::pcaLoraEn,false);
   for(int pin:{pins::backlight,pins::radioCs,pins::sdCs}){gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,pin==pins::backlight?LOW:HIGH);gpio_hold_en(gpio_num_t(pin));}
 }
 int Hardware::wakePin() const {return pins::button;}
 void Hardware::beep() {}
 void Hardware::ping(uint16_t,uint16_t) {}
-void Hardware::flush() {paper::show(canvas->getBuffer(),320,240);}
+// The canvas composed into the 960x540 gray frame (T5Screen.h: x2 interface, key strip, keyboard) for the panel task.
+void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height);}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}
 #endif // MM_BOARD_T5

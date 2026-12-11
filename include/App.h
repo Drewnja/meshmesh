@@ -38,6 +38,13 @@ void uiBegin();void uiTick();void uiKey(int key);bool uiScreenOff();
 void uiFarewell(); // power off (Power.cpp): "the device is off" and how to turn it on, the last frame before the screen goes dark
 // Touch (T-Deck; "uitouch" over USB on the 320x240 boards): 't' tap and 'h' hold at x,y; 'u','d','l','r' swipes.
 void uiTouch(char gesture,int x,int y);
+#if defined(MM_BOARD_T5)
+// T5 (T5Screen.h): uiTouch takes 960x540 panel coordinates and routes them to the interface (x2), the key strip or the
+// on-screen keyboard. Text typed there goes in as ready UTF-8, without the phonetic layout of the M9 keys: into the
+// edited field or the chat composer, within their byte limits; uiErase removes one character (all its bytes).
+bool uiInsertText(const String& text);
+void uiErase();
+#endif
 String uiStatus();
 void portalBegin();void portalTick();void portalToggle();bool portalActive();String portalPassword();
 String connectionCredentials();

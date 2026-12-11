@@ -43,7 +43,12 @@ String configJson(bool){return "{}";}
 String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];return "OK settings saved";} // the switches the checks read back
 // Hardware
 void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
+#if defined(MM_BOARD_T5)
+#include "T5Screen.h"
+void Hardware::flush(){t5screen::compose(canvas->getBuffer());} // the panel frame, as HardwareT5.cpp hands it to paper::show
+#else
 void Hardware::flush(){}
+#endif
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}
 void Hardware::line(int y,const String& v,uint16_t color){text(
 #if defined(MM_HELTEC_V4)
@@ -86,6 +91,10 @@ void Maps::draw(int x,int y,int w,int h){
 }
 void Navigation::begin(){}void Navigation::tick(){}void Navigation::start(){calibrating=true;}bool Navigation::finish(){calibrating=false;return true;}String Navigation::info(){return "{}";}
 static void save(const std::string& path){
+#if defined(MM_BOARD_T5)
+ {const uint8_t* px=t5screen::frame();std::string pgm=path.substr(0,path.size()-4)+".pgm";FILE* f=fopen(pgm.c_str(),"wb");fprintf(f,"P5 %d %d 255\n",t5screen::Width,t5screen::Height);
+  if(px)fwrite(px,1,t5screen::Width*t5screen::Height,f);fclose(f);return;}
+#endif
 #if defined(MM_HIRES)
  {const uint8_t* px=hardware.canvas->getBuffer();FILE* f=fopen(path.c_str(),"wb");fprintf(f,"P6 %d %d 255\n",HiresCanvas::Width,HiresCanvas::Height);
   for(int i=0;i<HiresCanvas::Width*HiresCanvas::Height;i++){uint16_t p=palette565[px[i]<ColCount?px[i]:ColInk];uint8_t rgb[3]={uint8_t((p>>11&31)*255/31),uint8_t((p>>5&63)*255/63),uint8_t((p&31)*255/31)};fwrite(rgb,1,3,f);}
