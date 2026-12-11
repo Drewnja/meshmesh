@@ -39,6 +39,12 @@ class Hardware {
   bool compassOk=false, imuOk=false, compassSample=false, imuSample=false;
   float mag[3]={}, accel[3]={};
   uint16_t batteryMv=0;
+#if defined(MM_BOARD_T5)
+  // BQ27220 fuel gauge and BQ25896 charger (src/HardwareT5.cpp), updated once a second in tick; diagnostics in status.
+  bool gaugeOk=false, chargerOk=false, touchOk=false, charging=false, usbPower=false;
+  uint8_t batterySoc=0, vbusStat=0, chrgStat=0;
+  int16_t batteryMa=0; // BQ27220 current: > 0 charging
+#endif
 #if defined(MM_NRF52)
   uint16_t batteryNow(); // a reading now (batteryMv: once a second in tick); also before begin()
 #endif

@@ -34,12 +34,13 @@
 #elif defined(MM_BOARD_T5)
 // LilyGO T5 E-Paper S3 Pro H752-01 (docs/t5-hardware.md): 4.7" 960x540 e-paper, GT911 touch, no keyboard.
 // The M9 interface (Ui.cpp) is drawn into a 320x240 canvas and handed to paper::show (Paper.h).
-// Modules are reported absent until their drivers exist (stage 5 of docs/t5-plan.md).
+// Absent: the keyboard, compass and IMU. SD, RTC (PCF8563) and GPS (L76K) are present (stage 5, HardwareT5.cpp).
 #define MM_BOARD_ID "t5"
 #define MM_BOARD_NAME "LilyGO T5 E-Paper S3 Pro"
 #define MM_BUTTON "BOOT"
 #define MM_NODE_NAME "T5"
-#define MM_ABSENT 1,2,4,5,6,7,
+#define MM_GPS_DEFAULT true
+#define MM_ABSENT 1,6,7,
 #elif defined(MM_BOARD_TBEAM)
 #define MM_BOARD_ID "tbeam"
 #define MM_BOARD_NAME "LilyGO T-Beam"

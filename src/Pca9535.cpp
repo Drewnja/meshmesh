@@ -3,12 +3,10 @@
 #if defined(MM_BOARD_T5)
 #include "BoardPins.h"
 #include <Wire.h>
-#include <freertos/FreeRTOS.h>
-#include <freertos/semphr.h>
+#include "I2cLock.h"
 namespace pca {
 namespace {
 enum : uint8_t {RegInput=0x00,RegOutput=0x02,RegPolarity=0x04,RegConfig=0x06}; // port 1 = port 0 + 1
-SemaphoreHandle_t lock=nullptr;
 bool ok=false;
 uint16_t out=0x0000;   // output register cache
 uint16_t dir=0xffff;   // direction cache: 1 = input (the chip default)
@@ -16,10 +14,9 @@ bool write16(uint8_t reg,uint16_t value){
   Wire.beginTransmission(uint8_t(pins::pcaAddress));Wire.write(reg);Wire.write(value&0xff);Wire.write(value>>8);
   return Wire.endTransmission()==0;
 }
-struct Guard{Guard(){if(lock)xSemaphoreTake(lock,portMAX_DELAY);}~Guard(){if(lock)xSemaphoreGive(lock);}};
+using Guard=i2c::Guard; // the bus lock shared with the touch, RTC and battery chips
 }
 bool begin(){
-  if(!lock)lock=xSemaphoreCreateMutex();
   Guard g;
   if(ok)return true;
   Wire.beginTransmission(uint8_t(pins::pcaAddress));if(Wire.endTransmission())return false;
