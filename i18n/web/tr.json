@@ -955,6 +955,8 @@
  "0 = выкл, 10–600 с": "0 = kapalı, 10–600 sn",
  "Двойной клик — назад": "Çift tık: geri",
  "Как в штатной MeshCore; одиночный клик срабатывает на 0,4 с позже": "Orijinal MeshCore’daki gibi; tek tık 0,4 sn sonra çalışır",
+ "Повернуть экран на 180°": "Ekranı 180° döndür",
+ "Для USB с другой стороны: картинка и касания поворачиваются вместе": "USB diğer taraftaysa: görüntü ve dokunma birlikte döner",
  "Экран блокировки": "Kilit ekranı",
  "Соперник и ход в шахматах, отправитель сообщения": "Satrançta rakip ve hamle, mesajı gönderen",
  "Подробно": "Ayrıntılı",

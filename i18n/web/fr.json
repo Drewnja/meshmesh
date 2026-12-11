@@ -969,6 +969,8 @@
  "0 = выкл, 10–600 с": "0 = désactivé, 10–600 s",
  "Двойной клик — назад": "Double clic : retour",
  "Как в штатной MeshCore; одиночный клик срабатывает на 0,4 с позже": "Comme dans MeshCore d’origine ; un clic simple agit 0,4 s plus tard",
+ "Повернуть экран на 180°": "Pivoter l'écran de 180°",
+ "Для USB с другой стороны: картинка и касания поворачиваются вместе": "Pour l'USB de l'autre côté : l'image et le tactile pivotent ensemble",
  "Экран блокировки": "Écran verrouillé",
  "Соперник и ход в шахматах, отправитель сообщения": "Adversaire et coup aux échecs, expéditeur du message",
  "Подробно": "Détails",

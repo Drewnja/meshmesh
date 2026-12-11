@@ -1159,6 +1159,111 @@
   "ru": "Батарея садится",
   "text": "배터리 부족"
  },
+ "99d92ee5": {
+  "en": "Input: Russian (phonetic)",
+  "ru": "Ввод: русский (фонетический)",
+  "text": "입력: 러시아어 (발음식)"
+ },
+ "f298c8d3": {
+  "en": "Input: English",
+  "ru": "Ввод: английский",
+  "text": "입력: 영어"
+ },
+ "c79e0520": {
+  "en": "Russian input: phonetic",
+  "ru": "Русский ввод: фонетический",
+  "text": "러시아어 입력: 발음식"
+ },
+ "e8ecae43": {
+  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
+  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
+  "text": "스페이스 2번: RU/EN   글자 뒤 Shift나 ->: 대문자"
+ },
+ "cf39d358": {
+  "en": "Not in this mode",
+  "ru": "Недоступно в этом режиме",
+  "text": "이 모드에서 불가"
+ },
+ "56bf77d2": {
+  "en": "Radio test: a restart returns the saved one",
+  "ru": "Тест радио: перезапуск вернёт сохранённое",
+  "text": "무선 테스트: 재시작하면 저장값 복원"
+ },
+ "a06fdf5a": {
+  "en": "Radio busy, retry",
+  "ru": "Радио занято, повторите",
+  "text": "무선 사용 중, 재시도"
+ },
+ "19b6c4b1": {
+  "en": "Radio offline",
+  "ru": "Радио недоступно",
+  "text": "무선 사용 불가"
+ },
+ "2ae7cabc": {
+  "en": "Settings saved",
+  "ru": "Настройки сохранены",
+  "text": "설정 저장됨"
+ },
+ "bfb7fda0": {
+  "en": "Not sent: radio or route",
+  "ru": "Не отправлено: радио или маршрут",
+  "text": "보내지 못함: 무선 또는 경로"
+ },
+ "315b16c1": {
+  "en": "Radio busy, try again",
+  "ru": "Радио занято, повторите",
+  "text": "무선 사용 중, 다시 시도"
+ },
+ "0691ba75": {
+  "en": "Path reset: next message floods",
+  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
+  "text": "경로 초기화: 다음 메시지는 flood"
+ },
+ "7a14a9e8": {
+  "en": "Path reset failed",
+  "ru": "Не удалось сбросить путь",
+  "text": "경로 초기화 실패"
+ },
+ "08d31104": {
+  "en": "OK again removes the contact",
+  "ru": "Нажмите OK ещё раз для удаления",
+  "text": "OK를 한 번 더 누르면 연락처 삭제"
+ },
+ "17781681": {
+  "en": "Contact removed; its next advert adds it again",
+  "ru": "Контакт удалён; новое объявление вернёт его",
+  "text": "연락처 삭제됨; 다음 알림이 오면 다시 추가"
+ },
+ "3e33cd0f": {
+  "en": "Cannot remove while sending",
+  "ru": "Нельзя удалить во время отправки",
+  "text": "전송 중에는 삭제 불가"
+ },
+ "a34dbdc4": {
+  "en": "Name saved",
+  "ru": "Имя сохранено",
+  "text": "이름 저장됨"
+ },
+ "a64e97e5": {
+  "en": "Name: 1-15 UTF-8 bytes",
+  "ru": "Имя: 1-15 байт UTF-8",
+  "text": "이름: 1-15 UTF-8 바이트"
+ },
+ "184e57b2": {
+  "en": "Region: letters, digits, '-'",
+  "ru": "Регион: буквы, цифры, '-'",
+  "text": "지역: 문자, 숫자, '-'"
+ },
+ "cb8d0572": {
+  "en": "Password: 8-63 characters",
+  "ru": "Пароль: 8-63 символа",
+  "text": "비밀번호: 8-63자"
+ },
+ "d4544911": {
+  "en": "Name: 1-24 UTF-8 bytes",
+  "ru": "Имя: 1-24 байта UTF-8",
+  "text": "이름: 1-24 UTF-8 바이트"
+ },
  "0b2e473c": {
   "en": "Not in this mode: Settings > Device mode",
   "ru": "Недоступно в этом режиме: Настройки > Режим работы",
@@ -2062,6 +2167,11 @@
   "ru": "Отпр.",
   "text": "전송"
  },
+ "370e8321": {
+  "en": "Back",
+  "ru": "Назад",
+  "text": "뒤로"
+ },
  "a1d3f60b": {
   "en": "hold OK",
   "ru": "удерж. OK",
@@ -2071,11 +2181,6 @@
   "en": "Layout",
   "ru": "Раскладка",
   "text": "자판"
- },
- "370e8321": {
-  "en": "Back",
-  "ru": "Назад",
-  "text": "뒤로"
  },
  "d345a7e1": {
   "en": "2x space",
@@ -3100,6 +3205,11 @@
   "ru": "Окно сообщения",
   "text": "메시지 팝업"
  },
+ "f33b9676": {
+  "en": "Rotate screen 180°",
+  "ru": "Повернуть экран на 180°",
+  "text": "화면 180° 회전"
+ },
  "f53b39c9": {
   "en": " MHz",
   "ru": " МГц",
@@ -3283,6 +3393,11 @@
   "en": "Chess moves and message senders while locked",
   "ru": "Ходы шахмат и отправители при блокировке",
   "text": "잠금 중 체스 수와 보낸 사람"
+ },
+ "d06c8685": {
+  "en": "For USB on the other side; touch follows",
+  "ru": "USB с другой стороны; касания поворачиваются вместе",
+  "text": "USB가 반대편일 때; 터치도 함께 회전"
  },
  "327bd270": {
   "en": "Stored in device memory",
@@ -3813,6 +3928,31 @@
   "ru": "Меню: DEL до плиток",
   "text": "메뉴: 타일까지 DEL"
  },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "스와이프"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "길게 누름"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "화면 잠금 해제"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "키보드 키: 입력 언어"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "화면 잠금"
+ },
  "b0916d3b": {
   "en": "Map; L - saved maps",
   "ru": "Карта; L - список карт",
@@ -4006,111 +4146,6 @@
   "en": "Chess · ",
   "ru": "Шахматы · ",
   "text": "체스 · "
- },
- "99d92ee5": {
-  "en": "Input: Russian (phonetic)",
-  "ru": "Ввод: русский (фонетический)",
-  "text": "입력: 러시아어 (발음식)"
- },
- "f298c8d3": {
-  "en": "Input: English",
-  "ru": "Ввод: английский",
-  "text": "입력: 영어"
- },
- "c79e0520": {
-  "en": "Russian input: phonetic",
-  "ru": "Русский ввод: фонетический",
-  "text": "러시아어 입력: 발음식"
- },
- "e8ecae43": {
-  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
-  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
-  "text": "스페이스 2번: RU/EN   글자 뒤 Shift나 ->: 대문자"
- },
- "cf39d358": {
-  "en": "Not in this mode",
-  "ru": "Недоступно в этом режиме",
-  "text": "이 모드에서 불가"
- },
- "56bf77d2": {
-  "en": "Radio test: a restart returns the saved one",
-  "ru": "Тест радио: перезапуск вернёт сохранённое",
-  "text": "무선 테스트: 재시작하면 저장값 복원"
- },
- "a06fdf5a": {
-  "en": "Radio busy, retry",
-  "ru": "Радио занято, повторите",
-  "text": "무선 사용 중, 재시도"
- },
- "19b6c4b1": {
-  "en": "Radio offline",
-  "ru": "Радио недоступно",
-  "text": "무선 사용 불가"
- },
- "2ae7cabc": {
-  "en": "Settings saved",
-  "ru": "Настройки сохранены",
-  "text": "설정 저장됨"
- },
- "bfb7fda0": {
-  "en": "Not sent: radio or route",
-  "ru": "Не отправлено: радио или маршрут",
-  "text": "보내지 못함: 무선 또는 경로"
- },
- "315b16c1": {
-  "en": "Radio busy, try again",
-  "ru": "Радио занято, повторите",
-  "text": "무선 사용 중, 다시 시도"
- },
- "0691ba75": {
-  "en": "Path reset: next message floods",
-  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
-  "text": "경로 초기화: 다음 메시지는 flood"
- },
- "7a14a9e8": {
-  "en": "Path reset failed",
-  "ru": "Не удалось сбросить путь",
-  "text": "경로 초기화 실패"
- },
- "08d31104": {
-  "en": "OK again removes the contact",
-  "ru": "Нажмите OK ещё раз для удаления",
-  "text": "OK를 한 번 더 누르면 연락처 삭제"
- },
- "17781681": {
-  "en": "Contact removed; its next advert adds it again",
-  "ru": "Контакт удалён; новое объявление вернёт его",
-  "text": "연락처 삭제됨; 다음 알림이 오면 다시 추가"
- },
- "3e33cd0f": {
-  "en": "Cannot remove while sending",
-  "ru": "Нельзя удалить во время отправки",
-  "text": "전송 중에는 삭제 불가"
- },
- "a34dbdc4": {
-  "en": "Name saved",
-  "ru": "Имя сохранено",
-  "text": "이름 저장됨"
- },
- "a64e97e5": {
-  "en": "Name: 1-15 UTF-8 bytes",
-  "ru": "Имя: 1-15 байт UTF-8",
-  "text": "이름: 1-15 UTF-8 바이트"
- },
- "184e57b2": {
-  "en": "Region: letters, digits, '-'",
-  "ru": "Регион: буквы, цифры, '-'",
-  "text": "지역: 문자, 숫자, '-'"
- },
- "cb8d0572": {
-  "en": "Password: 8-63 characters",
-  "ru": "Пароль: 8-63 символа",
-  "text": "비밀번호: 8-63자"
- },
- "d4544911": {
-  "en": "Name: 1-24 UTF-8 bytes",
-  "ru": "Имя: 1-24 байта UTF-8",
-  "text": "이름: 1-24 UTF-8 바이트"
  },
  "13c4173d": {
   "en": "None",

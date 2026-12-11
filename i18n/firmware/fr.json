@@ -1159,6 +1159,111 @@
   "ru": "Батарея садится",
   "text": "Batterie faible"
  },
+ "99d92ee5": {
+  "en": "Input: Russian (phonetic)",
+  "ru": "Ввод: русский (фонетический)",
+  "text": "Saisie : russe (phonétique)"
+ },
+ "f298c8d3": {
+  "en": "Input: English",
+  "ru": "Ввод: английский",
+  "text": "Saisie : anglais"
+ },
+ "c79e0520": {
+  "en": "Russian input: phonetic",
+  "ru": "Русский ввод: фонетический",
+  "text": "Saisie russe : phonétique"
+ },
+ "e8ecae43": {
+  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
+  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
+  "text": "2x espace : RU/EN   Shift ou -> après une lettre : maj."
+ },
+ "cf39d358": {
+  "en": "Not in this mode",
+  "ru": "Недоступно в этом режиме",
+  "text": "Indisponible dans ce mode"
+ },
+ "56bf77d2": {
+  "en": "Radio test: a restart returns the saved one",
+  "ru": "Тест радио: перезапуск вернёт сохранённое",
+  "text": "Test radio : un redémarrage rétablit l’enregistré"
+ },
+ "a06fdf5a": {
+  "en": "Radio busy, retry",
+  "ru": "Радио занято, повторите",
+  "text": "Radio occupée, réessayer"
+ },
+ "19b6c4b1": {
+  "en": "Radio offline",
+  "ru": "Радио недоступно",
+  "text": "Radio indisponible"
+ },
+ "2ae7cabc": {
+  "en": "Settings saved",
+  "ru": "Настройки сохранены",
+  "text": "Réglages enregistrés"
+ },
+ "bfb7fda0": {
+  "en": "Not sent: radio or route",
+  "ru": "Не отправлено: радио или маршрут",
+  "text": "Non envoyé : radio ou route"
+ },
+ "315b16c1": {
+  "en": "Radio busy, try again",
+  "ru": "Радио занято, повторите",
+  "text": "Radio occupée, réessayer"
+ },
+ "0691ba75": {
+  "en": "Path reset: next message floods",
+  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
+  "text": "Chemin réinitialisé : prochain message en flood"
+ },
+ "7a14a9e8": {
+  "en": "Path reset failed",
+  "ru": "Не удалось сбросить путь",
+  "text": "Échec réinit. du chemin"
+ },
+ "08d31104": {
+  "en": "OK again removes the contact",
+  "ru": "Нажмите OK ещё раз для удаления",
+  "text": "OK encore pour supprimer le contact"
+ },
+ "17781681": {
+  "en": "Contact removed; its next advert adds it again",
+  "ru": "Контакт удалён; новое объявление вернёт его",
+  "text": "Contact supprimé ; sa prochaine annonce le rajoute"
+ },
+ "3e33cd0f": {
+  "en": "Cannot remove while sending",
+  "ru": "Нельзя удалить во время отправки",
+  "text": "Suppression impossible pendant l'envoi"
+ },
+ "a34dbdc4": {
+  "en": "Name saved",
+  "ru": "Имя сохранено",
+  "text": "Nom enregistré"
+ },
+ "a64e97e5": {
+  "en": "Name: 1-15 UTF-8 bytes",
+  "ru": "Имя: 1-15 байт UTF-8",
+  "text": "Nom : 1-15 octets UTF-8"
+ },
+ "184e57b2": {
+  "en": "Region: letters, digits, '-'",
+  "ru": "Регион: буквы, цифры, '-'",
+  "text": "Région : lettres, chiffres, '-'"
+ },
+ "cb8d0572": {
+  "en": "Password: 8-63 characters",
+  "ru": "Пароль: 8-63 символа",
+  "text": "Mot de passe : 8-63 caractères"
+ },
+ "d4544911": {
+  "en": "Name: 1-24 UTF-8 bytes",
+  "ru": "Имя: 1-24 байта UTF-8",
+  "text": "Nom : 1-24 octets UTF-8"
+ },
  "0b2e473c": {
   "en": "Not in this mode: Settings > Device mode",
   "ru": "Недоступно в этом режиме: Настройки > Режим работы",
@@ -2069,6 +2174,11 @@
   "ru": "Отпр.",
   "text": "Env."
  },
+ "370e8321": {
+  "en": "Back",
+  "ru": "Назад",
+  "text": "Retour"
+ },
  "a1d3f60b": {
   "en": "hold OK",
   "ru": "удерж. OK",
@@ -2078,11 +2188,6 @@
   "en": "Layout",
   "ru": "Раскладка",
   "text": "Clavier"
- },
- "370e8321": {
-  "en": "Back",
-  "ru": "Назад",
-  "text": "Retour"
  },
  "d345a7e1": {
   "en": "2x space",
@@ -3114,6 +3219,11 @@
   "ru": "Окно сообщения",
   "text": "Fenêtre de message"
  },
+ "f33b9676": {
+  "en": "Rotate screen 180°",
+  "ru": "Повернуть экран на 180°",
+  "text": "Pivoter l'écran de 180°"
+ },
  "f53b39c9": {
   "en": " MHz",
   "ru": " МГц",
@@ -3298,6 +3408,11 @@
   "en": "Chess moves and message senders while locked",
   "ru": "Ходы шахмат и отправители при блокировке",
   "text": "Coups d'échecs et expéditeurs verrouillé"
+ },
+ "d06c8685": {
+  "en": "For USB on the other side; touch follows",
+  "ru": "USB с другой стороны; касания поворачиваются вместе",
+  "text": "USB de l'autre côté ; le tactile suit"
  },
  "327bd270": {
   "en": "Stored in device memory",
@@ -3829,6 +3944,31 @@
   "ru": "Меню: DEL до плиток",
   "text": "Menu : DEL jusqu'aux tuiles"
  },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "Balayer"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "Maintenir"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "Déverrouiller l'écran"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "Touche du clavier : langue de saisie"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "Verrouiller l'écran"
+ },
  "b0916d3b": {
   "en": "Map; L - saved maps",
   "ru": "Карта; L - список карт",
@@ -4023,111 +4163,6 @@
   "en": "Chess · ",
   "ru": "Шахматы · ",
   "text": "Échecs · "
- },
- "99d92ee5": {
-  "en": "Input: Russian (phonetic)",
-  "ru": "Ввод: русский (фонетический)",
-  "text": "Saisie : russe (phonétique)"
- },
- "f298c8d3": {
-  "en": "Input: English",
-  "ru": "Ввод: английский",
-  "text": "Saisie : anglais"
- },
- "c79e0520": {
-  "en": "Russian input: phonetic",
-  "ru": "Русский ввод: фонетический",
-  "text": "Saisie russe : phonétique"
- },
- "e8ecae43": {
-  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
-  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
-  "text": "2x espace : RU/EN   Shift ou -> après une lettre : maj."
- },
- "cf39d358": {
-  "en": "Not in this mode",
-  "ru": "Недоступно в этом режиме",
-  "text": "Indisponible dans ce mode"
- },
- "56bf77d2": {
-  "en": "Radio test: a restart returns the saved one",
-  "ru": "Тест радио: перезапуск вернёт сохранённое",
-  "text": "Test radio : un redémarrage rétablit l’enregistré"
- },
- "a06fdf5a": {
-  "en": "Radio busy, retry",
-  "ru": "Радио занято, повторите",
-  "text": "Radio occupée, réessayer"
- },
- "19b6c4b1": {
-  "en": "Radio offline",
-  "ru": "Радио недоступно",
-  "text": "Radio indisponible"
- },
- "2ae7cabc": {
-  "en": "Settings saved",
-  "ru": "Настройки сохранены",
-  "text": "Réglages enregistrés"
- },
- "bfb7fda0": {
-  "en": "Not sent: radio or route",
-  "ru": "Не отправлено: радио или маршрут",
-  "text": "Non envoyé : radio ou route"
- },
- "315b16c1": {
-  "en": "Radio busy, try again",
-  "ru": "Радио занято, повторите",
-  "text": "Radio occupée, réessayer"
- },
- "0691ba75": {
-  "en": "Path reset: next message floods",
-  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
-  "text": "Chemin réinitialisé : prochain message en flood"
- },
- "7a14a9e8": {
-  "en": "Path reset failed",
-  "ru": "Не удалось сбросить путь",
-  "text": "Échec réinit. du chemin"
- },
- "08d31104": {
-  "en": "OK again removes the contact",
-  "ru": "Нажмите OK ещё раз для удаления",
-  "text": "OK encore pour supprimer le contact"
- },
- "17781681": {
-  "en": "Contact removed; its next advert adds it again",
-  "ru": "Контакт удалён; новое объявление вернёт его",
-  "text": "Contact supprimé ; sa prochaine annonce le rajoute"
- },
- "3e33cd0f": {
-  "en": "Cannot remove while sending",
-  "ru": "Нельзя удалить во время отправки",
-  "text": "Suppression impossible pendant l'envoi"
- },
- "a34dbdc4": {
-  "en": "Name saved",
-  "ru": "Имя сохранено",
-  "text": "Nom enregistré"
- },
- "a64e97e5": {
-  "en": "Name: 1-15 UTF-8 bytes",
-  "ru": "Имя: 1-15 байт UTF-8",
-  "text": "Nom : 1-15 octets UTF-8"
- },
- "184e57b2": {
-  "en": "Region: letters, digits, '-'",
-  "ru": "Регион: буквы, цифры, '-'",
-  "text": "Région : lettres, chiffres, '-'"
- },
- "cb8d0572": {
-  "en": "Password: 8-63 characters",
-  "ru": "Пароль: 8-63 символа",
-  "text": "Mot de passe : 8-63 caractères"
- },
- "d4544911": {
-  "en": "Name: 1-24 UTF-8 bytes",
-  "ru": "Имя: 1-24 байта UTF-8",
-  "text": "Nom : 1-24 octets UTF-8"
  },
  "13c4173d": {
   "en": "None",

@@ -1159,6 +1159,111 @@
   "ru": "Батарея садится",
   "text": "电量低"
  },
+ "99d92ee5": {
+  "en": "Input: Russian (phonetic)",
+  "ru": "Ввод: русский (фонетический)",
+  "text": "输入: 俄文 (音译)"
+ },
+ "f298c8d3": {
+  "en": "Input: English",
+  "ru": "Ввод: английский",
+  "text": "输入: 英文"
+ },
+ "c79e0520": {
+  "en": "Russian input: phonetic",
+  "ru": "Русский ввод: фонетический",
+  "text": "俄文输入: 音译"
+ },
+ "e8ecae43": {
+  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
+  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
+  "text": "2x空格: RU/EN   字母后按 Shift 或右: 大写"
+ },
+ "cf39d358": {
+  "en": "Not in this mode",
+  "ru": "Недоступно в этом режиме",
+  "text": "此模式下不可用"
+ },
+ "56bf77d2": {
+  "en": "Radio test: a restart returns the saved one",
+  "ru": "Тест радио: перезапуск вернёт сохранённое",
+  "text": "无线电测试：重启恢复已保存设置"
+ },
+ "a06fdf5a": {
+  "en": "Radio busy, retry",
+  "ru": "Радио занято, повторите",
+  "text": "无线电忙,请重试"
+ },
+ "19b6c4b1": {
+  "en": "Radio offline",
+  "ru": "Радио недоступно",
+  "text": "无线电不可用"
+ },
+ "2ae7cabc": {
+  "en": "Settings saved",
+  "ru": "Настройки сохранены",
+  "text": "设置已保存"
+ },
+ "bfb7fda0": {
+  "en": "Not sent: radio or route",
+  "ru": "Не отправлено: радио или маршрут",
+  "text": "未发送：无线电或路由"
+ },
+ "315b16c1": {
+  "en": "Radio busy, try again",
+  "ru": "Радио занято, повторите",
+  "text": "无线电忙,请重试"
+ },
+ "0691ba75": {
+  "en": "Path reset: next message floods",
+  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
+  "text": "路径已重置: 下条消息将泛洪"
+ },
+ "7a14a9e8": {
+  "en": "Path reset failed",
+  "ru": "Не удалось сбросить путь",
+  "text": "路径重置失败"
+ },
+ "08d31104": {
+  "en": "OK again removes the contact",
+  "ru": "Нажмите OK ещё раз для удаления",
+  "text": "再按 OK 删除联系人"
+ },
+ "17781681": {
+  "en": "Contact removed; its next advert adds it again",
+  "ru": "Контакт удалён; новое объявление вернёт его",
+  "text": "联系人已删除; 收到其新通告后会重新添加"
+ },
+ "3e33cd0f": {
+  "en": "Cannot remove while sending",
+  "ru": "Нельзя удалить во время отправки",
+  "text": "发送中无法删除"
+ },
+ "a34dbdc4": {
+  "en": "Name saved",
+  "ru": "Имя сохранено",
+  "text": "名字已保存"
+ },
+ "a64e97e5": {
+  "en": "Name: 1-15 UTF-8 bytes",
+  "ru": "Имя: 1-15 байт UTF-8",
+  "text": "名字: 1-15 字节 UTF-8"
+ },
+ "184e57b2": {
+  "en": "Region: letters, digits, '-'",
+  "ru": "Регион: буквы, цифры, '-'",
+  "text": "区域: 字母、数字、'-'"
+ },
+ "cb8d0572": {
+  "en": "Password: 8-63 characters",
+  "ru": "Пароль: 8-63 символа",
+  "text": "密码: 8-63 个字符"
+ },
+ "d4544911": {
+  "en": "Name: 1-24 UTF-8 bytes",
+  "ru": "Имя: 1-24 байта UTF-8",
+  "text": "名称: 1-24 字节 UTF-8"
+ },
  "0b2e473c": {
   "en": "Not in this mode: Settings > Device mode",
   "ru": "Недоступно в этом режиме: Настройки > Режим работы",
@@ -2062,6 +2167,11 @@
   "ru": "Отпр.",
   "text": "发送"
  },
+ "370e8321": {
+  "en": "Back",
+  "ru": "Назад",
+  "text": "返回"
+ },
  "a1d3f60b": {
   "en": "hold OK",
   "ru": "удерж. OK",
@@ -2071,11 +2181,6 @@
   "en": "Layout",
   "ru": "Раскладка",
   "text": "布局"
- },
- "370e8321": {
-  "en": "Back",
-  "ru": "Назад",
-  "text": "返回"
  },
  "d345a7e1": {
   "en": "2x space",
@@ -3100,6 +3205,11 @@
   "ru": "Окно сообщения",
   "text": "消息弹窗"
  },
+ "f33b9676": {
+  "en": "Rotate screen 180°",
+  "ru": "Повернуть экран на 180°",
+  "text": "屏幕旋转 180°"
+ },
  "f53b39c9": {
   "en": " MHz",
   "ru": " МГц",
@@ -3283,6 +3393,11 @@
   "en": "Chess moves and message senders while locked",
   "ru": "Ходы шахмат и отправители при блокировке",
   "text": "锁屏时显示棋步和发信人"
+ },
+ "d06c8685": {
+  "en": "For USB on the other side; touch follows",
+  "ru": "USB с другой стороны; касания поворачиваются вместе",
+  "text": "USB 在另一侧；触摸随之旋转"
  },
  "327bd270": {
   "en": "Stored in device memory",
@@ -3813,6 +3928,31 @@
   "ru": "Меню: DEL до плиток",
   "text": "菜单: 连按 DEL 回主屏"
  },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "滑动"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "长按"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "解锁屏幕"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "键盘键：输入语言"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "锁定屏幕"
+ },
  "b0916d3b": {
   "en": "Map; L - saved maps",
   "ru": "Карта; L - список карт",
@@ -4006,111 +4146,6 @@
   "en": "Chess · ",
   "ru": "Шахматы · ",
   "text": "国际象棋 · "
- },
- "99d92ee5": {
-  "en": "Input: Russian (phonetic)",
-  "ru": "Ввод: русский (фонетический)",
-  "text": "输入: 俄文 (音译)"
- },
- "f298c8d3": {
-  "en": "Input: English",
-  "ru": "Ввод: английский",
-  "text": "输入: 英文"
- },
- "c79e0520": {
-  "en": "Russian input: phonetic",
-  "ru": "Русский ввод: фонетический",
-  "text": "俄文输入: 音译"
- },
- "e8ecae43": {
-  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
-  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
-  "text": "2x空格: RU/EN   字母后按 Shift 或右: 大写"
- },
- "cf39d358": {
-  "en": "Not in this mode",
-  "ru": "Недоступно в этом режиме",
-  "text": "此模式下不可用"
- },
- "56bf77d2": {
-  "en": "Radio test: a restart returns the saved one",
-  "ru": "Тест радио: перезапуск вернёт сохранённое",
-  "text": "无线电测试：重启恢复已保存设置"
- },
- "a06fdf5a": {
-  "en": "Radio busy, retry",
-  "ru": "Радио занято, повторите",
-  "text": "无线电忙,请重试"
- },
- "19b6c4b1": {
-  "en": "Radio offline",
-  "ru": "Радио недоступно",
-  "text": "无线电不可用"
- },
- "2ae7cabc": {
-  "en": "Settings saved",
-  "ru": "Настройки сохранены",
-  "text": "设置已保存"
- },
- "bfb7fda0": {
-  "en": "Not sent: radio or route",
-  "ru": "Не отправлено: радио или маршрут",
-  "text": "未发送：无线电或路由"
- },
- "315b16c1": {
-  "en": "Radio busy, try again",
-  "ru": "Радио занято, повторите",
-  "text": "无线电忙,请重试"
- },
- "0691ba75": {
-  "en": "Path reset: next message floods",
-  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
-  "text": "路径已重置: 下条消息将泛洪"
- },
- "7a14a9e8": {
-  "en": "Path reset failed",
-  "ru": "Не удалось сбросить путь",
-  "text": "路径重置失败"
- },
- "08d31104": {
-  "en": "OK again removes the contact",
-  "ru": "Нажмите OK ещё раз для удаления",
-  "text": "再按 OK 删除联系人"
- },
- "17781681": {
-  "en": "Contact removed; its next advert adds it again",
-  "ru": "Контакт удалён; новое объявление вернёт его",
-  "text": "联系人已删除; 收到其新通告后会重新添加"
- },
- "3e33cd0f": {
-  "en": "Cannot remove while sending",
-  "ru": "Нельзя удалить во время отправки",
-  "text": "发送中无法删除"
- },
- "a34dbdc4": {
-  "en": "Name saved",
-  "ru": "Имя сохранено",
-  "text": "名字已保存"
- },
- "a64e97e5": {
-  "en": "Name: 1-15 UTF-8 bytes",
-  "ru": "Имя: 1-15 байт UTF-8",
-  "text": "名字: 1-15 字节 UTF-8"
- },
- "184e57b2": {
-  "en": "Region: letters, digits, '-'",
-  "ru": "Регион: буквы, цифры, '-'",
-  "text": "区域: 字母、数字、'-'"
- },
- "cb8d0572": {
-  "en": "Password: 8-63 characters",
-  "ru": "Пароль: 8-63 символа",
-  "text": "密码: 8-63 个字符"
- },
- "d4544911": {
-  "en": "Name: 1-24 UTF-8 bytes",
-  "ru": "Имя: 1-24 байта UTF-8",
-  "text": "名称: 1-24 字节 UTF-8"
  },
  "13c4173d": {
   "en": "None",
