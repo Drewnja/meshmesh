@@ -127,9 +127,11 @@ void Hardware::begin() {
   // SD on the shared SPI bus, as the T-Deck: both selects are high already, 4 MHz, the radio uses its own transactions.
   sdOk=SD.begin(pins::sdCs,SPI,4000000);
   // PCF8563 as on the M9.
-  rtcOk=rtc.begin(&Wire);
-  if(rtcOk && !rtc.lostPower()) {
-    rtc.start();DateTime date=rtc.now();rtcValid=date.year()>=2025 && date.year()<2100;
+  // The panel task is already running (paper::begin) and shares the bus: RTClib's own transfers go under the lock.
+  DateTime date;bool lost=true;
+  {i2c::Guard g;rtcOk=rtc.begin(&Wire);if(rtcOk){lost=rtc.lostPower();if(!lost){rtc.start();date=rtc.now();}}}
+  if(rtcOk && !lost) {
+    rtcValid=date.year()>=2025 && date.year()<2100;
     if(rtcValid)setUtc(date.unixtime(),"RTC");
   }
   touchOk=t5touch::begin();
@@ -150,7 +152,12 @@ void Hardware::tick() {
       static uint32_t synced=0;if(accepted && rtcOk && (!rtcValid || millis()-synced>3600000)) {i2c::Guard g;rtc.adjust(now);rtcValid=true;synced=millis();}
     }
   }
-  if(millis()-lastSample<1000) return;lastSample=millis();
+  if(millis()-lastSample<1000) return;
+  // A poll, not a command: when the panel holds the bus (FastEPD einkPower, tens of ms) skip it and try again in 200 ms
+  // instead of stalling the main loop (radio, USB). The nested Guards below are recursive and do not wait then.
+  i2c::TryGuard bus(5);
+  if(!bus){lastSample=millis()-800;return;}
+  lastSample=millis();
   uint16_t v=0,soc=0,cur=0;uint8_t st=0;
   gaugeOk=gaugeWord(0x08,v)&&v>2500&&v<4600;
   if(gaugeOk){batteryMv=v;if(gaugeWord(0x2c,soc))batterySoc=soc>100?100:uint8_t(soc);if(gaugeWord(0x0c,cur))batteryMa=int16_t(cur);}
@@ -166,20 +173,25 @@ int Hardware::readKey() {
   // The side key sits behind the expander: read it when its INT is low, and every 200 ms in case the line is not wired as expected.
   if(!key && millis()-poll>=20){
     poll=millis();
-    if(digitalRead(pins::pcaInt)==LOW||millis()-intAt>=200||sideDown){intAt=millis();sideDown=pca::present()&&!pca::get(pins::pcaButton);} // active low
+    if(digitalRead(pins::pcaInt)==LOW||millis()-intAt>=200||sideDown){ // active low; a busy bus keeps the last state
+      int level=pca::present()?pca::poll(pins::pcaButton,5):1;
+      if(level>=0){intAt=millis();sideDown=!level;}
+    }
     key=side.update(sideDown,kKeyMic,kKeyHold,800);
   }
   if(!key)return 0;
   lastKey=key;keyCount++;brightness(config.brightness);return key;
 }
 // GT911 (T5Touch.h): the gestures of the T-Deck in 960x540 panel coordinates; uiTouch routes them (T5Screen.h).
-char Hardware::readTouch(int& x,int& y) {return t5touch::read(x,y);}
+// The compositor learns which frame is on the panel before a gesture is hit-tested (T5Screen.h: displayed()).
+char Hardware::readTouch(int& x,int& y) {t5screen::displayed(paper::shown());return t5touch::read(x,y);}
 // Off: the frontlight, the panel and the GPS off, then the LoRa/GPS rail released; the levels are held through deep
 // sleep. BOOT (GPIO0, an RTC pin) wakes; the side key sits behind the expander and cannot.
 void Hardware::powerDown(bool started) {
   if(started){brightness(0);if(lightAttached){ledcDetachPin(pins::backlight);lightAttached=false;}setGps(false);}
   else{ // a wake that goes straight back to sleep: Wire and the expander are not up yet
-    Wire.begin(pins::sda,pins::scl,400000);Wire.setTimeOut(20);pca::begin();
+    // pca::begin(false) writes LORA_EN low in the same transfer that makes it an output: the rail never comes up.
+    Wire.begin(pins::sda,pins::scl,400000);Wire.setTimeOut(20);pca::begin(false);
   }
   paper::sleep(); // the panel driver waits for a running refresh and powers the TPS65185 down
   pca::set(pins::pcaLoraEn,false);
@@ -189,7 +201,8 @@ int Hardware::wakePin() const {return pins::button;}
 void Hardware::beep() {}
 void Hardware::ping(uint16_t,uint16_t) {}
 // The canvas composed into the 960x540 gray frame (T5Screen.h: x2 interface, key strip, keyboard) for the panel task.
-void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height);}
+// The compose sequence goes with the frame: paper::shown() tells which one the panel displays (touch hit-testing).
+void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height,paper::Hint::Auto,t5screen::sequence());}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}
 #endif // MM_BOARD_T5

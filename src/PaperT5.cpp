@@ -24,6 +24,7 @@
 #include "PaperFrame.h"
 #if defined(MM_BOARD_T5)
 #include "Pca9535.h"
+#include "I2cLock.h"
 #include <Arduino.h>
 #include <Wire.h>
 #include <FastEPD.h>
@@ -45,12 +46,17 @@ constexpr int ButtonPin=10;                  // IO1_2, side button: an input wha
 constexpr uint32_t CoalesceMs=40;            // a burst of frames becomes one refresh
 constexpr uint32_t MinGapMs=150;             // between the end of one refresh and the start of the next
 constexpr int MaxBands=8;
+constexpr int MaxRetries=3;                  // a frame whose refresh failed is queued again this many times
+constexpr uint32_t RetryMs=1000;             // after this pause (the TPS65185 may need it to recover)
+constexpr uint32_t StackBytes=8192;          // FastEPD's update path keeps sizeable locals; 4 KB was tight
 FASTEPD epd;
 bool ok=false;
 uint8_t *pending=nullptr,*work=nullptr,*last=nullptr,*staging=nullptr; // PSRAM
 Hint pendingHint=Hint::Auto;
 SemaphoreHandle_t mtx=nullptr;
 volatile bool waiting=false,busy=false,wantClear=true; // the first frame is a full clear
+volatile bool stopping=false;                // sleep(): no new frames, the task parks
+uint32_t pendingTag=0,workTag=0;volatile uint32_t shownTag=0;int retries=0;
 volatile uint32_t due=0,lastDone=0;
 TaskHandle_t task=nullptr;
 State policy;
@@ -106,16 +112,24 @@ void run(void*){
     if(wait)ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(wait));
     bool go=false,force=false;Hint hint=Hint::Auto;
     xSemaphoreTake(mtx,portMAX_DELAY);
-    if(waiting&&int32_t(millis()-due)>=0){
-      uint8_t* t=pending;pending=work;work=t;hint=pendingHint;waiting=false;busy=go=true;force=wantClear;wantClear=false;
+    if(!stopping&&waiting&&int32_t(millis()-due)>=0){
+      uint8_t* t=pending;pending=work;work=t;hint=pendingHint;workTag=pendingTag;waiting=false;busy=go=true;force=wantClear;wantClear=false;
     }
     xSemaphoreGive(mtx);
     if(!go)continue;
     st.frames++;
     bool drawn=draw(work,hint,force);
     xSemaphoreTake(mtx,portMAX_DELAY);
-    if(drawn){uint8_t* t=last;last=work;work=t;}
-    else wantClear=true; // the panel state is unknown: the next frame redraws everything with a clean pass
+    if(drawn){uint8_t* t=last;last=work;work=t;shownTag=workTag;retries=0;}
+    else{
+      wantClear=true; // the panel state is unknown: the next frame redraws everything with a clean pass
+      // Nothing newer queued: draw this frame again after a pause (bounded), or the panel would stay stale until the
+      // UI happens to send another frame (on e-paper that can be minutes).
+      if(!waiting&&!stopping&&retries<MaxRetries){
+        retries++;st.retries++;
+        uint8_t* t=pending;pending=work;work=t;pendingHint=hint;pendingTag=workTag;due=millis()+RetryMs;waiting=true;
+      }
+    }
     xSemaphoreGive(mtx);
     lastDone=millis();
     busy=false;
@@ -142,16 +156,16 @@ bool begin(){
   epd.setMode(BB_MODE_1BPP);
   mtx=xSemaphoreCreateMutex();
   // Core 0, priority 1: above idle, below the Wi-Fi/BLE stacks; the main loop and the radio run on core 1.
-  if(!mtx||xTaskCreatePinnedToCore(run,"paper",4096,nullptr,1,&task,0)!=pdPASS)return false;
+  if(!mtx||xTaskCreatePinnedToCore(run,"paper",StackBytes,nullptr,1,&task,0)!=pdPASS)return false;
   ok=true;
   return true;
 }
 bool ready(){return ok;}
-void show(const uint8_t* gray,int w,int h,Hint hint){
-  if(!ok||!gray||w!=W||h!=H)return;
+void show(const uint8_t* gray,int w,int h,Hint hint,uint32_t tag){
+  if(!ok||stopping||!gray||w!=W||h!=H)return;
   xSemaphoreTake(mtx,portMAX_DELAY); // the task holds it only to swap two pointers
   memcpy(pending,gray,FrameBytes);
-  pendingHint=hint;
+  pendingHint=hint;pendingTag=tag;retries=0;
   uint32_t now=millis(),at=now+CoalesceMs,gap=lastDone+MinGapMs;
   if(!waiting)due=int32_t(gap-at)>0?gap:at; // a frame already waiting keeps its time: the newest one wins
   waiting=true;
@@ -159,21 +173,41 @@ void show(const uint8_t* gray,int w,int h,Hint hint){
   xTaskNotifyGive(task);
 }
 void clear(){
-  if(!ok)return;
+  if(!ok||stopping)return;
   xSemaphoreTake(mtx,portMAX_DELAY);
   wantClear=true;
   if(!waiting){memcpy(pending,last,FrameBytes);pendingHint=Hint::Auto;due=millis();waiting=true;}
   xSemaphoreGive(mtx);
   xTaskNotifyGive(task);
 }
+// The order matters: a frame still queued would switch the HV on again after our power(false), and the PCA9535 keeps
+// that level through deep sleep. busy is set under mtx together with taking the frame, so once `waiting` is cleared
+// under mtx no new refresh can start; then wait for the running one (a full gray clear can take a few seconds).
 void sleep(){
   if(!ok)return;
-  for(int i=0;i<300&&busy;i++)vTaskDelay(pdMS_TO_TICKS(10)); // a refresh takes well under 3 s
+  stopping=true;
+  xSemaphoreTake(mtx,portMAX_DELAY);waiting=false;xSemaphoreGive(mtx);
+  xTaskNotifyGive(task);
+  for(int i=0;i<800&&busy;i++)vTaskDelay(pdMS_TO_TICKS(10)); // up to 8 s
+  bool stuck=busy;
+  if(task)vTaskSuspend(task);
+  // A refresh stuck past 8 s is most likely in the parallel-bus phase (no I2C); if it still holds the bus lock, give
+  // up rather than deadlock the power-down: FastEPD switches the HV off itself when its update returns an error.
+  if(stuck){
+    i2c::TryGuard g(500);
+    if(!g){Serial.println("paper: refresh stuck holding I2C; HV left to FastEPD");return;}
+    Serial.println("paper: refresh still running after 8 s; forcing HV off");
+  }
   power(false);
 }
 bool idle(){return !ok||(!waiting&&!busy);}
+uint32_t shown(){return shownTag;}
 const char* model(){return ok?"ED047TC1 FastEPD EPDIY_V7":"none";}
-Stats stats(){return st;}
+Stats stats(){
+  Stats s=st;
+  s.stackFree=task?uint32_t(uxTaskGetStackHighWaterMark(task)):0; // ESP-IDF counts the stack in bytes
+  return s;
+}
 void show(const uint16_t* rgb565,int w,int h){
   if(!ok||!rgb565||w*2>W||h*2>H)return;
   if(!staging){staging=(uint8_t*)heap_caps_malloc(FrameBytes,MALLOC_CAP_SPIRAM);if(!staging)return;}

@@ -10,12 +10,18 @@ constexpr int Width=960,Height=540;
 enum class Hint:uint8_t{Auto,Mono,Gray}; // Auto: 4 bpp only when the frame needs it (paperframe::needsGray)
 bool begin();                 // power up the panel driver and start the task; false: no panel (or no PSRAM)
 bool ready();                 // begin() succeeded
-void show(const uint8_t* gray,int w,int h,Hint hint=Hint::Auto); // queue a frame (w,h must be 960x540)
+// Queue a frame (w,h must be 960x540). `tag` names it (t5screen's compose sequence): shown() returns the tag of the
+// frame the panel actually displays, so touch can be hit-tested against what the finger sees (T5Screen.h).
+void show(const uint8_t* gray,int w,int h,Hint hint=Hint::Auto,uint32_t tag=0);
 void clear();                 // next refresh is a full one with the slow flashing clear (ghosting cleanup)
-void sleep();                 // wait for a running refresh, then make sure the panel HV is off; before deep sleep
+// Before deep sleep: accept no more frames, drop a queued one, wait up to 8 s for a running refresh, stop the task and
+// make sure the panel HV is off (the PCA9535 keeps its outputs through deep sleep). Not reversible.
+void sleep();
 bool idle();                  // nothing queued and nothing drawing
+uint32_t shown();             // tag of the frame on the panel (0: none yet)
 const char* model();          // "ED047TC1 FastEPD EPDIY_V7" or "none"
-struct Stats{uint32_t frames,bands,fullMono,fullGray,errors,lastMs;};
+// retries: frames queued again after a failed refresh; stackFree: the task's stack high-water mark in bytes (8 KB stack).
+struct Stats{uint32_t frames,bands,fullMono,fullGray,errors,lastMs,retries,stackFree;};
 Stats stats();                // counters for diagnostics
 // Stage-2 seam, kept for HardwareT5::flush until the compositor (stage 4) replaces it: a 320x240 RGB565 frame,
 // converted to gray and scaled x2 into the 640x480 area at the top left of the panel (the rest stays white).

@@ -18,13 +18,14 @@ bool write16(uint8_t reg,uint16_t value){
 // holder of pca::take() (the panel driver around FastEPD) may still call set/get.
 using Guard=i2c::Guard;
 }
-bool begin(){
+bool begin(bool rail){
   Guard g;
   if(ok)return true;
   Wire.beginTransmission(uint8_t(pins::pcaAddress));if(Wire.endTransmission())return false;
-  // LORA_EN high before its pin becomes an output, so the rail never glitches low; the panel pins start low.
+  // LORA_EN at its level before its pin becomes an output, so the rail never glitches; the panel pins start low.
+  // rail=false (Hardware::powerDown on a wake that goes straight back to sleep) keeps the radio rail off throughout.
   // Outputs: IO0_0, IO1_0 (OE), IO1_1 (MODE), IO1_3 (PWRUP), IO1_4 (VCOM), IO1_5 (WAKEUP); the rest are inputs.
-  out=1u<<pins::pcaLoraEn;
+  out=rail?1u<<pins::pcaLoraEn:0;
   dir=0xffff;
   for(int p:{pins::pcaLoraEn,pins::pcaEpOe,pins::pcaEpMode,pins::pcaTpsPwrup,pins::pcaVcomCtrl,pins::pcaTpsWakeup})dir&=~(1u<<p);
   ok=write16(RegPolarity,0)&&write16(RegOutput,out)&&write16(RegConfig,dir);
@@ -46,13 +47,24 @@ bool mode(int pin,bool output){
   if(!write16(RegConfig,next))return false;
   dir=next;return true;
 }
+namespace {
+int readPin(int pin){ // the caller holds the bus
+  uint8_t reg=RegInput+(pin>>3);
+  Wire.beginTransmission(uint8_t(pins::pcaAddress));Wire.write(reg);if(Wire.endTransmission(false))return 0;
+  if(Wire.requestFrom(int(pins::pcaAddress),1)!=1)return 0;
+  return (Wire.read()>>(pin&7))&1;
+}
+}
 bool get(int pin){
   if(!ok||pin<0||pin>15)return false;
   Guard g;
-  uint8_t reg=RegInput+(pin>>3);
-  Wire.beginTransmission(uint8_t(pins::pcaAddress));Wire.write(reg);if(Wire.endTransmission(false))return false;
-  if(Wire.requestFrom(int(pins::pcaAddress),1)!=1)return false;
-  return (Wire.read()>>(pin&7))&1;
+  return readPin(pin);
+}
+int poll(int pin,uint32_t waitMs){
+  if(!ok||pin<0||pin>15)return 0;
+  i2c::TryGuard g(waitMs);
+  if(!g)return -1; // the panel holds the bus (FastEPD einkPower): skip this poll
+  return readPin(pin);
 }
 uint16_t outputs(){return out;}
 uint16_t directions(){return dir;}

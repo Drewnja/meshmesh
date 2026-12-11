@@ -2,6 +2,9 @@
 #pragma GCC optimize("Os") // 1 MB flash: not speed-critical (AGENTS.md, "Языки")
 #endif
 #include "Hardware.h"
+#if defined(MM_BOARD_T5) && !defined(MM_UI_PREVIEW)
+#include "I2cLock.h" // the T5 shares Wire with its panel task
+#endif
 #include <ArduinoJson.h>
 #include <Preferences.h>
 #include <sys/time.h>
@@ -61,7 +64,13 @@ bool Hardware::setUtc(uint32_t epoch,const char* source,bool persist){
 #if !defined(MM_NRF52) && !defined(MM_UI_PREVIEW)
   strlcpy(keptSource,source,sizeof keptSource);keptMagic=KeptMagic;
 #endif
-  if(persist){clockTrusted=true;if(rtcOk){rtc.adjust(DateTime(epoch));rtcValid=true;Preferences p;if(p.begin("meshmesh-clock",false)){p.putBool("trusted",true);p.end();}}}
+  if(persist){clockTrusted=true;if(rtcOk){
+#if defined(MM_BOARD_T5) && !defined(MM_UI_PREVIEW)
+    {i2c::Guard g;rtc.adjust(DateTime(epoch));} // T5: the panel task uses the same bus (I2cLock.h)
+#else
+    rtc.adjust(DateTime(epoch));
+#endif
+rtcValid=true;Preferences p;if(p.begin("meshmesh-clock",false)){p.putBool("trusted",true);p.end();}}}
   return true;
 }
 String Hardware::clockInfo(){StaticJsonDocument<768>d;d["unix"]=int64_t(time(nullptr));d["source"]=clockSource;d["trusted"]=clockTrusted;d["gps_conflict"]=clockConflict;d["build_floor"]=buildFloor();d["rtc"]=rtcOk;d["rtc_valid"]=rtcValid;

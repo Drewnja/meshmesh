@@ -6,11 +6,14 @@
 // Thread-safe (the panel task and the main loop share the bus). Wire must be started by the caller.
 #include <Arduino.h>
 namespace pca {
-bool begin();              // the chip answered; sets the T5 default directions and LORA_EN high; idempotent
+// The chip answered; sets the T5 default directions and LORA_EN to `rail` in the same writes (the output register is
+// written before the pin becomes an output, so the rail never glitches); idempotent (a second call changes nothing).
+bool begin(bool rail=true);
 bool present();            // begin() found the expander
 bool set(int pin,bool level);   // output level (cached); the pin must be an output
 bool mode(int pin,bool output); // direction (cached); outputs keep their last level
 bool get(int pin);         // input level, read from the chip; false when absent
+int poll(int pin,uint32_t waitMs); // as get() for pollers: -1 when the bus stays busy for waitMs (i2c::TryGuard)
 uint16_t outputs();        // cached output levels, for diagnostics
 uint16_t directions();     // cached direction bits (1 = input), for diagnostics
 // The I2C bus lock (recursive). Every user of Wire on the T5 (GT911, RTC, BQ chips, the panel's TPS65185)

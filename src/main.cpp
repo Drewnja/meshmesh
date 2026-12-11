@@ -28,6 +28,9 @@
 #include "People.h"
 #include "Wardrive.h"
 #include <Wire.h>
+#if defined(MM_BOARD_T5)
+#include "I2cLock.h"
+#endif
 #include <esp_system.h>
 #include <memory>
 #include <new>
@@ -242,7 +245,11 @@ void appLoop() {
         else if(arg=="pd"||arg=="pu"){pinMode(n,arg=="pd"?INPUT_PULLDOWN:INPUT_PULLUP);delay(5);usbLine("GPIO "+String(n)+" "+arg+" "+String(digitalRead(n)));}
         else if(arg=="watch"){pinMode(n,INPUT);int last=digitalRead(n),edges=0,lows=0;uint32_t start=millis();while(millis()-start<1500){int v=digitalRead(n);edges+=v!=last;lows+=!v;last=v;}usbLine("GPIO "+String(n)+" edges "+String(edges)+" lowsamples "+String(lows));}
         else{pinMode(n,OUTPUT);digitalWrite(n,arg.toInt()?HIGH:LOW);usbLine("OK gpio "+String(n)+"="+String(arg.toInt()?1:0));}}
-      else if(command=="i2cscan"){String r="I2C";for(uint8_t a=1;a<127;a++){Wire.beginTransmission(a);if(!Wire.endTransmission())r+=" 0x"+String(a,HEX);}usbLine(r);}
+      else if(command=="i2cscan"){String r="I2C";
+#if defined(MM_BOARD_T5)
+        i2c::Guard g; // the T5 panel task and the pollers share Wire (I2cLock.h)
+#endif
+        for(uint8_t a=1;a<127;a++){Wire.beginTransmission(a);if(!Wire.endTransmission())r+=" 0x"+String(a,HEX);}usbLine(r);}
 #endif
       else if(command.startsWith("uikey ")) {uiKey(strtol(command.substring(6).c_str(),nullptr,0));usbLine("OK UI key");}
 #if !defined(MM_COMPACT)

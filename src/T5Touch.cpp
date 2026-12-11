@@ -70,6 +70,9 @@ bool begin(){
 char read(int& x,int& y){
   static bool down=false,held=false,stuck=false;static uint32_t poll=0,downAt=0,frameAt=0;static int x0,y0,x1,y1;static uint16_t raw0,raw1;
   if(!address||millis()-poll<kPollMs)return 0;poll=millis();
+  // A poll: when the panel holds the bus (FastEPD einkPower, tens of ms) skip this cycle instead of stalling the main
+  // loop; the whole read (status, point, done) then runs under this one hold, the inner Guards are recursive.
+  i2c::TryGuard bus(5);if(!bus)return 0;
   uint8_t status;if(!readReg(0x814e,&status,1))return 0;
   bool pressed=down;
   if(status&0x80){

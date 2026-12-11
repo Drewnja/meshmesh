@@ -33,6 +33,9 @@
 #if !defined(MM_NRF52)
 #include <nvs.h>
 #include "Storage.h"
+#if defined(MM_BOARD_T5)
+#include "Paper.h" // status: the panel driver counters
+#endif
 #endif
 #include <time.h>
 String statusJson() {
@@ -63,6 +66,7 @@ String statusJson() {
 #if defined(MM_BOARD_T5)
   d["battery_soc"]=hardware.batterySoc;d["battery_ma"]=hardware.batteryMa;d["charging"]=hardware.charging;d["usb_power"]=hardware.usbPower;
   d["gauge"]=hardware.gaugeOk;d["charger"]=hardware.chargerOk;d["touch"]=hardware.touchOk;
+  {paper::Stats p=paper::stats();d["paper_frames"]=p.frames;d["paper_errors"]=p.errors;d["paper_retries"]=p.retries;d["paper_last_ms"]=p.lastMs;d["paper_stack_free"]=p.stackFree;}
 #endif
   d["battery_mv"]=hardware.batteryMv;d["sd"]=hardware.sdOk;d["storage"]=hardware.fsOk;d["rtc"]=hardware.rtcOk;d["rtc_valid"]=hardware.rtcValid;
   d["compass"]=hardware.compassOk;d["compass_sample"]=hardware.compassSample;d["imu"]=hardware.imuOk;d["imu_sample"]=hardware.imuSample;
