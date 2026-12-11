@@ -14,7 +14,9 @@ bool write16(uint8_t reg,uint16_t value){
   Wire.beginTransmission(uint8_t(pins::pcaAddress));Wire.write(reg);Wire.write(value&0xff);Wire.write(value>>8);
   return Wire.endTransmission()==0;
 }
-using Guard=i2c::Guard; // the bus lock shared with the touch, RTC and battery chips
+// The bus lock shared with the touch, RTC, battery chips and the panel driver (I2cLock.h); recursive, so a
+// holder of pca::take() (the panel driver around FastEPD) may still call set/get.
+using Guard=i2c::Guard;
 }
 bool begin(){
   Guard g;
@@ -53,5 +55,13 @@ bool get(int pin){
   return (Wire.read()>>(pin&7))&1;
 }
 uint16_t outputs(){return out;}
+uint16_t directions(){return dir;}
+void take(){xSemaphoreTakeRecursive(i2c::handle(),portMAX_DELAY);}
+void give(){xSemaphoreGiveRecursive(i2c::handle());}
+void adopt(uint16_t mask,uint16_t outBits,uint16_t dirBits){
+  Guard g;
+  out=(out&~mask)|(outBits&mask);
+  dir=(dir&~mask)|(dirBits&mask);
+}
 }
 #endif
