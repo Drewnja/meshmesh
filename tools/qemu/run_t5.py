@@ -9,7 +9,7 @@ import time
 from screen_bridge import Bridge, serve
 
 ROOT=Path(__file__).resolve().parents[2]
-DEFAULT_QEMU='/Users/air/Documents/Meshcore-pl/meshmesh-t5/upstream/qemu/qemu/bin/qemu-system-xtensa'
+DEFAULT_QEMU = os.environ.get('MM_QEMU_BIN', str(ROOT/'upstream/qemu/qemu/bin/qemu-system-xtensa'))  # override: MM_QEMU_BIN
 
 
 def main():

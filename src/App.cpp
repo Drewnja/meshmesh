@@ -61,7 +61,11 @@ String statusJson() {
   if(way>=0)d["power_button"]=MM_BUTTON;
 #endif
   } // "poweroff": what turns the board on again
-  d["radio"]=meshRadio.ready;d["radio_error"]=meshRadio.radioError;d["tx"]=meshRadio.txCount;d["radio_recal"]=meshRadio.recalibrations;d["rx"]=meshRadio.rxCount;d["rejected"]=meshRadio.rejected;d["relayed"]=meshRadio.relayed;d["contacts_replaced"]=meshRadio.replaced;d["contacts_saved"]=meshRadio.contactsSaved;
+  d["radio"]=meshRadio.ready;
+#if defined(MM_QEMU)
+  d["radio_virtual"]=true;
+#endif
+  d["radio_error"]=meshRadio.radioError;d["tx"]=meshRadio.txCount;d["radio_recal"]=meshRadio.recalibrations;d["rx"]=meshRadio.rxCount;d["rejected"]=meshRadio.rejected;d["relayed"]=meshRadio.relayed;d["contacts_replaced"]=meshRadio.replaced;d["contacts_saved"]=meshRadio.contactsSaved;
   d["diagnostic_rx"]=meshRadio.diagnosticRx;d["rssi"]=meshRadio.lastRssi;d["snr"]=meshRadio.lastSnr;d["keyboard"]=hardware.keyboardOk;d["key_count"]=hardware.keyCount;d["last_key"]=hardware.lastKey;
 #if defined(MM_BOARD_T5)
   d["battery_soc"]=hardware.batterySoc;d["battery_ma"]=hardware.batteryMa;d["charging"]=hardware.charging;d["usb_power"]=hardware.usbPower;
