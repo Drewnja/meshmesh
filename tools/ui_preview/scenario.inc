@@ -10,6 +10,7 @@ static void tile(const char* id){
  printf("FAIL no home tile %s\n",id);exit(1);}
 #if !defined(MM_HELTEC_V4)
 #include "scenario_chat_ux.inc"
+#include "scenario_map_path.inc"
 #endif
 #if defined(MM_BOARD_T5)
 #include "scenario_t5.inc"
@@ -102,7 +103,7 @@ static void scenario(){
 #include "scenario_games_m9.inc"
  packetlog::demo();tile("packets");key(13);shot("packets");key(13);shot("packet-details");key(0x86);key(0x84);if(uiStatus().indexOf("\"packets_paused\":true")<0){printf("FAIL packet pause\n");exit(1);}shot("packets-paused");key(0x82);
  tile("spectrum");key(13);shot("spectrum-mesh");key(0xb5);shot("spectrum-full");key('w');shot("spectrum-trace");key(13);shot("spectrum-paused");key(0x82);
- chatUxScenario();printf("tdeck touch checks passed\n");return;
+ chatUxScenario();mapPathScenario();printf("tdeck touch checks passed\n");return;
 #elif defined(MM_HELTEC_V4)
  auto expect=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
  shot("heltec-role");for(int i=0;i<5;i++)tick(); // the boot choice times out
@@ -670,7 +671,7 @@ static void scenario(){
  tile("spectrum");key(13);shot("spectrum-mesh");key(0xb5);shot("spectrum-full");key('w');shot("spectrum-trace");key(13);shot("spectrum-paused");key(0x82);
 #endif
 #if !defined(MM_HELTEC_V4)
- chatUxScenario();
+ chatUxScenario();mapPathScenario();
 #endif
 // Power off last: the screens stop taking keys once it is requested.
 #if defined(MM_HELTEC_V4)

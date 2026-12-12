@@ -260,7 +260,10 @@ bool sharedPage(Page p){return p==Radio||p==Display||p==Sensors||p==Network||p==
 // BACK returns to the menu tile or the settings row that was opened.
 int homeSelected=0,settingsSelected=0,folderSelected=0;
 // An app opened from a folder goes back to the folder (with its tile selected) where it would go Home.
-void change(Page next,bool back=false){if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
+// Ui.cpp is excluded from all MM_NRF52 and compact builds in platformio.ini.
+bool mapPathShown=false;
+int mapChatOffset=0;
+void change(Page next,bool back=false){mapPathShown=false;if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
 
 // Time, distances and short labels.
 bool localTime(time_t at,tm& out){if(at<1700000000)return false;at+=config.utcOffset*60;out=*gmtime(&at);return true;}
@@ -427,6 +430,7 @@ void statusMark(int x,int y,const ChatMessage& m){
  default:break;
  }
 }
+#include "UiMapPath.inc"
 void drawChat(){
  auto& d=g();Peer* p=peerOf(recipient);
  const channels::Channel* ch=meshRadio.channel(recipient);
@@ -446,6 +450,11 @@ void drawChat(){
   for(unsigned k=0;k<n;k++)w=max(w,measure(lines[k]));if(named)w=max(w,measure(m.name,small));w=max(44,w+16);
   int h=7+(named?11:0)+n*13+10;if(bottom-h<top){if(j!=end-1)break;n=max(1,(bottom-top-7-(named?11:0)-10)/13);h=7+(named?11:0)+n*13+10;}
   int x=m.outgoing?312-w:8,y=bottom-h,ty=y+14;panel(x,y,w,h,m.outgoing?outBubble:inBubble,8);
+  target(x,y,w,h,total-1-j);
+  if(j==end-1&&mapPathBuild(m,recipient)){
+   int pinX=m.outgoing?x-10:x+w+10;
+   if(pinX>=6&&pinX<314){icon(IcPin,pinX,y+h/2,5,accent);target(pinX-8,y,16,h,total-1-j);}
+  }
   if(named){text(x+8,y+10,fit(m.name,w-16,small),avatarHues[(m.source^m.source>>17^m.source>>41)%8]|0x4208,small);ty+=11;}
   for(unsigned k=0;k<n;k++)text(x+8,ty+k*13,lines[k]);
   int mx=x+w-7-(m.outgoing?11:0),my=y+h-4;textRight(mx,my,when,dim,small);if(state.length())textRight(mx-measure(when,small)-4,my,state,m.status==ChatMessage::Failed?bad:faint,small);if(m.outgoing)statusMark(x+w-15,my,m);
@@ -483,7 +492,7 @@ void drawMap(){
 #endif
 
  bool online=internet.online();
- if(!maps.haveCenter||(!maps.available&&!online)){
+ if(!maps.haveCenter||(!mapPathShown&&!maps.available&&!online)){
   panel(30,70,260,86,card,10);icon(IcPin,160,96,12,faint,card);
   textCenter(160,128,online?t("Finding location by IP...","Определяю положение по IP..."):!maps.available?t("Needs Wi-Fi internet or an SD card","Нужен интернет по Wi-Fi или SD-карта"):t("Connect Wi-Fi or load a map","Подключите Wi-Fi или загрузите карту"),ink);
   textCenter(160,144,online?t("GPS will take over after a fix","После GPS-фиксации карта перейдёт к ней"):t("Connections > Internet over Wi-Fi","Связь > Интернет по Wi-Fi"),dim,small);
@@ -491,15 +500,17 @@ void drawMap(){
   double scale=256.0*(1UL<<maps.zoom);
   auto yy=[&](double l){double r=l*M_PI/180;return (1-log(tan(r)+1/cos(r))/M_PI)/2*scale;};
   auto point=[&](double lat,double lon,int& x,int& y){if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878)return false;x=160+int((lon-maps.longitude)/360*scale);y=120+int(yy(lat)-yy(maps.latitude));return x>=6&&x<314&&y>=26&&y<216;};
-  {const wardrive::Recent* pts;unsigned n=wardrive::recent(pts);for(unsigned i=0;i<n;i++){int x,y;if(!point(pts[i].lat/1e6,pts[i].lon/1e6,x,y))continue; // the wardrive log: pings larger
+  if(mapPathShown)drawMapPathLines();
+  else {const wardrive::Recent* pts;unsigned n=wardrive::recent(pts);for(unsigned i=0;i<n;i++){int x,y;if(!point(pts[i].lat/1e6,pts[i].lon/1e6,x,y))continue; // the wardrive log: pings larger
     if(pts[i].kind==wardrive::Ping){d.fillCircle(x,y,5,bar);d.fillCircle(x,y,3,snrColor(pts[i].snr));}else d.fillCircle(x,y,2,snrColor(pts[i].snr));}}
   for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];int x,y;if(!p.position||!point(p.latitude,p.longitude,x,y))continue;
    d.fillCircle(x,y,6,bar);d.fillCircle(x,y,4,typeColor(p.type));String name=fit(p.name,80,small);int w=measure(name,small)+6,lx=constrain(x+8,2,316-w);d.fillRoundRect(lx,y-6,w,11,3,bar);text(lx+3,y+2,name,ink,small);}
-  if(hardware.gpsFix()){int x,y;if(point(hardware.gps.location.lat(),hardware.gps.location.lng(),x,y)){
+  if(mapPathShown)drawMapPathStops();
+  else if(hardware.gpsFix()){int x,y;if(point(hardware.gps.location.lat(),hardware.gps.location.lng(),x,y)){
    if(navigation.headingValid){float a=navigation.heading*M_PI/180;d.fillTriangle(x+roundf(18*sinf(a)),y-roundf(18*cosf(a)),x+roundf(8*sinf(a-0.6f)),y-roundf(8*cosf(a-0.6f)),x+roundf(8*sinf(a+0.6f)),y-roundf(8*cosf(a+0.6f)),info);}
    d.fillCircle(x,y,7,ink);d.fillCircle(x,y,5,info);}}
-  if(!maps.follow){d.fillRect(151,119,19,3,bar);d.fillRect(159,111,3,19,bar);d.drawFastHLine(152,120,17,ink);d.drawFastVLine(160,112,17,ink);d.drawCircle(160,120,5,bar);}
-  if(!maps.visibleTiles){panel(30,96,260,44,card,8);textCenter(160,114,maps.fetching?t("Downloading map...","Загрузка карты из интернета..."):maps.waiting?t("Reading map from SD...","Чтение карты с SD..."):online?t("Tiles unavailable","Тайлы недоступны"):t("This zoom is not downloaded","Этот масштаб не загружен"),ink);
+  if(!mapPathShown&&!maps.follow){d.fillRect(151,119,19,3,bar);d.fillRect(159,111,3,19,bar);d.drawFastHLine(152,120,17,ink);d.drawFastVLine(160,112,17,ink);d.drawCircle(160,120,5,bar);}
+  if(!mapPathShown&&!maps.visibleTiles){panel(30,96,260,44,card,8);textCenter(160,114,maps.fetching?t("Downloading map...","Загрузка карты из интернета..."):maps.waiting?t("Reading map from SD...","Чтение карты с SD..."):online?t("Tiles unavailable","Тайлы недоступны"):t("This zoom is not downloaded","Этот масштаб не загружен"),ink);
    if(!maps.waiting)textCenter(160,130,online?fit(netError(),240,small):t("+/- zoom · Wi-Fi internet loads maps","+/- масштаб · интернет по Wi-Fi"),dim,small);}
   double metresPerPx=cos(maps.latitude*M_PI/180)*40075016.686/scale;int nice[]={5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000},dist=nice[0];for(int v:nice)if(v/metresPerPx<=90)dist=v;int px=max(8,int(dist/metresPerPx));
   String scaleText=dist>=1000?String(dist/1000)+t(" km"," км"):String(dist)+t(" m"," м");int sw=max(px,measure(scaleText,small))+12;
@@ -509,6 +520,7 @@ void drawMap(){
  String area=fit(maps.available&&maps.inArea()?maps.title:online?"OpenStreetMap":t("Offline map","Офлайн-карта"),120,small)+"  z"+String(maps.zoom)+(maps.fetching?t(" · loading"," · загрузка"):"");int aw=measure(area,small)+22;
  d.fillRoundRect(6,26,aw,16,4,bar);icon(IcPin,14,34,5,ok,bar);text(22,37,area,ink,small);
  bool fix=hardware.gpsFix();String gps=!config.gps?t("GPS off","GPS выкл"):fix?"GPS "+String(hardware.gps.satellites.value()):hardware.clockConflict?t("GPS: old date","GPS: старая дата"):t("GPS: searching","GPS: поиск");
+ if(mapPathShown)gps=t("Route","Маршрут")+(mapPath.hops?" "+String(mapPath.hopsLocated)+"/"+String(mapPath.hops):String());
  int gw=measure(gps,small)+10;d.fillRoundRect(6,45,gw,15,4,bar);text(11,56,gps,!config.gps?dim:fix?ok:warn,small);
  if(navigation.headingValid){int cx=298,cy=42;d.fillCircle(cx,cy,15,bar);d.drawCircle(cx,cy,15,line);float a=navigation.heading*M_PI/180;
   d.fillTriangle(cx+roundf(11*sinf(a)),cy-roundf(11*cosf(a)),cx+roundf(4*cosf(a)),cy+roundf(4*sinf(a)),cx-roundf(4*cosf(a)),cy-roundf(4*sinf(a)),bad);
@@ -1103,7 +1115,7 @@ bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
 void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
-String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
+String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(d);d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
 #if defined(MM_BOARD_T5)
  d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
@@ -1128,7 +1140,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(key==KeyHome||key==KeyMsg||key==KeyMap||key==KeySet)appFolder=-1; // straight there, not back to a folder
  if(page==PacketsView&&key!=KeyHome&&key!=KeyMsg&&key!=KeyMap&&key!=KeySet&&packetsKey(key))return;
  if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
- if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply();return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
+ if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply();return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
  if(page==Game&&gameKey(key))return; // the game handles BACK, arrows, OK and letters itself
  if(chessPage()&&chessKey(key))return;
@@ -1141,6 +1153,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(page==ServerHome&&(key=='p'||key=='P')){change(PetView);return;} // the pet of a repeater or room
  if(page==ServerHome&&serverKey(key))return;
  if(page==Remote&&remoteKey(key))return;
+ if(key==KeyBack&&mapPathShown){change(Chat,true);chatOffset=mapChatOffset;return;}
  if(key==KeyBack){change(page==ChannelAdd?Threads:page==ChannelInfo?infoReturn:page==NetList?Network:page==Homing?Scope:page==Chat?chatReturn:page==Node?Nodes:sharedPage(page)?subReturn:homePage(),true);return;}
  if(key==KeyAt){change(Diagnostics);return;}
  if(page==ChannelInfo){channelInfoKey(key);return;}
@@ -1151,7 +1164,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
 #endif
  if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer,key))return;String ch=keyboard(key);if(composer.length()+ch.length()<=meshRadio.messageLimit(recipient))composer+=ch;else notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);}return;}
  if(page==NetList&&key==Erase){netListErase();return;}
- if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZoom(1);if(key=='-'||key=='_')maps.changeZoom(-1);if(key==Enter){maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t("Waiting for GPS fix","Ожидание GPS-позиции"),warn);}return;}
+ if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZoom(1);if(key=='-'||key=='_')maps.changeZoom(-1);if(key==Enter){mapPathShown=false;maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t("Waiting for GPS fix","Ожидание GPS-позиции"),warn);}return;}
  if((page==Nodes||page==Node)&&(key=='p'||key=='P')){if(Peer* p=focusedPeer()){if(p->position){maps.follow=false;maps.center(p->latitude,p->longitude);change(Map);}else notice(t("This node has not shared GPS","Узел пока не передал GPS"),warn);}return;}
  if((page==Home||page==Folder)&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){uint8_t order[AppEntriesMax];int tileCount=page==Folder?appsShown(order,folderOpen):appsShown(order),tileRows=(tileCount+tileColumns-1)/tileColumns;if(!tileCount)return;selected=constrain(selected,0,tileCount-1);int col=selected%tileColumns,row=selected/tileColumns,n=min(tileColumns,tileCount-row*tileColumns);if(key==KeyLeft)col=(col+n-1)%n;if(key==KeyRight)col=(col+1)%n;if(key==KeyUp)row=(row+tileRows-1)%tileRows;if(key==KeyDown)row=(row+1)%tileRows;selected=min(row*tileColumns+col,tileCount-1);return;}
  if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[6];int n=nodeActions(*p,acts);action=(action+(key==KeyLeft||key==KeyUp?-1:1)+n)%n;return;}
@@ -1272,6 +1285,7 @@ void uiTouch(char gesture,int x,int y){
   int f=(x-BoardX)/Cell,r=7-(y-BoardY)/Cell;if(flipped()){f=7-f;r=7-r;}chessCursor=r*8+f;uiKey(Enter);return;}
  for(unsigned i=0;i<targetCount;i++){auto& v=targets[i];if(x<v.x||x>=v.x+v.w||y<v.y||y>=v.y+v.h)continue;
   if(v.index<0){uiKey(-v.index);return;}
+  if(page==Chat){lastInput=millis();dirty=true;if(!openMessagePath(v.index))notice(t("This node has not shared GPS","Узел пока не передал GPS"),warn);return;}
   if(page==Node){if(playMenu)playSel=v.index;else action=v.index;uiKey(Enter);return;}
   bool confirm=page==Radio||page==Display||page==ServerHome||page==RolePick||page==ChessPick||page==DuelPick;
   if(confirm&&selected!=v.index){selected=v.index;dirty=true;lastInput=millis();return;}

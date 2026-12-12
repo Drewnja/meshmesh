@@ -284,7 +284,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 
 <section class="page" id="p-map" hidden><div class="mapbox" id="mapBox"><canvas id="mapCanvas" width="640" height="420"></canvas><div class="chip" id="chipArea" style="left:6px;top:6px"></div><div class="chip" id="chipGps" style="left:6px;top:32px"></div><div class="chip" id="chipZoom" style="left:6px;top:58px;white-space:normal;max-width:calc(100% - 12px)" hidden></div><div class="chip" id="chipHeading" style="right:6px;top:6px" hidden></div><div class="chip" id="chipScale" style="right:6px;bottom:6px"></div><div class="chip faint" id="chipCopy" style="left:6px;bottom:6px;color:var(--dim)">© OpenStreetMap</div><div class="notice-card" id="mapEmpty" hidden></div><div class="mappop" id="mapPop" hidden></div></div>
 <div class="mapctl"><button class="btn" id="mapMinus">−</button><button class="btn" id="mapPlus">+</button><button class="btn" id="mapGps"><svg class="ic info"><use href="#i-pin"/></svg><span id="followLabel">К GPS</span></button><button class="btn" id="mapFit"><svg class="ic acc"><use href="#i-mesh"/></svg>Узлы</button><button class="btn" data-go="library">Карты</button></div><div class="mapf" id="mapFilter"></div>
-<p class="small muted" style="margin:8px 4px">Перетаскивайте карту, масштаб — двумя пальцами или +/−. Нажмите на узел, чтобы открыть его. Синяя точка — ваш GPS, пунктир — узлы, которые слышны напрямую. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+<p id="mapHelp" class="small muted" style="margin:8px 4px">Перетаскивайте карту, масштаб — двумя пальцами или +/−. Нажмите на узел, чтобы открыть его. Синяя точка — ваш GPS, пунктир — узлы, которые слышны напрямую. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
 <details class="more" id="uploader"><summary>Загрузить файл карты</summary><p class="muted small">Выберите файл .mmmap. Он передаётся по Wi-Fi; интернет для этого не нужен.</p><input id="mapFile" type="file" accept=".mmmap"><label class="field">Куда сохранить<select id="uploadDest"></select></label><button class="btn primary save" id="uploadMap">Загрузить выбранную карту</button><progress id="mapProgress" value="0" max="1"></progress><p id="mapTask" class="muted small"></p></details>
 <details class="more" id="builder"><summary>Скачать новую область</summary><p class="muted small">Нужен интернет на телефоне или компьютере. Если Wi-Fi M9 отключает мобильный интернет, сохраните эту страницу кнопкой ниже и откройте её после отключения от M9.</p><form id="buildForm"><label class="field">Название области<input id="areaName" value="Моя карта" maxlength="64" required></label><div class="two"><label class="field">Широта<input id="areaLat" type="number" step="any" min="-85" max="85" value="55.79465" required></label><label class="field">Долгота<input id="areaLon" type="number" step="any" min="-180" max="180" value="49.11150" required></label></div><div class="two"><label class="field">Радиус, км<select id="areaRadius"><option>1</option><option selected>2</option><option>5</option><option>10</option><option>20</option></select></label><label class="field">Подробность<select id="areaDetail"><option value="city">Город: обзор и улицы</option><option value="local" selected>Район: подробные улицы</option></select></label></div><button class="btn soft" id="areaHere" type="button">Взять центр карты</button><label class="two" style="margin:12px 0"><span>Рельеф и горизонтали</span><input type="checkbox" id="areaRelief" checked></label><label class="field">Куда сохранить<select id="areaDest"></select></label><button class="btn primary save" id="buildButton">Подготовить карту</button></form><button class="btn save" id="saveBuilder" type="button">Сохранить страницу для подготовки карт</button><p id="buildTask" class="muted small"></p></details></section>
 
@@ -530,6 +530,7 @@ function show(){
 function parent(){const up=cameFrom[route]||(route==='chinfo'?'chat/'+param:route==='duel'?duelGame(param)?.kind||'games':PAGES[route][1])||'home';return up==='games'&&serverRole()?'home':up} // a repeater or room shows its pet on the home page
 function leave(prev,next){
  if(prev==='chat'){drafts.set(recipient,$('text').value);setReply(null);saveChatPos();chatNewKey='';$('toBottom').hidden=true}
+ if(prev==='map')mapPath=null;
  if(prev==='join')joinLink=null;
  if(prev==='people'&&next!=='people'){clearTimeout(peopleTimer);peopleTimer=null;}
  if(prev==='wardrive'&&next!=='wardrive'){clearTimeout(wdTimer);wdTimer=null;}
@@ -545,6 +546,11 @@ function enter(page,prev){
  if(page==='addch'){if(['tag','link','key','new','air'].includes(param))chTab=param;$('chScan').hidden=!(window.MeshNative&&typeof MeshNative.scanQr==='function')}
  if(page==='addch'||page==='chinfo')loadChans().then(()=>route===page&&render());
  if(page==='connect')loadConnections();
+ if(page==='map'){
+  const m=param&&history.find(x=>msgKey(x)===param);
+  mapPath=m?messagePath(m):null;mapPick='';
+  if(mapPath){cameFrom.map='msg/'+param;mapFit(false)}else delete cameFrom.map;
+ }
  if(page==='library'||page==='map')loadAreas();
  if(page==='radio'||page==='device')buildEditor(page);
  if(page==='radio'){loadChans().then(()=>route==='radio'&&renderRegions());renderNet(true);netScanLoad();if(netPick.open)netLoad().then(()=>route==='radio'&&renderNet(true))}
@@ -1100,6 +1106,24 @@ const snrText=(snr,rssi)=>`<span class="${snr>=0?'ok':snr>=-7?'warn':'bad'}">${L
 function hopRow(hash,n,extra,prev){const ps=hashNodes(hash),p=ps.length===1?ps[0]:null;
  const where=p?.position?`${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}${prev?.position?L` · ${km(prev,p)} от предыдущего`:''}`:p?L('нет данных о местоположении'):ps.length>1?L`хеш подходит к: ${ps.map(x=>esc(x.name)).join(', ')}`:(c=>c.length?L`тот же хеш у чат-узла ${c.map(x=>esc(x.name)).join(', ')}: он мог переслать, если пересылка включена`:L('нет среди репитеров в контактах устройства'))(hashMatch(hash,t=>t!==2&&t!==3));
  return {node:p,html:`<${p?`button data-go="node/${encodeURIComponent(p.id)}"`:'div'} class="row">${avatar(p?.id||hash,p?.name||'?',p?.type||2)}${n?`<span class="hopn">${n}</span>`:''}<span class="main"><b>${p?esc(p.name):ps.length>1?L`Один из ${ps.length} узлов`:L('Неизвестный репитер')}</b><small class="mono">${hash}</small><small>${where}</small>${extra?`<small>${extra}</small>`:''}</span></${p?'button':'div'}>`}}
+// Message path adapted from BasOnTech/meshcore-murmur-firmware aae6719 (MIT).
+let mapPath=null;
+function messagePath(m){
+ const only=a=>a.length===1?a[0]:null,channel=isChan(dest(m));
+ const other=channel?(!m.outgoing&&m.name&&only(peers.filter(p=>p.name===m.name))):peer(m.outgoing?dest(m):m.source);
+ const size=((m.path_len??0)>>6)+1,count=m.path_len==null?0:m.path_len&63;
+ const stops=[],add=(p,n,echo=false,hop=false)=>{
+  if(p?.position&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=85.05112878&&Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180)
+   stops.push({p,n,echo,hop});
+ };
+ const self=status.gps_fix&&!standaloneMode?{position:true,latitude:status.latitude,longitude:status.longitude}:null;
+ add(m.outgoing?self:other,0);
+ const hashes=(m.path||'').match(new RegExp('.{'+size*2+'}','g'))||[];
+ hashes.slice(0,count).forEach((hash,i)=>add(only(hashNodes(hash)),i+1,false,true));
+ add(m.outgoing?other:self,Math.max(count,m.hops??0)+1);
+ for(const e of m.echoes||[])add(only(hashNodes(e.hash)),0,true);
+ return stops.some(s=>s.p!==self)?stops:null;
+}
 function renderMsg(){const m=history.find(x=>msgKey(x)===param),el=$('msgCard');if(!m){setHtml(el,`<div class="empty">${L`${ic('chat')}Сообщения уже нет в истории`}<small>${L`Устройство хранит последние 64`}</small></div>`);return}
  const to=dest(m),incoming=!m.outgoing,size=m.path_len!=null?(m.path_len>>6)+1:1,count=m.path_len!=null?m.path_len&63:0,hashes=(m.path||'').match(new RegExp(`.{${size*2}}`,'g'))||[],hops=m.hops??(m.path_len!=null?count:null);
  const route=m.route==='direct'?(incoming?L('по маршруту (direct)'):L('по известному маршруту (direct)')):m.route==='flood'?L('flood — через все репитеры'):'—';
@@ -1113,6 +1137,7 @@ function renderMsg(){const m=history.find(x=>msgKey(x)===param),el=$('msgCard');
  if(m.snr!=null)rows.push([L('Сигнал'),snrText(m.snr,m.rssi)+(hops?` <span class="faint">${L`(последний участок)`}</span>`:'')]);
  if(m.heard!=null||m.route==='flood')rows.push([incoming?L('Копий услышано'):L('Повторов услышано'),String(m.heard||0)]);
  let h=`<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b class="small muted">${L`ДЕТАЛИ СООБЩЕНИЯ`}</b>${hops!=null?`<span class="small faint">→ ${hops?plural(hops,'хоп','хопа','хопов'):L('напрямую')}</span>`:''}</div>${rows.map(([a,b])=>`<div class="detail"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`;
+ if(messagePath(m))h+=`<button class="btn" data-go="map/${encodeURIComponent(msgKey(m))}">${ic('pin')}${L('На карте')}</button>`;
  if(hashes.length){let prev=null;const items=hashes.map((x,i)=>{const r=hopRow(x,i+1,incoming&&i===hashes.length-1&&m.snr!=null?L`услышан вами: ${snrText(m.snr,m.rssi)}`:'',prev);prev=r.node;return r.html});
   h+=`<h3>${incoming?L('Хопы через репитеры'):m.status===3&&m.route==='flood'?L('Маршрут к получателю (вернулся с подтверждением)'):L('Маршрут к получателю')}</h3><div class="list hops path">${items.join('')}</div>`;
   if(count>hashes.length)h+=`<p class="small faint" style="margin:4px">${L`Ещё ${count-hashes.length} не сохранено: хранятся первые 24 байта пути`}</p>`}
@@ -1746,7 +1771,7 @@ function mapHome(){if(!phoneLoaded)loadPhoneAreas();
  if(mapFit(false))return;
  if(wdPoints.length){const p=wdPoints.at(-1);mapState={lat:p[1]/1e6,lon:p[2]/1e6,z:15,center:true,follow:false}}}
 // All shown nodes with positions (and own GPS) in view.
-function mapFit(manual){const pts=mapPeers().map(p=>[p.latitude,p.longitude]);if(status.gps_fix&&!standaloneMode)pts.push([status.latitude,status.longitude]);if(!pts.length){if(manual)notify(L('Нет узлов с координатами'),'warn');return false}
+function mapFit(manual){const pts=(mapPath?mapPath.map(s=>s.p):mapPeers()).map(p=>[p.latitude,p.longitude]);if(!mapPath&&status.gps_fix&&!standaloneMode)pts.push([status.latitude,status.longitude]);if(!pts.length){if(manual)notify(L('Нет узлов с координатами'),'warn');return false}
  const w=$('mapBox').clientWidth||360,h=mapHeight(),bound=z=>{const xy=pts.map(p=>pixel(p[0],p[1],z)),xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
  let z=16,b=bound(z);while(z>ZMIN&&(b[1]-b[0]>w-70||b[3]-b[2]>h-70)){z--;b=bound(z)}
  const [lat,lon]=unpixel((b[0]+b[1])/2,(b[2]+b[3])/2,z);mapState={lat,lon,z,center:true,follow:false};if(manual)drawMap();return true}
@@ -1754,10 +1779,36 @@ function renderMapFilter(){const n={1:0,2:0,3:0,4:0};for(const p of peers)if(p.p
  setHtml($('mapFilter'),[[1,L('Чаты'),'acc'],[2,L('Ретрансляторы'),'violet'],[3,L('Комнаты'),'warn'],[4,L('Датчики'),'info']].map(([t,name,c])=>`<button class="mf${mapTypes[t]?' on':''}" data-mtype="${t}"><i class="${c}"></i>${name} <span class="faint">${n[t]}</span></button>`).join(''))}
 function renderMapPop(){const p=mapPick&&peer(mapPick);if(!p||!p.position||!mapTypes[mapKind(p)]){$('mapPop').hidden=true;return}const a=age(p),d=distance(p);
  setHtml($('mapPop'),`<div class="main"><b>${esc(p.name)}</b><small>${esc([typeText(p.type),p.heard?(a<60?L('сейчас'):L`${ago(a)} назад`):L('после запуска не слышен'),p.heard?`${Math.round(p.rssi)} dBm · SNR ${Number(p.snr).toFixed(1)}`:'',pathText(p),d].filter(Boolean).join(' · '))}</small></div><div class="btns">${p.type===1||p.type===3?`<button class="btn primary" data-go="chat/${encodeURIComponent(p.id)}">${p.type===3?L('Комната'):L('Написать')}</button>`:''}<button class="btn" data-go="node/${esc(p.id)}" style="background:var(--bg)">${L`Узел`}</button></div>`);$('mapPop').hidden=false}
+function drawMessagePath(ctx,point){
+ ctx.save();let prev=null;
+ const stops=mapPath.map(s=>({...s,xy:point(s.p.latitude,s.p.longitude)}));
+ for(const s of stops){
+  if(s.echo)continue;
+  if(prev){
+   ctx.setLineDash(s.n-prev.n>1?[7,5]:[]);
+   ctx.beginPath();ctx.moveTo(...prev.xy);ctx.lineTo(...s.xy);
+   ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.stroke();
+   ctx.strokeStyle='#ae1476';ctx.lineWidth=3;ctx.stroke();
+  }
+  prev=s;
+ }
+ ctx.setLineDash([]);ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const {p,n,echo,hop,xy:[x,y]} of stops){
+  ctx.beginPath();ctx.arc(x,y,echo?14:10,0,Math.PI*2);
+  ctx.strokeStyle=echo?'#ae1476':'#fff';ctx.lineWidth=2;
+  if(!echo){
+   ctx.fillStyle=p.id?'#ae1476':'#2675cd';ctx.fill();
+   if(hop){ctx.fillStyle='#fff';ctx.fillText(n,x,y)}
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
 function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'),dpr=window.devicePixelRatio||1,w=box.clientWidth||640,h=mapHeight();
  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px'}
  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ecebdc';ctx.fillRect(0,0,w,h);
  if(!mapState.center)mapHome();
+ $('mapHelp').hidden=!!mapPath;
  const sources=boardMaps()||phoneAreas.some(a=>a.complete),gps=!standaloneMode;renderMapFilter();
  const empty=!mapState.center?[L('Нет позиции для карты'),sources?L('GPS: ожидание позиции'):L('Здесь появятся узлы с координатами и ваш GPS. Подложку карты можно сохранить в разделе «Карты».')]:null;
  $('mapEmpty').hidden=!empty;if(empty)$('mapEmpty').innerHTML=`${ic('pin')}<p style="margin:8px 0 2px">${empty[0]}</p><small class="muted">${empty[1]}</small>`;
@@ -1775,15 +1826,16 @@ function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'
  wdDraw(ctx,point,w,h);
  const list=mapPeers(),own=fix?point(status.latitude,status.longitude):null;mapHits=[];
  // Nodes heard without repeaters in the last hour: a dashed line from own position, coloured by SNR.
- if(own){ctx.setLineDash([6,4]);ctx.lineWidth=2;for(const p of list){if(!p.heard||p.hops!==0||age(p)>3600)continue;const [x,y]=point(p.latitude,p.longitude);ctx.strokeStyle=['#d64545','#e0812f','#c9a227','#4caf50','#0e9f8a'][snrLevel(p.snr)];ctx.beginPath();ctx.moveTo(own[0],own[1]);ctx.lineTo(x,y);ctx.stroke()}ctx.setLineDash([]);ctx.lineWidth=1}
+ if(own&&!mapPath){ctx.setLineDash([6,4]);ctx.lineWidth=2;for(const p of list){if(!p.heard||p.hops!==0||age(p)>3600)continue;const [x,y]=point(p.latitude,p.longitude);ctx.strokeStyle=['#d64545','#e0812f','#c9a227','#4caf50','#0e9f8a'][snrLevel(p.snr)];ctx.beginPath();ctx.moveTo(own[0],own[1]);ctx.lineTo(x,y);ctx.stroke()}ctx.setLineDash([]);ctx.lineWidth=1}
  ctx.font='12px system-ui';for(const p of list){const [x,y]=point(p.latitude,p.longitude);if(x<-10||y<-10||x>w+10||y>h+10)continue;const a=p.heard?age(p):Infinity;ctx.globalAlpha=a<3600?1:a<86400?.8:.55;
   if(p.id===mapPick){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.stroke();ctx.lineWidth=1}
   ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle={2:'#a78bfa',3:'#e9b13b',4:'#4f9df7'}[p.type]||'#1fc2ae';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
   const label=p.heard?`${p.name} · ${ago(a)}`:p.name,tw=ctx.measureText(label).width+8;ctx.fillStyle='#000';ctx.beginPath();ctx.roundRect?ctx.roundRect(x+9,y-8,tw,16,3):ctx.rect(x+9,y-8,tw,16);ctx.fill();ctx.fillStyle='#e4e9ee';ctx.fillText(label,x+13,y+4);ctx.globalAlpha=1;mapHits.push([x,y,p.id])}
  if(own){const [x,y]=own;if(navInfo.heading_valid){const a=navInfo.magnetic_heading*Math.PI/180;ctx.fillStyle='#4f9df7';ctx.beginPath();ctx.moveTo(x+20*Math.sin(a),y-20*Math.cos(a));ctx.lineTo(x+9*Math.sin(a-.6),y-9*Math.cos(a-.6));ctx.lineTo(x+9*Math.sin(a+.6),y-9*Math.cos(a+.6));ctx.fill()}
   ctx.fillStyle='#e4e9ee';ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.fillStyle='#4f9df7';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill()}
- if(!mapState.follow){ctx.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(w/2+dx*13,h/2+dy*13);ctx.lineTo(w/2+dx*24,h/2+dy*24)}ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#e4e9ee';ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1}
- const unloaded=sources&&!visible&&!waiting;$('chipZoom').hidden=!unloaded;if(unloaded)$('chipZoom').innerHTML=`<span class="warn">${L('Этот масштаб не загружен')}</span> <span class="muted">${L('+/− масштаб · «Карты» — список карт')}</span>`;
+ if(mapPath)drawMessagePath(ctx,point);
+ else if(!mapState.follow){ctx.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(w/2+dx*13,h/2+dy*13);ctx.lineTo(w/2+dx*24,h/2+dy*24)}ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#e4e9ee';ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1}
+ const unloaded=!mapPath&&sources&&!visible&&!waiting;$('chipZoom').hidden=!unloaded;if(unloaded)$('chipZoom').innerHTML=`<span class="warn">${L('Этот масштаб не загружен')}</span> <span class="muted">${L('+/− масштаб · «Карты» — список карт')}</span>`;
  renderMapPop();
  const mpp=Math.cos(mapState.lat*Math.PI/180)*40075016.686/scale(mapState.z);let dist=5;for(const v of [5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000])if(v/mpp<=110)dist=v;
  $('chipScale').hidden=false;$('chipScale').innerHTML=`<span style="display:inline-block;width:${Math.max(8,Math.round(dist/mpp))}px;height:5px;border:2px solid var(--ink);border-top:0"></span>${dist>=1000?L`${dist/1000} км`:L`${dist} м`}`}
