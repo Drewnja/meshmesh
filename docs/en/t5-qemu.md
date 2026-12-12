@@ -155,3 +155,50 @@ The one-day spike established boot feasibility; a full board emulator is a large
 `logs/t5-qemu-stock.log`, `t5-qemu-uart.log`, `t5-qemu-trace.log`, `t5-qemu-backtrace.log`, `t5-qemu-stub.log`,
 `t5-qemu-smoke.log`; build logs `t5-qemu-build.log`, `t5-qemu-experimental-build.log`,
 `t5-qemu-stock-recheck-build.log`. Logs and binaries are not committed.
+
+## Virtual mesh in QEMU
+
+`t5_qemu` uses a paravirtual packet radio on UART1 (the second `-serial`), keeping
+UART0 for console commands. This is **not an SX1262 or RadioLib model**. Stock
+MeshCore handles packets, encryption, routing and ACKs. `status` reports
+`radio=true`, `radio_virtual=true`; the hub supplies RSSI/SNR.
+
+```sh
+python3 tools/qemu/run_mesh.py --build --fresh -n 3
+# UART0 consoles A/B/C: TCP localhost ports 19000/19001/19002
+# Stop the launcher before this check; it creates fresh test flash images.
+python3 tools/qemu/mesh_check.py
+```
+
+Use `--qemu PATH` to override the developer-local default executable path.
+`--base-port` changes the console base port; radio UARTs use base+100.
+Each node has a separate 16 MiB flash under `artifacts/qemu/`, mode 0600.
+`--fresh` replaces test identities/NVS/history; without it the old image persists.
+After rebuilding, use `--fresh` to run the new firmware. Images and logs are ignored
+by Git. The flash directory is locked to prevent concurrent launchers in one tree. Ctrl-C or SIGTERM cleans up the child QEMU processes and hub.
+The launcher uses `tcg,thread=single` because this macOS QEMU build crashed during
+startup with multithreaded TCG.
+
+`--topology FILE` takes directed links, for example
+`{"A":{"B":{"rssi":-90,"snr":7}},"B":{"A":{},"C":{}},"C":{"B":{}}}`.
+Missing links block delivery; omitted topology means all-to-all. Empty links default
+to -85 dBm/9 dB. `--loss 10 --latency 50 --seed 42` controls percentage loss and
+latency in milliseconds. The seed reproduces loss decisions for the same packet
+arrival order, not QEMU scheduling. Frequency, bandwidth, SF and CR must match.
+
+UART frames contain `MR`, u8 type, u16 LE body length, body and CRC16-CCITT
+(initial 0xffff), u16 LE. Type 1 announces four u32 LE values (frequency Hz,
+bandwidth Hz, SF, CR), repeated every simulated second. Type 2 carries a raw TX
+packet; type 3 carries RX with two i16 LE RSSI/SNR values in quarter dB before the
+packet. TX completion uses estimated LoRa airtime with the current profile and
+MeshMesh preamble. There is no collision, CAD, noise, SPI or SX1262 IRQ model.
+Real RF timing and hardware compatibility are not validated; simulated time may
+run much slower than wall time.
+
+Verified on 12 December 2026: `mesh_check.py` passed with three fresh flash images
+and A–B–C links: advert discovery, A→B DM/ACK, A→C DM/ACK with a nonempty relay
+path, channel reception on B/C, unique history records, unchanged boot counters,
+increasing RX/TX on all nodes, increasing B relay count, and diagnostic_rx=0.
+All test processes exited. `t5_qemu`, `t5`, `m9` and `heltec_t114` built successfully.
+T114 text/data/bss matched the `f50b522` baseline (698012/2420/233100), with 700432
+flash bytes used. No physical device installation or RF validation was performed.
