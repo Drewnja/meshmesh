@@ -4,6 +4,7 @@
 # gray panel images (T5Screen.h) as PGM, <name>-panel.pgm next to them: what the panel shows (PaperFrame.h: 1-bit dither or 16 levels),
 # and PNG of both when Python has PIL; then the T5 touch and keyboard checks.
 # tdeck: the M9 interface with the T-Deck keys and the touch checks (it stops at the first failure).
+# t5 also serves the interactive browser simulator: tools/ui_preview/live.py (the program in "--live" mode, see live.inc).
 # LANG is a code of include/I18n.h (ru by default); a list with spaces ("ru en de") renders each into OUTDIR/<code>/.
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -63,6 +64,8 @@ for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/C
 c++ "$B"/*.o -o "$B/preview"
 # KEEP=PATH: keep the program (tools/ui_preview/preview.cpp "--dice" serves the dice to the web page checks).
 if [ -n "$KEEP" ];then rm -f "$KEEP";cp "$B/preview" "$KEEP";fi # a new file: macOS kills a binary overwritten in place
+# KEEP_ONLY=1: stop after keeping the program (tools/ui_preview/live.py needs the binary, not the scenario run).
+if [ -n "$KEEP_ONLY" ];then rm -rf "$B";exit 0;fi
 # Several languages ("ru en de"): one build, a folder per language.
 case "${3:-ru}" in
 *" "*)for L in $3;do mkdir -p "$OUT/$L";"$B/preview" "$OUT/$L" $L >/dev/null;done;;

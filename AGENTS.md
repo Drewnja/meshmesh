@@ -60,7 +60,7 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
 - LilyGO T5 E-Paper S3 Pro H752-01 (`docs/t5.md`): ESP32-S3, 16 МБ flash / 8 МБ PSRAM,
   ED047TC1 960×540 B/W через FastEPD, GT911 touch, SX1262. Цель `t5`, признаки `MM_BOARD_T5`/`MM_TOUCH_UI`;
   `src/HardwareT5.cpp`, `src/PaperT5.cpp`, `src/T5Screen.cpp`, `src/T5Touch.cpp`, `src/TouchKeyboard.cpp`.
-  Симулятор — `tools/ui_preview/build.sh t5`. Платы пока нет: только сборка и симулятор, без аппаратной проверки.
+  Симулятор — `tools/ui_preview/build.sh t5`. Интерактивный (браузер: касания, текст, кнопки) — `tools/ui_preview/live.py`. Платы пока нет: только сборка и симулятор, без аппаратной проверки.
 - Платы сообщества (`docs/boards.md`): `heltec_v3`, `heltec_tracker`, `tdeck`,
   `tbeam`, `tbeam_supreme`, `t3s3`, `tlora_v2_1_6`, `xiao_s3_wio`, `station_g2`,
   `thinknode_m2`, `heltec_e213` (e-ink 250×122: `src/EinkE213.cpp`, библиотека heltec-eink-modules как у MeshCore,

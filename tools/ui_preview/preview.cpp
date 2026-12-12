@@ -141,6 +141,7 @@ static void shot(const char* name){tick();std::string n=name;
 static uint64_t peerId(int i){return (uint64_t(0x1F+i*0x2B)<<56)|0xB2C3D4E5F600ULL|uint64_t(i*0x1111);} // 8-byte IDs as MeshCore keys give
 static void scenario();
 #include "wishlist_checks.inc"
+#include "live.inc"
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
  config.lang=argc>2?max(0,langFromCode(argv[2])):LangRu; // a language code, Russian by default
@@ -208,6 +209,8 @@ int main(int argc,char** argv){
    else r=duels.command(String(line.c_str()));
    duels.tick();printf("%s\n",r.c_str());fflush(stdout);}
   return 0;}
+ // "--live LANG [DIR]": the interactive T5 simulator (live.inc, tools/ui_preview/live.py): no scenario, commands on stdin.
+ if(std::string(outDir)=="--live"){quickSend::begin();people::begin();wardrive::begin();uiBegin();return liveMain(argc>3?argv[3]:".");}
  quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();scenario();return 0;
 }
 #include "scenario.inc"
