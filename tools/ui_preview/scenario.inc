@@ -97,6 +97,7 @@ static void scenario(){
   touch('t',160,45);expect("pinned card after scrolling","\"quick_targets\":true");if(meshRadio.historyCount!=before+2){printf("FAIL pinned card sent a template\n");exit(1);}touch('t',160,10);touch('t',160,10);config.apps[0]=0;}
  // Checkers, sea battle, the folders and the node card's Play (the T-Deck part of the file).
 #include "scenario_games_m9.inc"
+ packetlog::demo();tile("packets");key(13);shot("packets");key(13);shot("packet-details");key(0x86);key(0x84);if(uiStatus().indexOf("\"packets_paused\":true")<0){printf("FAIL packet pause\n");exit(1);}shot("packets-paused");key(0x82);
  tile("spectrum");key(13);shot("spectrum-mesh");key(0xb5);shot("spectrum-full");key('w');shot("spectrum-trace");key(13);shot("spectrum-paused");key(0x82);
  printf("tdeck touch checks passed\n");return;
 #elif defined(MM_HELTEC_V4)
@@ -662,6 +663,7 @@ static void scenario(){
  t5Scenario();
 #endif
 #if !defined(MM_HELTEC_V4)
+ packetlog::demo();tile("packets");key(13);shot("packets");key(13);shot("packet-details");key(0x86);key(0x84);if(uiStatus().indexOf("\"packets_paused\":true")<0){printf("FAIL packet pause\n");exit(1);}shot("packets-paused");key(0x82);
  tile("spectrum");key(13);shot("spectrum-mesh");key(0xb5);shot("spectrum-full");key('w');shot("spectrum-trace");key(13);shot("spectrum-paused");key(0x82);
 #endif
 // Power off last: the screens stop taking keys once it is requested.

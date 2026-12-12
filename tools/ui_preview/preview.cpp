@@ -9,6 +9,7 @@
 #include "People.h"
 #include "BlobStore.h"
 #include "Hardware.h"
+#include "PacketLog.h"
 #include "Palette.h"
 #include "MeshRadio.h"
 #include "Wardrive.h"

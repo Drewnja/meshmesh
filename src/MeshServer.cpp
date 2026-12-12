@@ -1,3 +1,4 @@
+#include "PacketLog.h"
 #if defined(MM_NRF52)
 #pragma GCC optimize("Os") // 1 MB flash: the repeater and room server logic are not speed-critical (the rest of the nRF52 image is -O2)
 #endif
@@ -231,9 +232,15 @@ class ServerMesh:public mesh::Mesh,public CommonCLICallbacks {
   uint8_t getExtraAckTransmitCount() const override{return prefs.multi_acks;}
   const char* getLogDateTime() override{static char tmp[32];DateTime dt(now());snprintf(tmp,sizeof(tmp),"%02d:%02d:%02d - %d/%d/%d U",dt.hour(),dt.minute(),dt.second(),dt.day(),dt.month(),dt.year());return tmp;}
   void logRx(mesh::Packet* p,int len,float score) override{
+#if !defined(MM_NRF52)
+    packetlog::add(p,len,false,_radio->getLastSNR(),_radio->getLastRSSI());
+#endif
     if(!logging)return;char extra[64];snprintf(extra,sizeof(extra)," SNR=%d RSSI=%d score=%d",int(_radio->getLastSNR()),int(_radio->getLastRSSI()),int(score*1000));logPacket("RX",p,len,extra);
   }
   void logTx(mesh::Packet* p,int len) override{
+#if !defined(MM_NRF52)
+    packetlog::add(p,len,true,0,0);
+#endif
     meshRadio.txCount++;uint8_t hash[8];p->calculatePacketHash(hash);
     for(auto& f:forwarded)if(f.at&&millis()-f.at<60000&&!memcmp(f.hash,hash,8)){meshRadio.relayed++;f.at=0;break;}
     meshRadio.dirty=true;logPacket("TX",p,len);

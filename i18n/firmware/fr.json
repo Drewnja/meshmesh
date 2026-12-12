@@ -1759,6 +1759,11 @@
   "ru": "Подключения",
   "text": "Connexions"
  },
+ "08f13ce4": {
+  "en": "Packets",
+  "ru": "Пакеты",
+  "text": "Paquets"
+ },
  "5dc971de": {
   "en": "Spectrum",
   "ru": "Спектр",
@@ -2179,11 +2184,6 @@
   "ru": "Отпр.",
   "text": "Env."
  },
- "370e8321": {
-  "en": "Back",
-  "ru": "Назад",
-  "text": "Retour"
- },
  "a1d3f60b": {
   "en": "hold OK",
   "ru": "удерж. OK",
@@ -2333,11 +2333,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "enregistré"
- },
- "28ca920e": {
-  "en": "Details",
-  "ru": "Карточка",
-  "text": "Fiche"
  },
  "10322163": {
   "en": "On map",
@@ -6719,11 +6714,6 @@
   "ru": "повторю",
   "text": "renvoi auto"
  },
- "7854f1f9": {
-  "en": "s",
-  "ru": "с",
-  "text": "s"
- },
  "4f4367e9": {
   "en": "m",
   "ru": "м",
@@ -8109,6 +8099,31 @@
   "ru": "держ: слать",
   "text": "maintien : envoyer"
  },
+ "370e8321": {
+  "en": "Back",
+  "ru": "Назад",
+  "text": "Retour"
+ },
+ "7854f1f9": {
+  "en": "s",
+  "ru": "с",
+  "text": "s"
+ },
+ "28ca920e": {
+  "en": "Details",
+  "ru": "Карточка",
+  "text": "Fiche"
+ },
+ "50371567": {
+  "en": "Run",
+  "ru": "Запуск",
+  "text": "Lancer"
+ },
+ "2cc7f1c2": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "text": "Pause"
+ },
  "ccdb9efa": {
   "en": "No pet",
   "ru": "Нет питомца",
@@ -8998,16 +9013,6 @@
   "en": "Cursor",
   "ru": "Курсор",
   "text": "Curseur"
- },
- "50371567": {
-  "en": "Run",
-  "ru": "Запуск",
-  "text": "Lancer"
- },
- "2cc7f1c2": {
-  "en": "Pause",
-  "ru": "Пауза",
-  "text": "Pause"
  },
  "ef59e9cf": {
   "en": "New counter",

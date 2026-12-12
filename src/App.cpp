@@ -1,3 +1,4 @@
+#include "PacketLog.h"
 #if defined(MM_NRF52)
 #pragma GCC optimize("Os") // 1 MB flash: the USB and web commands and their JSON are not speed-critical (the rest of the nRF52 image is -O2)
 #endif
@@ -288,6 +289,7 @@ String executeCommand(const String& input) {
   if(line.startsWith("clock ")){StaticJsonDocument<128>d;if(deserializeJson(d,line.substring(6))||!d["unix"].is<uint32_t>())return "ERR clock JSON unix seconds";return hardware.setUtc(d["unix"],d["source"]=="phone"?"phone":"manual",true)?"OK UTC clock synchronized":"ERR clock range 2025..2038";}
   if(line=="status")return statusJson();
 #if !defined(MM_NRF52)
+  if(line=="packets"||line.startsWith("packets "))return packetlog::json(line.length()>8?constrain(line.substring(8).toInt(),1,int(packetlog::Max)):packetlog::Max);
   if(line=="spectrum")return spectrum::json();
   if(line=="spectrum start"){spectrum::open(true);return spectrum::json();}
   if(line=="spectrum stop"){spectrum::close();return spectrum::json();}

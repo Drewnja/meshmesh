@@ -95,3 +95,7 @@ In the repeater and room modes only the device information request answers: thos
   (6 of 6 in a row), path discovery to the repeater. A wrong password: the repeater does not answer and
   the app waits for its timeout (as with stock firmware).
 - Not checked from a phone over Bluetooth.
+
+Advert paths (command 42 / response 22) and RX log (`0x88`) are ported from tzaugg/meshmesh
+`0bf8509cb3fcf3823a4335e8e3bc4c67a8a16941` (MIT). Paths use a 16-entry RAM cache; frame
+and queue limits, Credits and verification status are documented in [packets.md](packets.md).

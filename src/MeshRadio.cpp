@@ -1,3 +1,4 @@
+#include "PacketLog.h"
 #if defined(MM_NRF52)
 #pragma GCC optimize("Os") // 1 MB flash: chat, contacts and the companion frames are not speed-critical (the rest of the nRF52 image is -O2)
 #endif
@@ -34,6 +35,8 @@
 MeshRadio meshRadio;
 // Companion app events (src/Companion.inc): frames for a connected MeshCore app.
 namespace appLink {
+void storeAdvertPath(const ContactInfo& c,uint8_t pathLen,const uint8_t* path);
+void logRxRaw(float snr,float rssi,const uint8_t* raw,int len);
 void contactMessage(const ContactInfo& from,const mesh::Packet* packet,uint32_t stamp,const char* text);
 void channelMessage(int index,const mesh::Packet* packet,uint32_t stamp,const char* text);
 void advert(const ContactInfo& c,bool added);
@@ -60,6 +63,8 @@ bool onAnswer(const uint8_t* key,const uint8_t* data,uint8_t len);
 // Network search (src/NetFind.inc): true when the packet answered its node discovery.
 namespace netfind {bool onControl(const mesh::Packet* packet);}
 namespace appLink {
+void storeAdvertPath(const ContactInfo& c,uint8_t pathLen,const uint8_t* path);
+void logRxRaw(float snr,float rssi,const uint8_t* raw,int len);
 bool discovered(const ContactInfo& c,const uint8_t* inPath,uint8_t inLen,const uint8_t* outPath,uint8_t outLen,uint8_t extraType,const uint8_t* extra,uint8_t extraLen); // true: an app's path discovery
 uint32_t confirm(uint32_t ack,uint64_t& destination); // the message ID of an app's send; 0: not one
 int scope(uint8_t key[16]); // the app's region for our floods: 0 - not set, 1 - none, 2 - key
@@ -193,7 +198,8 @@ class MeshCoreBackend:public BaseChatMesh {
   uint64_t id=aliasOf(key);if(owner.contact(id)||!memcmp(key,self_id.pub_key,32))return true;ContactInfo c={};c.id=mesh::Identity(key);copyUtf8(c.name,name,sizeof(c.name));c.type=type;c.out_path_len=OUT_PATH_UNKNOWN;c.lastmod=uint32_t(time(nullptr));c.gps_lat=lat;c.gps_lon=lon;
   if(!addContact(c))return false;updateContact(c,false);contactsDue=millis()+2000;return true;}
  protected:
- void onDiscoveredContact(ContactInfo& c,bool added,uint8_t pathLen,const uint8_t*) override{updateContact(c,true,pathLen&63);contactsDue=millis()+2000;appLink::advert(c,added);}
+ void onDiscoveredContact(ContactInfo& c,bool added,uint8_t pathLen,const uint8_t* path) override{updateContact(c,true,pathLen&63);contactsDue=millis()+2000;appLink::advert(c,added);if(path&&mesh::Packet::isValidPathLen(pathLen))appLink::storeAdvertPath(c,pathLen,path);}
+ void logRxRaw(float snr,float rssi,const uint8_t raw[],int len) override{appLink::logRxRaw(snr,rssi,raw,len);}
  ContactInfo* processAck(const uint8_t* data) override{
   uint32_t ack;memcpy(&ack,data,4);uint64_t appTo=0;uint32_t appId=appLink::confirm(ack,appTo);
   for(auto& wait:owner.pending)if(wait.active&&wait.started)for(unsigned i=0;i<wait.attempts;i++)if(wait.ack[i]==ack){
@@ -260,7 +266,13 @@ class MeshCoreBackend:public BaseChatMesh {
  }
  bool allowPacketForward(const mesh::Packet* p) override{bool allowed=config.relay&&config.hops>0&&!netfind::running()&&p->getPathHashCount()<config.hops;if(allowed){auto& f=forwarded[nextForwarded];p->calculatePacketHash(f.hash);f.at=millis();nextForwarded=(nextForwarded+1)%32;}return allowed;}
  int calcRxDelay(float,uint32_t) const override{return 0;}
- void logTx(mesh::Packet* packet,int) override{
+#if !defined(MM_NRF52)
+ void logRx(mesh::Packet* p,int len,float) override{packetlog::add(p,len,false,owner.lastSnr,owner.lastRssi);}
+#endif
+ void logTx(mesh::Packet* packet,int len) override{
+#if !defined(MM_NRF52)
+  packetlog::add(packet,len,true,0,0);
+#endif
   owner.txCount++;uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);
   bool own=false;for(auto& p:owner.pending)if(p.active&&p.started&&p.hash==id){if(p.probe)wardrive::probeSent(p.message.id,id);owner.status(p.message.id,ChatMessage::Sent);own=true;if(::channels::isChannel(p.message.destination))p.active=false;}
   if(!own)for(auto& f:forwarded)if(f.at&&millis()-f.at<60000&&!memcmp(f.hash,hash,8)){owner.relayed++;f.at=0;break;}owner.dirty=true;

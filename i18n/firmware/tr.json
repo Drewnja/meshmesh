@@ -1759,6 +1759,11 @@
   "ru": "Подключения",
   "text": "Bağlantılar"
  },
+ "08f13ce4": {
+  "en": "Packets",
+  "ru": "Пакеты",
+  "text": "Paketler"
+ },
  "5dc971de": {
   "en": "Spectrum",
   "ru": "Спектр",
@@ -2179,11 +2184,6 @@
   "ru": "Отпр.",
   "text": "Gönder"
  },
- "370e8321": {
-  "en": "Back",
-  "ru": "Назад",
-  "text": "Geri"
- },
  "a1d3f60b": {
   "en": "hold OK",
   "ru": "удерж. OK",
@@ -2333,11 +2333,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "kayıtlı"
- },
- "28ca920e": {
-  "en": "Details",
-  "ru": "Карточка",
-  "text": "Ayrıntı"
  },
  "10322163": {
   "en": "On map",
@@ -6719,11 +6714,6 @@
   "ru": "повторю",
   "text": "yinelenecek"
  },
- "7854f1f9": {
-  "en": "s",
-  "ru": "с",
-  "text": "sn"
- },
  "4f4367e9": {
   "en": "m",
   "ru": "м",
@@ -8109,6 +8099,31 @@
   "ru": "держ: слать",
   "text": "basılı: gönder"
  },
+ "370e8321": {
+  "en": "Back",
+  "ru": "Назад",
+  "text": "Geri"
+ },
+ "7854f1f9": {
+  "en": "s",
+  "ru": "с",
+  "text": "sn"
+ },
+ "28ca920e": {
+  "en": "Details",
+  "ru": "Карточка",
+  "text": "Ayrıntı"
+ },
+ "50371567": {
+  "en": "Run",
+  "ru": "Запуск",
+  "text": "Başlat"
+ },
+ "2cc7f1c2": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "text": "Duraklat"
+ },
  "ccdb9efa": {
   "en": "No pet",
   "ru": "Нет питомца",
@@ -8998,16 +9013,6 @@
   "en": "Cursor",
   "ru": "Курсор",
   "text": "İmleç"
- },
- "50371567": {
-  "en": "Run",
-  "ru": "Запуск",
-  "text": "Başlat"
- },
- "2cc7f1c2": {
-  "en": "Pause",
-  "ru": "Пауза",
-  "text": "Duraklat"
  },
  "ef59e9cf": {
   "en": "New counter",

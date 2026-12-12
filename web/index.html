@@ -308,7 +308,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <div class="btns" style="margin-top:12px"><button class="btn" data-csi="sensor">Приёмник</button><button class="btn" data-csi="beacon">Маяк</button><button class="btn" data-csi="off">Выключить</button></div><button class="btn primary save" id="csiCalibrate">Калибровка (10 с без движения)</button>
 <p class="small faint" style="margin:12px 4px">Две платы в 2–5 м: одна — маяк, другая — приёмник. Приёмник видит движение между платами, но не положение людей. Неподвижный человек почти не заметен.</p></section>
 
-<section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><button class="btn primary save" data-cmd="selftest">Тест шифрования</button><h3>Прошивка</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
+<section class="page" id="p-modules" hidden><h3 id="packetTitle" hidden></h3><div id="packetLog" hidden></div><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><button class="btn primary save" data-cmd="selftest">Тест шифрования</button><h3>Прошивка</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
 
 <section class="page" id="p-settings" hidden><div class="list" id="settingsList"></div><label class="field" style="margin-top:12px">Язык страницы<select data-pagelang aria-label="Language"></select></label><button class="btn" id="powerOff" style="margin-top:12px;width:100%" hidden>Выключить устройство</button><p class="small faint" id="powerOffHint" style="margin:10px 4px" hidden></p></section>
 <section class="page" id="p-role" hidden><div class="list" style="gap:8px" id="roleList"></div><button class="btn save" id="roleApply" disabled>Режим не изменён</button><p class="small faint" style="margin:10px 4px">Смена режима перезапускает устройство. Сообщения, контакты, карты и настройки сохраняются, ключ узла остаётся прежним. После перезапуска точку доступа Wi-Fi нужно включить снова, у неё будет новый пароль. На экране M9 режим выбирается в первые 5 секунд после включения.</p></section>
@@ -1325,7 +1325,15 @@ function renderMotion(){const d=radarData;if(!d){$('motionView').innerHTML=`<p c
 
 // Module health, as on the diagnostics page.
 function keyName(k){return {0:'—',13:'OK',8:'DEL',32:L('пробел'),0x81:'MSG',0x82:'HOME',0x83:'@',0x84:'ADV',0x85:'MAP',0x86:'BACK',0x87:L('удерж. ADV'),0x88:'MIC',0x90:'CTRL',0xa3:L('удерж. OK'),0xb4:L('Влево'),0xb5:L('Вверх'),0xb6:L('Вниз'),0xb7:L('Вправо')}[k]||(k>32&&k<127?`'${String.fromCharCode(k)}'`:'0x'+Number(k||0).toString(16))}
-function renderModules(){const s=moduleStates(),names=['LoRa',L('Клавиатура'),'SD','LittleFS','RTC','GPS / NMEA',L('Компас'),'IMU'];
+let packetLoading=false;
+async function loadPacketLog(){
+ const box=$('packetLog'),title=$('packetTitle');title.hidden=box.hidden=noWifi();if(noWifi())return;
+ title.textContent=L('Пакеты');if(packetLoading||box.querySelector('details[open]'))return;packetLoading=true;
+ try{let v=await command('packets 30');if(typeof v==='string')v=JSON.parse(v);if(!Array.isArray(v?.packets))return;
+ box.innerHTML=v.packets.map(p=>`<details class="card" style="padding:8px;margin-bottom:4px"><summary>${esc(`${p.dir.toUpperCase()} ${p.type} ${p.route==='flood'?'F'+p.hops:'D'} ${p.who||''} ${p.snr??''}`)}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(p,null,2))}</pre></details>`).join('');
+ }catch{}finally{packetLoading=false}
+}
+function renderModules(){loadPacketLog();const s=moduleStates(),names=['LoRa',L('Клавиатура'),'SD','LittleFS','RTC','GPS / NMEA',L('Компас'),'IMU'];
  $('modList').innerHTML=names.map((n,i)=>{const na=absent(i)||(extGps()&&i===5&&!s[i]);const c=s[i]?'ok':na?'faint':'bad';return `<div class="mod"><i style="background:var(--${c==='faint'?'faint':c})"></i><span>${n}</span><small class="${c}">${s[i]?'OK':na?(i===5?L('внешний'):L('не в плате')):L('нет')}</small></div>`}).join('');
  const up=status.uptime||0,cells=[['RX',status.rx],['TX',status.tx],[L('Переслано'),status.relayed],[L('Отклонено'),status.rejected],['RSSI',Math.round(status.rssi||0)+' dBm'],['SNR',Number(status.snr||0).toFixed(1)+' dB'],['RAM',Math.round((status.heap||0)/1024)+' K'],[L('Работа'),`${up/3600|0}:${two((up/60|0)%60)}:${two(up%60)}`]];
  $('cells').innerHTML=cells.map(([a,b])=>`<div><small>${a}</small><b>${b??'—'}</b></div>`).join('');
