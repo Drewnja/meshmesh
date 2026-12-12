@@ -7,14 +7,15 @@ import signal
 import subprocess
 import sys
 import time
+from viewer import default_viewer, launch, close
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QEMU = os.environ.get('MM_QEMU_BIN', str(ROOT/'upstream/qemu/qemu/bin/qemu-system-xtensa'))  # override: MM_QEMU_BIN
 
 class Mesh:
-    def __init__(self, count=3, base=19000, qemu=DEFAULT_QEMU, topology=None, fresh=False, build=False, loss=0, latency=0, seed=1, screens=False, http_base=8765):
-        self.bridges = []; self.servers = []; self.muxes = []; self.processes = []; self.files = []; self.lock = None; self.base = base; self.count = count
+    def __init__(self, count=3, base=19000, qemu=DEFAULT_QEMU, topology=None, fresh=False, build=False, loss=0, latency=0, seed=1, screens=False, http_base=8765, viewer=None):
+        self.windows = []; self.bridges = []; self.servers = []; self.muxes = []; self.processes = []; self.files = []; self.lock = None; self.base = base; self.count = count
         try:
             image = ROOT / '.pio/build/t5_qemu'
             if build or not (image/'firmware.bin').exists():
@@ -49,6 +50,7 @@ class Mesh:
                     bridge = Bridge('127.0.0.1', base+200+i); self.bridges.append(bridge)
                     server = serve(bridge, http_base+i); self.servers.append(server)
                     threading.Thread(target=server.serve_forever, daemon=True).start()
+                    if (viewer or default_viewer()) == 'native': self.windows.append(launch(http_base+i, f'T5 {chr(65+i)}'))
                     print(f'{chr(65+i)} screen: http://127.0.0.1:{http_base+i}/', flush=True)
             cmd = [sys.executable,str(ROOT/'tools/qemu/radio_hub.py'),'--loss',str(loss),'--latency',str(latency),'--seed',str(seed)]
             for i in range(count): cmd += ['--node',f'{chr(65+i)}:{base+100+i}']
@@ -58,6 +60,7 @@ class Mesh:
             self.close(); raise
 
     def close(self):
+        for window in self.windows: close(window)
         for s in self.servers: s.shutdown(); s.server_close()
         for b in self.bridges: b.close()
         for m in self.muxes: m.close()
@@ -76,11 +79,12 @@ def main():
     p.add_argument('--qemu',default=os.environ.get('QEMU',DEFAULT_QEMU)); p.add_argument('--topology',type=Path)
     p.add_argument('--fresh',action='store_true'); p.add_argument('--build',action='store_true')
     p.add_argument('--loss',type=float,default=0); p.add_argument('--latency',type=float,default=0); p.add_argument('--seed',type=int,default=1)
+    p.add_argument('--viewer', choices=('native','browser'), default=default_viewer())
     p.add_argument('--screens',action='store_true'); p.add_argument('--http-base',type=int,default=8765)
     a = p.parse_args()
     if not 1 <= a.n <= 26: p.error('n must be 1..26')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    mesh = Mesh(a.n,a.base_port,a.qemu,a.topology,a.fresh,a.build,a.loss,a.latency,a.seed,a.screens,a.http_base)
+    mesh = Mesh(a.n,a.base_port,a.qemu,a.topology,a.fresh,a.build,a.loss,a.latency,a.seed,a.screens,a.http_base,a.viewer)
     try:
         print(f'UART0 consoles: 127.0.0.1:{a.base_port}..{a.base_port+a.n-1}',flush=True)
         while all(p.poll() is None for p in mesh.processes): time.sleep(.5)

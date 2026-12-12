@@ -9,6 +9,7 @@ import time
 class Mux:
     def __init__(self, uart, screen, radio):
         self.closed = False
+        self.uart_port = uart
         self.clients = {}; self.listeners = []; self.lock = threading.Lock()
         self.uart = None
         for _ in range(100):
@@ -50,6 +51,24 @@ class Mux:
                 self.clients.pop(kind, None); client.close()
 
     def receive(self):
+        while not self.closed:
+            self.receive_stream()
+            if self.closed: return
+            try: self.uart.close()
+            except OSError: pass
+            while not self.closed:
+                time.sleep(.5)
+                try:
+                    uart = socket.create_connection(('127.0.0.1', self.uart_port), 1)
+                    uart.settimeout(None)
+                    with self.lock:
+                        if self.closed:
+                            uart.close(); return
+                        self.uart = uart
+                    break
+                except OSError: pass
+
+    def receive_stream(self):
         pending = bytearray()
         try:
             while data := self.uart.recv(65536):

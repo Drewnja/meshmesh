@@ -291,3 +291,62 @@ screen smoke were exercised. With two screen-enabled nodes, a DM entered through
 screen A's HTTP API and sent by the production UI arrived in B's chat with ACK and
 no reboot. B's frame was inspected; PNGs remain under ignored `logs/`. No physical
 hardware was tested.
+
+## Native macOS window
+
+On macOS with `swiftc`, launchers open an AppKit window by default:
+
+```sh
+python3 tools/qemu/run_t5.py
+python3 tools/qemu/run_mesh.py -n 3 --screens
+python3 tools/qemu/run_t5.py --viewer browser
+```
+
+Both launchers accept `--viewer native|browser`; browser is the default outside macOS
+or without swiftc. Each node gets its own window, titled T5 A, T5 B, etc.
+`tools/qemu/T5Viewer.swift` is automatically built with `swiftc -O` into the ignored
+`artifacts/bin/t5viewer` when missing or outdated. No Xcode project or third-party
+libraries are required. The viewer uses screen_bridge's loopback HTTP API for PNGs,
+state and input: its `--port` means the **HTTP port**, not the mux screen TCP port.
+The bridge remains the sole mux screen client; browser and native clients can coexist.
+The viewer retries HTTP requests after disconnects, and the bridge reconnects to its
+screen TCP port. The mux also reconnects to UART1 if QEMU restarts on the same TCP port.
+The launcher itself ends its session when QEMU exits; launching again opens a new window.
+
+The resizable 960×540 window starts at 1×, preserves aspect ratio and uses nearest-neighbour
+scaling. An in-window control area provides Back, Home, Lock and Side hold buttons
+with icons and tooltips, Panel/Raw selection and scale buttons. Controls return keyboard
+focus to the panel after activation. View menu: 0.5× (⌘−), 1× (⌘0), 2× (⌘+), raw/panel (⌘R).
+The title shows frame sequence, mode and source average fps, or reconnecting.
+Click sends tap, a press lasting at least 0.6 seconds sends hold, and a drag of at least
+30 panel pixels sends swipe along its dominant axis. Coordinates account for scale and
+letterboxing; gestures are sent on release. Text uses macOS text input, including
+Cyrillic and IME composition. Return sends OK, Delete DEL, Escape BACK; arrows navigate.
+Input menu: BOOT/back (⌘B), BOOT hold/home (⌘H), side/LOCK (⌘L), side hold (⌘K).
+Launcher Ctrl-C/SIGTERM closes its windows and processes. Closing the single run_t5
+window also ends that session; closing one mesh window leaves other nodes running.
+
+With a launcher running, test frame reception and a MSG tap without manual input:
+
+```sh
+mkdir -p logs
+artifacts/bin/t5viewer --port 8765 --title 'T5 selftest' --selftest --frames 2 --dump-png logs/native-t5.png
+```
+
+Within 120 seconds, selftest waits for frames, selects the role if needed, returns home,
+taps MSG, verifies the threads page and changed PNG, saves it and exits 0.
+`--frames` sets the minimum number of distinct frame sequences received; 2 suffices for
+this scenario. Binaries and PNGs stay out of Git. This checks HTTP input, not physical
+mouse events, keyboard layouts or window appearance. `tools/ui_preview/live.py` remains
+a browser simulator; it has no separate `--native` flag yet.
+
+Native viewer verification (12 December 2026): `swiftc -O` and `t5_qemu` build passed;
+selftest received frames and confirmed MSG → threads. Repeated `screen_smoke.py` passed
+(tap 0.408 s); `mesh_check.py` confirmed adverts, direct/relayed DM with ACK,
+channel delivery and no diagnostic injection. The first smoke following selftest hit
+the existing asynchronous state/PNG race: state was already home while PNG still showed
+threads. A fresh-session repeat passed. Mux reconnect was tested with synthetic UART TCP.
+This is emulation, without hardware verification or manual IME/mouse checks.
+Two native `run_mesh.py --screens` windows, selftest with the button panel and
+window content rendering (`--dump-window logs/native-t5-window.png`) were also checked.
+QEMU, viewer and hub processes were stopped afterwards.

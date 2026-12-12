@@ -26,6 +26,7 @@ def png(px, w=960, h=540):
 
 class Bridge:
     def __init__(self, host, port):
+        self.host, self.port, self.closed = host, port, False
         self.sock = socket.create_connection((host, port), timeout=10)
         self.sock.settimeout(None)
         self.lock = threading.Lock()
@@ -47,35 +48,50 @@ class Bridge:
         return bytes(out)
 
     def receive(self):
-        try:
-            while True:
-                magic=self.read(4)
-                if magic==b'MMSJ':
-                    n=struct.unpack('<I',self.read(4))[0]
-                    if n>16384: raise ValueError('oversized state')
-                    self.last=json.loads(self.read(n))
-                    continue
-                if magic!=b'MMSF': raise ValueError('invalid frame sync')
-                frame_start=time.perf_counter()
-                seq,w,h,depth,n=struct.unpack('<IHHBI',self.read(13))
-                if (w,h)!=(960,540) or depth not in (1,4,8) or n>960*540*3 or n%3:
-                    raise ValueError('invalid frame header')
-                payload=self.read(n)
-                transfer_ms=(time.perf_counter()-frame_start)*1000
-                pixels=bytearray()
-                for i in range(0,n,3):
-                    run=payload[i]|payload[i+1]<<8
-                    if not run or len(pixels)+run>w*h: raise ValueError('invalid RLE')
-                    pixels.extend(bytes([payload[i+2]])*run)
-                if len(pixels)!=w*h: raise ValueError('short frame')
-                image=png(pixels)
-                with self.lock:
-                    self.frames['raw' if depth==8 else 'panel']=image
-                    self.seq=seq;self.bytes+=n+17;self.transfer_ms=transfer_ms
-                    if depth!=8:
-                        self.count+=1;self.depth=depth;self.updated=time.time()
-        except (OSError, EOFError, ValueError) as e:
-            self.error=str(e)
+        while not self.closed:
+            try:
+                while not self.closed:
+                    magic=self.read(4)
+                    if magic==b'MMSJ':
+                        n=struct.unpack('<I',self.read(4))[0]
+                        if n>16384: raise ValueError('oversized state')
+                        self.last=json.loads(self.read(n))
+                        continue
+                    if magic!=b'MMSF': raise ValueError('invalid frame sync')
+                    frame_start=time.perf_counter()
+                    seq,w,h,depth,n=struct.unpack('<IHHBI',self.read(13))
+                    if (w,h)!=(960,540) or depth not in (1,4,8) or n>960*540*3 or n%3:
+                        raise ValueError('invalid frame header')
+                    payload=self.read(n)
+                    transfer_ms=(time.perf_counter()-frame_start)*1000
+                    pixels=bytearray()
+                    for i in range(0,n,3):
+                        run=payload[i]|payload[i+1]<<8
+                        if not run or len(pixels)+run>w*h: raise ValueError('invalid RLE')
+                        pixels.extend(bytes([payload[i+2]])*run)
+                    if len(pixels)!=w*h: raise ValueError('short frame')
+                    image=png(pixels)
+                    with self.lock:
+                        self.frames['raw' if depth==8 else 'panel']=image
+                        self.bytes+=n+17;self.transfer_ms=transfer_ms
+                        if depth!=8:
+                            self.seq=seq;self.count+=1;self.depth=depth;self.updated=time.time()
+            except (OSError, EOFError, ValueError) as e:
+                self.error=str(e)
+                try: self.sock.close()
+                except OSError: pass
+                while not self.closed:
+                    time.sleep(.5)
+                    try:
+                        sock=socket.create_connection((self.host,self.port),timeout=2)
+                        sock.settimeout(None)
+                        with self.lock:
+                            self.sock=sock
+                            self.error=None
+                            self.frames={}; self.last={}; self.seq=self.count=0
+                            self.started=time.time()
+                        break
+                    except OSError: pass
 
     def cmd(self, line):
         # Same browser controls and insertion path as ui_preview/live.py.
@@ -112,6 +128,7 @@ class Bridge:
         with self.lock: return self.frames.get(mode,png(bytes([255])*(960*540)))
 
     def close(self):
+        self.closed=True
         try: self.sock.shutdown(socket.SHUT_RDWR)
         except OSError: pass
         self.sock.close()

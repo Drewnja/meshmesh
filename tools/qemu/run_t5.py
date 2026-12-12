@@ -6,6 +6,8 @@ import os
 import signal
 import subprocess
 import time
+import threading
+from viewer import default_viewer, launch, close
 from screen_bridge import Bridge, serve
 from uart_mux import Mux
 
@@ -16,6 +18,7 @@ DEFAULT_QEMU = os.environ.get('MM_QEMU_BIN', str(ROOT/'upstream/qemu/qemu/bin/qe
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--qemu',default=DEFAULT_QEMU)
+    ap.add_argument('--viewer', choices=('native','browser'), default=default_viewer())
     ap.add_argument('--no-build',action='store_true')
     ap.add_argument('--port',type=int,default=8765)
     ap.add_argument('--uart-port',type=int,default=5556)
@@ -36,7 +39,7 @@ def main():
         '-global','driver=ssi_psram,property=is_octal,value=true','-drive',f'file={image},if=mtd,format=raw',
         '-serial',f'tcp:127.0.0.1:{a.console_port},server=on,wait=off',
         '-serial',f'tcp:127.0.0.1:{a.uart_port},server=on,wait=on'])
-    b=srv=mux=None
+    b=srv=mux=window=None
     def stop(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)
     try:
@@ -48,10 +51,13 @@ def main():
         if b is None: raise RuntimeError('UART1 did not open')
         srv=serve(b,a.port)
         print(f'T5 QEMU: http://127.0.0.1:{a.port}/ · console TCP {a.console_port}',flush=True)
-        srv.serve_forever()
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        if a.viewer == 'native': window=launch(a.port, 'T5')
+        while q.poll() is None and (window is None or window.poll() is None): time.sleep(.2)
     except KeyboardInterrupt: pass
     finally:
-        if srv: srv.server_close()
+        close(window)
+        if srv: srv.shutdown(); srv.server_close()
         if b: b.close()
         if mux: mux.close()
         q.terminate()
