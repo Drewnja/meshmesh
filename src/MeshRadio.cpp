@@ -155,11 +155,19 @@ class MeshCoreBackend:public BaseChatMesh {
  uint32_t contactsDue=0;
  struct Forwarded {uint8_t hash[8]={};uint32_t at=0;} forwarded[32];unsigned nextForwarded=0;
  struct SavedContact {uint8_t key[32];char name[32];uint8_t type,pathLength,path[64];uint32_t advert;int32_t lat,lon;};
- struct ContactBlob {uint32_t version=1,count=0;SavedContact contacts[24]={};uint8_t hash[32]={};};
+ // qsmits 292aa601 + startup fix 8fa1084b (MIT): never construct a large temporary to inspect the format.
+ template<unsigned Slots,uint32_t Version>struct ContactFile{static constexpr uint32_t Expected=Version,Capacity=Slots;uint32_t version=Version,count=0;SavedContact contacts[Slots]={};uint8_t hash[32]={};};
+#if MAX_CONTACTS>24
+ using ContactBlob=ContactFile<MAX_CONTACTS,2>;using ContactBlobV1=ContactFile<24,1>;
+#else
+ using ContactBlob=ContactFile<24,1>;
+#endif
  struct ReceivedId{uint64_t source=0;uint32_t stamp=0,hash=0;} received[128];unsigned nextReceived=0;
- bool duplicate(uint64_t source,uint32_t stamp,const char* text){uint32_t hash;mesh::Utils::sha256((uint8_t*)&hash,4,(const uint8_t*)text,strlen(text));for(const auto& r:received)if(r.source==source&&r.stamp==stamp&&r.hash==hash)return true;received[nextReceived]={source,stamp,hash};nextReceived=(nextReceived+1)%128;return false;}
+ bool duplicate(uint64_t source,uint64_t dest,uint32_t stamp,const char* text){uint32_t hash;mesh::Utils::sha256((uint8_t*)&hash,4,(const uint8_t*)text,strlen(text));hash^=uint32_t(dest)^uint32_t(dest>>32);for(const auto& r:received)if(r.source==source&&r.stamp==stamp&&r.hash==hash)return true;received[nextReceived]={source,stamp,hash};nextReceived=(nextReceived+1)%128;return false;}
+ static bool recentMessage(const ChatMessage& m){uint32_t now=uint32_t(time(nullptr));return m.timestamp?now-m.timestamp<600:m.uptime&&millis()/1000-m.uptime<600;}
  // True for a chat message kept in the history (not a copy, a chess command or a malformed text).
- bool receiveMessage(uint64_t source,uint64_t dest,uint32_t stamp,const char* name,const char* text,const mesh::Packet* packet,uint8_t hops){size_t n=strnlen(text,MAX_TEXT_LEN+1);if(!n||n>MAX_TEXT_LEN||!meshmesh::validUtf8((const uint8_t*)text,n)){owner.rejected++;return false;}if(duplicate(source,stamp,text))return false;for(unsigned i=0;i<owner.historyCount;i++){const auto& old=owner.history[i];if(old.protocol==2&&!old.outgoing&&old.source==source&&old.session==stamp&&!strcmp(old.text,text))return false;}
+ bool receiveMessage(uint64_t source,uint64_t dest,uint32_t stamp,const char* name,const char* text,const mesh::Packet* packet,uint8_t hops){size_t n=strnlen(text,MAX_TEXT_LEN+1);if(!n||n>MAX_TEXT_LEN||!meshmesh::validUtf8((const uint8_t*)text,n)){owner.rejected++;return false;}if(duplicate(source,dest,stamp,text))return false;for(unsigned i=0;i<owner.historyCount;i++){auto& old=owner.history[i];if(old.protocol!=2||old.outgoing||old.source!=source||strcmp(old.text,text))continue;if(old.session==stamp&&old.destination==dest)return false;
+   if(old.destination==dest&&recentMessage(old)){if(old.heard<255)old.heard++;old.echoSaved=false;owner.echoDue=millis()+2000;owner.dirty=true;return false;}}
   // Chess commands come only from direct messages of keyed contacts, never from the channel.
   if(!channels::isChannel(dest)&&(chessNet.receive(source,name,text)||duels.receive(source,name,text)||tour::net.receive(source,name,text)||ledger::exchange.receive(source,name,text)||dicer.receive(source,name,text)))return false;
  ChatMessage m;m.source=source;m.destination=dest;m.timestamp=uint32_t(time(nullptr));m.session=stamp;m.route=packet->isRouteFlood()?ChatMessage::RouteFlood:ChatMessage::RouteDirect;m.hops=hops;
@@ -168,7 +176,7 @@ class MeshCoreBackend:public BaseChatMesh {
  mesh::Utils::sha256((uint8_t*)&m.id,4,(const uint8_t*)text,n);copyUtf8(m.name,name,sizeof(m.name));copyUtf8(m.text,text,sizeof(m.text));owner.addMessage(m);notifications::incoming(m);owner.event="New message from "+String(m.name);return true;}
  void updateContact(const ContactInfo& c,bool heard,uint8_t hops=255){ // hops 255: not known, kept
   if(!meshmesh::validUtf8((const uint8_t*)c.name,strnlen(c.name,sizeof(c.name)))){owner.rejected++;return;}
-  uint64_t id=aliasOf(c.id.pub_key);Peer* p=owner.contact(id);if(!p){if(owner.peerCount>=24)return;p=&owner.peers[owner.peerCount++];*p={};p->id=id;}
+  uint64_t id=aliasOf(c.id.pub_key);Peer* p=owner.contact(id);if(!p){if(owner.peerCount>=MAX_CONTACTS)return;p=&owner.peers[owner.peerCount++];*p={};p->id=id;}
   // Short UI IDs are aliases only. Full keys are always used for cryptography.
   if(p->type&&memcmp(p->publicKey,c.id.pub_key,32)){owner.rejected++;owner.event="Contact ID collision";return;}
   memcpy(p->publicKey,c.id.pub_key,32);copyUtf8(p->name,c.name,sizeof(p->name));p->type=c.type;p->pathLength=c.out_path_len;p->position=c.gps_lat||c.gps_lon;p->latitude=c.gps_lat/1e6f;p->longitude=c.gps_lon/1e6f;
@@ -242,6 +250,7 @@ class MeshCoreBackend:public BaseChatMesh {
  void onChannelMessageRecv(const mesh::GroupChannel& channel,mesh::Packet* packet,uint32_t stamp,const char* text) override{
   uint64_t dest=::channels::idOf(channel.secret);const ::channels::Channel* c=owner.channel(dest);
   const char* split=strstr(text,": ");String name=split?String(text).substring(0,split-text):c?String(c->name):String("?");
+  if(split&&name==config.name){for(unsigned i=0;i<owner.historyCount;i++){auto& old=owner.history[i];if(old.outgoing&&old.destination==dest&&recentMessage(old)&&!strcmp(old.text,split+2)){if(old.heard<255)old.heard++;old.echoSaved=false;owner.echoDue=millis()+2000;notifications::repeatPacket(old.packet);owner.dirty=true;return;}}}
   uint8_t hash[32];mesh::Utils::sha256(hash,32,(const uint8_t*)name.c_str(),name.length());uint64_t source=aliasOf(hash);
   // Channel sender names are unverified; never turn them into keyed contacts.
   if(receiveMessage(source,dest,stamp,name.c_str(),split?split+2:text,packet,packet->isRouteFlood()?packet->getPathHashCount():255))appLink::channelMessage(owner.channelIndex(dest),packet,stamp,text);
@@ -305,16 +314,31 @@ class MeshCoreBackend:public BaseChatMesh {
   // Contacts live in MeshMesh storage; an older firmware kept them in NVS, which is moved once and freed.
   {ContactBlob* blob=new ContactBlob;bool found=readStored(ContactsFile,ContactsTemp,blob,sizeof(*blob))&&validBlob(*blob),fromNvs=false;
    if(!found&&p.getBytesLength("contacts")==sizeof(ContactBlob)){p.getBytes("contacts",blob,sizeof(*blob));found=fromNvs=validBlob(*blob);}
+#if MAX_CONTACTS>24
+   if(!found&&readOldContacts(*blob,p,fromNvs)){found=true;contactsDue=millis()+2000;}
+#endif
    if(found&&hardware.fsOk&&p.isKey("contacts")&&(!fromNvs||writeStored(ContactsFile,ContactsTemp,blob,sizeof(*blob))))p.remove("contacts");
    if(found)for(unsigned i=0;i<blob->count;i++){auto& saved=blob->contacts[i];if(!mesh::Packet::isValidPathLen(saved.pathLength)&&saved.pathLength!=OUT_PATH_UNKNOWN)continue;ContactInfo c={};c.id=mesh::Identity(saved.key);memcpy(c.name,saved.name,32);c.name[31]=0;if(!meshmesh::validUtf8((const uint8_t*)c.name,strlen(c.name)))continue;c.type=saved.type;c.out_path_len=saved.pathLength;memcpy(c.out_path,saved.path,64);c.last_advert_timestamp=saved.advert;c.lastmod=min(saved.advert,coreRtc.getCurrentTime());c.gps_lat=saved.lat;c.gps_lon=saved.lon;addContact(c);updateContact(c,false);} // last advert: the order of replacement
    delete blob;
   }p.end();begin();return true;
  }
- void saveContacts(){ContactBlob* blob=new ContactBlob;blob->count=min(getNumContacts(),24);for(unsigned i=0;i<blob->count;i++){ContactInfo c;if(!getContactByIdx(i,c))continue;auto& dest=blob->contacts[i];memcpy(dest.key,c.id.pub_key,32);memcpy(dest.name,c.name,32);dest.type=c.type;dest.pathLength=c.out_path_len;memcpy(dest.path,c.out_path,64);dest.advert=c.last_advert_timestamp;dest.lat=c.gps_lat;dest.lon=c.gps_lon;}mesh::Utils::sha256(blob->hash,32,(const uint8_t*)blob,offsetof(ContactBlob,hash));
-  // Without MeshMesh storage (another firmware's LittleFS) the contacts stay in NVS as before.
-  bool saved=writeStored(ContactsFile,ContactsTemp,blob,sizeof(*blob));if(!saved&&!hardware.fsOk){Preferences p;saved=p.begin("meshmesh-mc",false)&&p.putBytes("contacts",blob,sizeof(*blob))==sizeof(*blob);p.end();}
+ void saveContacts(){ContactBlob* blob=new ContactBlob;blob->count=min(getNumContacts(),MAX_CONTACTS);for(unsigned i=0;i<blob->count;i++){ContactInfo c;if(!getContactByIdx(i,c))continue;auto& dest=blob->contacts[i];memcpy(dest.key,c.id.pub_key,32);memcpy(dest.name,c.name,32);dest.type=c.type;dest.pathLength=c.out_path_len;memcpy(dest.path,c.out_path,64);dest.advert=c.last_advert_timestamp;dest.lat=c.gps_lat;dest.lon=c.gps_lon;}mesh::Utils::sha256(blob->hash,32,(const uint8_t*)blob,offsetof(ContactBlob,hash));
+  // Only 24-contact builds fall back to NVS; larger lists require MeshMesh LittleFS.
+  bool saved=writeStored(ContactsFile,ContactsTemp,blob,sizeof(*blob));
+#if MAX_CONTACTS<=24
+  if(!saved&&!hardware.fsOk){Preferences p;saved=p.begin("meshmesh-mc",false)&&p.putBytes("contacts",blob,sizeof(*blob))==sizeof(*blob);p.end();}
+  #endif
+  if(saved&&hardware.fsOk){Preferences p;if(p.begin("meshmesh-mc",false)){p.remove("contacts");p.end();}}
   owner.contactsSaved=saved;delete blob;contactsDue=0;}
- static bool validBlob(const ContactBlob& b){uint8_t digest[32];mesh::Utils::sha256(digest,32,(const uint8_t*)&b,offsetof(ContactBlob,hash));return b.version==1&&b.count<=24&&!memcmp(digest,b.hash,32);}
+ template<class Blob>static bool validBlob(const Blob& b){uint8_t digest[32];mesh::Utils::sha256(digest,32,(const uint8_t*)&b,offsetof(Blob,hash));return b.version==Blob::Expected&&b.count<=Blob::Capacity&&!memcmp(digest,b.hash,32);}
+#if MAX_CONTACTS>24
+ static bool readOldContacts(ContactBlob& out,Preferences& p,bool& fromNvs){
+  std::unique_ptr<ContactBlobV1> old(new(std::nothrow) ContactBlobV1);if(!old)return false;
+  bool found=readStored(ContactsFile,ContactsTemp,old.get(),sizeof(*old))&&validBlob(*old);
+  if(!found&&p.getBytesLength("contacts")==sizeof(*old)){p.getBytes("contacts",old.get(),sizeof(*old));found=fromNvs=validBlob(*old);}
+  if(found){out.count=old->count;for(unsigned i=0;i<out.count;i++)out.contacts[i]=old->contacts[i];mesh::Utils::sha256(out.hash,32,(const uint8_t*)&out,offsetof(ContactBlob,hash));}return found;
+ }
+#endif
  bool reserveStamp(uint32_t stamp){Preferences p;if(!p.begin("meshmesh-mc",false))return false;bool saved=p.putUInt("last_tx",stamp)==4;p.end();return saved;}
  bool advertise(bool requirePosition=false,bool zeroHop=false){if(!identitySaved||!config.bootCounter)return false;if(requirePosition&&!hardware.gpsFix())return false;coreRtc.setCurrentTime(coreRtc.getCurrentTimeUnique());auto* pkt=config.gps&&hardware.gpsFix()?createSelfAdvert(config.name,hardware.gps.location.lat(),hardware.gps.location.lng()):createSelfAdvert(config.name);if(!pkt)return false;uint32_t stamp=meshmesh::get32(pkt->payload+32);Preferences p;if(!p.begin("meshmesh-mc",false)){releasePacket(pkt);return false;}bool saved=p.putUInt("last_advert",stamp)==4;if(saved){p.putString("adv_name",config.name);p.putUChar("adv_type",ADV_TYPE_CHAT);}p.end();if(!saved){releasePacket(pkt);return false;}if(zeroHop)sendZeroHop(pkt);else floodScoped(pkt,0);return true;}
  // A relayed path came with a path return and is used as is (the retries flood). "Direct" holds only while the

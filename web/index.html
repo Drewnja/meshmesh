@@ -369,7 +369,7 @@ let route='home',param='',fetchedAt=Date.now(),clockBase={unix:0,at:0},refreshin
 // The site's chess page talks to a stock MeshCore companion instead of a board (web/chess-companion.js).
 let companion=null;
 let recipient='ALL',eventSeen=null,readInit=false,trackAt=0,deleteArmed='',wifiArmed=0,scopeRef=null,scopeManual=false,radarTimer=null,radarBusy=false;
-let chans=null,joinLink=null,chTab='tag',probeTimer=0,clockSynced=0;
+let chansAt=0,chans=null,joinLink=null,chTab='tag',probeTimer=0,clockSynced=0;
 let mapState={lat:0,lon:0,z:14,center:false,follow:false};const tileCache=new Map(),tilePending=new Set(),drafts=new Map(),cameFrom={};let chatRows=[],replyTo=null;
 const HUES=['#2f7d6f','#3f6fb5','#8a5cc2','#b5693f','#4f8a3a','#a8466a','#3a8aa0','#8f7a2e'];
 // Board family: 'compact' (128x64 screen, one button) or 'full' (320x240 screen and keyboard). Older firmware: board only.
@@ -429,8 +429,9 @@ function messageLimit(){return isChan(recipient)?(status.public_message_limit||1
 const ALERT_DEFAULT={banners:'all',actions:'all',dm:'all',chan:'all',pub:'mention',chess:true,nodes:false,lost:true,sound:true,system:false,words:[],quiet:false,from:'23:00',to:'07:00',per:{}};
 let alerts={...ALERT_DEFAULT,...store('alerts')};alerts.per={...alerts.per};alerts.words=[...alerts.words];let alertSeen=null,peersSeen=null,alertTab='feed',alertFilter='all',alertSort='new',alertLog=store('alert-log')||[];
 const ALERT_MODES={all:L('Все'),mention:L('Упоминания'),off:L('Выключены')},alertKind=id=>id==='ALL'?'pub':isChan(id)?'chan':'dm';
-function saveAlerts(){store('alerts',alerts);try{window.MeshNative?.setAlerts?.(JSON.stringify(alerts))}catch{}}
-const alertMode=id=>alerts.per[id]||alerts[alertKind(id)];
+function nativeAlerts(){const per={...alerts.per};for(const c of chans?.channels||[])if(c.policy?.muted)per[c.id]='off';try{window.MeshNative?.setAlerts?.(JSON.stringify({...alerts,per}))}catch{}}
+function saveAlerts(){store('alerts',alerts);nativeAlerts()}
+const alertMode=id=>isChan(id)&&chan(id)?.policy?.muted?'off':alerts.per[id]||alerts[alertKind(id)];
 function mentioned(m){const t=String(m.text).toLowerCase(),n=String(config.name||status.name||'').toLowerCase();return !!n&&t.includes('@['+n+']')||alerts.words.some(w=>w&&t.includes(w.toLowerCase()))}
 // A received message: 'mention', 'message' or null (no notification).
 function alertFor(m){const a=alertMode(other(m));return a==='off'?null:mentioned(m)?'mention':a==='all'?'message':null}
@@ -483,7 +484,7 @@ function renderAlerts(){for(const b of document.querySelectorAll('[data-altab]')
 async function alertSet(k,v){if(k==='system'&&v){if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){notify(L('Браузер не разрешил уведомления'),'warn');v=false}}
  alerts[k]=v;saveAlerts();if(k==='sound'&&v)alertCue(false);render()}
 function alertPer(id,v){if(v)alerts.per[id]=v;else delete alerts.per[id];saveAlerts();notify(L`Уведомления «${nodeName(id)}»: ${(v?ALERT_MODES[v]:L('по умолчанию')).toLowerCase()}`,'muted');render()}
-try{window.MeshNative?.setAlerts?.(JSON.stringify(alerts))}catch{} // the app's copy follows this page's settings
+nativeAlerts(); // the app's copy follows this page's settings and the device's channel mute flags
 document.addEventListener('click',e=>{const t=e.target.closest('[data-altab],[data-alf],[data-alsw],#alertReset');if(!t)return;const d=t.dataset;
  if(d.altab){alertTab=d.altab;renderAlerts()}else if(d.alf){alertFilter=d.alf;renderAlerts()}else if(d.alsw)alertSet(d.alsw,!alerts[d.alsw]);
  else{alerts.per={};saveAlerts();notify(L('Все чаты — по общим настройкам'),'muted');render()}});
@@ -976,6 +977,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!$('diceView')?.conta
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.id==='dFormula')diceAct('formula');else if(t.id==='drFormula'||t.id==='drName')diceAct('dsave');else if(t.id==='dHeroName')diceAct('herosave');else if(t.id==='sheetVal')sheetOp('val '+sheetFocus)});
 
 // Chats.
+function readAllChats(){for(const id of conversationIds())markRead(id);render()}
 function renderThreads(){const ids=conversationIds(),k=ids.findIndex(id=>!isChan(id));
  const rows=ids.map(id=>{const rows=history.filter(m=>matches(m,id)).concat(outbox.filter(m=>m.destination===id)),last=rows.at(-1),n=unread(id),p=peer(id),l=last&&parseLink(last.text),a=alertMode(id),at=n&&a!=='off'&&unreadMentions(id);
   const preview=last?(last.outgoing?L('Вы: '):isChan(id)?last.name+': ':'')+(l?L`Приглашение в канал «${l.name}»`:last.text.replace(/\n/g,' ')):id==='ALL'?L('Открытый канал MeshCore'):isChan(id)?chanKind(chan(id)):L('Сообщений ещё нет');
@@ -983,6 +985,7 @@ function renderThreads(){const ids=conversationIds(),k=ids.findIndex(id=>!isChan
  if(status.channels!==undefined)rows.splice(k<0?rows.length:k,0,`<button class="row" data-go="addch"><span class="av" style="background:var(--card);color:var(--accent);font-size:24px;font-weight:400">+</span><span class="main"><b>${L`Добавить канал`}</b><small>${L`Хештег, ссылка, QR или новый`}</small></span><span class="go">${ic('next')}</span></button>`);
  const mentions=ids.reduce((n,id)=>n+(alertMode(id)==='off'?0:unreadMentions(id)),0);
  rows.push(`<button class="row" data-go="alerts"><span class="av" style="--s:36px;background:var(--card);color:var(--warn)">${ic('bell')}</span><span class="main"><b>${L`Уведомления`}</b><small>${mentions?plural(mentions,'новое упоминание','новых упоминания','новых упоминаний'):L('Лента, упоминания, что и откуда присылать')}</small></span><span class="side">${mentions?'<span class="pill at">@</span>':''}</span></button>`);
+ rows.push(`<button class="row" onclick="readAllChats()">${L('Прочитать всё')}</button>`);
  $('conversations').innerHTML=rows.join('')}
 function routeText(m){if(m.protocol===1||!m.route||m.outgoing&&(m.status===4||isChan(dest(m))))return'';const h=m.hops==null?'':m.hops===0?L('напрямую'):L`через ${m.hops} ретр.`;let s=m.route==='direct'?(h||L('по маршруту')):!m.outgoing?(h||'flood'):m.status===3&&h?'flood, '+h:'flood';if(m.outgoing&&m.tries>1)s+=m.status===3?L` · попытка ${m.tries}`:` · ${m.tries}/3`;return s}
 // Ticks of an outgoing message, as in messengers (legend: TICKS, shown on «Радио»): one — in the air; a red one — no
@@ -1062,7 +1065,7 @@ function parseLink(text){text=String(text||'');const at=text.toLowerCase().index
 // A joined channel with this key; without links (private keys over the home network) by name.
 function joinedBy(l){return chans?.channels?.find(c=>{const k=parseLink(c.link);return k?k.secret===l.secret:c.name===l.name})}
 function inviteCard(text,l){const c=joinedBy(l),rest=text.replace(l.link,'').trim();return `${rest?`<p>${esc(rest)}</p>`:''}<div class="inv">${ic(l.name.startsWith('#')?'hash':'lock','acc')}<b>${L`Приглашение в канал «${esc(l.name)}»`}</b><button class="btn${c?'':' primary'}" data-join="${esc(c?c.id:l.link)}">${c?L('Открыть'):L('Вступить')}</button></div><span class="mono">${esc(l.link)}</span>`}
-async function loadChans(){try{const c=await request('/api/channels');if(c&&Array.isArray(c.channels))chans=c}catch{}}
+async function loadChans(){try{const c=await request('/api/channels');if(c&&Array.isArray(c.channels)){chans=c;chansAt=Date.now();nativeAlerts()}}catch{}}
 async function chanDo(body){const r=await request('/api/channels',body);if(typeof r==='string'&&r.startsWith('ERR'))throw Error(r);return r}
 function chanError(e){const m=String(e.message),k=(m.match(/^ERR (\w+)/)||[])[1];return {full:L`Не больше ${chans?.max||8} каналов вместе с Public: удалите ненужный`,name:L('Название: от 1 до 31 байта UTF-8, хештег — до 30'),key:L('Ключ: 32 шестнадцатеричные цифры или base64 из 16 байт'),link:L('Ссылка не распознана: нужна meshcore://channel/add?name=…&secret=…'),mode:L('Каналы работают в обычном режиме с исправным радио'),storage:L('Канал не сохранён: ошибка памяти устройства'),public:L('Public удалить нельзя'),busy:L('В канал отправляется сообщение, повторите позже'),long:L('Название канала слишком длинное для приглашения'),send:L('Не отправлено: контакт неизвестен, очередь заполнена или радио выключено'),unknown:L('Канал не найден'),node:L('Неверный контакт')}[k]||m.replace(/^ERR\s*/,L('Не выполнено: '))}
 async function chanAdd(body,info){try{const r=await chanDo({action:'add',...body}),id=String(r).split(' ')[3];notify(/exists/.test(r)?L('Вы уже в этом канале'):L('Канал добавлен'),'ok');joinLink=null;await loadChans();go((info?'chinfo/':'chat/')+id)}catch(e){notify(chanError(e),'bad')}}
@@ -1124,7 +1127,7 @@ function renderChanInfo(){const c=chan(param),el=$('chanCard');if(!c){setHtml(el
  let h=`<div class="head">${avatar(c.id,c.name,0,52)}<div><span class="big">${esc(c.name)}</span><span class="small muted">${chanKind(c)}</span></div></div><div class="card" style="padding:0 12px">${[[L('Ключ'),pub?L('известен всем узлам'):c.kind==='hashtag'?L('из имени канала'):L('случайный')],[L('Хеш в пакетах'),c.hash],[L('Сообщений'),history.filter(m=>matches(m,c.id)).length],['ID',c.id]].map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div><div class="card" style="padding:4px 0;margin-top:10px">${alertRow(c.id)}</div>`;
  const policy=c.policy||{};h+=`<h3>${L`История канала`}</h3><div class="card pad">${[['priority',L('Приоритет'),[[0,L('Низкий')],[1,L('Обычный')],[2,L('Высокий')]]],['device_limit',L('На устройстве'),[[0,L('Автоматически')],[8,L('8 сообщений')],[16,L('16 сообщений')]]],['app_limit',L('В Android'),[[0,L('Автоматически')],[8,L('8 сообщений')],[16,L('16 сообщений')],[32,L('32 сообщения')]]]].map(([key,label,options])=>`<label>${label}<select data-chpolicy="${key}" data-channel="${esc(c.id)}">${options.map(([value,name])=>`<option value="${value}" ${(policy[key]??(key==='priority'?1:0))===value?'selected':''}>${name}</option>`).join('')}</select></label>`).join('')}<p class="small faint">${L`Низкий приоритет по умолчанию: 16 сообщений на плате, 32 в Android. Общий буфер платы — 64; первыми освобождаются каналы с низким приоритетом.`}</p></div>`;
 
- if(c.policy){const modes=[[3,L('По общим настройкам')],[0,L('Выключено')],[1,L('Все сообщения')],[2,L('Упоминания')]];h+=`<h3>${L`Уведомления платы`}</h3><div class="card" style="padding:4px 0">${[['led',L('Диод')],['wake',L('Включать экран')],['popup',L('Всплывающее окно')]].map(([k,n])=>`<div class="set"><span class="name">${n}</span><select data-chpolicy="${k}" data-channel="${c.id}">${modes.map(([v,n])=>`<option value="${v}"${c.policy[k]===v?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div>`;}
+ if(c.policy){const modes=[[3,L('По общим настройкам')],[0,L('Выключено')],[1,L('Все сообщения')],[2,L('Упоминания')]];h+=`<h3>${L`Уведомления платы`}</h3><div class="card" style="padding:4px 0">${[['muted',L('Без звука')],['led',L('Диод')],['wake',L('Включать экран')],['popup',L('Всплывающее окно')]].map(([k,n])=>`<div class="set"><span class="name">${n}</span><select data-chpolicy="${k}" data-channel="${c.id}">${(k==='muted'?[[0,L('Выключено')],[1,L('Включено')]]:modes).map(([v,n])=>`<option value="${v}"${c.policy[k]===v?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div>`;}
  if(c.region!==undefined){fillRegionNames();const def=chans?.region;
   h+=`<h3>${L`Регион`}</h3><div class="card pad"><p class="small muted" style="margin:0 0 8px">${L`Сообщения канала несут этот регион: репитеры с регионами пересылают их только в нём. Пусто — регион по умолчанию из настроек радио (${def?esc(def):L('нет')}), * — без региона.`}</p><div style="display:flex;gap:8px"><input id="chRegion" list="regionNames" value="${esc(c.region)}" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${L('по умолчанию')}" style="flex:1;min-width:0"><button class="btn" data-chregion="1">${L`Сохранить`}</button></div></div>`}
  h+=c.link?`<h3>${L`QR-код и ссылка`}</h3><div class="card pad"><div class="qrbox">${qrSvg(c.link)}</div><p class="mono" style="margin:0 0 8px">${esc(c.link)}</p><button class="btn save" style="margin:0" data-copy="${esc(c.link)}">${L`Копировать ссылку`}</button><p class="small muted" style="margin:8px 0 0">${L`${c.kind==='private'?`<span class="warn">${L`Код и ссылка содержат ключ: показывайте их только участникам.`}</span> `:''}Отсканируйте код в MeshCore или в приложении MeshMesh, чтобы добавить канал.`}</p></div>`
@@ -1887,7 +1890,7 @@ async function refresh(){if(refreshing||uploading||!auth||companion)return;refre
  if(dice===null||route==='home'&&Date.now()-diceAt>60000)await loadDice();
  PAGES.server[0]=status.role==='room'?L('Комната'):L('Репитер');
  if(route==='server')await loadServer(false);
- if(status.channels!==undefined&&(!chans||chans.channels.length!==status.channels||['addch','chinfo','join'].includes(route)))await loadChans();
+ if(status.channels!==undefined&&(!chans||Date.now()-chansAt>15000||chans.channels.length!==status.channels||['addch','chinfo','join'].includes(route)))await loadChans();
  if(!readInit){readInit=true;if(store('read')===null)for(const id of conversationIds())markRead(id)}
  const e=status.event;if(eventSeen!==null&&e!==eventSeen&&route==='chat'&&!e.startsWith('New message from '))notify(eventLabel(e),e.startsWith('Delivered')?'ok':/^No delivery|^Radio TX|^TX failed/.test(e)?'bad':'accent');eventSeen=e;
  alertScan(); // new messages: alertFor() decides

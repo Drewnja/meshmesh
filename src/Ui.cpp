@@ -1,4 +1,5 @@
 #include "PacketLog.h"
+#include "ChannelPolicy.h"
 #include "App.h"
 #include "Hardware.h"
 #include "UiIcons.h"
@@ -73,7 +74,7 @@ struct ComposerDraft{uint64_t recipient=0;String text;uint32_t touched=0;} draft
 struct ReadMark{uint64_t id;uint32_t at;} marks[65];unsigned markCount=0;
 DynamicJsonDocument library(8192);
 uint64_t conversations[65];unsigned conversationCount=1;
-unsigned nodeOrder[24],nodeTotal=0;
+unsigned nodeOrder[MAX_CONTACTS],nodeTotal=0;
 
 // Palette: neutral dark surfaces, colour reserved for focus and state.
 constexpr uint16_t rgb(uint32_t v){return ((v>>8)&0xf800)|((v>>5)&0x07e0)|((v>>3)&0x1f);}
@@ -225,15 +226,21 @@ uint32_t readAt(uint64_t id){
  if(markCount<65)marks[markCount++]={id,v};return v; // cached: status bar needs unread totals every frame
 }
 unsigned unread(uint64_t id){uint32_t at=readAt(id);unsigned n=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,id)&&!m.outgoing&&!m.seen&&(m.timestamp>at||(!m.timestamp&&m.uptime)))n++;}return n;}
-unsigned unreadTotal(){threads();unsigned n=0;for(unsigned i=0;i<conversationCount;i++)if(conversations[i])n+=unread(conversations[i]);return n;}
-void markRead(){
- uint32_t at=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,recipient)&&!m.outgoing){at=max(at,m.timestamp);m.seen=true;}}
- if(at<=readAt(recipient))return;
- for(unsigned i=0;i<markCount;i++)if(marks[i].id==recipient)marks[i].at=at;
- Preferences p;String key=readKey(recipient);
+unsigned unreadTotal(){threads();unsigned n=0;for(unsigned i=0;i<conversationCount;i++)if(conversations[i]){const auto* c=meshRadio.channel(conversations[i]);if(!c||!c->policy.muted)n+=unread(conversations[i]);}return n;}
+bool markReadFor(uint64_t id,bool persist=true){
+ uint32_t at=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,id)&&!m.outgoing){at=max(at,m.timestamp);m.seen=true;}}
+ if(at<=readAt(id))return false;
+ for(unsigned i=0;i<markCount;i++)if(marks[i].id==id)marks[i].at=at;
+ if(!persist)return true;
+ Preferences p;String key=readKey(id);
  if(saveMarks()){if(p.begin("meshmesh-ui",false)){if(p.isKey(key.c_str()))p.remove(key.c_str());p.end();}}
- else if(p.begin("meshmesh-ui",false)){p.putUInt(key.c_str(),at);p.end();}
+ else if(p.begin("meshmesh-ui",false)){p.putUInt(key.c_str(),at);p.end();}return true;
 }
+void markRead(){markReadFor(recipient);}
+void markAllRead(){threads();bool changed=false;for(unsigned i=0;i<conversationCount;i++)if(conversations[i]&&markReadFor(conversations[i],false))changed=true;
+ if(changed&&!saveMarks()){Preferences p;if(p.begin("meshmesh-ui",false)){for(unsigned i=0;i<markCount;i++)p.putUInt(readKey(marks[i].id).c_str(),marks[i].at);p.end();}}
+ notice(t("All messages read","Все сообщения прочитаны"),ok);dirty=true;}
+void channelReply(){int skip=chatOffset;for(int i=int(meshRadio.historyCount)-1;i>=0;i--){const auto& m=meshRadio.history[i];if(!belongs(m,recipient)||skip-->0)continue;if(!m.outgoing&&m.name[0]){String tag="@["+String(m.name)+"] ";if(!composer.startsWith(tag)&&composer.length()+tag.length()<=meshRadio.messageLimit(recipient))composer=tag+composer;chatOffset=0;}return;}}
 void rememberComposer(){int chosen=-1;for(int i=0;i<16;i++)if(drafts[i].recipient==recipient){chosen=i;break;}if(chosen<0)for(int i=0;i<16;i++)if(!drafts[i].recipient){chosen=i;break;}if(chosen<0){chosen=0;for(int i=1;i<16;i++)if(drafts[i].touched<drafts[chosen].touched)chosen=i;}drafts[chosen].recipient=recipient;drafts[chosen].text=composer;drafts[chosen].touched=millis();}
 String restoredComposer(){for(auto& d:drafts)if(d.recipient==recipient)return d.text;return "";}
 // Nodes: most recently heard first; focus follows the node, not its row.
@@ -408,8 +415,8 @@ void drawThreads(){
   text(56,y+36,fit(preview,244-pillW),n?ink:dim);
  }
  scrollbar(first,4,conversationCount,24,190);
- if(channels::isChannel(conversations[selected]))footer({{"OK",t("Open","Открыть")},{"<>",t("Channel","Канал")},{"ADV",t("Announce","Объявить")},{"HOME",t("Menu","Меню")}});
- else footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"ADV",t("Announce","Объявить")},{"HOME",t("Menu","Меню")}});
+ if(channels::isChannel(conversations[selected]))footer({{"OK",t("Open","Открыть")},{"<>",t("Channel","Канал")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
+ else footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
 }
 void statusMark(int x,int y,const ChatMessage& m){
  auto& d=g();switch(m.status){
@@ -459,10 +466,12 @@ void drawChat(){
  String left=chatLeftAction();
  // T5: language is the RU/EN key of the on-screen keyboard; no phonetic layout, so no layout help either.
 #if defined(MM_BOARD_T5)
- if(left.length())footer({{"OK",t("Send","Отпр.")},{"<",left},{"BACK",t("Back","Назад")}});
+ if(channels::isChannel(recipient))footer({{"OK",t("Send","Отпр.")},{"<",left},{"ADV",t("Reply","Ответить")},{"BACK",t("Back","Назад")}});
+ else if(left.length())footer({{"OK",t("Send","Отпр.")},{"<",left},{"BACK",t("Back","Назад")}});
  else footer({{"OK",t("Send","Отпр.")},{"BACK",t("Back","Назад")}});
 #else
- if(left.length())footer({{"OK",t("Send","Отпр.")},{"<",left},{t("hold OK","удерж. OK").c_str(),t("Layout","Раскладка")},{"BACK",t("Back","Назад")}});
+ if(channels::isChannel(recipient))footer({{"OK",t("Send","Отпр.")},{"<",left},{"ADV",t("Reply","Ответить")},{"BACK",t("Back","Назад")}});
+ else if(left.length())footer({{"OK",t("Send","Отпр.")},{"<",left},{t("hold OK","удерж. OK").c_str(),t("Layout","Раскладка")},{"BACK",t("Back","Назад")}});
  else footer({{"OK",t("Send","Отпр.")},{tr("2x space","2×пробел"),"RU/EN"},{t("hold OK","удерж. OK").c_str(),t("Layout","Раскладка")},{"BACK",t("Back","Назад")}});
 #endif
 }
@@ -1094,7 +1103,7 @@ bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
 void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
-String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
+String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
 #if defined(MM_BOARD_T5)
  d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
@@ -1118,7 +1127,8 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(page==RolePick&&rolePickKey(key))return;
  if(key==KeyHome||key==KeyMsg||key==KeyMap||key==KeySet)appFolder=-1; // straight there, not back to a folder
  if(page==PacketsView&&key!=KeyHome&&key!=KeyMsg&&key!=KeyMap&&key!=KeySet&&packetsKey(key))return;
- if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
+ if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
+ if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply();return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
  if(page==Game&&gameKey(key))return; // the game handles BACK, arrows, OK and letters itself
  if(chessPage()&&chessKey(key))return;
@@ -1270,7 +1280,7 @@ void uiTouch(char gesture,int x,int y){
 String eventLabel(const String& value){if(value.startsWith("New message from "))return tr("New message from ","Сообщение от ")+value.substring(17);if(value.startsWith("Delivered to "))return tr("Delivered to ","Доставлено: ")+value.substring(13);if(value=="Queued: waiting for delivery")return tr("Queued: waiting for delivery","Ожидание подтверждения");if(value=="Queued: broadcast")return tr("Queued: broadcast","Сообщение в общем чате отправляется");if(value=="No delivery ACK")return tr("No delivery ACK","Получатель не подтвердил доставку");if(config.lang!=LangEn&&(value.startsWith("Radio TX error")||value.startsWith("TX failed")))return tr("Radio TX error","Ошибка передачи по радио");return value;}
 void uiTick(){uint32_t now=millis();
  notifications::Event notification;
- while(notifications::take(notification)){if(notification.kind==notifications::Incoming){hardware.beep();if(notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
+ while(notifications::take(notification)){if(notification.kind==notifications::Incoming){if(!notifications::muted(notification.message))hardware.beep();if(notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
   if(notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention)&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
 
  if(powerOffPending()){static bool shown=false;if(!shown){shown=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}return;} // drawn once: the board turns off

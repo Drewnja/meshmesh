@@ -82,3 +82,7 @@ is joined again. Public cannot be removed.
 ## Firmware 0.19.0 / Android 0.12.0 settings
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).
+
+Channel mute (M on its card), mention replies (ADV in chat) and 100 contacts on M9/T-Deck/T5:
+[chat-ux.md](chat-ux.md). Credits: qsmits/meshmesh (MIT),
+`865dc245b4d56d8c612c1958be82b4996c12351c`, `011b7ec94e13d0eeb701455de02211f0186ecbcc`.

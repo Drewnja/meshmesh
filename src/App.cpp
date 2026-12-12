@@ -108,12 +108,16 @@ String messagesJson() {
   for(unsigned i=0;i<meshRadio.historyCount;i++){record(i);if(i)s+=',';serializeJson(d,s);}
   s+=']';if(s.length()!=bytes)return "ERR history response truncated";return s;
 }
-String nodesJson(){DynamicJsonDocument d(16384);JsonArray a=d.to<JsonArray>();for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];JsonObject j=a.createNestedObject();char key[65];mesh::Utils::toHex(key,p.publicKey,32);j["public_key"]=key;j["type"]=p.type;j["heard"]=p.heard;j["path_length"]=p.pathLength;j["id"]=meshRadio.idText(p.id);j["name"]=p.name;j["rssi"]=p.rssi;j["snr"]=p.snr;if(p.heard)j["age_seconds"]=(millis()-p.seen)/1000;else j["age_seconds"]=nullptr;j["hops"]=p.hops;j["position"]=p.position;if(p.position){j["latitude"]=p.latitude;j["longitude"]=p.longitude;}}String s;serializeJson(d,s);return s;}
+String nodesJson(){DynamicJsonDocument d(MAX_CONTACTS>24?MAX_CONTACTS*512:16384);JsonArray a=d.to<JsonArray>();for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];JsonObject j=a.createNestedObject();char key[65];mesh::Utils::toHex(key,p.publicKey,32);j["public_key"]=key;j["type"]=p.type;j["heard"]=p.heard;j["path_length"]=p.pathLength;j["id"]=meshRadio.idText(p.id);j["name"]=p.name;j["rssi"]=p.rssi;j["snr"]=p.snr;if(p.heard)j["age_seconds"]=(millis()-p.seen)/1000;else j["age_seconds"]=nullptr;j["hops"]=p.hops;j["position"]=p.position;if(p.position){j["latitude"]=p.latitude;j["longitude"]=p.longitude;}}
+#if MAX_CONTACTS>24
+ if(d.overflowed())return "ERR nodes JSON capacity";
+#endif
+ String s;serializeJson(d,s);return s;}
 String channelsJson(bool secrets){
   DynamicJsonDocument d(6144);d["max"]=channels::Max;JsonArray a=d.createNestedArray("channels");
   for(unsigned i=0;i<meshRadio.channelCount;i++){const auto& c=meshRadio.channelList[i];JsonObject j=a.createNestedObject();bool open=!i||channels::isHashtag(c);
    j["id"]=meshRadio.idText(c.id);j["name"]=c.name;j["kind"]=!i?"public":open?"hashtag":"private";char hash[3];snprintf(hash,3,"%02X",channels::hashOf(c.secret));j["hash"]=hash;
-   if(secrets||open)j["link"]=channels::link(c);j["region"]=c.region;JsonObject policy=j.createNestedObject("policy");policy["led"]=c.policy.led;policy["wake"]=c.policy.wake;policy["popup"]=c.policy.popup;policy["priority"]=c.policy.priority;policy["device_limit"]=c.policy.deviceLimit;policy["app_limit"]=c.policy.appLimit;}
+   if(secrets||open)j["link"]=channels::link(c);j["region"]=c.region;JsonObject policy=j.createNestedObject("policy");policy["muted"]=c.policy.muted;policy["led"]=c.policy.led;policy["wake"]=c.policy.wake;policy["popup"]=c.policy.popup;policy["priority"]=c.policy.priority;policy["device_limit"]=c.policy.deviceLimit;policy["app_limit"]=c.policy.appLimit;}
   a=d.createNestedArray("heard");
   for(unsigned i=0;i<meshRadio.heardCount;i++){const auto& h=meshRadio.heard[i];JsonObject j=a.createNestedObject();char hash[3];snprintf(hash,3,"%02X",h.hash);j["hash"]=hash;j["packets"]=h.packets;j["age"]=(millis()-h.at)/1000;if(h.name[0])j["name"]=h.name;}
   d["samples"]=meshRadio.heardSamples;d["region"]=config.region;

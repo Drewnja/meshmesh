@@ -1494,6 +1494,11 @@
   "ru": "Канал",
   "text": "Canale"
  },
+ "7a35be2d": {
+  "en": "All messages read",
+  "ru": "Все сообщения прочитаны",
+  "text": "Tutti i messaggi letti"
+ },
  "78219be4": {
   "en": "Clock not set",
   "ru": "Время не установлено",
@@ -2124,10 +2129,10 @@
   "ru": "Закрытый канал · сообщений нет",
   "text": "Canale privato · nessun messaggio"
  },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Annuncia"
+ "20a26a8e": {
+  "en": "Read all",
+  "ru": "Прочитать всё",
+  "text": "Leggi tutto"
  },
  "9172b7d6": {
   "en": "Private channel · senders unverified · no ACK",
@@ -2183,6 +2188,11 @@
   "en": "Send",
   "ru": "Отпр.",
   "text": "Invia"
+ },
+ "0e65cf1d": {
+  "en": "Reply",
+  "ru": "Ответить",
+  "text": "Rispondi"
  },
  "a1d3f60b": {
   "en": "hold OK",
@@ -2338,6 +2348,11 @@
   "en": "On map",
   "ru": "На карте",
   "text": "Mappa"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Annuncia"
  },
  "8c87b0a8": {
   "en": "Play with ",

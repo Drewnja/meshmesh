@@ -1494,6 +1494,11 @@
   "ru": "Канал",
   "text": "Kanal"
  },
+ "7a35be2d": {
+  "en": "All messages read",
+  "ru": "Все сообщения прочитаны",
+  "text": "Tüm mesajlar okundu"
+ },
  "78219be4": {
   "en": "Clock not set",
   "ru": "Время не установлено",
@@ -2124,10 +2129,10 @@
   "ru": "Закрытый канал · сообщений нет",
   "text": "Özel kanal · henüz mesaj yok"
  },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Duyur"
+ "20a26a8e": {
+  "en": "Read all",
+  "ru": "Прочитать всё",
+  "text": "Tümünü oku"
  },
  "9172b7d6": {
   "en": "Private channel · senders unverified · no ACK",
@@ -2183,6 +2188,11 @@
   "en": "Send",
   "ru": "Отпр.",
   "text": "Gönder"
+ },
+ "0e65cf1d": {
+  "en": "Reply",
+  "ru": "Ответить",
+  "text": "Yanıtla"
  },
  "a1d3f60b": {
   "en": "hold OK",
@@ -2338,6 +2348,11 @@
   "en": "On map",
   "ru": "На карте",
   "text": "Haritada"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Duyur"
  },
  "8c87b0a8": {
   "en": "Play with ",

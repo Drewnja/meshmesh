@@ -66,3 +66,8 @@ BLE-сканирование пассивное в фоне, используе�
 Один человек может иметь несколько устройств, телефон может не рекламироваться, адреса могут меняться. Поэтому автоматические числа не являются числом людей и не складываются с ручным счётом. Страница показывает эту оговорку рядом с показателями.
 
 Команды: `people` (JSON: `counters` с `name`, `value`, `color`, `current`, `counters_max`; `manual` — значение открытой карточки для старых страниц), `people do {"action":"change","delta":1}` (`index` — карточка, по умолчанию открытая), `reset`, `set` с `value`, `select`, `add` с необязательным `name`, `rename` с `name`, `color` с `color` 0–14, `delete`, `window_reset`, `settings` с `ble`, `wifi`, `personal_only`, `window`, `rssi`. HTTP: GET/POST `/api/people`.
+
+Тишина каналов, «прочитать всё», объединение повторов и собственных эхо — [chat-ux.md](chat-ux.md).
+Credits: qsmits/meshmesh (MIT), `eff61671b30c4dc20ec4524828ae7513e7b84043`,
+`686b0121c013a33192a120072e9406e93e983d93`, `c2208d67b1a6dd2aac848b4b96211277fb9b5bea`,
+`c81bfac30fae31e564125bae6116ad13abd92b58`.

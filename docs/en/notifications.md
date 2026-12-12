@@ -66,3 +66,8 @@ Background BLE scanning is passive and shares the existing controller with adver
 People may carry multiple devices, devices may not advertise, and addresses may change. Automatic device counts are estimates rather than headcounts and are not added to the manual result. The page explains this beside the indicators.
 
 Commands: `people` returns JSON (`counters` with `name`, `value`, `color`, `current`, `counters_max`; `manual` is the open card's value for older pages); `people do {"action":"change","delta":1}` (`index` picks a card, the open one by default), `reset`, `set` with `value`, `select`, `add` with an optional `name`, `rename` with `name`, `color` with `color` 0–14, `delete`, `window_reset`, `settings` with `ble`, `wifi`, `personal_only`, `window`, `rssi`. HTTP GET/POST `/api/people` has matching Android mappings.
+
+Channel mute, Read all, resend merging and own echoes: [chat-ux.md](chat-ux.md).
+Credits: qsmits/meshmesh (MIT), `eff61671b30c4dc20ec4524828ae7513e7b84043`,
+`686b0121c013a33192a120072e9406e93e983d93`, `c2208d67b1a6dd2aac848b4b96211277fb9b5bea`,
+`c81bfac30fae31e564125bae6116ad13abd92b58`.

@@ -24,5 +24,6 @@ void tick(){uint32_t now=millis();for(auto& e:echoWait)if(e.due&&int32_t(now-e.d
 bool take(Event& event){if(!size)return false;event=queue[head];head=(head+1)%8;size--;return true;}
 uint32_t dropped(){return lost;}
 bool enabled(uint8_t mode,bool mention){return mode==All||(mode==Mentions&&mention);}
-uint8_t mode(const ChatMessage& message,uint8_t global,unsigned effect){const auto* c=meshRadio.channel(message.destination);if(!c)return global;uint8_t own=effect==0?c->policy.led:effect==1?c->policy.wake:c->policy.popup;return own==Inherit?global:own;}
+bool muted(const ChatMessage& m){const auto* c=meshRadio.channel(m.destination);return c&&c->policy.muted;}
+uint8_t mode(const ChatMessage& message,uint8_t global,unsigned effect){const auto* c=meshRadio.channel(message.destination);if(!c)return global;if(c->policy.muted)return Off;uint8_t own=effect==0?c->policy.led:effect==1?c->policy.wake:c->policy.popup;return own==Inherit?global:own;}
 }

@@ -179,3 +179,12 @@
 #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
 #define MM_NATIVE_USB 1
 #endif
+
+// Contact capacity must match MeshCore's build flag; fallback for the host preview.
+#ifndef MAX_CONTACTS
+#if defined(MM_COMPACT)
+#define MAX_CONTACTS 24
+#else
+#define MAX_CONTACTS 100
+#endif
+#endif

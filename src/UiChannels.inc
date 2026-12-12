@@ -126,7 +126,7 @@ void drawChannelInfo(){
  if(priv){String key=channels::keyHex(c->secret);text(x,y,t("Key:","Ключ:"),dim,small);y+=10;for(int k=0;k<32;k+=16){text(x,y,key.substring(k,k+16),ink,small);y+=10;}y+=4;}
  String rows[3];unsigned n=wrap(channels::isPublic(c->secret)?t("Every MeshCore node has it","Он есть у каждого узла MeshCore"):t("Scan with MeshMesh or the MeshCore app","Сканируйте в MeshMesh или приложении MeshCore"),rows,priv&&actions>1?0:actions>1?2:3,w,small);
  for(unsigned i=0;i<n;i++){text(x,y,rows[i],dim,small);y+=10;}
- Peer* list[24];int people=chatContacts(list);inviteTo=people?(inviteTo%people+people)%people:0;selected=constrain(selected,0,actions-1);
+ Peer* list[MAX_CONTACTS];int people=chatContacts(list);inviteTo=people?(inviteTo%people+people)%people:0;selected=constrain(selected,0,actions-1);
  for(int i=0;i<actions;i++){int ry=218-(actions-i)*26,cx=x-2+(w+2)/2;bool focus=selected==i,danger=i==InfoLeave;target(x-2,ry,w+2,24,i);
   panel(x-2,ry,w+2,24,focus?(danger&&deleteArmed?bad:cardHi):card,7);if(focus)ring(x-2,ry,w+2,24,7,danger?bad:accent);
   if(i==InfoRegion||(i==InfoInvite&&people)){bool region=i==InfoRegion;
@@ -135,8 +135,8 @@ void drawChannelInfo(){
    if(focus){tri(x+5,ry+15,3,3,accent);tri(x+w-7,ry+15,1,3,accent);}continue;}
   String label=i==InfoInvite?t("No chat contacts","Нет чат-контактов"):deleteArmed?t("Sure? OK again","Точно? Ещё OK"):t("Leave channel","Покинуть канал");
   textCenter(cx,ry+16,fit(label,w-6),danger?(focus?ink:bad):i==InfoLeave?ink:dim);}
- if(selected==InfoRegion)footer({{"<>",t("Region","Регион")},{"OK",regionChoice==c->region?t("Type","Ввести"):t("Save","Сохранить")},{"^v",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
- else footer({{"^v",t("Select","Выбор")},{"<>",t("Contact","Контакт")},{"OK",t("Run","Выполнить")},{"BACK",t("Back","Назад")}});
+ if(selected==InfoRegion)footer({{"<>",t("Region","Регион")},{"OK",regionChoice==c->region?t("Type","Ввести"):t("Save","Сохранить")},{"M",String(c->policy.muted?"[x] ":"[ ] ")+t("Mute","Без звука")},{"BACK",t("Back","Назад")}});
+ else footer({{"M",String(c->policy.muted?"[x] ":"[ ] ")+t("Mute","Без звука")},{"<>",t("Contact","Контакт")},{"OK",t("Run","Выполнить")},{"BACK",t("Back","Назад")}});
 }
 void saveChannelRegion(const String& r){
  if(meshRadio.setChannelRegion(focusChannel,r)){regionChoice=meshRadio.channel(focusChannel)->region;notice(t("Region saved","Регион сохранён"),ok);}
@@ -150,7 +150,7 @@ void channelInfoKey(int key){
   inviteTo+=dir;selected=InfoInvite;return;}
  if(key!=Enter&&key!=KeyHold)return;
  if(selected==InfoRegion){deleteArmed=false;if(regionChoice!=c->region)saveChannelRegion(regionChoice);else{edit=regionChoice==regions::Unscoped?String():regionChoice;editing=true;}return;}
- if(selected==InfoInvite){deleteArmed=false;Peer* list[24];int people=chatContacts(list);if(!people){notice(t("Discover a chat contact first: ADV","Сначала найдите чат-контакт: ADV"),warn);return;}
+ if(selected==InfoInvite){deleteArmed=false;Peer* list[MAX_CONTACTS];int people=chatContacts(list);if(!people){notice(t("Discover a chat contact first: ADV","Сначала найдите чат-контакт: ADV"),warn);return;}
   Peer* p=list[(inviteTo%people+people)%people];bool sent=meshRadio.sendInvite(p->id,focusChannel);notice(sent?t("Invitation queued to ","Приглашение в очереди: ")+p->name:t("Invitation not sent","Приглашение не отправлено"),sent?ok:bad);return;}
  if(!deleteArmed){deleteArmed=true;notice(t("History stays; joining again shows it","История сохранится и вернётся при вступлении"),warn);return;}
  deleteArmed=false;uint64_t id=focusChannel;String name=meshRadio.channel(id)?meshRadio.channel(id)->name:"";
