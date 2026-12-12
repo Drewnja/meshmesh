@@ -98,7 +98,7 @@ static void save(const std::string& path){
  {const uint8_t* px=t5screen::frame();std::string pgm=path.substr(0,path.size()-4)+".pgm";FILE* f=fopen(pgm.c_str(),"wb");fprintf(f,"P5 %d %d 255\n",t5screen::Width,t5screen::Height);
   if(px)fwrite(px,1,t5screen::Width*t5screen::Height,f);fclose(f);
   // What the panel shows (PaperT5.cpp policy: 16 levels for a map or a picture, otherwise 1 bit with the Bayer dither): next to it, "-panel".
-  if(px){static uint8_t shown[paperframe::Width*paperframe::Height];bool gray=paperframe::needsGray(px,t5screen::Width,t5screen::Height);
+  if(px){static uint8_t shown[paperframe::Width*paperframe::Height];bool gray=t5screen::view.grayFrame||paperframe::needsGray(px,t5screen::Width,t5screen::Height);
    paperframe::preview(px,t5screen::Width,t5screen::Height,gray?paperframe::Depth::Gray4:paperframe::Depth::Mono,shown);
    std::string panel=path.substr(0,path.size()-4)+"-panel.pgm";f=fopen(panel.c_str(),"wb");fprintf(f,"P5 %d %d 255\n",t5screen::Width,t5screen::Height);fwrite(shown,1,sizeof shown,f);fclose(f);}
   return;}

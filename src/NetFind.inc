@@ -61,6 +61,9 @@ void next(){tag=0;if(++state.step>=state.count)stage=Restore;else stage=Tune;}
 String profileText(const RadioProfile& r){return String(r.frequency,3)+" SF"+String(r.sf)+" BW"+String(r.bandwidth,1);}
 String placeName(uint8_t place){return place<netcat::placeCount?String(netcat::places[place].name):String();}
 bool start(bool all,const float* lat,const float* lon){
+#if !defined(MM_NRF52)
+ if(meshRadio.held)return false;
+#endif
  if(!core()||!meshRadio.ready||config.role!=RoleNormal||!config.bootCounter)return false;
  if(running())return true;if(regions::searching()||meshRadio.busy())return false;
  if(!state.results&&!(state.results=new(std::nothrow) Result[MaxResults]))return false;

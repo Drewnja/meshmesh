@@ -43,7 +43,7 @@ static int liveMain(const char* dir){
   else if(cmd=="tick"){long ms=strtol(arg.c_str(),nullptr,10);if(ms<0||ms>600000)ms=0;while(ms>0){uint32_t s=ms>250?250:uint32_t(ms);liveStep(s);ms-=s;}liveReply(d,true);}
   else if(cmd=="status"){liveReply(d,true);}
   else if(cmd=="frame"){const uint8_t* px=t5screen::frame();if(!px){liveReply(d,false,"no frame yet");continue;}
-   bool gray=paperframe::needsGray(px,t5screen::Width,t5screen::Height);
+   bool gray=t5screen::view.grayFrame||paperframe::needsGray(px,t5screen::Width,t5screen::Height);
    paperframe::preview(px,t5screen::Width,t5screen::Height,gray?paperframe::Depth::Gray4:paperframe::Depth::Mono,frames.data());
    bool changed=last.size()!=frames.size()||memcmp(last.data(),frames.data(),frames.size())!=0;if(changed){refreshes++;last=frames;}
    std::string base=dir;liveWrite(base+"/frame.pgm",px,t5screen::Width,t5screen::Height);liveWrite(base+"/panel.pgm",frames.data(),t5screen::Width,t5screen::Height);

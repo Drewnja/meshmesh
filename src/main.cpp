@@ -27,6 +27,7 @@
 #include "Notifications.h"
 #include "People.h"
 #include "Wardrive.h"
+#include "Spectrum.h"
 #include <Wire.h>
 #if defined(MM_BOARD_T5)
 #include "I2cLock.h"
@@ -192,6 +193,9 @@ void appLoop() {
   hardware.tick();meshRadio.tick();if(config.role==RoleNormal){chessNet.tick();duels.tick();tour::net.tick();ledger::exchange.tick();} // games wait for the normal mode
 #if !defined(MM_NO_WIFI)
   internet.tick();
+#endif
+  #if !defined(MM_NRF52)
+  spectrum::tick();
 #endif
   maps.tick();navigation.tick();radar.tick();people::tick();wardrive::tick();notifications::tick();creature.tick();dicer.tick();
   int key=hardware.readKey();if(key){powerWake();uiKey(key);}

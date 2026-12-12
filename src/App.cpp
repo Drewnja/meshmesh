@@ -29,6 +29,7 @@
 #include "QuickSend.h"
 #include "People.h"
 #include "Wardrive.h"
+#include "Spectrum.h"
 #include <LittleFS.h>
 #if !defined(MM_NRF52)
 #include <nvs.h>
@@ -282,6 +283,12 @@ String executeCommand(const String& input) {
   if(line=="clock")return hardware.clockInfo();
   if(line.startsWith("clock ")){StaticJsonDocument<128>d;if(deserializeJson(d,line.substring(6))||!d["unix"].is<uint32_t>())return "ERR clock JSON unix seconds";return hardware.setUtc(d["unix"],d["source"]=="phone"?"phone":"manual",true)?"OK UTC clock synchronized":"ERR clock range 2025..2038";}
   if(line=="status")return statusJson();
+#if !defined(MM_NRF52)
+  if(line=="spectrum")return spectrum::json();
+  if(line=="spectrum start"){spectrum::open(true);return spectrum::json();}
+  if(line=="spectrum stop"){spectrum::close();return spectrum::json();}
+  if(line=="spectrum mesh"||line=="spectrum full"){spectrum::setPreset(line.endsWith("full")?spectrum::Full:spectrum::Mesh);return spectrum::json();}
+#endif
   if(line=="role")return String("{\"role\":\"")+roleName(config.role)+"\",\"roles\":[\"normal\",\"repeater\",\"room\"]}";
   if(line.startsWith("role ")){String r=line.substring(5);return setRole(r=="normal"?RoleNormal:r=="repeater"?RoleRepeater:r=="room"?RoleRoom:RoleCount);}
   // Repeater or room server: status (no passwords), its passwords, its MeshCore CLI as the local admin, a room post.

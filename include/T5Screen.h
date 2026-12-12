@@ -37,6 +37,7 @@ constexpr int WindowRows = KeyboardY / Scale;  // canvas rows shown above the ke
 constexpr int KeyKeyboard = 0x1f0;  // brings the hidden keyboard back
 
 struct View {
+  bool grayFrame = false; // image frame (spectrum waterfall); trace-only remains 1-bit
   bool keyboard = false;    // show the keyboard and the window over the text field
   bool textPage = false;    // a text field is open (the KBD key is live)
   int focusBottom = 239;    // keyboard: the last canvas row of the text field (the window ends there)

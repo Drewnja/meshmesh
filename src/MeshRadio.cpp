@@ -381,11 +381,32 @@ void MeshRadio::flush(){if(core)core->flush();meshServer.flush();if(echoDue){ech
 void MeshRadio::sleep(){if(ready)radio.sleep();ready=false;}
 void MeshRadio::cancelPending(){for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
 namespace {uint32_t recalAt=0;bool recalFailed=false;}
+#if !defined(MM_NRF52)
+const char* MeshRadio::hold(){
+ if(held)return nullptr;
+ if(config.role!=RoleNormal)return "mode";
+ if(!ready)return "offline";
+ if(busy()||radioIrq||netfind::running()||(radio.getIrqFlags()&(irqPreamble|irqRxDone)))return "busy";
+ for(const auto& p:pending)if(p.active)return "sending";
+ held=true;return nullptr;
+}
+void MeshRadio::release(){if(!held)return;held=false;recalAt=millis();recalFailed=!startRadio(true);}
+#endif
 bool MeshRadio::applyConfig(){
+#if !defined(MM_NRF52)
+ held=false;
+#endif
  if(transmitting)return false;netfind::cancel();tuned=RadioProfile();cancelPending();return startRadio(false);
 }
-bool MeshRadio::tune(const RadioProfile& profile){if(transmitting)return false;tuned=profile;return startRadio(true);}
+bool MeshRadio::tune(const RadioProfile& profile){
+#if !defined(MM_NRF52)
+ if(held)return false;
+#endif
+if(transmitting)return false;tuned=profile;return startRadio(true);}
 bool MeshRadio::recalibrate(){
+#if !defined(MM_NRF52)
+ if(held)return false;
+#endif
  if(transmitting||radioIrq||(ready&&(radio.getIrqFlags()&(irqPreamble|irqRxDone))))return false; // not in the middle of a packet
  recalAt=millis();recalibrations++;recalFailed=!startRadio(true);return !recalFailed;
 }
@@ -495,6 +516,9 @@ void MeshRadio::tick(){
  if(unstamped&&clockSet())stampLate();
  tickEchoes();compactHistoryTick();
  uint32_t now=millis();
+#if !defined(MM_NRF52)
+ if(held)return;
+#endif
  if(recalFailed){if(now-recalAt>=5000)recalibrate();return;} // retried until the transceiver answers again
  if(ready&&!busy()&&now-lastRxAt>=600000&&now-recalAt>=600000)recalibrate();
  if(!ready)return;if(meshServer.running()){meshServer.tick();return;}if(!core)return;core->tick();remote::tick();regions::tick();netfind::tick();now=millis();

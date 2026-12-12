@@ -1599,11 +1599,6 @@
   "ru": "{weekday}, {day} {month}",
   "text": "{month}{day}日 {weekday}"
  },
- "ec0794a8": {
-  "en": "now",
-  "ru": "сейчас",
-  "text": "今"
- },
  "c6bda571": {
   "en": " min",
   "ru": " мин",
@@ -1762,6 +1757,11 @@
   "en": "Connections",
   "ru": "Подключения",
   "text": "接続"
+ },
+ "5dc971de": {
+  "en": "Spectrum",
+  "ru": "Спектр",
+  "text": "スペクトル"
  },
  "1e1fe6d3": {
   "en": "Module health",
@@ -8914,6 +8914,71 @@
   "en": "Take",
   "ru": "Взять",
   "text": "取る"
+ },
+ "c95639ba": {
+  "en": "Peak hold cleared",
+  "ru": "Пики сброшены",
+  "text": "ピークをクリア"
+ },
+ "1aa65d3c": {
+  "en": "  peak ",
+  "ru": "  пик ",
+  "text": "  ピーク "
+ },
+ "942fc36e": {
+  "en": "Paused, mesh on",
+  "ru": "Пауза, сеть работает",
+  "text": "一時停止、メッシュ有効"
+ },
+ "f17d23d7": {
+  "en": "Mesh paused",
+  "ru": "Сеть на паузе",
+  "text": "メッシュ一時停止"
+ },
+ "b881b66c": {
+  "en": "Starting...",
+  "ru": "Запуск...",
+  "text": "起動中..."
+ },
+ "2f695808": {
+  "en": "Full",
+  "ru": "Весь диапазон",
+  "text": "全帯域"
+ },
+ "006f13ff": {
+  "en": "Mesh",
+  "ru": "Сеть",
+  "text": "メッシュ"
+ },
+ "5cf720c9": {
+  "en": " s/sweep",
+  "ru": " с/проход",
+  "text": " 秒/走査"
+ },
+ "ec0794a8": {
+  "en": "now",
+  "ru": "сейчас",
+  "text": "今"
+ },
+ "b42cb3a7": {
+  "en": "Waiting for the radio",
+  "ru": "Ожидание радио",
+  "text": "無線を待機中"
+ },
+ "baf71c02": {
+  "en": "Cursor",
+  "ru": "Курсор",
+  "text": "カーソル"
+ },
+ "50371567": {
+  "en": "Run",
+  "ru": "Запуск",
+  "text": "開始"
+ },
+ "2cc7f1c2": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "text": "一時停止"
  },
  "ef59e9cf": {
   "en": "New counter",

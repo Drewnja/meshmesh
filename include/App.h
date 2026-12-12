@@ -56,6 +56,9 @@ void bleSilence(); // power off: Bluetooth quiet, the setting kept
 #endif
 // Radar holders: the web page (Portal.cpp) and the screen pages (Ui.cpp / UiHeltec.cpp).
 bool webRadarActive();bool uiRadarPage();
+#if !defined(MM_NRF52)
+bool uiSpectrumShown();
+#endif
 String webRadarCommand(const String& line); // "radar web" and "radar do {JSON}"
 
 uint32_t blePin();

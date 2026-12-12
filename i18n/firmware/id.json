@@ -1599,11 +1599,6 @@
   "ru": "{weekday}, {day} {month}",
   "text": "{weekday}, {day} {month}"
  },
- "ec0794a8": {
-  "en": "now",
-  "ru": "сейчас",
-  "text": "kini"
- },
  "c6bda571": {
   "en": " min",
   "ru": " мин",
@@ -1762,6 +1757,11 @@
   "en": "Connections",
   "ru": "Подключения",
   "text": "Koneksi"
+ },
+ "5dc971de": {
+  "en": "Spectrum",
+  "ru": "Спектр",
+  "text": "Spektrum"
  },
  "1e1fe6d3": {
   "en": "Module health",
@@ -8914,6 +8914,71 @@
   "en": "Take",
   "ru": "Взять",
   "text": "Ambil"
+ },
+ "c95639ba": {
+  "en": "Peak hold cleared",
+  "ru": "Пики сброшены",
+  "text": "Puncak dihapus"
+ },
+ "1aa65d3c": {
+  "en": "  peak ",
+  "ru": "  пик ",
+  "text": "  puncak "
+ },
+ "942fc36e": {
+  "en": "Paused, mesh on",
+  "ru": "Пауза, сеть работает",
+  "text": "Jeda, mesh aktif"
+ },
+ "f17d23d7": {
+  "en": "Mesh paused",
+  "ru": "Сеть на паузе",
+  "text": "Mesh dijeda"
+ },
+ "b881b66c": {
+  "en": "Starting...",
+  "ru": "Запуск...",
+  "text": "Memulai..."
+ },
+ "2f695808": {
+  "en": "Full",
+  "ru": "Весь диапазон",
+  "text": "Penuh"
+ },
+ "006f13ff": {
+  "en": "Mesh",
+  "ru": "Сеть",
+  "text": "Mesh"
+ },
+ "5cf720c9": {
+  "en": " s/sweep",
+  "ru": " с/проход",
+  "text": " dtk/pemindaian"
+ },
+ "ec0794a8": {
+  "en": "now",
+  "ru": "сейчас",
+  "text": "kini"
+ },
+ "b42cb3a7": {
+  "en": "Waiting for the radio",
+  "ru": "Ожидание радио",
+  "text": "Menunggu radio"
+ },
+ "baf71c02": {
+  "en": "Cursor",
+  "ru": "Курсор",
+  "text": "Kursor"
+ },
+ "50371567": {
+  "en": "Run",
+  "ru": "Запуск",
+  "text": "Mulai"
+ },
+ "2cc7f1c2": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "text": "Jeda"
  },
  "ef59e9cf": {
   "en": "New counter",

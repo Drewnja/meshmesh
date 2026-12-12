@@ -91,7 +91,11 @@ class MeshRadio {
   bool tune(const RadioProfile& profile);RadioProfile tuned;
   // Deaf receiver guard: the transceiver is set up again as at boot (reset, calibration, settings)
   // after 10 min without a packet, or by the server's agc.reset.interval; the queue is kept.
-  bool recalibrate();uint32_t recalibrations=0;
+  bool recalibrate();
+#if !defined(MM_NRF52)
+  const char* hold();void release();bool held=false;
+#endif
+  uint32_t recalibrations=0;
   // Power off (Power.cpp): delayed writes now, then the transceiver sleeps until the next boot.
   void flush();void sleep();
   bool sendMessage(const String& text,uint64_t destination=meshmesh::Broadcast);

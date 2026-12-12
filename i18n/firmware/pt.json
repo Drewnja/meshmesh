@@ -1599,11 +1599,6 @@
   "ru": "{weekday}, {day} {month}",
   "text": "{weekday}, {day} de {month}"
  },
- "ec0794a8": {
-  "en": "now",
-  "ru": "сейчас",
-  "text": "agora"
- },
  "c6bda571": {
   "en": " min",
   "ru": " мин",
@@ -1763,6 +1758,11 @@
   "en": "Connections",
   "ru": "Подключения",
   "text": "Conexões"
+ },
+ "5dc971de": {
+  "en": "Spectrum",
+  "ru": "Спектр",
+  "text": "Espectro"
  },
  "1e1fe6d3": {
   "en": "Module health",
@@ -8943,6 +8943,71 @@
   "en": "Take",
   "ru": "Взять",
   "text": "Pegar"
+ },
+ "c95639ba": {
+  "en": "Peak hold cleared",
+  "ru": "Пики сброшены",
+  "text": "Picos apagados"
+ },
+ "1aa65d3c": {
+  "en": "  peak ",
+  "ru": "  пик ",
+  "text": "  pico "
+ },
+ "942fc36e": {
+  "en": "Paused, mesh on",
+  "ru": "Пауза, сеть работает",
+  "text": "Pausa, rede ativa"
+ },
+ "f17d23d7": {
+  "en": "Mesh paused",
+  "ru": "Сеть на паузе",
+  "text": "Rede em pausa"
+ },
+ "b881b66c": {
+  "en": "Starting...",
+  "ru": "Запуск...",
+  "text": "Iniciando..."
+ },
+ "2f695808": {
+  "en": "Full",
+  "ru": "Весь диапазон",
+  "text": "Completo"
+ },
+ "006f13ff": {
+  "en": "Mesh",
+  "ru": "Сеть",
+  "text": "Rede"
+ },
+ "5cf720c9": {
+  "en": " s/sweep",
+  "ru": " с/проход",
+  "text": " s/varredura"
+ },
+ "ec0794a8": {
+  "en": "now",
+  "ru": "сейчас",
+  "text": "agora"
+ },
+ "b42cb3a7": {
+  "en": "Waiting for the radio",
+  "ru": "Ожидание радио",
+  "text": "Aguardando rádio"
+ },
+ "baf71c02": {
+  "en": "Cursor",
+  "ru": "Курсор",
+  "text": "Cursor"
+ },
+ "50371567": {
+  "en": "Run",
+  "ru": "Запуск",
+  "text": "Iniciar"
+ },
+ "2cc7f1c2": {
+  "en": "Pause",
+  "ru": "Пауза",
+  "text": "Pausa"
  },
  "ef59e9cf": {
   "en": "New counter",

@@ -1133,6 +1133,9 @@ if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
  if(page==DicePage){d["sheet_block"]=diceBlockSel;d["dice_saved"]=diceSavedSel;d["dice_tapping"]=diceTapOn();}
 #endif
  String s;serializeJson(d,s);return s;}
+#if !defined(MM_NRF52)
+bool uiSpectrumShown(){return false;}
+#endif
 bool uiScreenOff(){return screenOff;}
 void uiFarewell(){farewell=true;screenOff=false;hardware.brightness(config.brightness);draw();}
 void uiTick(){

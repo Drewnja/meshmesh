@@ -202,7 +202,7 @@ void Hardware::beep() {}
 void Hardware::ping(uint16_t,uint16_t) {}
 // The canvas composed into the 960x540 gray frame (T5Screen.h: x2 interface, key strip, keyboard) for the panel task.
 // The compose sequence goes with the frame: paper::shown() tells which one the panel displays (touch hit-testing).
-void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height,paper::Hint::Auto,t5screen::sequence());}
+void Hardware::flush() {if(const uint8_t* f=t5screen::compose(canvas->getBuffer()))paper::show(f,t5screen::Width,t5screen::Height,t5screen::view.grayFrame?paper::Hint::Gray:paper::Hint::Auto,t5screen::sequence());}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}
 #endif // MM_BOARD_T5
