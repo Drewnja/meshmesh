@@ -3,7 +3,8 @@
 Tested on macOS arm64 on 12 December 2026. **T5 firmware reaches its main loop and accepts the normal UART0
 commands under ESP32-S3 QEMU with peripheral initialization skipped.** OPI PSRAM works. Normal hardware
 initialization waits inside `paper::begin()` / FastEPD. This checks CPU/partial SoC emulation, not T5 hardware.
-Display, touch, LoRa, Wi-Fi and BLE do not work in this experiment.
+Display, touch, LoRa, Wi-Fi and BLE did not work in the original boot spike.
+The paravirtual screen and input are described under “Screen and touch in QEMU” below; this does not validate physical drivers.
 
 ## Versions and installation
 
@@ -155,3 +156,66 @@ The one-day spike established boot feasibility; a full board emulator is a large
 `logs/t5-qemu-stock.log`, `t5-qemu-uart.log`, `t5-qemu-trace.log`, `t5-qemu-backtrace.log`, `t5-qemu-stub.log`,
 `t5-qemu-smoke.log`; build logs `t5-qemu-build.log`, `t5-qemu-experimental-build.log`,
 `t5-qemu-stock-recheck-build.log`. Logs and binaries are not committed.
+
+## Screen and touch in QEMU
+
+The `t5-qemu-screen` branch adds a paravirtual panel under `MM_QEMU` only. Production `Ui.cpp`, `T5Screen.cpp`
+and `TouchKeyboard.cpp` are unchanged. `paper::show()` sends the original 960×540 8-bit gray compositor image
+and its `PaperFrame::preview` representation (dithered monochrome or 16 levels). After transmission the virtual
+panel completes immediately: `paper::shown()` returns the compose sequence used for touch hit testing.
+This does not model FastEPD, e-paper refresh timings or ghosting.
+
+UART allocation in QEMU: **UART0 console, UART1 screen/input, UART2 virtual radio**. UART1 replaces GPS;
+`setGps()` cannot reopen it. The regular `t5` target retains its physical drivers and GPS. This branch does not
+change `src/MeshRadio.cpp`; using the radio experiment together requires integrating the two branches.
+
+```sh
+python3 tools/qemu/run_t5.py
+# optional: --qemu /path/to/qemu-system-xtensa --port 8765 --console-port 5555 --uart-port 5556
+# another terminal:
+python3 tools/qemu/screen_smoke.py
+```
+
+The launcher uses `.venv/bin/pio` or `~/.platformio/penv/bin/pio`, builds `t5_qemu`, merges a fresh 16 MiB image
+at `artifacts/t5-qemu-screen.bin` (0600; storage starts empty on each launch), starts QEMU and the HTTP bridge.
+Override the development machine's default QEMU path with `--qemu`. Open `http://127.0.0.1:8765/`; UART0 is
+TCP `127.0.0.1:5555`. Every socket binds loopback only. Ctrl-C/SIGTERM terminates the launcher's QEMU process.
+Alternatively run `screen_bridge.py --uart-port 5556` against your own QEMU with its second serial device set to
+`-serial tcp:127.0.0.1:5556,server=on,wait=on`. Only one client may own UART1.
+
+The stdlib-only bridge shares the page and HTTP handler from `tools/ui_preview/live.py`: click/tap, long press,
+swipe, BOOT/side short/hold, keyboard and IME. Gestures enter `t5touch::read()` in panel coordinates; buttons enter
+`Hardware::readKey()` as the same key codes. Text calls `uiInsertText`, just like the live simulator, rather than
+synthesizing letter taps. The production on-screen keyboard can also be clicked. The gesture API has no separate
+release event: the browser classifies a gesture on release, matching GT911 tap/swipe-on-lift semantics. A long
+press sends one hold on release. Physical button timing/debounce and GT911 are not tested. The live simulator's
+language/rotation controls are hidden; use the production settings UI. The raw checkbox switches between original
+and quantized images. State shows sequence, frame count, average fps, UART bytes and frame age (not transport latency).
+
+UART1 protocol: `MMSF`, little-endian `seq:u32,w:u16,h:u16,depth:u8,payload_bytes:u32`, followed by RLE triples
+`run:u16,value:u8` (run 1…65535). Depth 8 is the original image; 1/4 is an already expanded panel image. Frames are
+complete and do not depend on a previous plane. State replies use `MMSJ,len:u32,JSON` (`uiStatus`). Input consists
+of UTF-8 lines limited to 1000 bytes: `touch t|h|u|d|l|r X Y`, `key INTEGER`, `text UTF8`, `state`. Embedded newlines
+are rejected. Nominal UART speed is 4 Mbaud. Transmission is synchronous and complex images may delay the main
+loop: this is a UI tool, not a radio real-time test, and it does not model physical UART throughput limits.
+
+The headless smoke waits for a frame, taps MSG → `threads`, checks that the PNG changes, opens a chat, types text,
+and returns with BACK. UART0 `status`/`ui` independently confirm touch and page state. PNGs in
+`logs/qemu-screen-*.png` are checked for 960×540 dimensions. Images, logs and keys stay outside Git. This is not
+hardware validation of the T5.
+
+
+Implementation verification (12 December 2026): `t5`, `t5_qemu`, `m9`, and `heltec_t114` built successfully.
+T114 uses 700432 flash bytes and 63336 RAM bytes according to PlatformIO. Compared with `f50b522`, ELF
+text/data/bss were identical: 698012/2420/233100. The first final-UART-code smoke took 8.72 seconds after UI
+readiness, with MSG confirmed in 3.68 seconds; the repeat took 13.49 seconds and 0.82 seconds respectively
+(including clearing the existing draft). These are observations on a busy QEMU host, not throughput limits.
+The first seven complete frame pairs used approximately 794086 UART bytes instead of 7257600 uncompressed
+bytes. Side lock/unlock, opening the production keyboard and tapping `q` also passed; images were inspected
+locally. PNG dimensions are 960×540. Local evidence is under `logs/qemu-screen-*.log` and
+`logs/qemu-screen-t114-size.txt`, excluded from Git.
+
+The last run after updating the diagnostic line and adding the transport metric passed: MSG 0.41 seconds,
+whole smoke 1.92 seconds; reading the last monochrome UART1 frame took about 95 ms. Eight frame pairs arrived
+in the first 7.1 host seconds (about 1.12 pairs/s), using 924092 UART bytes. `wire ms` measures magic-to-payload
+read time, excluding PNG encoding; it is not physical panel latency.

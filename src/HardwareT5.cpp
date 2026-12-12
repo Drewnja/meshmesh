@@ -11,6 +11,7 @@
 #include "Paper.h"
 #include "T5Screen.h"
 #include "T5Touch.h"
+#include "QemuScreen.h"
 #include "Pca9535.h"
 #include "I2cLock.h"
 #include <Wire.h>
@@ -95,6 +96,9 @@ void Hardware::brightness(uint8_t level) {
   ledcWrite(kLightChannel,level);
 }
 void Hardware::setGps(bool enabled) {
+#if defined(MM_QEMU)
+  gpsEnabled=false;return; // UART1 belongs to the screen, never GPS in QEMU.
+#endif
   bool was=gpsEnabled;gpsEnabled=enabled;
   if(enabled){
     gpsOpen(gps,kGpsRates[gpsRateIndex]);
@@ -113,7 +117,8 @@ void Hardware::begin() {
   if(!canvas||!canvas->getBuffer()){Serial.println("FATAL framebuffer allocation");while(true)delay(1000);}
   font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);
   fsOk=mountStorage();
-  Serial.printf("QEMU T5: psram=%u fs=%d; panel/touch/I2C/SPI/GPS skipped\n",ESP.getPsramSize(),fsOk);
+  qemuscreen::begin();paper::begin();touchOk=t5touch::begin();
+  Serial.printf("QEMU T5: psram=%u fs=%d; UART1 panel/touch; I2C/SPI/GPS skipped\n",ESP.getPsramSize(),fsOk);
   return;
 #endif
   gpio_deep_sleep_hold_dis();
@@ -181,7 +186,9 @@ void Hardware::tick() {
 // BOOT is also the download-mode strap, but only at reset; afterwards it is a plain key.
 int Hardware::readKey() {
 #if defined(MM_QEMU)
-  return 0;
+  int qkey=qemuscreen::key();
+  if(qkey){lastKey=qkey;keyCount++;brightness(config.brightness);}
+  return qkey;
 #endif
   static Button boot,side;static uint32_t poll=0,intAt=0;
   int key=boot.update(digitalRead(pins::button)==LOW,kKeyBack,kKeyHome,1000);
