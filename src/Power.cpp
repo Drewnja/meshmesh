@@ -214,6 +214,9 @@ bool sleepOnUsb=false;
 constexpr uint32_t SleepMs=500;           // timer wake: keys, room pushes and adverts run at least this often
 uint32_t sleeps=0,slowAt=0;uint64_t sleptUs=0,slowMs=0;
 void clock(uint32_t mhz){
+#if defined(MM_QEMU)
+  return; // QEMU: no clock switching (UART/timer clocks would not follow), see docs/t5-qemu.md
+#endif
   if(getCpuFrequencyMhz()==mhz)return;
   if(mhz==Slow)slowAt=millis();else slowMs+=millis()-slowAt;
   setCpuFrequencyMhz(mhz);
@@ -257,6 +260,9 @@ portMUX_TYPE sleepMux=portMUX_INITIALIZER_UNLOCKED;
 // Wake-up needs a level type on it; with interrupts held, a packet arriving meanwhile cannot start
 // an endless level interrupt, and the rising edge is restored before they run again.
 void lightSleep(){
+#if defined(MM_QEMU)
+  return; // QEMU: no light sleep, the emulated SoC has no wake sources for it
+#endif
   const gpio_num_t irq=gpio_num_t(pins::radioIrq);
 #if !defined(MM_NATIVE_USB)
   Serial.flush();uart_set_wakeup_threshold(UART_NUM_0,3);esp_sleep_enable_uart_wakeup(0); // the waking bytes are lost
