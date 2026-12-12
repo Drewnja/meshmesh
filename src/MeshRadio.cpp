@@ -390,6 +390,9 @@ bool MeshRadio::recalibrate(){
  recalAt=millis();recalibrations++;recalFailed=!startRadio(true);return !recalFailed;
 }
 bool MeshRadio::startRadio(bool quiet){
+#if defined(MM_QEMU)
+ ready=false;radioError=RADIOLIB_ERR_CHIP_NOT_FOUND;event="QEMU: no radio model";dirty=true;return false;
+#endif
  const RadioProfile r=tuned.set()?tuned:config.radio();uint16_t preamble=r.sf<=8?32:16;
 #if defined(MM_RADIO_SX1276)
  radioError=radio.begin(r.frequency,r.bandwidth,r.sf,r.cr,RADIOLIB_SX127X_SYNC_WORD,config.power,preamble,0);

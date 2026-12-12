@@ -107,6 +107,15 @@ void Hardware::setGps(bool enabled) {
   }
 }
 void Hardware::begin() {
+#if defined(MM_QEMU)
+  // QEMU has OPI PSRAM but no T5 I2C/SPI/LCD_CAM devices. Keep the real UI canvas and storage.
+  canvas=new GFXcanvas16(320,240);
+  if(!canvas||!canvas->getBuffer()){Serial.println("FATAL framebuffer allocation");while(true)delay(1000);}
+  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);
+  fsOk=mountStorage();
+  Serial.printf("QEMU T5: psram=%u fs=%d; panel/touch/I2C/SPI/GPS skipped\n",ESP.getPsramSize(),fsOk);
+  return;
+#endif
   gpio_deep_sleep_hold_dis();
   // Both chip selects idle high before anything shares the SPI bus (SX1262 46, SD 12).
   for(int pin:{pins::radioCs,pins::sdCs}){gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,HIGH);}
@@ -141,6 +150,9 @@ void Hardware::begin() {
   Serial.printf("HW T5 pca=%d panel=%d fs=%d sd=%d rtc=%d valid=%d touch=%d psram=%u\n",rail,paper::ready(),fsOk,sdOk,rtcOk,rtcValid,touchOk,ESP.getPsramSize());
 }
 void Hardware::tick() {
+#if defined(MM_QEMU)
+  return;
+#endif
   if(gpsEnabled) {
     unsigned budget=1024;
     while(Serial1.available() && budget--) {gps.encode(Serial1.read());gpsBytes++;}
@@ -168,6 +180,9 @@ void Hardware::tick() {
 }
 // BOOT is also the download-mode strap, but only at reset; afterwards it is a plain key.
 int Hardware::readKey() {
+#if defined(MM_QEMU)
+  return 0;
+#endif
   static Button boot,side;static uint32_t poll=0,intAt=0;
   int key=boot.update(digitalRead(pins::button)==LOW,kKeyBack,kKeyHome,1000);
   // The side key sits behind the expander: read it when its INT is low, and every 200 ms in case the line is not wired as expected.
