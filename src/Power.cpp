@@ -192,6 +192,11 @@ uint32_t powerSlowMs(){return 0;}
 #include "BoardPins.h"
 #include "MeshRadio.h"
 #include "MeshServer.h"
+#include "Companion.h"
+#include "Hardware.h"
+#if defined(MM_BOARD_T5)
+#include "Paper.h"
+#endif
 #include "Radar.h"
 #include "Internet.h"
 #include "People.h"
@@ -205,6 +210,7 @@ namespace {
 constexpr uint32_t Fast=240,Slow=80;
 constexpr uint32_t AwakeAfterInput=30000; // no light sleep this long after a key, USB or BLE command
 constexpr uint32_t FirstSleep=60000;      // after boot: time for the role choice, the advert and USB checks
+bool sleepOnUsb=false;
 constexpr uint32_t SleepMs=500;           // timer wake: keys, room pushes and adverts run at least this often
 uint32_t sleeps=0,slowAt=0;uint64_t sleptUs=0,slowMs=0;
 void clock(uint32_t mhz){
@@ -228,7 +234,18 @@ bool inUse(){
     ||millis()-inputAt<10000;
 }
 bool maySleep(bool usbIdle){
-  if(config.role==RoleNormal||!meshServer.running()||bleActive()||!usbIdle||meshRadio.busy())return false;
+  if(bleActive()||!usbIdle||meshRadio.busy()||meshRadio.held)return false;
+  if(config.role==RoleNormal){
+   if(companion::connected()||hardware.gpsOn())return false;
+#if defined(MM_BOARD_T5)
+   if(hardware.usbPower&&!sleepOnUsb)return false;
+#elif !defined(MM_COMPACT)
+   if(!sleepOnUsb)return false; // M9/T-Deck have no reliable USB-power reading in this driver
+#endif
+  }else if(!meshServer.running())return false;
+#if defined(MM_BOARD_T5)
+  if(!paper::idle())return false;
+#endif
   if(millis()<FirstSleep||millis()-inputAt<AwakeAfterInput)return false;
 #if defined(MM_NATIVE_USB)
   if(HWCDC::isPlugged())return false; // light sleep would drop the USB Serial/JTAG link of a computer
@@ -244,7 +261,7 @@ void lightSleep(){
 #if !defined(MM_NATIVE_USB)
   Serial.flush();uart_set_wakeup_threshold(UART_NUM_0,3);esp_sleep_enable_uart_wakeup(0); // the waking bytes are lost
 #endif
-  esp_sleep_enable_timer_wakeup(SleepMs*1000ULL);
+  esp_sleep_enable_timer_wakeup((config.role==RoleNormal?100:SleepMs)*1000ULL);
 #if defined(MM_POWER_DEBUG)
   if(sleeps<5)Serial.printf("PWR sleep %lu at %lu\n",sleeps,millis());
 #endif
@@ -277,6 +294,8 @@ void powerTick(bool usbIdle){
   else waitForRadio(usbIdle);
 }
 uint8_t powerMhz(){return getCpuFrequencyMhz();}
+void powerSleepOnUsb(bool on){sleepOnUsb=on;}
+bool powerSleepOnUsb(){return sleepOnUsb;}
 uint32_t powerSleeps(){return sleeps;}
 uint32_t powerSleptMs(){return uint32_t(sleptUs/1000);}
 uint32_t powerSlowMs(){return uint32_t(slowMs+(getCpuFrequencyMhz()==Slow?millis()-slowAt:0));}

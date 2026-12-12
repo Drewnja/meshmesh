@@ -18,7 +18,7 @@ unsigned targetCount(){unsigned n=meshRadio.channelCount;for(unsigned i=0;i<mesh
 uint64_t target(unsigned index){if(index<meshRadio.channelCount)return meshRadio.channelList[index].id;index-=meshRadio.channelCount;for(unsigned i=0;i<meshRadio.peerCount;i++)if(targetValid(meshRadio.peers[i].id)){if(!index)return meshRadio.peers[i].id;index--;}return 0;}
 String targetName(){if(auto* c=meshRadio.channel(state.to))return c->name;if(const Peer* p=meshRadio.findContact(state.to))return p->name;return String(tr("Choose recipient","Выберите получателя"));}
 String send(unsigned index,uint64_t to){if(index>=Count)return "ERR quick index 0..9";if(!to)to=state.to;if(!targetValid(to))return "ERR quick recipient unavailable: choose a channel or contact";String text=state.text[index];
- if(state.gps){if(!hardware.clockTrusted||hardware.clockConflict||!hardware.gpsFix()||!hardware.gpsTime())return "ERR trusted GPS position unavailable";text+=" @"+String(hardware.gps.location.lat(),5)+","+String(hardware.gps.location.lng(),5);}
+ if(state.gps){if(!hardware.clockTrusted||hardware.clockConflict||!hardware.gpsFix()||!(hardware.gpsTime()||hardware.gpsHeld()))return "ERR trusted GPS position unavailable";text+=" @"+String(hardware.gps.location.lat(),5)+","+String(hardware.gps.location.lng(),5);}
  if(!text.length()||text.length()>meshRadio.messageLimit(to))return "ERR quick text exceeds recipient UTF-8 byte limit";
  return meshRadio.sendMessage(text,to)?"OK quick message queued":"ERR quick send: queue full or radio offline";
 }

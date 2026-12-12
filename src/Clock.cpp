@@ -2,6 +2,7 @@
 #pragma GCC optimize("Os") // 1 MB flash: not speed-critical (AGENTS.md, "Языки")
 #endif
 #include "Hardware.h"
+#include "Wardrive.h"
 #if defined(MM_BOARD_T5) && !defined(MM_UI_PREVIEW)
 #include "I2cLock.h" // the T5 shares Wire with its panel task
 #endif
@@ -80,7 +81,7 @@ String Hardware::clockInfo(){StaticJsonDocument<768>d;d["unix"]=int64_t(time(nul
   String s;serializeJson(d,s);return s;
 }
 
-bool Hardware::gpsFix(){return gps.location.isValid()&&gps.location.age()<10000&&gps.date.isValid()&&gps.date.age()<10000&&gps.date.year()>=2025&&!clockConflict;}
+bool Hardware::gpsFix(){return (gpsHeld()&&!wardrive::running())||(gps.location.isValid()&&gps.location.age()<10000&&gps.date.isValid()&&gps.date.age()<10000&&gps.date.year()>=2025&&!clockConflict);}
 // Without satellites a receiver reports a "fix" with the date of its own clock or a default one
 // (an L76K on the Heltec V4 indoors: 8 July 2026, 0 satellites): the time needs a navigation fix.
 bool Hardware::gpsTime(){return gps.date.isValid()&&gps.time.isValid()&&gps.time.age()<10000&&gps.date.age()<10000&&gps.location.isValid()&&gps.location.age()<10000&&gps.date.year()>=2025

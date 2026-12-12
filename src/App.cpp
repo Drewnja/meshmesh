@@ -71,7 +71,11 @@ String statusJson() {
 #endif
   d["battery_mv"]=hardware.batteryMv;d["sd"]=hardware.sdOk;d["storage"]=hardware.fsOk;d["rtc"]=hardware.rtcOk;d["rtc_valid"]=hardware.rtcValid;
   d["compass"]=hardware.compassOk;d["compass_sample"]=hardware.compassSample;d["imu"]=hardware.imuOk;d["imu_sample"]=hardware.imuSample;
-  d["gps_bytes"]=hardware.gpsBytes;d["gps_sentences"]=hardware.gps.passedChecksum();d["gps_fix"]=hardware.gpsFix();d["satellites"]=hardware.gps.satellites.value();
+  d["gps_bytes"]=hardware.gpsBytes;d["gps_sentences"]=hardware.gps.passedChecksum();d["gps_fix"]=hardware.gpsFix();
+#if !defined(MM_COMPACT) && !defined(MM_BOARD_TDECK)
+  d["gps_resting"]=hardware.gpsResting();d["gps_held"]=hardware.gpsHeld();d["gps_wakes"]=hardware.gpsWakes;d["gps_still_rests"]=hardware.gpsStillRests;
+#endif
+  d["satellites"]=hardware.gps.satellites.value();
   if(d["gps_fix"].as<bool>()) {d["latitude"]=hardware.gps.location.lat();d["longitude"]=hardware.gps.location.lng();}
   JsonArray a=d.createNestedArray("mag");for(float n:hardware.mag)a.add(n);a=d.createNestedArray("accel");for(float n:hardware.accel)a.add(n);
   d["clock_trusted"]=hardware.clockTrusted;d["busy"]=meshRadio.busy();if(meshRadio.lastRxAt)d["rx_age"]=(millis()-meshRadio.lastRxAt)/1000;
@@ -346,6 +350,9 @@ String executeCommand(const String& input) {
   if(line=="remote"||line.startsWith("remote "))return remote::usbCommand(line);
   if(line=="ble") {bleToggle();return bleActive()?"OK BLE on":"OK BLE off";}
   if(line=="restart"){restartAt=millis()+1000;return "OK restarting";}
+  #if !defined(MM_NRF52)
+  if(line=="power usbsleep on"||line=="power usbsleep off"){powerSleepOnUsb(line.endsWith("on"));return "OK";}
+#endif
   if(line=="poweroff")return powerOff(); // e.g. after fsformat: the settings are read at boot
 #if !defined(MM_NRF52)
   if(line=="flashstatus")return flashInfo();

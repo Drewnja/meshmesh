@@ -75,3 +75,34 @@ other firmware's measurements do not establish our results. Community boards nee
 ## Firmware 0.19.0 / Android 0.12.0 settings
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).
+
+## GPS rest and normal-mode light sleep (T5 branch)
+
+M9 and T5 rest their GPS with a set clock, screen off and wardrive stopped: after a stable
+fix for 5 seconds or a 5-minute search. Rest lasts 5 minutes, doubling after failed searches
+to at most 15 minutes. Screen activity, an unset clock or wardrive wakes it. A previous fix
+is held for up to 10 minutes; wardrive requires a fresh fix. On M9 a working IMU with no
+acceleration change above 0.04 g between 1-second samples extends rest to at most an hour.
+T5 has no IMU and only uses timed rest. `status` exposes `gps_resting`, `gps_held`,
+`gps_wakes`, `gps_still_rests`. M9 retains its 9600-baud fallback across GPS wakes; T5 uses
+its existing receiver standby/wake commands.
+
+Normal-mode light sleep requires the screen and GPS off, no companion connection,
+Wi-Fi/Bluetooth controller or pending transmission. Existing boot, recent-command and
+native USB guards remain. A 100 ms timer polls keys; the radio IRQ wakes immediately.
+T5 additionally requires the panel task idle. The IRQ critical section and restoration of
+`GPIO_INTR_POSEDGE` remain; CPU frequency never changes under Wi-Fi/BT. BLE companion
+is kept enabled: a running Bluetooth controller prevents sleep.
+
+The current M9 driver cannot reliably detect USB power, so normal sleep on M9 (and T-Deck)
+requires `power usbsleep on` until reboot; `off` cancels it. On T5 this permits sleep on USB
+power, while an attached native USB host still prevents it. USB-UART hosts must send CR
+and wait about 50 ms before a command: waking bytes can be lost.
+
+This is a code port without hardware validation: current consumption, GPS standby/wake,
+fix acquisition, motion detection and radio operation after sleep are unverified (no boards).
+
+Credits: BasOnTech/meshcore-murmur-firmware (MIT), commits
+`7b3f09e7874d12f83d3494f13dc16beddf744054`,
+`2e238c8466b153fd1e734815857ae2cd25f70a99`,
+`5ac36ecd030643367cc543adcd303b0f185af80c`.

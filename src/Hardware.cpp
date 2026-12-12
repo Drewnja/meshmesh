@@ -2,6 +2,9 @@
 #include "Hardware.h"
 #include "BoardPins.h"
 #include "Config.h"
+#include "App.h"
+#include "Wardrive.h"
+#include <time.h>
 #include <Wire.h>
 #include <SD.h>
 #include <LittleFS.h>
@@ -10,6 +13,7 @@
 #include <esp_heap_caps.h>
 #include <sys/time.h>
 Hardware hardware;
+namespace {bool gpsFallback=false;}
 bool Hardware::read(TwoWire& bus,uint8_t addr,uint8_t reg,uint8_t* bytes,uint8_t size,bool stop) {
   bus.beginTransmission(addr);bus.write(reg);if(bus.endTransmission(stop)) return false;
   if(bus.requestFrom(int(addr),int(size))!=size) return false;
@@ -27,14 +31,17 @@ void Hardware::brightness(uint8_t level) {
   if(asleep){uint32_t slept=millis()-sleptAt;if(slept<120)delay(120-slept);display.enableSleep(false);delay(5);display.enableDisplay(true);asleep=false;}
   ledcWrite(7,255-level);
 }
-void Hardware::setGps(bool enabled) {
-  gpsEnabled=enabled;
+void Hardware::gpsPower(bool enabled) {
+  gpsPowered=enabled;
   digitalWrite(pins::gpsEnable,enabled?LOW:HIGH);
   digitalWrite(pins::gpsReset,LOW);
   // 115200 baud: the default 256-byte buffer holds 22 ms, less than a map frame; lost sentences fail their checksums.
-  if(enabled) {Serial1.setRxBufferSize(2048);Serial1.begin(115200,SERIAL_8N1,pins::gpsRx,pins::gpsTx);lastGpsBaud=millis();}
+  if(enabled) {Serial1.setRxBufferSize(2048);Serial1.begin(gpsFallback?9600:115200,SERIAL_8N1,pins::gpsRx,pins::gpsTx);lastGpsBaud=millis();}
   else Serial1.end();
+  if(enabled){gpsWokeAt=millis();gpsFixAt=0;gpsWakes++;}
+  else{gpsRestAt=millis();movedSinceRest=stillCounted=false;}
 }
+#include "GpsRest.inc"
 void Hardware::begin() {
   REG_CLR_BIT(USB_SERIAL_JTAG_CONF0_REG,USB_SERIAL_JTAG_USB_PAD_ENABLE);
   gpio_deep_sleep_hold_dis();
@@ -72,11 +79,11 @@ void Hardware::begin() {
   Serial.printf("HW keyboard=%d hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u\n",keyboardOk,keyboardHw,keyboardFw,rtcOk,rtcValid,sdOk,fsOk,compassOk,imuOk,ESP.getPsramSize());
 }
 void Hardware::tick() {
-  if(gpsEnabled) {
+  gpsSave();
+  if(gpsPowered) {
     unsigned budget=1024;
     while(Serial1.available() && budget--) {gps.encode(Serial1.read());gpsBytes++;}
-    static bool fallback=false;
-    if(!gpsBytes && !fallback && millis()-lastGpsBaud>6000) {Serial1.updateBaudRate(9600);fallback=true;}
+    if(!gps.passedChecksum() && !gpsFallback && millis()-lastGpsBaud>6000) {Serial1.updateBaudRate(9600);gpsFallback=true;}
     if(gpsTime() && gps.time.isUpdated()) {
       DateTime now(gps.date.year(),gps.date.month(),gps.date.day(),gps.time.hour(),gps.time.minute(),gps.time.second());
       bool accepted=setUtc(now.unixtime(),"GPS");
@@ -93,7 +100,8 @@ void Hardware::tick() {
     for(int i=0;i<3;i++) mag[i]=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/1000.0f;compassSample=true;
   }
   if(imuOk && read(Wire,0x6b,0x2e,&status,1) && (status&1) && read(Wire,0x6b,0x35,data,6)) {
-    for(int i=0;i<3;i++) accel[i]=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/16384.0f;imuSample=true;
+    bool moved=false;for(int i=0;i<3;i++){float g=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/16384.0f;moved=moved||fabsf(g-accel[i])>.04f;accel[i]=g;}
+    if(moved&&accelPrimed){movedAt=millis();movedSinceRest=true;}accelPrimed=true;imuSample=true;
   }
   if(!keyboardOk && millis()-lastProbe>2000) {lastProbe=millis();keyboardOk=read(Wire1,pins::keyboardAddress,0,&keyboardHw,1,true);}
 }

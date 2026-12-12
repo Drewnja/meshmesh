@@ -63,6 +63,16 @@ class Hardware {
   bool setUtc(uint32_t epoch,const char* source,bool persist=false);
   String clockInfo();
   bool gpsFix();
+#if !defined(MM_COMPACT) && !defined(MM_BOARD_TDECK)
+  bool gpsHeld(){return gpsHeldUntil&&int32_t(millis()-gpsHeldUntil)<0&&gps.location.isValid()&&!clockConflict;}
+  bool gpsResting()const{return gpsEnabled&&!gpsPowered;}
+  bool gpsOn()const{return gpsPowered;}
+  uint32_t gpsWakes=0,gpsStillRests=0,movedAt=0;
+#else
+  bool gpsHeld(){return false;}
+  bool gpsResting()const{return false;}
+  bool gpsOn()const{return gpsEnabled;}
+#endif
   uint32_t clockSyncAt=0;uint32_t clockAge() const {return clockSyncAt?uint32_t(millis()-clockSyncAt):UINT32_MAX;}
   bool gpsTime(); // the receiver's date and time may set the clock
   unsigned gpsInView(String* systems=nullptr); // satellites in view (GSV); systems: "GP:9 GB:6"
@@ -87,6 +97,11 @@ class Hardware {
  private:
   uint32_t lastSample=0, lastProbe=0, lastGpsBaud=0;
   bool gpsEnabled=false;
+#if !defined(MM_COMPACT) && !defined(MM_BOARD_TDECK)
+  bool gpsPowered=false,movedSinceRest=true,stillCounted=false,accelPrimed=false;
+  uint32_t gpsWokeAt=0,gpsFixAt=0,gpsRestAt=0,gpsHeldUntil=0,gpsRest=300000;
+  void gpsPower(bool on);void gpsSave();
+#endif
   bool read(TwoWire& bus,uint8_t addr,uint8_t reg,uint8_t* bytes,uint8_t size,bool stop=false);
   bool write(uint8_t addr,uint8_t reg,uint8_t value);
 };

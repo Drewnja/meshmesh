@@ -7,6 +7,9 @@
 #include "Version.h"
 #include "Hardware.h"
 #include "Config.h"
+#include "App.h"
+#include "Wardrive.h"
+#include <time.h>
 #include "Storage.h"
 #include "Paper.h"
 #include "T5Screen.h"
@@ -94,8 +97,8 @@ void Hardware::brightness(uint8_t level) {
   if(!lightAttached)return;
   ledcWrite(kLightChannel,level);
 }
-void Hardware::setGps(bool enabled) {
-  bool was=gpsEnabled;gpsEnabled=enabled;
+void Hardware::gpsPower(bool enabled) {
+  bool was=gpsPowered;gpsPowered=enabled;
   if(enabled){
     gpsOpen(gps,kGpsRates[gpsRateIndex]);
     if(!was)gpsStandby(false); // wake from standby; a running receiver ignores the packet
@@ -105,7 +108,10 @@ void Hardware::setGps(bool enabled) {
     if(!Serial1)gpsOpen(gps,kGpsRates[gpsRateIndex]); // the port may be closed at boot: it is needed to send the command
     gpsStandby(true);Serial1.end();
   }
+  if(enabled){gpsWokeAt=millis();gpsFixAt=0;gpsWakes++;}
+  else{gpsRestAt=millis();movedSinceRest=stillCounted=false;}
 }
+#include "GpsRest.inc"
 void Hardware::begin() {
   gpio_deep_sleep_hold_dis();
   // Both chip selects idle high before anything shares the SPI bus (SX1262 46, SD 12).
@@ -141,7 +147,8 @@ void Hardware::begin() {
   Serial.printf("HW T5 pca=%d panel=%d fs=%d sd=%d rtc=%d valid=%d touch=%d psram=%u\n",rail,paper::ready(),fsOk,sdOk,rtcOk,rtcValid,touchOk,ESP.getPsramSize());
 }
 void Hardware::tick() {
-  if(gpsEnabled) {
+  gpsSave();
+  if(gpsPowered) {
     unsigned budget=1024;
     while(Serial1.available() && budget--) {gps.encode(Serial1.read());gpsBytes++;}
     if(!gpsLocked && gps.passedChecksum()>gpsChecked+2){gpsLocked=true;Serial.printf("GPS NMEA at %u baud\n",unsigned(kGpsRates[gpsRateIndex]));}
