@@ -61,6 +61,10 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   ED047TC1 960×540 B/W через FastEPD, GT911 touch, SX1262. Цель `t5`, признаки `MM_BOARD_T5`/`MM_TOUCH_UI`;
   `src/HardwareT5.cpp`, `src/PaperT5.cpp`, `src/T5Screen.cpp`, `src/T5Touch.cpp`, `src/TouchKeyboard.cpp`.
   Симулятор — `tools/ui_preview/build.sh t5`. Интерактивный (браузер: касания, текст, кнопки) — `tools/ui_preview/live.py`. Платы пока нет: только сборка и симулятор, без аппаратной проверки.
+  Эмулятор QEMU (`docs/t5-qemu.md`): цель `t5_qemu` (`MM_QEMU`) — настоящая прошивка в QEMU Espressif, экран/касания и
+  пакетное радио через общий UART1 (`tools/qemu/`: `run_t5.py`, `run_mesh.py --screens`, окно macOS `T5Viewer.swift`).
+  После каждого этапа собирать `t5_qemu` и прогонять `tools/qemu/mesh_check.py` и `screen_smoke.py` (с запущенным `run_t5.py`).
+  Новый код, обращающийся к железу напрямую (I2C, SPI, SX1262, FastEPD, сон), получает ветку `#if MM_QEMU` с заглушкой.
 - Платы сообщества (`docs/boards.md`): `heltec_v3`, `heltec_tracker`, `tdeck`,
   `tbeam`, `tbeam_supreme`, `t3s3`, `tlora_v2_1_6`, `xiao_s3_wio`, `station_g2`,
   `thinknode_m2`, `heltec_e213` (e-ink 250×122: `src/EinkE213.cpp`, библиотека heltec-eink-modules как у MeshCore,

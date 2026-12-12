@@ -177,10 +177,14 @@ void appSetup() {
   Serial.printf("\n" MESHMM_FIRMWARE " / " MM_BOARD_NAME " / reset=%d\n",esp_reset_reason());
   BOOT("config");config.load();BOOT("clock");hardware.beginClock();BOOT("hardware");hardware.begin();
   BOOT("chess");chessNet.begin();duels.begin();tour::net.begin();BOOT("radio");meshRadio.begin();BOOT("pet");creature.begin();BOOT("dice");dicer.begin();BOOT("maps");maps.begin();
-#if !defined(MM_NO_WIFI)
+#if !defined(MM_NO_WIFI) && !defined(MM_QEMU)
   internet.begin(); // a server keeps Wi-Fi for the device page only
 #endif
-  quickSend::begin();people::begin();wardrive::begin();BOOT("navigation");navigation.begin();BOOT("portal");portalBegin();BOOT("ui");uiBegin();
+  quickSend::begin();people::begin();wardrive::begin();BOOT("navigation");navigation.begin();BOOT("portal");
+#if !defined(MM_QEMU)
+  portalBegin();
+#endif
+  BOOT("ui");uiBegin();
   // Bluetooth left on comes back after a restart (power, RESET, auto-reset of a USB-UART bridge), unless the restart was a crash.
 #if !defined(MM_EMULATOR) // QEMU has no radio
   {esp_reset_reason_t r=esp_reset_reason();if(config.bleOn&&r!=ESP_RST_PANIC&&r!=ESP_RST_INT_WDT&&r!=ESP_RST_TASK_WDT&&r!=ESP_RST_WDT){BOOT("ble");bleToggle();}}
@@ -191,7 +195,7 @@ void appSetup() {
 }
 void appLoop() {
   hardware.tick();meshRadio.tick();if(config.role==RoleNormal){chessNet.tick();duels.tick();tour::net.tick();ledger::exchange.tick();} // games wait for the normal mode
-#if !defined(MM_NO_WIFI)
+#if !defined(MM_NO_WIFI) && !defined(MM_QEMU)
   internet.tick();
 #endif
   #if !defined(MM_NRF52)

@@ -8,6 +8,7 @@
 #include "I2cLock.h"
 #include "Hardware.h"
 #include "Config.h"
+#include "QemuScreen.h"
 namespace t5touch {
 namespace {
 // ---- Axis transform: FIX ON HARDWARE -----------------------------------------------------------------------------
@@ -50,6 +51,9 @@ void toPanel(uint16_t rx,uint16_t ry,int& x,int& y){
 }
 }
 bool begin(){
+#if defined(MM_QEMU)
+  return true;
+#endif
   // Datasheet reset: INT low while RST rises selects 0x5D (INT high: 0x14); INT then floats and the controller
   // loads its config (~50 ms).
   pinMode(pins::touchInt,OUTPUT);pinMode(pins::touchReset,OUTPUT);
@@ -68,6 +72,9 @@ bool begin(){
 // Gestures as Hardware::readTouch of the T-Deck (src/HardwareTDeck.cpp): tap on lift, hold once after 800 ms
 // without moving, swipe on lift; a point held unchanged for 10 s is a stuck frame and is ignored until it changes.
 char read(int& x,int& y){
+#if defined(MM_QEMU)
+  return qemuscreen::touch(x,y);
+#endif
   static bool down=false,held=false,stuck=false;static uint32_t poll=0,downAt=0,frameAt=0;static int x0,y0,x1,y1;static uint16_t raw0,raw1;
   if(!address||millis()-poll<kPollMs)return 0;poll=millis();
   // A poll: when the panel holds the bus (FastEPD einkPower, tens of ms) skip this cycle instead of stalling the main

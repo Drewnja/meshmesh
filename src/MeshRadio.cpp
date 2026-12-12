@@ -83,6 +83,25 @@ static void IRAM_ATTR onRadioIrq(){radioIrq=true;powerRadioIrq();}
 void radioIrqPending(){radioIrq=true;}
 static uint64_t aliasOf(const uint8_t* key){uint64_t n=0;for(unsigned i=0;i<8;i++)n=(n<<8)|key[i];return n;}
 static void copyUtf8(char* dest,const char* src,size_t cap){size_t n=strnlen(src,cap);if(n>=cap){n=cap-1;while(n&&(uint8_t(src[n])&0xc0)==0x80)n--;}memcpy(dest,src,n);dest[n]=0;}
+#if defined(MM_QEMU)
+#include "QemuRadio.inc"
+class MeshCoreRadioAdapter:public mesh::Radio {
+ MeshRadio& owner;
+ public:
+ explicit MeshCoreRadioAdapter(MeshRadio& o):owner(o){}
+ int recvRaw(uint8_t* b,int cap) override {if(owner.transmitting)return 0;int n=qradio::receive(b,cap,owner.lastRssi,owner.lastSnr);if(n){owner.lastRxAt=millis();owner.rxCount++;owner.dirty=true;}return n;}
+ uint32_t getEstAirtimeFor(int n) override{return qradio::airtime(n);}
+ float packetScore(float snr,int) override{return constrain((snr+20)/30,0.0f,1.0f);}
+ bool startSendRaw(const uint8_t* b,int n) override {if(!owner.ready||n<2||n>255)return false;qradio::send(2,b,n);qradio::done=millis()+qradio::airtime(n);owner.transmitting=true;memcpy(owner.lastFrame,b,n);owner.lastFrameSize=n;return true;}
+ bool isSendComplete() override{return owner.transmitting&&int32_t(millis()-qradio::done)>=0;}
+ void onSendFinished() override{owner.transmitting=false;}
+ bool isInRecvMode() const override{return owner.ready&&!owner.transmitting;}
+ bool isReceiving() override{return false;}
+ void resetAGC() override{}
+ float getLastRSSI() const override{return owner.lastRssi;}
+ float getLastSNR() const override{return owner.lastSnr;}
+};
+#else
 class MeshCoreRadioAdapter:public mesh::Radio {
  MeshRadio& owner;
  public:
@@ -109,6 +128,7 @@ class MeshCoreRadioAdapter:public mesh::Radio {
  float getLastRSSI() const override{return owner.lastRssi;}
  float getLastSNR() const override{return owner.lastSnr;}
 };
+#endif
 class CoreMillis:public mesh::MillisecondClock{public:unsigned long getMillis() override{return millis();}};
 class CoreRandom:public mesh::RNG{public:void random(uint8_t* bytes,size_t n) override{esp_fill_random(bytes,n);}};
 class CoreRtc:public mesh::RTCClock{uint32_t floor=1735689600U,baseMillis=0;public:uint32_t getCurrentTime() override{return max(uint32_t(max(time_t(0),time(nullptr))),uint32_t(floor+(millis()-baseMillis)/1000));}void setCurrentTime(uint32_t value) override{floor=max(floor,value);baseMillis=millis();}};
@@ -414,12 +434,20 @@ void MeshRadio::begin(){
 }
 bool MeshRadio::busy() const{return transmitting||corePool.getOutboundTotal()>0;}
 void MeshRadio::flush(){if(core)core->flush();meshServer.flush();if(echoDue){echoDue=millis();tickEchoes();}}
-void MeshRadio::sleep(){if(ready)radio.sleep();ready=false;}
+void MeshRadio::sleep(){
+#if !defined(MM_QEMU)
+ if(ready)radio.sleep();
+#endif
+ ready=false;
+}
 void MeshRadio::cancelPending(){for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
 namespace {uint32_t recalAt=0;bool recalFailed=false;}
 #if !defined(MM_NRF52)
 const char* MeshRadio::hold(){
  if(held)return nullptr;
+#if defined(MM_QEMU)
+ return "virtual"; // the QEMU packet radio has no RSSI to sweep (docs/t5-qemu.md)
+#endif
  if(config.role!=RoleNormal)return "mode";
  if(!ready)return "offline";
  if(busy()||radioIrq||netfind::running()||(radio.getIrqFlags()&(irqPreamble|irqRxDone)))return "busy";
@@ -443,10 +471,16 @@ bool MeshRadio::recalibrate(){
 #if !defined(MM_NRF52)
  if(held)return false;
 #endif
+#if defined(MM_QEMU)
+ if(transmitting)return false;recalAt=millis();recalibrations++;return startRadio(true);
+#endif
  if(transmitting||radioIrq||(ready&&(radio.getIrqFlags()&(irqPreamble|irqRxDone))))return false; // not in the middle of a packet
  recalAt=millis();recalibrations++;recalFailed=!startRadio(true);return !recalFailed;
 }
 bool MeshRadio::startRadio(bool quiet){
+#if defined(MM_QEMU)
+ qradio::begin(tuned.set()?tuned:config.radio());ready=true;radioError=0;event="QEMU virtual packet radio";dirty=true;return true;
+#endif
  const RadioProfile r=tuned.set()?tuned:config.radio();uint16_t preamble=r.sf<=8?32:16;
 #if defined(MM_RADIO_SX1276)
  radioError=radio.begin(r.frequency,r.bandwidth,r.sf,r.cr,RADIOLIB_SX127X_SYNC_WORD,config.power,preamble,0);

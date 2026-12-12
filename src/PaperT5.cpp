@@ -23,6 +23,9 @@
 #include "Paper.h"
 #include "PaperFrame.h"
 #if defined(MM_BOARD_T5)
+#if defined(MM_QEMU)
+#include "PaperQemu.inc"
+#else
 #include "Pca9535.h"
 #include "I2cLock.h"
 #include <Arduino.h>
@@ -220,4 +223,5 @@ void show(const uint16_t* rgb565,int w,int h){
   show(staging,W,H,Hint::Auto);
 }
 }
+#endif // MM_QEMU
 #endif

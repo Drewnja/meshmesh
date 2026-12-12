@@ -1,5 +1,12 @@
 # MeshMesh verification
 
+> **T5 / QEMU experiment** (12 December 2026). Espressif QEMU 9.2.2 (`esp_develop_9.2.2_20260417`),
+> macOS arm64: 8 MiB OPI PSRAM works; normal hardware initialization waits inside FastEPD.
+> The `t5_qemu` target with UART0 and peripheral initialization skipped passed the self-test and answered
+> three `status` commands over one minute without restarting; LittleFS survived a subsequent launch.
+> Both `t5` and `t5_qemu` built successfully. Display, touch, LoRa, Wi-Fi/BLE and physical hardware remain
+> unverified. [Report](t5-qemu.md).
+
 > **0.32.1 / Android 0.21.2: sending without waiting** (13 November 2026). From an app user's report: after «Send» the
 > field cleared, but the message showed in the chat late, sometimes much later. The cause was the page, not BLE: it waited for
 > the `/api/send` answer (over BLE queued behind the running poll's requests) and for a full poll (`refresh`: status, history,
