@@ -235,7 +235,7 @@ MeshCore companion v1.17.1 — [docs/repeater.md](docs/repeater.md).
 Пакеты 0.3.2: `artifacts/meshmesh-m9-0.3.2`, `artifacts/meshmesh-heltec-v4-0.3.2`.
 Аппаратные результаты и ограничения: [отчёт проверки](docs/verification.md).
 Что есть и чего нет по сравнению с MeshCore и WadaMesh: [сравнение](docs/feature-parity.md).
-Сборки для тринадцати плат сообщества (Heltec V3, Wireless Tracker и Vision Master E213, LilyGO T-Deck,
+Сборки для четырнадцати плат сообщества (Heltec V3, Wireless Tracker и Vision Master E213, LilyGO T-Deck, T5 E-Paper S3 Pro (H752-01),
 T-Beam, T-Beam Supreme, T3-S3 и T-LoRa, XIAO ESP32S3 + Wio-SX1262, Station G2,
 ThinkNode M2; на nRF52840 — Heltec Mesh Node T096 и fakeTec) — [docs/boards.md](docs/boards.md);
 на этих платах прошивка ещё не запускалась.

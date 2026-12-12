@@ -54,7 +54,7 @@ MeshCore-Knoten.
 | Heltec WiFi LoRa 32 V4 (OLED, eine Taste) | auf Hardware getestet |
 | GAT562 30S Mesh Kit (nRF52840, OLED, Joystick; kein Wi-Fi) | auf Hardware getestet (in unserem Exemplar ist kein GPS-Modul bestückt) — [docs/en/gat562.md](docs/en/gat562.md) |
 | Heltec Mesh Node T114 (nRF52840, Farb-TFT 240×135, eine Taste; kein Wi-Fi) | auf Hardware getestet — [docs/en/t114.md](docs/en/t114.md) |
-| Heltec V4-R8, Heltec V3, Heltec Wireless Tracker, LilyGO T-Deck, T-Beam, T-Beam Supreme, T3-S3, T-LoRa V2.1-1.6, Seeed XIAO ESP32S3 + Wio-SX1262, B&Q Station G2, Elecrow ThinkNode M2, Heltec Vision Master E213, Heltec Mesh Node T096, fakeTec (ProMicro nRF52840) | nur gebaut, noch nicht auf Hardware ausgeführt — Berichte willkommen |
+| Heltec V4-R8, Heltec V3, Heltec Wireless Tracker, LilyGO T-Deck, T-Beam, T-Beam Supreme, T3-S3, T-LoRa V2.1-1.6, Seeed XIAO ESP32S3 + Wio-SX1262, B&Q Station G2, Elecrow ThinkNode M2, Heltec Vision Master E213, Heltec Mesh Node T096, fakeTec (ProMicro nRF52840), LilyGO T5 E-Paper S3 Pro (H752-01) | nur gebaut, noch nicht auf Hardware ausgeführt — Berichte willkommen |
 
 ESP32-Boards haben alle Funktionen. Das GAT562 (nRF52840) hat kein Wi-Fi: keinen Access Point, kein Wi-Fi-Radar,
 keinen Bewegungssensor und keinen Internet-Client; das Telefon verbindet sich über die Android-App per Bluetooth oder USB.

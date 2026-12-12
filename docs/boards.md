@@ -1,7 +1,7 @@
 # Платы сообщества
 
 Кроме ThinkNode M9 и Heltec V4, которые проверяются на железе, MeshMesh собирается
-для тринадцати популярных плат MeshCore/Meshtastic. Устройств этих моделей у нас нет:
+для четырнадцати популярных плат MeshCore/Meshtastic. Устройств этих моделей у нас нет:
 **прошивки проверены только на компьютере** (сборка, эмулятор, веб-страница).
 Работу на плате подтверждают владельцы; отзывы переносятся в этот файл.
 
@@ -19,6 +19,7 @@
 | `heltec_v3` | Heltec WiFi LoRa 32 V3 | ESP32-S3, 8 МБ / — | SX1262 | OLED SSD1306 128×64, PRG | как Heltec V4 |
 | `heltec_tracker` | Heltec Wireless Tracker V1.1 | ESP32-S3, 8 МБ / — | SX1262 | TFT ST7735 160×80, PRG; GPS | как Heltec V4 (128×64 по центру) |
 | `tdeck` | LilyGO T-Deck / T-Deck Plus | ESP32-S3, 16 МБ / 8 МБ | SX1262 | TFT ST7789 320×240, клавиатура, трекбол, SD; GPS у Plus | как M9 |
+| `t5` | [LilyGO T5 E-Paper S3 Pro H752-01](t5.md) | ESP32-S3, 16 МБ / 8 МБ | SX1262 | ED047TC1 960×540 B/W, GT911, BOOT, боковая кнопка, SD, GPS | M9 ×2 + сенсорные клавиши; только сборка и симулятор |
 | `tbeam` | LilyGO T-Beam v1.x (SX1262) | ESP32, 4 МБ / 4 МБ* | SX1262 | OLED SSD1306 (если установлен), IO38; GPS; PMU AXP192/AXP2101 | как Heltec V4 |
 | `tbeam_supreme` | LilyGO T-Beam Supreme (SX1262) | ESP32-S3, 8 МБ / 8 МБ | SX1262 | OLED SH1106, BOOT; GPS; PMU AXP2101 | как Heltec V4 |
 | `t3s3` | LilyGO T3-S3 (SX1262) | ESP32-S3, 4 МБ / 2 МБ | SX1262 | OLED SSD1306, BOOT | как Heltec V4 |
