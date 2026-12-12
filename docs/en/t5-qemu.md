@@ -165,7 +165,7 @@ and its `PaperFrame::preview` representation (dithered monochrome or 16 levels).
 panel completes immediately: `paper::shown()` returns the compose sequence used for touch hit testing.
 This does not model FastEPD, e-paper refresh timings or ghosting.
 
-UART allocation in QEMU: **UART0 console, UART1 screen/input, UART2 virtual radio**. UART1 replaces GPS;
+UART allocation in QEMU: **UART0 console, UART1 multiplexed screen/input and virtual radio**. UART1 replaces GPS;
 `setGps()` cannot reopen it. The regular `t5` target retains its physical drivers and GPS. This branch does not
 change `src/MeshRadio.cpp`; using the radio experiment together requires integrating the two branches.
 
@@ -178,10 +178,11 @@ python3 tools/qemu/screen_smoke.py
 
 The launcher uses `.venv/bin/pio` or `~/.platformio/penv/bin/pio`, builds `t5_qemu`, merges a fresh 16 MiB image
 at `artifacts/t5-qemu-screen.bin` (0600; storage starts empty on each launch), starts QEMU and the HTTP bridge.
-Override the development machine's default QEMU path with `--qemu`. Open `http://127.0.0.1:8765/`; UART0 is
+Override the checkout-relative default QEMU path with `--qemu` or `MM_QEMU_BIN`. Open `http://127.0.0.1:8765/`; UART0 is
 TCP `127.0.0.1:5555`. Every socket binds loopback only. Ctrl-C/SIGTERM terminates the launcher's QEMU process.
-Alternatively run `screen_bridge.py --uart-port 5556` against your own QEMU with its second serial device set to
-`-serial tcp:127.0.0.1:5556,server=on,wait=on`. Only one client may own UART1.
+For your own QEMU second serial device on TCP 5556, run
+`uart_mux.py --uart 5556 --screen 5557 --radio 5558`, then `screen_bridge.py --uart-port 5557`.
+Only the mux owns UART1.
 
 The stdlib-only bridge shares the page and HTTP handler from `tools/ui_preview/live.py`: click/tap, long press,
 swipe, BOOT/side short/hold, keyboard and IME. Gestures enter `t5touch::read()` in panel coordinates; buttons enter
@@ -221,7 +222,7 @@ in the first 7.1 host seconds (about 1.12 pairs/s), using 924092 UART bytes. `wi
 read time, excluding PNG encoding; it is not physical panel latency.
 ## Virtual mesh in QEMU
 
-`t5_qemu` uses a paravirtual packet radio on UART2 (the third `-serial`; UART1 is the screen, `screen_bridge.py` can attach on base+200), keeping
+`t5_qemu` uses a paravirtual packet radio multiplexed with the screen on UART1 (the second `-serial`; the mux exposes screen on base+200), keeping
 UART0 for console commands. This is **not an SX1262 or RadioLib model**. Stock
 MeshCore handles packets, encryption, routing and ACKs. `status` reports
 `radio=true`, `radio_virtual=true`; the hub supplies RSSI/SNR.
@@ -265,3 +266,28 @@ increasing RX/TX on all nodes, increasing B relay count, and diagnostic_rx=0.
 All test processes exited. `t5_qemu`, `t5`, `m9` and `heltec_t114` built successfully.
 T114 text/data/bss matched the `f50b522` baseline (698012/2420/233100), with 700432
 flash bytes used. No physical device installation or RF validation was performed.
+
+## Combined screen and radio transport
+
+Espressif QEMU `esp-develop-9.2.2-20260417` creates UART2 but comments out
+its `serial_hd(2)` connection in [hw/xtensa/esp32s3.c](https://github.com/espressif/qemu/blob/esp-develop-9.2.2-20260417/hw/xtensa/esp32s3.c#L540). The third `-serial` is silent.
+`QemuUart` therefore owns Serial1, separates CRC-checked radio input from screen
+commands, and locks each complete screen/radio write. `tools/qemu/uart_mux.py`
+splits MMSF/MMSJ screen frames and CRC-checked MR radio frames on the host.
+UART0 is the console (base port); UART1 is the shared QEMU TCP connection
+(base+300), with screen at base+200 and radio at base+100.
+
+```sh
+python3 tools/qemu/run_mesh.py --fresh -n 2 --screens --http-base 8765
+```
+
+Screens A/B use HTTP ports 8765/8766. The launcher closes bridges, mux sockets,
+QEMU and the hub on exit. `run_t5.py` uses the same mux for a single screen.
+The default QEMU path remains checkout-relative; override it with `MM_QEMU_BIN`.
+
+Combined transport verification (12 December 2026): `t5_qemu`, `t5` and `heltec_t114`
+built successfully. T114 remains 700432 bytes flash / 63336 bytes RAM. A–B–C mesh and
+screen smoke were exercised. With two screen-enabled nodes, a DM entered through
+screen A's HTTP API and sent by the production UI arrived in B's chat with ACK and
+no reboot. B's frame was inspected; PNGs remain under ignored `logs/`. No physical
+hardware was tested.

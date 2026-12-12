@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch isolated QEMU MeshMesh nodes and their UART2 hub (stdlib only)."""
+"""Launch isolated QEMU MeshMesh nodes and their multiplexed UART1 hub (stdlib only)."""
 import argparse
 import fcntl
 import os
@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_QEMU = os.environ.get('MM_QEMU_BIN', str(ROOT/'upstream/qemu/qemu/bin/qemu-system-xtensa'))  # override: MM_QEMU_BIN
 
 class Mesh:
-    def __init__(self, count=3, base=19000, qemu=DEFAULT_QEMU, topology=None, fresh=False, build=False, loss=0, latency=0, seed=1):
-        self.processes = []; self.files = []; self.lock = None; self.base = base; self.count = count
+    def __init__(self, count=3, base=19000, qemu=DEFAULT_QEMU, topology=None, fresh=False, build=False, loss=0, latency=0, seed=1, screens=False, http_base=8765):
+        self.bridges = []; self.servers = []; self.muxes = []; self.processes = []; self.files = []; self.lock = None; self.base = base; self.count = count
         try:
             image = ROOT / '.pio/build/t5_qemu'
             if build or not (image/'firmware.bin').exists():
@@ -37,9 +37,19 @@ class Mesh:
                 log = logs/f'qemu-{name}.log'; log.touch(mode=0o600); log.chmod(0o600)
                 output = log.open('wb'); self.files.append(output)
                 cmd = [qemu,'-accel','tcg,thread=single','-nographic','-monitor','none','-machine','esp32s3','-m','8M','-global','driver=ssi_psram,property=is_octal,value=true','-drive',f'file={flash},if=mtd,format=raw']
-                # UART0 console, UART1 screen (tools/qemu/screen_bridge.py can attach), UART2 virtual radio.
-                for port in (base+i,base+200+i,base+100+i): cmd += ['-serial',f'tcp:127.0.0.1:{port},server=on,wait=off']
+                # UART0 console; UART1 multiplexes screen and packet radio.
+                for port in (base+i,base+300+i): cmd += ['-serial',f'tcp:127.0.0.1:{port},server=on,wait=off']
                 self.processes.append(subprocess.Popen(cmd, stdout=output, stderr=subprocess.STDOUT, cwd=ROOT))
+            from uart_mux import Mux
+            from screen_bridge import Bridge, serve
+            import threading
+            for i in range(count):
+                self.muxes.append(Mux(base+300+i, base+200+i, base+100+i))
+                if screens:
+                    bridge = Bridge('127.0.0.1', base+200+i); self.bridges.append(bridge)
+                    server = serve(bridge, http_base+i); self.servers.append(server)
+                    threading.Thread(target=server.serve_forever, daemon=True).start()
+                    print(f'{chr(65+i)} screen: http://127.0.0.1:{http_base+i}/', flush=True)
             cmd = [sys.executable,str(ROOT/'tools/qemu/radio_hub.py'),'--loss',str(loss),'--latency',str(latency),'--seed',str(seed)]
             for i in range(count): cmd += ['--node',f'{chr(65+i)}:{base+100+i}']
             if topology: cmd += ['--topology',str(topology)]
@@ -48,6 +58,9 @@ class Mesh:
             self.close(); raise
 
     def close(self):
+        for s in self.servers: s.shutdown(); s.server_close()
+        for b in self.bridges: b.close()
+        for m in self.muxes: m.close()
         for p in self.processes:
             if p.poll() is None: p.terminate()
         for p in self.processes:
@@ -63,10 +76,11 @@ def main():
     p.add_argument('--qemu',default=os.environ.get('QEMU',DEFAULT_QEMU)); p.add_argument('--topology',type=Path)
     p.add_argument('--fresh',action='store_true'); p.add_argument('--build',action='store_true')
     p.add_argument('--loss',type=float,default=0); p.add_argument('--latency',type=float,default=0); p.add_argument('--seed',type=int,default=1)
+    p.add_argument('--screens',action='store_true'); p.add_argument('--http-base',type=int,default=8765)
     a = p.parse_args()
     if not 1 <= a.n <= 26: p.error('n must be 1..26')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    mesh = Mesh(a.n,a.base_port,a.qemu,a.topology,a.fresh,a.build,a.loss,a.latency,a.seed)
+    mesh = Mesh(a.n,a.base_port,a.qemu,a.topology,a.fresh,a.build,a.loss,a.latency,a.seed,a.screens,a.http_base)
     try:
         print(f'UART0 consoles: 127.0.0.1:{a.base_port}..{a.base_port+a.n-1}',flush=True)
         while all(p.poll() is None for p in mesh.processes): time.sleep(.5)

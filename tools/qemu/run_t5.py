@@ -7,6 +7,7 @@ import signal
 import subprocess
 import time
 from screen_bridge import Bridge, serve
+from uart_mux import Mux
 
 ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_QEMU = os.environ.get('MM_QEMU_BIN', str(ROOT/'upstream/qemu/qemu/bin/qemu-system-xtensa'))  # override: MM_QEMU_BIN
@@ -31,17 +32,18 @@ def main():
         '--flash_mode','dio','--flash_freq','80m','--flash_size','16MB','--fill-flash-size','16MB',
         '0x0',str(build/'bootloader.bin'),'0x8000',str(build/'partitions.bin'),
         '0xe000',str(pkg/'framework-arduinoespressif32/tools/partitions/boot_app0.bin'),'0x10000',str(build/'firmware.bin')],check=True)
-    q=subprocess.Popen([a.qemu,'-nographic','-monitor','none','-machine','esp32s3','-m','8M',
+    q=subprocess.Popen([a.qemu,'-accel','tcg,thread=single','-nographic','-monitor','none','-machine','esp32s3','-m','8M',
         '-global','driver=ssi_psram,property=is_octal,value=true','-drive',f'file={image},if=mtd,format=raw',
         '-serial',f'tcp:127.0.0.1:{a.console_port},server=on,wait=off',
         '-serial',f'tcp:127.0.0.1:{a.uart_port},server=on,wait=on'])
-    b=srv=None
+    b=srv=mux=None
     def stop(*_): raise KeyboardInterrupt
     signal.signal(signal.SIGTERM,stop)
     try:
+        mux=Mux(a.uart_port,a.uart_port+1,a.uart_port+2)
         for _ in range(100):
             if q.poll() is not None: raise RuntimeError('QEMU exited')
-            try: b=Bridge('127.0.0.1',a.uart_port);break
+            try: b=Bridge('127.0.0.1',a.uart_port+1);break
             except ConnectionRefusedError: time.sleep(.1)
         if b is None: raise RuntimeError('UART1 did not open')
         srv=serve(b,a.port)
@@ -51,6 +53,7 @@ def main():
     finally:
         if srv: srv.server_close()
         if b: b.close()
+        if mux: mux.close()
         q.terminate()
         try: q.wait(5)
         except subprocess.TimeoutExpired: q.kill();q.wait()
