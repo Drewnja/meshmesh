@@ -1159,6 +1159,16 @@
   "ru": "Батарея садится",
   "text": "Baterai lemah"
  },
+ "674356ff": {
+  "en": "Connecting to ",
+  "ru": "Подключение к ",
+  "text": "Menghubungkan ke "
+ },
+ "6fa9102f": {
+  "en": "Forgotten: ",
+  "ru": "Забыта: ",
+  "text": "Dilupakan: "
+ },
  "a2c6b137": {
   "en": "Searching...",
   "ru": "Поиск сетей...",
@@ -1492,6 +1502,11 @@
   "en": "Twice or hold: unlock",
   "ru": "Дважды или удерж.: вход",
   "text": "2x atau tahan: buka kunci"
+ },
+ "d8b27ae3": {
+  "en": "Name",
+  "ru": "Название",
+  "text": "Nama"
  },
  "06e4383f": {
   "en": "Network key · 64 hex",
@@ -4186,16 +4201,6 @@
   "en": "Wi-Fi client off",
   "ru": "Wi-Fi-клиент выключен",
   "text": "Klien Wi-Fi mati"
- },
- "674356ff": {
-  "en": "Connecting to ",
-  "ru": "Подключение к ",
-  "text": "Menghubungkan ke "
- },
- "6fa9102f": {
-  "en": "Forgotten: ",
-  "ru": "Забыта: ",
-  "text": "Dilupakan: "
  },
  "13c4173d": {
   "en": "None",
@@ -7508,11 +7513,6 @@
   "ru": "Отправлено, ждём",
   "text": "Terkirim, menunggu"
  },
- "443a9b3b": {
-  "en": "Not sent",
-  "ru": "Не отправлено",
-  "text": "Tidak terkirim"
- },
  "5b16daae": {
   "en": "Needs a GPS fix",
   "ru": "Нужна позиция GPS",
@@ -9170,6 +9170,66 @@
   "ru": "Укажите #встреча и дату (ДД.ММ)",
   "text": "Tambahkan #event dan tanggal (DD.MM)"
  },
+ "8d008276": {
+  "en": "Camp",
+  "ru": "Лагерь",
+  "text": "Kemah"
+ },
+ "c18b8bb5": {
+  "en": "Water",
+  "ru": "Вода",
+  "text": "Air"
+ },
+ "e43aff7f": {
+  "en": "Danger",
+  "ru": "Опасность",
+  "text": "Bahaya"
+ },
+ "2e2145a6": {
+  "en": "Meet",
+  "ru": "Встреча",
+  "text": "Pertemuan"
+ },
+ "72b54478": {
+  "en": "Car",
+  "ru": "Машина",
+  "text": "Mobil"
+ },
+ "1989a9ec": {
+  "en": "Flag",
+  "ru": "Флаг",
+  "text": "Bendera"
+ },
+ "c6f6cfe6": {
+  "en": "Queued",
+  "ru": "В очереди",
+  "text": "Dalam antrean"
+ },
+ "443a9b3b": {
+  "en": "Not sent",
+  "ru": "Не отправлено",
+  "text": "Tidak terkirim"
+ },
+ "1effdc84": {
+  "en": "Zone",
+  "ru": "Зона",
+  "text": "Zona"
+ },
+ "fb43c6aa": {
+  "en": "Tap the map",
+  "ru": "Коснитесь карты",
+  "text": "Ketuk peta"
+ },
+ "0fc74836": {
+  "en": "Undo point",
+  "ru": "Убрать точку",
+  "text": "Hapus titik"
+ },
+ "95852298": {
+  "en": "Group map",
+  "ru": "Общая карта",
+  "text": "Peta grup"
+ },
  "418c0719": {
   "en": "Save view",
   "ru": "Сохранить вид",
@@ -9354,11 +9414,6 @@
   "en": "Tournament removed",
   "ru": "Турнир удалён",
   "text": "Turnamen dihapus"
- },
- "d8b27ae3": {
-  "en": "Name",
-  "ru": "Название",
-  "text": "Nama"
  },
  "6c80148e": {
   "en": "Rules",

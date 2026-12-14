@@ -146,6 +146,7 @@ void portalBegin() {
   // Channels: the private keys only over the access point, as /api/key (the home network carries plain HTTP).
   server.on("/api/channels",HTTP_GET,[]{if(authorized())answer(channelsJson(wifiOn));});
   server.on("/api/channels",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<512>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=channelCommand(d.as<JsonObjectConst>());answer(reply,!reply.startsWith("ERR"));});
+  server.on("/api/groupmap",HTTP_GET,[]{if(authorized())answer(executeCommand("groupmap "+String(server.arg("from").toInt())));});
   server.on("/api/wardrive",HTTP_GET,[]{if(authorized())answer(executeCommand("wardrive"));});
   server.on("/api/wardrive",HTTP_POST,[]{if(authorized()){String reply=executeCommand("wardrive do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));}});
   server.on("/api/wardrive/log",HTTP_GET,[]{if(authorized()){String reply=executeCommand("wardrive log "+server.arg("kind")+" "+String(server.arg("from").toInt()));answer(reply,!reply.startsWith("ERR"));}});

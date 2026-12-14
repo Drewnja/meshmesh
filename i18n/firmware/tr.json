@@ -1159,6 +1159,16 @@
   "ru": "Батарея садится",
   "text": "Pil az"
  },
+ "674356ff": {
+  "en": "Connecting to ",
+  "ru": "Подключение к ",
+  "text": "Bağlanıyor: "
+ },
+ "6fa9102f": {
+  "en": "Forgotten: ",
+  "ru": "Забыта: ",
+  "text": "Unutuldu: "
+ },
  "a2c6b137": {
   "en": "Searching...",
   "ru": "Поиск сетей...",
@@ -1493,6 +1503,11 @@
   "en": "Twice or hold: unlock",
   "ru": "Дважды или удерж.: вход",
   "text": "2 kez veya basılı: kilidi aç"
+ },
+ "d8b27ae3": {
+  "en": "Name",
+  "ru": "Название",
+  "text": "Ad"
  },
  "06e4383f": {
   "en": "Network key · 64 hex",
@@ -4203,16 +4218,6 @@
   "en": "Wi-Fi client off",
   "ru": "Wi-Fi-клиент выключен",
   "text": "Wi-Fi istemcisi kapalı"
- },
- "674356ff": {
-  "en": "Connecting to ",
-  "ru": "Подключение к ",
-  "text": "Bağlanıyor: "
- },
- "6fa9102f": {
-  "en": "Forgotten: ",
-  "ru": "Забыта: ",
-  "text": "Unutuldu: "
  },
  "13c4173d": {
   "en": "None",
@@ -7534,11 +7539,6 @@
   "ru": "Отправлено, ждём",
   "text": "Gönderildi, bekleniyor"
  },
- "443a9b3b": {
-  "en": "Not sent",
-  "ru": "Не отправлено",
-  "text": "Gönderilmedi"
- },
  "5b16daae": {
   "en": "Needs a GPS fix",
   "ru": "Нужна позиция GPS",
@@ -9199,6 +9199,66 @@
   "ru": "Укажите #встреча и дату (ДД.ММ)",
   "text": "#event ve tarih (GG.AA) ekleyin"
  },
+ "8d008276": {
+  "en": "Camp",
+  "ru": "Лагерь",
+  "text": "Kamp"
+ },
+ "c18b8bb5": {
+  "en": "Water",
+  "ru": "Вода",
+  "text": "Su"
+ },
+ "e43aff7f": {
+  "en": "Danger",
+  "ru": "Опасность",
+  "text": "Tehlike"
+ },
+ "2e2145a6": {
+  "en": "Meet",
+  "ru": "Встреча",
+  "text": "Buluşma"
+ },
+ "72b54478": {
+  "en": "Car",
+  "ru": "Машина",
+  "text": "Araba"
+ },
+ "1989a9ec": {
+  "en": "Flag",
+  "ru": "Флаг",
+  "text": "Bayrak"
+ },
+ "c6f6cfe6": {
+  "en": "Queued",
+  "ru": "В очереди",
+  "text": "Sırada"
+ },
+ "443a9b3b": {
+  "en": "Not sent",
+  "ru": "Не отправлено",
+  "text": "Gönderilmedi"
+ },
+ "1effdc84": {
+  "en": "Zone",
+  "ru": "Зона",
+  "text": "Bölge"
+ },
+ "fb43c6aa": {
+  "en": "Tap the map",
+  "ru": "Коснитесь карты",
+  "text": "Haritaya dokun"
+ },
+ "0fc74836": {
+  "en": "Undo point",
+  "ru": "Убрать точку",
+  "text": "Noktayı sil"
+ },
+ "95852298": {
+  "en": "Group map",
+  "ru": "Общая карта",
+  "text": "Grup haritası"
+ },
  "418c0719": {
   "en": "Save view",
   "ru": "Сохранить вид",
@@ -9383,11 +9443,6 @@
   "en": "Tournament removed",
   "ru": "Турнир удалён",
   "text": "Turnuva silindi"
- },
- "d8b27ae3": {
-  "en": "Name",
-  "ru": "Название",
-  "text": "Ad"
  },
  "6c80148e": {
   "en": "Rules",

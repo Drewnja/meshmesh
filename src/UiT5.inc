@@ -25,7 +25,7 @@ void caption(int x,int y,int w,const String& s,int align=0,bool inverse=false){
 void symbol(Icon i,int x,int y,int size=18,bool inverse=false){
  drawIcon(screen(),i,x,y,size,inverse?255:0,inverse?0:255,inverse?255:0);
 }
-enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas, PaperStory, PaperFeeds, PaperToggle };
+enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas, PaperStory, PaperFeeds, PaperToggle, Group };
 struct Spot { int16_t x,y,w,h,cmd,arg,limit; };
 Spot spots[48];int used=0,previous=-1,next=-1;
 bool expanded=false,shortcuts=false;Page drawnPage=Home;
@@ -528,6 +528,7 @@ void render(GFXcanvas8& d){
  if(page!=drawnPage||locked||editing)expanded=shortcuts=false;
  if(page!=NetList||locked||editing)forgetSsid="";
  if(page!=Map||locked)pinId=0;
+ if(page!=Map||mapPathShown)gm::mode=gm::Closed;
  if(page==Map&&mapPathShown&&drawnPage==Chat)fitPaperRoute();
  if(page==Gazette&&drawnPage!=Gazette&&drawnPage!=Chat)gazette::resetView();
  drawnPage=page;used=0;next=previous=-1;
@@ -573,6 +574,7 @@ bool swipe(char gesture){
  forgetSsid="";
  if(page==Map){
   if(scan.mode>=LinkScan::Running&&!scan.overlay)return true;
+  if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing)return true;
   int dx=tall()?180:320,dy=tall()?320:180;
   if(maps.haveCenter)maps.pan(gesture=='l'?dx:gesture=='r'?-dx:0,gesture=='u'?dy:gesture=='d'?-dy:0);
   pinId=0;lastInput=millis();dirty=true;return true;
@@ -597,6 +599,7 @@ bool tap(char gesture,int x,int y){
   case PickGame:if(playMenu){playSel=r.arg;uiKey(Enter);}break;
   case NodeButton:nodeTap(r.arg);break;
   case Atlas:scan.command(r.arg);break;
+  case Group:gm::action(r.arg);break;
   case RefitMap:pinId=0;fitPaperRoute();break;
   case SaveMap:
    if(maps.savePaperView(t("Map","Карта")))notice(t("View saved on SD","Вид сохранён на SD"),ok);
@@ -651,7 +654,8 @@ bool tap(char gesture,int x,int y){
   }
   return true;
  }
- if(page==Map&&!locked)mapTap(gesture,x,y);
+ if(page==Map&&!locked&&!editing&&gm::mode!=gm::Closed)gm::point(x,y);
+ else if(page==Map&&!locked&&!editing)mapTap(gesture,x,y);
  return shortcuts||direct()||(tall()?y>=405:x>=640||y<30||y>=510);
 }
 } // namespace paperui

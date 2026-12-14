@@ -1159,6 +1159,16 @@
   "ru": "Батарея садится",
   "text": "Batteria scarica"
  },
+ "674356ff": {
+  "en": "Connecting to ",
+  "ru": "Подключение к ",
+  "text": "Connessione a "
+ },
+ "6fa9102f": {
+  "en": "Forgotten: ",
+  "ru": "Забыта: ",
+  "text": "Dimenticata: "
+ },
  "a2c6b137": {
   "en": "Searching...",
   "ru": "Поиск сетей...",
@@ -1493,6 +1503,11 @@
   "en": "Twice or hold: unlock",
   "ru": "Дважды или удерж.: вход",
   "text": "2 volte o tieni: sblocca"
+ },
+ "d8b27ae3": {
+  "en": "Name",
+  "ru": "Название",
+  "text": "Nome"
  },
  "06e4383f": {
   "en": "Network key · 64 hex",
@@ -4203,16 +4218,6 @@
   "en": "Wi-Fi client off",
   "ru": "Wi-Fi-клиент выключен",
   "text": "Client Wi-Fi spento"
- },
- "674356ff": {
-  "en": "Connecting to ",
-  "ru": "Подключение к ",
-  "text": "Connessione a "
- },
- "6fa9102f": {
-  "en": "Forgotten: ",
-  "ru": "Забыта: ",
-  "text": "Dimenticata: "
  },
  "13c4173d": {
   "en": "None",
@@ -7534,11 +7539,6 @@
   "ru": "Отправлено, ждём",
   "text": "Inviato, in attesa"
  },
- "443a9b3b": {
-  "en": "Not sent",
-  "ru": "Не отправлено",
-  "text": "Non inviato"
- },
  "5b16daae": {
   "en": "Needs a GPS fix",
   "ru": "Нужна позиция GPS",
@@ -9199,6 +9199,66 @@
   "ru": "Укажите #встреча и дату (ДД.ММ)",
   "text": "Aggiungi #event e la data (GG.MM)"
  },
+ "8d008276": {
+  "en": "Camp",
+  "ru": "Лагерь",
+  "text": "Campo"
+ },
+ "c18b8bb5": {
+  "en": "Water",
+  "ru": "Вода",
+  "text": "Acqua"
+ },
+ "e43aff7f": {
+  "en": "Danger",
+  "ru": "Опасность",
+  "text": "Pericolo"
+ },
+ "2e2145a6": {
+  "en": "Meet",
+  "ru": "Встреча",
+  "text": "Ritrovo"
+ },
+ "72b54478": {
+  "en": "Car",
+  "ru": "Машина",
+  "text": "Auto"
+ },
+ "1989a9ec": {
+  "en": "Flag",
+  "ru": "Флаг",
+  "text": "Bandiera"
+ },
+ "c6f6cfe6": {
+  "en": "Queued",
+  "ru": "В очереди",
+  "text": "In coda"
+ },
+ "443a9b3b": {
+  "en": "Not sent",
+  "ru": "Не отправлено",
+  "text": "Non inviato"
+ },
+ "1effdc84": {
+  "en": "Zone",
+  "ru": "Зона",
+  "text": "Zona"
+ },
+ "fb43c6aa": {
+  "en": "Tap the map",
+  "ru": "Коснитесь карты",
+  "text": "Tocca la mappa"
+ },
+ "0fc74836": {
+  "en": "Undo point",
+  "ru": "Убрать точку",
+  "text": "Togli punto"
+ },
+ "95852298": {
+  "en": "Group map",
+  "ru": "Общая карта",
+  "text": "Mappa di gruppo"
+ },
  "418c0719": {
   "en": "Save view",
   "ru": "Сохранить вид",
@@ -9383,11 +9443,6 @@
   "en": "Tournament removed",
   "ru": "Турнир удалён",
   "text": "Torneo eliminato"
- },
- "d8b27ae3": {
-  "en": "Name",
-  "ru": "Название",
-  "text": "Nome"
  },
  "6c80148e": {
   "en": "Rules",
