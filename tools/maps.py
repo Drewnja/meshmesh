@@ -48,7 +48,7 @@ def pack_read(path):
  while offset<len(raw):
   if offset+17>len(raw):raise ValueError('Truncated tile header')
   z,x,y,n,crc=struct.unpack_from('<BIIII',raw,offset);offset+=17
-  if not 10<=z<=17 or x>=1<<z or y>=1<<z or n>262144 or offset+n>len(raw):raise ValueError('Invalid tile coordinates or length')
+  if not (10<=z<=17 or (z==19 and x<4096 and y<4096 and n<=65536)) or x>=1<<z or y>=1<<z or n>262144 or offset+n>len(raw):raise ValueError('Invalid tile coordinates or length')
   data=raw[offset:offset+n];offset+=n
   if zlib.crc32(data)!=crc:raise ValueError('Tile checksum mismatch')
   decode(data);records.append((z,x,y,data))

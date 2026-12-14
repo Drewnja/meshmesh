@@ -1159,6 +1159,81 @@
   "ru": "Батарея садится",
   "text": "Batterie faible"
  },
+ "d609b7de": {
+  "en": "Keyboard",
+  "ru": "Клавиатура",
+  "text": "Clavier"
+ },
+ "837d5b49": {
+  "en": "n/a",
+  "ru": "нет",
+  "text": "n/d"
+ },
+ "aef230e2": {
+  "en": "Relayed",
+  "ru": "Переслано",
+  "text": "Relayés"
+ },
+ "ebd1789d": {
+  "en": "Rejected",
+  "ru": "Отклонено",
+  "text": "Rejetés"
+ },
+ "9e543f5c": {
+  "en": "Uptime",
+  "ru": "Работа",
+  "text": "En marche"
+ },
+ "a6022a7a": {
+  "en": "Boot ",
+  "ru": "Загрузка ",
+  "text": "Démarrage "
+ },
+ "fd249ae3": {
+  "en": " · last key: ",
+  "ru": " · последняя клавиша: ",
+  "text": " · dernière touche : "
+ },
+ "fe8668ce": {
+  "en": "Crypto test + sound",
+  "ru": "Тест шифрования и звука",
+  "text": "Test chiffrement + son"
+ },
+ "f769e02b": {
+  "en": "Create storage...",
+  "ru": "Создать хранилище...",
+  "text": "Créer stockage..."
+ },
+ "46b8241c": {
+  "en": "Ball, swipe",
+  "ru": "Шар, свайп",
+  "text": "Boule, glisser"
+ },
+ "39012b21": {
+  "en": "Move: menu, lists, map",
+  "ru": "Перемещение: меню, списки, карта",
+  "text": "Déplacer : menu, listes, carte"
+ },
+ "a9849595": {
+  "en": "Click",
+  "ru": "Нажатие",
+  "text": "Clic"
+ },
+ "ad13b2cf": {
+  "en": "Open / send",
+  "ru": "Открыть / отправить",
+  "text": "Ouvrir / envoyer"
+ },
+ "8082be11": {
+  "en": "Hold ball",
+  "ru": "Удерж. шар",
+  "text": "Maint. boule"
+ },
+ "da9299e5": {
+  "en": "Unlock; in chat: Russian layout",
+  "ru": "Вход; в чате: русская раскладка",
+  "text": "Déverrouiller ; chat : clavier russe"
+ },
  "85013777": {
   "en": "Tap",
   "ru": "Касание",
@@ -4133,81 +4208,6 @@
   "en": "space",
   "ru": "пробел",
   "text": "espace"
- },
- "d609b7de": {
-  "en": "Keyboard",
-  "ru": "Клавиатура",
-  "text": "Clavier"
- },
- "837d5b49": {
-  "en": "n/a",
-  "ru": "нет",
-  "text": "n/d"
- },
- "aef230e2": {
-  "en": "Relayed",
-  "ru": "Переслано",
-  "text": "Relayés"
- },
- "ebd1789d": {
-  "en": "Rejected",
-  "ru": "Отклонено",
-  "text": "Rejetés"
- },
- "9e543f5c": {
-  "en": "Uptime",
-  "ru": "Работа",
-  "text": "En marche"
- },
- "a6022a7a": {
-  "en": "Boot ",
-  "ru": "Загрузка ",
-  "text": "Démarrage "
- },
- "fd249ae3": {
-  "en": " · last key: ",
-  "ru": " · последняя клавиша: ",
-  "text": " · dernière touche : "
- },
- "fe8668ce": {
-  "en": "Crypto test + sound",
-  "ru": "Тест шифрования и звука",
-  "text": "Test chiffrement + son"
- },
- "f769e02b": {
-  "en": "Create storage...",
-  "ru": "Создать хранилище...",
-  "text": "Créer stockage..."
- },
- "46b8241c": {
-  "en": "Ball, swipe",
-  "ru": "Шар, свайп",
-  "text": "Boule, glisser"
- },
- "39012b21": {
-  "en": "Move: menu, lists, map",
-  "ru": "Перемещение: меню, списки, карта",
-  "text": "Déplacer : menu, listes, carte"
- },
- "a9849595": {
-  "en": "Click",
-  "ru": "Нажатие",
-  "text": "Clic"
- },
- "ad13b2cf": {
-  "en": "Open / send",
-  "ru": "Открыть / отправить",
-  "text": "Ouvrir / envoyer"
- },
- "8082be11": {
-  "en": "Hold ball",
-  "ru": "Удерж. шар",
-  "text": "Maint. boule"
- },
- "da9299e5": {
-  "en": "Unlock; in chat: Russian layout",
-  "ru": "Вход; в чате: русская раскладка",
-  "text": "Déverrouiller ; chat : clavier russe"
  },
  "13c4173d": {
   "en": "None",
@@ -9068,6 +9068,66 @@
   "en": "Could not save view",
   "ru": "Не удалось сохранить вид",
   "text": "Échec de l’enregistrement de la vue"
+ },
+ "51f22cd2": {
+  "en": "Prediction",
+  "ru": "Прогноз",
+  "text": "Prévision"
+ },
+ "227b89fb": {
+  "en": "Link",
+  "ru": "Связь",
+  "text": "Liaison"
+ },
+ "1172387a": {
+  "en": "Hold point A",
+  "ru": "Удерживайте точку A",
+  "text": "Appui long sur A"
+ },
+ "527b1323": {
+  "en": "Hold B or a node",
+  "ru": "Удерживайте B или узел",
+  "text": "Appui long sur B ou un nœud"
+ },
+ "4466dd41": {
+  "en": "Measured",
+  "ru": "Замеры",
+  "text": "Mesures"
+ },
+ "2e852747": {
+  "en": "All nodes",
+  "ru": "Все узлы",
+  "text": "Tous les nœuds"
+ },
+ "ceb2b3f7": {
+  "en": "Load relief on SD",
+  "ru": "Загрузите рельеф на SD",
+  "text": "Charger le relief sur SD"
+ },
+ "002fc44f": {
+  "en": "No trees/buildings. RSSI gives no range/bearing.",
+  "ru": "Без леса и зданий. RSSI не даёт дальность и азимут.",
+  "text": "Sans arbres ni bâti. RSSI ne donne ni cap ni distance."
+ },
+ "2ef73232": {
+  "en": "Blocked",
+  "ru": "Перекрыто",
+  "text": "Bloquée"
+ },
+ "a9dbc28c": {
+  "en": "Partially obstructed",
+  "ru": "Частично перекрыто",
+  "text": "Obstacle partiel"
+ },
+ "98866a72": {
+  "en": "Line of sight",
+  "ru": "Прямая видимость",
+  "text": "Vue directe"
+ },
+ "a23904a1": {
+  "en": "From A",
+  "ru": "От A",
+  "text": "Depuis A"
  },
  "1d040a8d": {
   "en": "Ten ships each",

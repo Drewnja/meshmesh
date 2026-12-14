@@ -1159,6 +1159,81 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
+ "d609b7de": {
+  "en": "Keyboard",
+  "ru": "Клавиатура",
+  "text": "Tastatur"
+ },
+ "837d5b49": {
+  "en": "n/a",
+  "ru": "нет",
+  "text": "k.A."
+ },
+ "aef230e2": {
+  "en": "Relayed",
+  "ru": "Переслано",
+  "text": "Weitergel."
+ },
+ "ebd1789d": {
+  "en": "Rejected",
+  "ru": "Отклонено",
+  "text": "Abgelehnt"
+ },
+ "9e543f5c": {
+  "en": "Uptime",
+  "ru": "Работа",
+  "text": "Laufzeit"
+ },
+ "a6022a7a": {
+  "en": "Boot ",
+  "ru": "Загрузка ",
+  "text": "Start "
+ },
+ "fd249ae3": {
+  "en": " · last key: ",
+  "ru": " · последняя клавиша: ",
+  "text": " · letzte Taste: "
+ },
+ "fe8668ce": {
+  "en": "Crypto test + sound",
+  "ru": "Тест шифрования и звука",
+  "text": "Kryptotest + Ton"
+ },
+ "f769e02b": {
+  "en": "Create storage...",
+  "ru": "Создать хранилище...",
+  "text": "Speicher anlegen..."
+ },
+ "46b8241c": {
+  "en": "Ball, swipe",
+  "ru": "Шар, свайп",
+  "text": "Kugel, Wischen"
+ },
+ "39012b21": {
+  "en": "Move: menu, lists, map",
+  "ru": "Перемещение: меню, списки, карта",
+  "text": "Bewegen: Menü, Listen, Karte"
+ },
+ "a9849595": {
+  "en": "Click",
+  "ru": "Нажатие",
+  "text": "Klick"
+ },
+ "ad13b2cf": {
+  "en": "Open / send",
+  "ru": "Открыть / отправить",
+  "text": "Öffnen / Senden"
+ },
+ "8082be11": {
+  "en": "Hold ball",
+  "ru": "Удерж. шар",
+  "text": "Kugel halten"
+ },
+ "da9299e5": {
+  "en": "Unlock; in chat: Russian layout",
+  "ru": "Вход; в чате: русская раскладка",
+  "text": "Entsperren; im Chat: russ. Belegung"
+ },
  "85013777": {
   "en": "Tap",
   "ru": "Касание",
@@ -4133,81 +4208,6 @@
   "en": "space",
   "ru": "пробел",
   "text": "Leer"
- },
- "d609b7de": {
-  "en": "Keyboard",
-  "ru": "Клавиатура",
-  "text": "Tastatur"
- },
- "837d5b49": {
-  "en": "n/a",
-  "ru": "нет",
-  "text": "k.A."
- },
- "aef230e2": {
-  "en": "Relayed",
-  "ru": "Переслано",
-  "text": "Weitergel."
- },
- "ebd1789d": {
-  "en": "Rejected",
-  "ru": "Отклонено",
-  "text": "Abgelehnt"
- },
- "9e543f5c": {
-  "en": "Uptime",
-  "ru": "Работа",
-  "text": "Laufzeit"
- },
- "a6022a7a": {
-  "en": "Boot ",
-  "ru": "Загрузка ",
-  "text": "Start "
- },
- "fd249ae3": {
-  "en": " · last key: ",
-  "ru": " · последняя клавиша: ",
-  "text": " · letzte Taste: "
- },
- "fe8668ce": {
-  "en": "Crypto test + sound",
-  "ru": "Тест шифрования и звука",
-  "text": "Kryptotest + Ton"
- },
- "f769e02b": {
-  "en": "Create storage...",
-  "ru": "Создать хранилище...",
-  "text": "Speicher anlegen..."
- },
- "46b8241c": {
-  "en": "Ball, swipe",
-  "ru": "Шар, свайп",
-  "text": "Kugel, Wischen"
- },
- "39012b21": {
-  "en": "Move: menu, lists, map",
-  "ru": "Перемещение: меню, списки, карта",
-  "text": "Bewegen: Menü, Listen, Karte"
- },
- "a9849595": {
-  "en": "Click",
-  "ru": "Нажатие",
-  "text": "Klick"
- },
- "ad13b2cf": {
-  "en": "Open / send",
-  "ru": "Открыть / отправить",
-  "text": "Öffnen / Senden"
- },
- "8082be11": {
-  "en": "Hold ball",
-  "ru": "Удерж. шар",
-  "text": "Kugel halten"
- },
- "da9299e5": {
-  "en": "Unlock; in chat: Russian layout",
-  "ru": "Вход; в чате: русская раскладка",
-  "text": "Entsperren; im Chat: russ. Belegung"
  },
  "13c4173d": {
   "en": "None",
@@ -9068,6 +9068,66 @@
   "en": "Could not save view",
   "ru": "Не удалось сохранить вид",
   "text": "Ansicht konnte nicht gespeichert werden"
+ },
+ "51f22cd2": {
+  "en": "Prediction",
+  "ru": "Прогноз",
+  "text": "Prognose"
+ },
+ "227b89fb": {
+  "en": "Link",
+  "ru": "Связь",
+  "text": "Funkstrecke"
+ },
+ "1172387a": {
+  "en": "Hold point A",
+  "ru": "Удерживайте точку A",
+  "text": "Punkt A halten"
+ },
+ "527b1323": {
+  "en": "Hold B or a node",
+  "ru": "Удерживайте B или узел",
+  "text": "B oder Knoten halten"
+ },
+ "4466dd41": {
+  "en": "Measured",
+  "ru": "Замеры",
+  "text": "Messung"
+ },
+ "2e852747": {
+  "en": "All nodes",
+  "ru": "Все узлы",
+  "text": "Alle Knoten"
+ },
+ "ceb2b3f7": {
+  "en": "Load relief on SD",
+  "ru": "Загрузите рельеф на SD",
+  "text": "Relief auf SD laden"
+ },
+ "002fc44f": {
+  "en": "No trees/buildings. RSSI gives no range/bearing.",
+  "ru": "Без леса и зданий. RSSI не даёт дальность и азимут.",
+  "text": "Ohne Wald/Häuser. RSSI zeigt weder Weg noch Richtung."
+ },
+ "2ef73232": {
+  "en": "Blocked",
+  "ru": "Перекрыто",
+  "text": "Blockiert"
+ },
+ "a9dbc28c": {
+  "en": "Partially obstructed",
+  "ru": "Частично перекрыто",
+  "text": "Teilweise verdeckt"
+ },
+ "98866a72": {
+  "en": "Line of sight",
+  "ru": "Прямая видимость",
+  "text": "Sichtkontakt"
+ },
+ "a23904a1": {
+  "en": "From A",
+  "ru": "От A",
+  "text": "Ab A"
  },
  "1d040a8d": {
   "en": "Ten ships each",

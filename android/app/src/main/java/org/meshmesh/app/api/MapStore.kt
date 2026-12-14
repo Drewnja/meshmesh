@@ -73,7 +73,7 @@ class MapStore(private val roots: () -> Map<String, File>) {
 
     /** One tile of an area being saved: the RLE payload of a package record (docs/maps-format.md). */
     fun tile(id: String, z: Int, x: Long, y: Long, payload: ByteArray) {
-        require(z in 0..18 && x >= 0 && y >= 0 && x < (1L shl z) && y < (1L shl z)) { "invalid tile coordinates" }
+        require((z in 0..18 || (z == 19 && x < 4096 && y < 4096 && payload.size <= 65536)) && x >= 0 && y >= 0 && x < (1L shl z) && y < (1L shl z)) { "invalid tile coordinates" }
         require(validRle(payload)) { "invalid tile data" }
         val a = area(id)
         check(!a.complete) { "area already saved" }

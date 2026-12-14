@@ -25,7 +25,7 @@ void caption(int x,int y,int w,const String& s,int align=0,bool inverse=false){
 void symbol(Icon i,int x,int y,int size=18,bool inverse=false){
  drawIcon(screen(),i,x,y,size,inverse?255:0,inverse?0:255,inverse?255:0);
 }
-enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap };
+enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas };
 struct Spot { int16_t x,y,w,h,cmd,arg,limit; };
 Spot spots[48];int used=0,previous=-1,next=-1;
 bool expanded=false,shortcuts=false;Page drawnPage=Home;
@@ -569,6 +569,7 @@ bool swipe(char gesture){
  if(dirty)return true;
  forgetSsid="";
  if(page==Map){
+  if(scan.mode>=LinkScan::Running&&!scan.overlay)return true;
   int dx=tall()?180:320,dy=tall()?320:180;
   if(maps.haveCenter)maps.pan(gesture=='l'?dx:gesture=='r'?-dx:0,gesture=='u'?dy:gesture=='d'?-dy:0);
   pinId=0;lastInput=millis();dirty=true;return true;
@@ -590,6 +591,7 @@ bool tap(char gesture,int x,int y){
   switch(r.cmd){
   case PickGame:if(playMenu){playSel=r.arg;uiKey(Enter);}break;
   case NodeButton:nodeTap(r.arg);break;
+  case Atlas:scan.command(r.arg);break;
   case RefitMap:pinId=0;fitPaperRoute();break;
   case SaveMap:
    if(maps.savePaperView(t("Map","Карта")))notice(t("View saved on SD","Вид сохранён на SD"),ok);

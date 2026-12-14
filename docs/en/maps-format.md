@@ -87,3 +87,44 @@ The 200 MB cache of tiles read from a device SD (`TileStore`) is separate and ma
 
 Viewing (page and app): zoom 3–18; a missing zoom shows the nearest loaded parent tile enlarged
 (up to 6 levels). Nodes are drawn without any base map too.
+
+## Radio Atlas on T5
+
+Build an area with relief on the device page or in Android. Save it to the board SD
+directly, via a package file or by copying a phone area. Rebuild old shaded maps to
+add elevations. The receiver needs firmware that accepts layer 19. Leave a margin
+around both endpoints.
+
+Tap A–B on the map. A defaults to a trusted GPS or phone fix. Tap A to override it
+and hold the new location. Hold B or tap a geolocated contact. The − and + buttons
+set antenna heights above ground in metres (1–100, initially 2 and 10, saved on
+the board). Map shows numbered points around A. Link restores the profile.
+The three highest minimum LOS clearances come from 16 candidates at 150 and 300 m,
+every 45° clockwise from north. A negative clearance means even that route is
+obstructed. The model cannot determine whether a point is accessible.
+
+The profile uses 257 great-circle samples over 100 m to 50 km. Terrain includes
+x(D−x)/(2kR) with k = 4/3 and R = 6371 km. The solid line joins the antennas.
+Dashed curves mark 60% of the first Fresnel zone at the current frequency.
+Terrain touching or crossing the ray means blocked (× at the worst point).
+Intrusion into the 60% envelope alone means partially obstructed. Otherwise the
+prediction is line of sight. FSPL is free-space loss without antenna gains.
+Buildings, vegetation, narrow ridges and interference can change the outcome.
+RSSI gives neither distance nor direction.
+
+The separate **measured** strip projects Rx locations within 100 m of the segment
+from the latest 256 Wardrive records. It includes all nodes and excludes pings and
+echoes. Dots can overlap. These records neither prove a link to B nor affect the prediction.
+
+### Elevation layer
+
+MMAP1/MMT1 code 19 identifies elevation layer v1 with z12 X/Y indices.
+The manifest atlas field counts these records, tiles includes them and zooms lists
+only visual layers. SD path is /meshmesh/maps/19/X_Y.mmt. A 128×128 grid stores
+rounded 2×2 Terrarium block means in metres, about 76 m × cos(latitude) apart,
+row-major from the northwest. Each little-endian pair holds a uint16 run in
+quarter-cell units (multiples of four totalling 65536) and an int16 elevation.
+Maximum 64 KiB per tile with CRC32 over encoded bytes. The T5 reads up to 1024
+bytes per turn, caches up to 16 grids in PSRAM and interpolates bilinearly.
+Newer uploads replace shared tiles. Missing or corrupt data disqualifies a path.
+Automatic street tile caching does not fetch elevations.

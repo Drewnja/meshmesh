@@ -24,6 +24,7 @@ class Maps {
   void begin();void tick();void draw(int x,int y,int w,int h);
 #if defined(MM_BOARD_T5)
   unsigned viewTiles=0,sdTiles=0;
+  bool heightAt(double lat,double lon,float& height);void resetHeights();
   bool canSavePaperView() const;
   bool savePaperView(const String& name);
   void drawPaper(GFXcanvas8& d,int x,int y,int w,int h);

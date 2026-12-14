@@ -1159,6 +1159,81 @@
   "ru": "Батарея садится",
   "text": "Batería baja"
  },
+ "d609b7de": {
+  "en": "Keyboard",
+  "ru": "Клавиатура",
+  "text": "Teclado"
+ },
+ "837d5b49": {
+  "en": "n/a",
+  "ru": "нет",
+  "text": "n/d"
+ },
+ "aef230e2": {
+  "en": "Relayed",
+  "ru": "Переслано",
+  "text": "Reenviados"
+ },
+ "ebd1789d": {
+  "en": "Rejected",
+  "ru": "Отклонено",
+  "text": "Rechazados"
+ },
+ "9e543f5c": {
+  "en": "Uptime",
+  "ru": "Работа",
+  "text": "Activo"
+ },
+ "a6022a7a": {
+  "en": "Boot ",
+  "ru": "Загрузка ",
+  "text": "Arranque "
+ },
+ "fd249ae3": {
+  "en": " · last key: ",
+  "ru": " · последняя клавиша: ",
+  "text": " · última tecla: "
+ },
+ "fe8668ce": {
+  "en": "Crypto test + sound",
+  "ru": "Тест шифрования и звука",
+  "text": "Prueba de cifrado y sonido"
+ },
+ "f769e02b": {
+  "en": "Create storage...",
+  "ru": "Создать хранилище...",
+  "text": "Crear almacén..."
+ },
+ "46b8241c": {
+  "en": "Ball, swipe",
+  "ru": "Шар, свайп",
+  "text": "Bola, deslizar"
+ },
+ "39012b21": {
+  "en": "Move: menu, lists, map",
+  "ru": "Перемещение: меню, списки, карта",
+  "text": "Mover: menú, listas, mapa"
+ },
+ "a9849595": {
+  "en": "Click",
+  "ru": "Нажатие",
+  "text": "Clic"
+ },
+ "ad13b2cf": {
+  "en": "Open / send",
+  "ru": "Открыть / отправить",
+  "text": "Abrir / enviar"
+ },
+ "8082be11": {
+  "en": "Hold ball",
+  "ru": "Удерж. шар",
+  "text": "Mant. bola"
+ },
+ "da9299e5": {
+  "en": "Unlock; in chat: Russian layout",
+  "ru": "Вход; в чате: русская раскладка",
+  "text": "Desbloquear; en chat: teclado ruso"
+ },
  "85013777": {
   "en": "Tap",
   "ru": "Касание",
@@ -4133,81 +4208,6 @@
   "en": "space",
   "ru": "пробел",
   "text": "espacio"
- },
- "d609b7de": {
-  "en": "Keyboard",
-  "ru": "Клавиатура",
-  "text": "Teclado"
- },
- "837d5b49": {
-  "en": "n/a",
-  "ru": "нет",
-  "text": "n/d"
- },
- "aef230e2": {
-  "en": "Relayed",
-  "ru": "Переслано",
-  "text": "Reenviados"
- },
- "ebd1789d": {
-  "en": "Rejected",
-  "ru": "Отклонено",
-  "text": "Rechazados"
- },
- "9e543f5c": {
-  "en": "Uptime",
-  "ru": "Работа",
-  "text": "Activo"
- },
- "a6022a7a": {
-  "en": "Boot ",
-  "ru": "Загрузка ",
-  "text": "Arranque "
- },
- "fd249ae3": {
-  "en": " · last key: ",
-  "ru": " · последняя клавиша: ",
-  "text": " · última tecla: "
- },
- "fe8668ce": {
-  "en": "Crypto test + sound",
-  "ru": "Тест шифрования и звука",
-  "text": "Prueba de cifrado y sonido"
- },
- "f769e02b": {
-  "en": "Create storage...",
-  "ru": "Создать хранилище...",
-  "text": "Crear almacén..."
- },
- "46b8241c": {
-  "en": "Ball, swipe",
-  "ru": "Шар, свайп",
-  "text": "Bola, deslizar"
- },
- "39012b21": {
-  "en": "Move: menu, lists, map",
-  "ru": "Перемещение: меню, списки, карта",
-  "text": "Mover: menú, listas, mapa"
- },
- "a9849595": {
-  "en": "Click",
-  "ru": "Нажатие",
-  "text": "Clic"
- },
- "ad13b2cf": {
-  "en": "Open / send",
-  "ru": "Открыть / отправить",
-  "text": "Abrir / enviar"
- },
- "8082be11": {
-  "en": "Hold ball",
-  "ru": "Удерж. шар",
-  "text": "Mant. bola"
- },
- "da9299e5": {
-  "en": "Unlock; in chat: Russian layout",
-  "ru": "Вход; в чате: русская раскладка",
-  "text": "Desbloquear; en chat: teclado ruso"
  },
  "13c4173d": {
   "en": "None",
@@ -9068,6 +9068,66 @@
   "en": "Could not save view",
   "ru": "Не удалось сохранить вид",
   "text": "No se pudo guardar la vista"
+ },
+ "51f22cd2": {
+  "en": "Prediction",
+  "ru": "Прогноз",
+  "text": "Predicción"
+ },
+ "227b89fb": {
+  "en": "Link",
+  "ru": "Связь",
+  "text": "Enlace"
+ },
+ "1172387a": {
+  "en": "Hold point A",
+  "ru": "Удерживайте точку A",
+  "text": "Mantén pulsado A"
+ },
+ "527b1323": {
+  "en": "Hold B or a node",
+  "ru": "Удерживайте B или узел",
+  "text": "Mantén B o un nodo"
+ },
+ "4466dd41": {
+  "en": "Measured",
+  "ru": "Замеры",
+  "text": "Medido"
+ },
+ "2e852747": {
+  "en": "All nodes",
+  "ru": "Все узлы",
+  "text": "Todos los nodos"
+ },
+ "ceb2b3f7": {
+  "en": "Load relief on SD",
+  "ru": "Загрузите рельеф на SD",
+  "text": "Carga relieve en SD"
+ },
+ "002fc44f": {
+  "en": "No trees/buildings. RSSI gives no range/bearing.",
+  "ru": "Без леса и зданий. RSSI не даёт дальность и азимут.",
+  "text": "Sin árboles ni casas. RSSI no da rumbo ni distancia."
+ },
+ "2ef73232": {
+  "en": "Blocked",
+  "ru": "Перекрыто",
+  "text": "Bloqueado"
+ },
+ "a9dbc28c": {
+  "en": "Partially obstructed",
+  "ru": "Частично перекрыто",
+  "text": "Obstrucción parcial"
+ },
+ "98866a72": {
+  "en": "Line of sight",
+  "ru": "Прямая видимость",
+  "text": "Visión directa"
+ },
+ "a23904a1": {
+  "en": "From A",
+  "ru": "От A",
+  "text": "Desde A"
  },
  "1d040a8d": {
   "en": "Ten ships each",

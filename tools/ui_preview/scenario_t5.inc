@@ -28,6 +28,7 @@ static void t5TypeChar(const String& ch){
  }
  t5Fail(("cannot type "+ch).c_str());}
 static void t5Type(const char* s){String t(s);for(unsigned i=0;i<t.length();){unsigned n=(uint8_t(t[i])<0x80)?1:(uint8_t(t[i])&0xe0)==0xc0?2:(uint8_t(t[i])&0xf0)==0xe0?3:4;t5TypeChar(t.substring(i,i+n));i+=n;}}
+#include "scenario_atlas.inc"
 static void t5Scenario(){
  config.autoLock=config.dimAfter=0;
  auto status=[](const char* key){StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());return String(d[key].as<const char*>());};
@@ -297,10 +298,12 @@ static void t5Scenario(){
  key(0x88);t5Expect("locked","\"locked\":true");
  uiTouch('t',450,250);fakeMillis+=260;uiTouch('t',450,250);tick();
  t5Expect("double tap unlock","\"locked\":false");
+ atlasScenario(true);
  toggleSetting(8);key(0x82);expectFrame(true,false);shot("portrait-legacy");
  portrait(128,540);t5Expect("portrait MSG","\"page\":\"threads\"");
  portrait(270,74);expectFrame(true,true);shot("portrait-legacy-editor");
  hitKey(K::Hide);expectFrame(true,false);key(0x82);
  toggleSetting(8);toggleSetting(9);key(0x82);expectFrame(false,false);
+ atlasScenario(false);
  printf("t5 touch and keyboard checks passed\n");
 }

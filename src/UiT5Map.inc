@@ -22,7 +22,7 @@ void fitPaperRoute(){
  maps.changeZoom(z-maps.zoom);
 }
 struct PaperProjection {
- int w=screen().width(),h=screen().height();
+ int w=tall()?540:960,h=tall()?960:540;
  double scale=256.0*(1UL<<maps.zoom),cy=mercatorY(maps.latitude);
  bool project(double lat,double lon,int& x,int& y)const{
   if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180)return false;
@@ -134,17 +134,20 @@ void mapPanel(int x,int y,int w,int h,bool inv=false){
  auto& d=screen();d.fillRoundRect(x,y,w,h,16,inv?0:255);
  for(int j=0;j<2;j++)d.drawRoundRect(x+j,y+j,w-2*j,h-2*j,16-j,0);
 }
+#include "UiT5Atlas.inc"
 void paperMap(){
+ if(scan.mode>=LinkScan::Running&&!scan.overlay){scan.panel();return;}
  auto& d=screen();int w=d.width(),h=d.height();
  maps.drawPaper(d,0,0,w,h);
  pinCount=0;
  if(maps.haveCenter){
   PaperProjection proj;
-  if(!maps.follow&&!mapPathShown){
+  if(!maps.follow&&!mapPathShown&&!scan.overlay){
    d.fillRect(w/2-17,h/2-3,35,7,255);d.fillRect(w/2-3,h/2-17,7,35,255);
    d.fillRect(w/2-16,h/2-1,33,3,0);d.fillRect(w/2-1,h/2-16,3,33,0);
   }
-  paperTrail(proj);paperPins(proj);paperStops(proj);
+  if(scan.overlay)scan.mapOverlay(proj);
+  else{paperTrail(proj);paperPins(proj);paperStops(proj);}
  }else{
   symbol(IcPin,w/2,h/2-56,32);
   caption(16,h/2+12,w-32,internet.online()?t("Finding location by IP...","Определяю положение по IP..."):t("Connect Wi-Fi or load a map","Подключите Wi-Fi или загрузите карту"),1);
@@ -184,6 +187,12 @@ void paperMap(){
   mapPanel(w-84,gy,72,72,following);
   symbol(IcCompass,w-48,gy+36,21,following);spot(w-90,gy-4,90,80,MapLocate);
  }
+ if(scan.overlay)return;
+ if(scan.mode!=LinkScan::Off){scan.picker();return;}
+ if(!mapPathShown&&maps.haveCenter){
+  mapPanel(12,94,96,60,true);
+  caption(14,132,92,"A–B",1,true);spot(8,90,104,68,Atlas,3);
+ }
  int y=h-76;d.fillRect(0,y,w,76,255);d.fillRect(0,y,w,2,0);
  if(maps.haveCenter)paperScale(PaperProjection());
  auto* p=pinId?meshRadio.findContact(pinId):nullptr;
@@ -208,6 +217,7 @@ void paperMap(){
  }
 }
 void mapTap(char gesture,int x,int y){
+ if(scan.mode>=LinkScan::Running)return;
  int w=tall()?540:960,h=tall()?960:540;
  if(!maps.haveCenter||y<86||y>=h-76||(x>=w-90&&y>=h/2-92&&y<=h/2+92))return;
  int best=33*33;uint64_t id=0;
@@ -216,6 +226,7 @@ void mapTap(char gesture,int x,int y){
   if(dx>=14&&dx<pt.labelWidth&&abs(dy)<=17)r=0;
   if(r<best){best=r;id=pt.id;}
  }
+ if(scan.mode!=LinkScan::Off&&(gesture=='h'||id)){scan.hold(x,y,id);return;}
  if(gesture=='h'||(!id&&!pinId)){
   maps.pan(x-w/2,y-h/2);if(gesture=='h')maps.changeZoom(1);
  }

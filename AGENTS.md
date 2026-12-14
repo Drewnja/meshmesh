@@ -61,6 +61,10 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   ED047TC1 960×540 B/W через FastEPD, GT911 touch, SX1262. Цель `t5`, признаки `MM_BOARD_T5`/`MM_TOUCH_UI`;
   `src/HardwareT5.cpp`, `src/PaperT5.cpp`, `src/T5Screen.cpp`, `src/T5Touch.cpp`, `src/TouchKeyboard.cpp`.
   Симулятор — `tools/ui_preview/build.sh t5`. Интерактивный (браузер: касания, текст, кнопки) — `tools/ui_preview/live.py`. Платы пока нет: только сборка и симулятор, без аппаратной проверки.
+  Радиоатлас A–B только на T5 — `src/UiT5Atlas.inc`, `include/RadioAtlas.h`. Слой высот 19 из веб-интерфейса
+  и Android хранится на SD в MMT1 (`docs/maps-format.md`). Прогноз по профилю и фактические приёмы Wardrive
+  подписаны отдельно. Проверки — `tests/atlas_host/main.cpp`, `tests/map_host/run.sh`, `node tools/check_web_codec.cjs`,
+  `tools/ui_preview/scenario_atlas.inc`. В QEMU нет высот SD, профиль проверять в симуляторе.
   Эмулятор QEMU (`docs/t5-qemu.md`): цель `t5_qemu` (`MM_QEMU`) — настоящая прошивка в QEMU Espressif, экран/касания и
   пакетное радио через общий UART1 (`tools/qemu/`: `run_t5.py`, `run_mesh.py --screens`, окно macOS `T5Viewer.swift`).
   После каждого этапа собирать `t5_qemu` и прогонять `tools/qemu/mesh_check.py` и `screen_smoke.py` (с запущенным `run_t5.py`).

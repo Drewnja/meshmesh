@@ -57,7 +57,7 @@ void Maps::saveView(){viewChanged=false;Preferences p;if(p.begin("mm-map",false)
 bool Maps::recentlyFailed(int z,int x,int y){for(auto& f:failed)if(f.z==z&&f.x==x&&f.y==y&&millis()-f.at<60000)return true;return false;}
 void Maps::invalidate() {
 #if defined(MM_BOARD_T5)
-  viewTiles=sdTiles=0;
+  viewTiles=sdTiles=0;resetHeights();
 #endif
   if(input)input.close();loading=-1;for(auto& t:tiles) {t.z=-1;t.ready=t.missing=t.fetch=false;}dirty=true;}
 Maps::Tile* Maps::request(int z,int x,int y) {
@@ -182,10 +182,13 @@ String Maps::info() {
   unsigned ready=0;for(auto& t:tiles)if(t.ready)ready++;d["cached"]=ready;
   if(available){d["sd_total"]=double(SD.totalBytes());d["sd_used"]=double(SD.usedBytes());}String s;serializeJson(d,s);return s;
 }
-File Maps::openTile(unsigned z,uint32_t x,uint32_t y){if(!available||z<MinZoom||z>MaxZoom||x>=1UL<<z||y>=1UL<<z)return File();return SD.open(path(z,x,y));}
+File Maps::openTile(unsigned z,uint32_t x,uint32_t y){if(!available||(z==19?x>=4096||y>=4096:(z<MinZoom||z>MaxZoom||x>=1UL<<z||y>=1UL<<z)))return File();return SD.open(path(z,x,y));}
 bool Maps::uploadBegin(unsigned z,uint32_t x,uint32_t y,uint32_t size,uint32_t crc) {
-  if(!available||z<10||z>17||x>=(1UL<<z)||y>=(1UL<<z)||!size||size>Pixels*4||size%4) {error="Invalid map tile or SD unavailable";return false;}
+  if(!available||(z==19?(x>=4096||y>=4096||size>65536):(z<10||z>17))||x>=(1UL<<z)||y>=(1UL<<z)||!size||size>Pixels*4||size%4) {error="Invalid map tile or SD unavailable";return false;}
   if(output){error="Map upload already active";return false;}
+#if defined(MM_BOARD_T5)
+  resetHeights();
+#endif
   // Explicit uploads own their .part file. Never let a delayed network response
   // replace the user's freshly uploaded tile.
   if(cacheOut&&cacheTarget==path(z,x,y)){
@@ -395,3 +398,81 @@ void Maps::cacheTick(){
   SD.remove(old);
   for(auto& t:tiles)if(t.z==cacheZ&&t.x==cacheX&&t.y==cacheY&&t.ready){t.saved=true;dirty=true;}
 }
+
+#if defined(MM_BOARD_T5)
+// A pending lookup must be retried on the next loop. One SD transaction per miss,
+// including a separate turn for opening the file. Cache negative answers for this scan.
+namespace {
+struct Heights {
+ int x=-1,y=-1;
+ int16_t* data=nullptr;
+ bool valid=false;
+};
+Heights grids[16];
+unsigned replaceGrid=0,bytesLeft=0,cells=0,expected=0,crc=0;
+File demFile;
+Heights* pending=nullptr;
+}
+void Maps::resetHeights(){
+ demFile.close();pending=nullptr;replaceGrid=0;
+ for(auto& g:grids){free(g.data);g=Heights();}
+}
+bool Maps::heightAt(double lat,double lon,float& height){
+ height=NAN;
+#if MM_QEMU
+ return true;
+#else
+ if(!available||fabs(lat)>85.05112878)return true;
+ if(output)return false;
+ if(pending){
+  auto& g=*pending;
+  uint8_t block[1024];
+  unsigned n=bytesLeft?min(bytesLeft,unsigned(sizeof block)):24;
+  bool good=demFile.read(block,n)==n;
+  if(good&&!bytesLeft){ // header
+   bytesLeft=u32(block+16);expected=u32(block+20);cells=0;crc=0xffffffff;
+   good=!memcmp(block,"MMT1",4)&&block[4]==19&&u32(block+8)==unsigned(g.x)&&u32(block+12)==unsigned(g.y)
+     &&bytesLeft&&bytesLeft<=65536&&bytesLeft%4==0&&demFile.size()==24+bytesLeft;
+  }else if(good){
+   crc=mapCrc(crc,block,n);bytesLeft-=n;
+   for(unsigned i=0;i<n;i+=4){
+    unsigned count=block[i]+256u*block[i+1];
+    if(!count||count%4||cells+count/4>16384){good=false;break;}
+    int16_t h=int16_t(block[i+2]+256u*block[i+3]);
+    if(h < -12000||h>9000){good=false;break;}
+    for(unsigned j=0;j<count/4;j++)g.data[cells++]=h;
+   }
+  }
+  if(!good||!bytesLeft){
+   g.valid=good&&cells==16384&&(crc^0xffffffff)==expected;
+   demFile.close();pending=nullptr;
+  }
+  return false;
+ }
+ double u=px(lon,12)/2-.5,v=py(lat,12)/2-.5;
+ int x=floor(u),y=floor(v);double value=0;
+ for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+  int xx=(x+i+524288)%524288,yy=y+j;
+  if(yy<0||yy>=524288)return true;
+  int tx=xx/128,ty=yy/128;
+  Heights* hit=nullptr;
+  for(auto& g:grids)if(g.x==tx&&g.y==ty){hit=&g;break;}
+  if(!hit){
+   auto& g=grids[replaceGrid++%16];
+   g.valid=false;g.x=tx;g.y=ty;
+   if(!g.data)g.data=(int16_t*)heap_caps_malloc(32768,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+   if(g.data){
+    String target=path(19,tx,ty);
+    if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);
+    demFile=SD.open(target);
+    if(demFile){pending=&g;bytesLeft=0;}
+   }
+   return false;
+  }
+  if(!hit->valid)return true;
+  value+=hit->data[(yy%128)*128+xx%128]*(i?u-x:1-(u-x))*(j?v-y:1-(v-y));
+ }
+ height=value;return true;
+#endif
+}
+#endif

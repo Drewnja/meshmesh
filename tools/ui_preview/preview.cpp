@@ -87,6 +87,16 @@ String Maps::areas(){return "[{\"id\":\"kazan\",\"name\":\"Казань\",\"tile
 bool Maps::selectArea(const String&){title="Казань";return true;}
 String Maps::info(){return "{}";}
 #if defined(MM_BOARD_T5)
+void Maps::resetHeights(){}
+bool Maps::heightAt(double lat,double lon,float& height){
+ if(!available){height=NAN;return true;}
+ // Synthetic metre grid, centred at the equator. A ridge runs across the link.
+ double u=lon*111195/76,v=lat*111195/76;
+ int x=floor(u),y=floor(v);u-=x;v-=y;
+ auto cell=[](int x,int y){return lround(120+18*exp(-x*x/7.)+4*sin(x*.5)+.6*y+3*cos((x+y)*.7));};
+ height=(1-v)*((1-u)*cell(x,y)+u*cell(x+1,y))+v*((1-u)*cell(x,y+1)+u*cell(x+1,y+1));
+ return true;
+}
 bool Maps::canSavePaperView() const{return available&&viewTiles&&viewTiles==sdTiles;}
 bool Maps::savePaperView(const String&){return canSavePaperView();}
 void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){

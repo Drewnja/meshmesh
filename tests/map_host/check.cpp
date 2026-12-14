@@ -126,4 +126,34 @@ int main(){
   assert(f&&f.seek(24)&&f.read(readback,sizeof runs)==sizeof runs);
   assert(!memcmp(readback,runs,sizeof runs)&&racing.sdTiles==1);
   puts("PASS delayed worker result does not overwrite manual upload");
+  // The equator and prime meridian intersect four DEM tiles. Signed metres must
+  // interpolate across both seams. A bad CRC on any neighbour invalidates the fix.
+  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+    uint16_t value=uint16_t(-20+20*i+40*j);
+    uint8_t data[]={252,255,uint8_t(value),uint8_t(value>>8),4,0,uint8_t(value),uint8_t(value>>8)};
+    assert(racing.uploadBegin(19,2047+i,2047+j,sizeof data,mapCrc(0xffffffff,data,sizeof data)^0xffffffff));
+    assert(racing.uploadChunk(data,sizeof data)&&racing.uploadFinish());
+  }
+  float h=0;
+  auto sample=[&](){
+    int turns=0;
+    while(!racing.heightAt(0,0,h)){assert(++turns<=16);}
+    return turns;
+  };
+  assert(sample()>=12&&h==10);
+  assert(sample()==0&&h==10);
+  // Uploading a new layer 19 tile invalidates cached heights and map has recognises layer 19.
+  {
+    uint16_t v=uint16_t(80);
+    uint8_t d[]={252,255,uint8_t(v),uint8_t(v>>8),4,0,uint8_t(v),uint8_t(v>>8)};
+    uint32_t crc=mapCrc(0xffffffff,d,sizeof d)^0xffffffff;
+    assert(racing.uploadBegin(19,2048,2048,sizeof d,crc)&&racing.uploadChunk(d,sizeof d)&&racing.uploadFinish());
+    assert(racing.command("map has 19 2048 2048 8 "+String(crc))=="OK map tile exists");
+    assert(sample()>=12&&h==20);
+  }
+  racing.resetHeights();
+  files.at("/meshmesh/maps/19/2048_2048.mmt")[26]^=1;
+  assert(sample()>=12&&!isfinite(h));
+  racing.resetHeights();
+  puts("PASS atlas SD batches, signed metre interpolation, CRC rejection");
 }
