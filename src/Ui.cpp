@@ -33,6 +33,9 @@
 #include <initializer_list>
 #include "Emoji.h"
 #if defined(MM_BOARD_T5)
+#if !defined(MM_UI_PREVIEW)
+#include <LittleFS.h>
+#endif
 #include "T5Screen.h"
 #include "Paper.h" // paper::idle: no composing while the panel is busy
 #endif
@@ -42,11 +45,23 @@ uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2,uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2,uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
-const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectrum","packets","wardrive","people","chess","checkers","sea","pet","dice","solitaire","connect","health","settings"};
+const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectrum","packets","wardrive","people","chess","checkers","sea","pet","dice","solitaire","connect","health","settings"
+#if defined(MM_BOARD_T5)
+ ,"gazette"
+#endif
+ };
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
 namespace {
-enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Diagnostics,Help,Library,Node,Scope,Homing,Motion,Game,NetList,ChessList,ChessPick,ChessBoard,RolePick,ServerHome,ChannelAdd,ChannelInfo,ChessTour,ChessTourNew,PetView,DiceView,Remote,QuickView,PeopleView,WardriveView,Folder,CheckersList,SeaList,DuelPick,CheckersBoard,SeaBoard,SpectrumView,PacketsView};
-const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"};
+enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Diagnostics,Help,Library,Node,Scope,Homing,Motion,Game,NetList,ChessList,ChessPick,ChessBoard,RolePick,ServerHome,ChannelAdd,ChannelInfo,ChessTour,ChessTourNew,PetView,DiceView,Remote,QuickView,PeopleView,WardriveView,Folder,CheckersList,SeaList,DuelPick,CheckersBoard,SeaBoard,SpectrumView,PacketsView
+#if defined(MM_BOARD_T5)
+ ,Gazette
+#endif
+ };
+const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
+#if defined(MM_BOARD_T5)
+ ,"gazette"
+#endif
+ };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
 Page page=Home,chatReturn=Threads,subReturn=Settings,pickReturn=Home; // subReturn: where BACK leaves a page opened from several places; pickReturn: a game's contact choice
 // App folders (Apps.cpp): the folder on the Folder page, and the folder the open app came from (BACK returns there, -1: Home).
@@ -327,7 +342,11 @@ String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("
 // Status bar (HUD): title on the left; radio, GPS, links, clock and battery on the right.
 String title(){
  if(locked)return config.name;
- switch(page){case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");case Node:{Peer* p=focusedPeer();return p?String(p->name):t("Node","Узел");}
+ switch(page){
+#if defined(MM_BOARD_T5)
+ case Gazette:return "MeshGazette";
+#endif
+ case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");case Node:{Peer* p=focusedPeer();return p?String(p->name):t("Node","Узел");}
  case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case Remote:return t("Server and route","Сервер и маршрут");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return appsFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
 }
 void statusBar(){
@@ -390,7 +409,11 @@ void appTiles(AppTile* out){
   {IcCards,warn,t("Solitaire","Косынка"),gameTileDetail(),0},
   {IcWifi,info,t("Connect","Связь"),links,0},
   {IcPulse,faults?bad:ok,t("Module health","Модули"),faults?count(faults,"fault","faults","ошибка","ошибки","ошибок"):t("All OK","Всё в норме"),0},
-  {IcGear,dim,t("Settings","Настройки"),t("Radio, screen","Радио, экран"),0}};
+  {IcGear,dim,t("Settings","Настройки"),t("Radio, screen","Радио, экран"),0}
+#if defined(MM_BOARD_T5)
+ ,{IcMail,ink,"MeshGazette",t("Daily paper","Газета дня"),0}
+#endif
+ };
  static_assert(sizeof tiles/sizeof *tiles==sizeof uiApps/sizeof *uiApps,"a tile for every app ID");
  for(unsigned i=0;i<uiAppCount;i++)out[i]=tiles[i];
 }
@@ -435,7 +458,11 @@ void drawFolder(){
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app,int folder){
- Page pages[]={Threads,QuickView,Nodes,Sensors,Map,Scope,SpectrumView,PacketsView,WardriveView,PeopleView,ChessList,CheckersList,SeaList,PetView,DiceView,Game,Network,Diagnostics,Settings}; // as uiApps
+ Page pages[]={Threads,QuickView,Nodes,Sensors,Map,Scope,SpectrumView,PacketsView,WardriveView,PeopleView,ChessList,CheckersList,SeaList,PetView,DiceView,Game,Network,Diagnostics,Settings
+#if defined(MM_BOARD_T5)
+ ,Gazette
+#endif
+ }; // as uiApps
  static_assert(sizeof pages/sizeof *pages==sizeof uiApps/sizeof *uiApps,"a page for every app ID");
  if(app>=uiAppCount)return;if(pages[app]==QuickView){quickReplyTo=0;quickTargets=false;}if(pages[app]==CheckersList||pages[app]==SeaList)duelKind=pages[app]==SeaList?Duel::Sea:Duel::Checkers;change(pages[app]);appFolder=folder;
 }
@@ -1095,13 +1122,16 @@ void draw(){
 #if defined(MM_BOARD_T5)
  touchCount=0;
  auto& v=t5screen::view;v.natW=0;v.grayFrame=false;
- v.native=alternative||powerOffPending()?nullptr:paperui::render;
+ v.native=(alternative&&page!=Gazette)||powerOffPending()?nullptr:paperui::render;
  v.shared=!paperui::direct();
  if(v.native&&!v.shared){t5View();hardware.flush();return;}
 #endif
  if(powerOffPending()){drawOff();t5View();hardware.flush();return;}
  if(locked)drawLocked();
  else switch(page){
+#if defined(MM_BOARD_T5)
+ case Gazette:break; // rendered natively above, including from the alternative launcher
+#endif
  case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:drawMap();break;case Library:drawLibrary();break;
  case Nodes:drawNodes();break;case Node:drawNode();break;case Sensors:drawSensors();break;case Settings:drawSettings();break;
  case Radio:case Display:drawEditor();break;case Network:drawNetwork();break;case NetList:drawNetList();break;case Diagnostics:drawDiagnostics();break;case Help:drawHelp();break;
@@ -1220,6 +1250,9 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(key==KeyHome||key==KeyMsg||key==KeyMap||key==KeySet)appFolder=-1; // straight there, not back to a folder
  if(page==PacketsView&&key!=KeyHome&&key!=KeyMsg&&key!=KeyMap&&key!=KeySet&&packetsKey(key))return;
  if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
+#if defined(MM_BOARD_T5)
+ if(page==Gazette&&paperui::gazette::key(key))return;
+#endif
  if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply(chatOffset);return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
  if(page==Game&&gameKey(key))return; // the game handles BACK, arrows, OK and letters itself
@@ -1333,13 +1366,13 @@ void uiTouch(char gesture,int px,int py){
  }
  // A second tap can arrive before e-paper has refreshed the lock screen.
  if(locked&&(gesture=='t'||gesture=='h')&&!alternative){uiKey(gesture=='h'?KeyHold:Enter);return;}
- if(!alternative&&gesture!='t'&&gesture!='h'&&paperui::swipe(gesture))return;
+ if((!alternative||page==Gazette)&&gesture!='t'&&gesture!='h'&&paperui::swipe(gesture))return;
  if(gesture!='t'&&gesture!='h'){touchCanvas(gesture,px/2,py/2);return;}
  int a=0,b=0;
  switch(t5screen::hit(px,py,a,b)){
  case t5screen::Area::Native:
   if(locked||wakeOnly){uiKey(gesture=='h'?KeyHold:0);return;}
-  if(!dirty&&!alternative&&!paperui::tap(gesture,a,b)){
+  if(!dirty&&(!alternative||page==Gazette)&&!paperui::tap(gesture,a,b)){
    if(t5screen::portrait())touchCanvas(gesture,a*320/540,b*240/405);
    else touchCanvas(gesture,a/2,(b-t5screen::UiTop)/2);
   }
@@ -1399,6 +1432,9 @@ void uiTouch(char gesture,int x,int y){
 }
 String eventLabel(const String& value){if(value.startsWith("New message from "))return tr("New message from ","Сообщение от ")+value.substring(17);if(value.startsWith("Delivered to "))return tr("Delivered to ","Доставлено: ")+value.substring(13);if(value=="Queued: waiting for delivery")return tr("Queued: waiting for delivery","Ожидание подтверждения");if(value=="Queued: broadcast")return tr("Queued: broadcast","Сообщение в общем чате отправляется");if(value=="No delivery ACK")return tr("No delivery ACK","Получатель не подтвердил доставку");if(config.lang!=LangEn&&(value.startsWith("Radio TX error")||value.startsWith("TX failed")))return tr("Radio TX error","Ошибка передачи по радио");return value;}
 void uiTick(){uint32_t now=millis();
+#if defined(MM_BOARD_T5)
+ paperui::gazette::tick(now);
+#endif
  notifications::Event notification;
  while(notifications::take(notification)){if(notification.kind==notifications::Incoming){if(!notifications::muted(notification.message))hardware.beep();if(notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
   if(notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention)&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
@@ -1450,3 +1486,14 @@ void uiTick(){uint32_t now=millis();
  if(update&&(!paper::idle()||now-lastDraw<(changed?150u:1000u)))update=false;
 #endif
 if(update&&!wakeOnly&&now-lastDraw>=150){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}}
+
+#if defined(MM_BOARD_T5) && defined(MM_UI_PREVIEW)
+void previewEdition(time_t stamp,bool portrait,bool activity){
+ using namespace paperui::gazette;
+ demoClock=stamp;uiPortrait=portrait;dirty=true;
+ if(activity){
+  today.repeaters=4;today.fresh=9;
+  for(unsigned i=0;i<20;i++)today.hours[i]=(i*i*13+3)%23+i/2;
+ }
+}
+#endif

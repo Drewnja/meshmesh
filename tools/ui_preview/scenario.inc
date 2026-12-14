@@ -14,6 +14,7 @@ static void tile(const char* id){
 #endif
 #if defined(MM_BOARD_T5)
 #include "scenario_t5.inc"
+#include "scenario_gazette.inc"
 #endif
 static void scenario(){
 #if defined(MM_JOYSTICK)
