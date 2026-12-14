@@ -1159,6 +1159,101 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
+ "a2c6b137": {
+  "en": "Searching...",
+  "ru": "Поиск сетей...",
+  "text": "Suche..."
+ },
+ "18631a5c": {
+  "en": "Wi-Fi client",
+  "ru": "Wi-Fi-клиент",
+  "text": "Wi-Fi-Client"
+ },
+ "397eff34": {
+  "en": "Turn the client on to find networks",
+  "ru": "Включите клиент, чтобы найти сети",
+  "text": "Client einschalten, um Netze zu finden"
+ },
+ "d54b728f": {
+  "en": "Searching for networks...",
+  "ru": "Поиск сетей...",
+  "text": "Suche nach Netzen..."
+ },
+ "292b3500": {
+  "en": "connected",
+  "ru": "подключено",
+  "text": "verbunden"
+ },
+ "7dd55181": {
+  "en": "saved",
+  "ru": "сохранена",
+  "text": "gespeichert"
+ },
+ "04f9d959": {
+  "en": "saved, away",
+  "ru": "сохр., не рядом",
+  "text": "gesp., fern"
+ },
+ "c1da06cb": {
+  "en": "open",
+  "ru": "открытая",
+  "text": "offen"
+ },
+ "19405072": {
+  "en": "On/off",
+  "ru": "Вкл/выкл",
+  "text": "An/Aus"
+ },
+ "9ac84c77": {
+  "en": "Connect",
+  "ru": "Подключить",
+  "text": "Verbinden"
+ },
+ "89af1769": {
+  "en": "Forget",
+  "ru": "Забыть",
+  "text": "Vergessen"
+ },
+ "08a7df66": {
+  "en": "Rescan",
+  "ru": "Обновить",
+  "text": "Neu suchen"
+ },
+ "f1102a51": {
+  "en": "@ (input language)",
+  "ru": "@ (язык ввода)",
+  "text": "@ (Eingabesprache)"
+ },
+ "64ca9615": {
+  "en": "hold ADV (GPS)",
+  "ru": "удерж. ADV (GPS)",
+  "text": "ADV halten (GPS)"
+ },
+ "2b18cfad": {
+  "en": "Left",
+  "ru": "Влево",
+  "text": "Links"
+ },
+ "734cec5d": {
+  "en": "Up",
+  "ru": "Вверх",
+  "text": "Hoch"
+ },
+ "2a7c8f4e": {
+  "en": "Down",
+  "ru": "Вниз",
+  "text": "Runter"
+ },
+ "6e1282a0": {
+  "en": "Right",
+  "ru": "Вправо",
+  "text": "Rechts"
+ },
+ "e3077ca9": {
+  "en": "space",
+  "ru": "пробел",
+  "text": "Leer"
+ },
  "d609b7de": {
   "en": "Keyboard",
   "ru": "Клавиатура",
@@ -2378,6 +2473,11 @@
   "en": "Radio, screen",
   "ru": "Радио, экран",
   "text": "Funk, Anzeige"
+ },
+ "c583dac8": {
+  "en": "Daily paper",
+  "ru": "Газета дня",
+  "text": "Tageszeitung"
  },
  "9e61ffe9": {
   "en": " MHz · SF",
@@ -4113,101 +4213,6 @@
   "en": "Forgotten: ",
   "ru": "Забыта: ",
   "text": "Vergessen: "
- },
- "a2c6b137": {
-  "en": "Searching...",
-  "ru": "Поиск сетей...",
-  "text": "Suche..."
- },
- "18631a5c": {
-  "en": "Wi-Fi client",
-  "ru": "Wi-Fi-клиент",
-  "text": "Wi-Fi-Client"
- },
- "397eff34": {
-  "en": "Turn the client on to find networks",
-  "ru": "Включите клиент, чтобы найти сети",
-  "text": "Client einschalten, um Netze zu finden"
- },
- "d54b728f": {
-  "en": "Searching for networks...",
-  "ru": "Поиск сетей...",
-  "text": "Suche nach Netzen..."
- },
- "292b3500": {
-  "en": "connected",
-  "ru": "подключено",
-  "text": "verbunden"
- },
- "7dd55181": {
-  "en": "saved",
-  "ru": "сохранена",
-  "text": "gespeichert"
- },
- "04f9d959": {
-  "en": "saved, away",
-  "ru": "сохр., не рядом",
-  "text": "gesp., fern"
- },
- "c1da06cb": {
-  "en": "open",
-  "ru": "открытая",
-  "text": "offen"
- },
- "19405072": {
-  "en": "On/off",
-  "ru": "Вкл/выкл",
-  "text": "An/Aus"
- },
- "9ac84c77": {
-  "en": "Connect",
-  "ru": "Подключить",
-  "text": "Verbinden"
- },
- "89af1769": {
-  "en": "Forget",
-  "ru": "Забыть",
-  "text": "Vergessen"
- },
- "08a7df66": {
-  "en": "Rescan",
-  "ru": "Обновить",
-  "text": "Neu suchen"
- },
- "f1102a51": {
-  "en": "@ (input language)",
-  "ru": "@ (язык ввода)",
-  "text": "@ (Eingabesprache)"
- },
- "64ca9615": {
-  "en": "hold ADV (GPS)",
-  "ru": "удерж. ADV (GPS)",
-  "text": "ADV halten (GPS)"
- },
- "2b18cfad": {
-  "en": "Left",
-  "ru": "Влево",
-  "text": "Links"
- },
- "734cec5d": {
-  "en": "Up",
-  "ru": "Вверх",
-  "text": "Hoch"
- },
- "2a7c8f4e": {
-  "en": "Down",
-  "ru": "Вниз",
-  "text": "Runter"
- },
- "6e1282a0": {
-  "en": "Right",
-  "ru": "Вправо",
-  "text": "Rechts"
- },
- "e3077ca9": {
-  "en": "space",
-  "ru": "пробел",
-  "text": "Leer"
  },
  "13c4173d": {
   "en": "None",
@@ -9133,6 +9138,66 @@
   "en": "Ten ships each",
   "ru": "Десять кораблей",
   "text": "Je zehn Schiffe"
+ },
+ "880d342b": {
+  "en": "No more issues",
+  "ru": "Больше выпусков нет",
+  "text": "Keine weiteren Ausgaben"
+ },
+ "38ad31a0": {
+  "en": "Save failed",
+  "ru": "Ошибка сохранения",
+  "text": "Speichern fehlgeschlagen"
+ },
+ "506d29a2": {
+  "en": "Message no longer in history",
+  "ru": "Сообщения уже нет в истории",
+  "text": "Nachricht nicht mehr im Verlauf"
+ },
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "Netz"
+ },
+ "f85efdd0": {
+  "en": "Repeaters",
+  "ru": "Репитеры",
+  "text": "Repeater"
+ },
+ "9a9f567b": {
+  "en": "New nodes",
+  "ru": "Новые узлы",
+  "text": "Neue Knoten"
+ },
+ "583c73f6": {
+  "en": "Channels",
+  "ru": "Каналы",
+  "text": "Kanäle"
+ },
+ "71892d07": {
+  "en": "Headlines",
+  "ru": "Главное",
+  "text": "Schlagzeilen"
+ },
+ "a9114c6d": {
+  "en": "No posts yet",
+  "ru": "Пока нет публикаций",
+  "text": "Noch keine Beiträge"
+ },
+ "137a86ad": {
+  "en": "Choose channels",
+  "ru": "Выбрать каналы",
+  "text": "Kanäle wählen"
+ },
+ "2f709d6c": {
+  "en": "Calendar",
+  "ru": "Афиша",
+  "text": "Termine"
+ },
+ "1f30e5c2": {
+  "en": "Add #event and a date (DD.MM)",
+  "ru": "Укажите #встреча и дату (ДД.ММ)",
+  "text": "#event und Datum (TT.MM) angeben"
  },
  "418c0719": {
   "en": "Save view",

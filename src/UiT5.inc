@@ -25,7 +25,7 @@ void caption(int x,int y,int w,const String& s,int align=0,bool inverse=false){
 void symbol(Icon i,int x,int y,int size=18,bool inverse=false){
  drawIcon(screen(),i,x,y,size,inverse?255:0,inverse?0:255,inverse?255:0);
 }
-enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas };
+enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas, PaperStory, PaperFeeds, PaperToggle };
 struct Spot { int16_t x,y,w,h,cmd,arg,limit; };
 Spot spots[48];int used=0,previous=-1,next=-1;
 bool expanded=false,shortcuts=false;Page drawnPage=Home;
@@ -520,7 +520,8 @@ void shared(){
 }
 #include "UiT5Map.inc"
 #include "UiT5Connections.inc"
-bool direct(){return !locked&&(editing||page==Home||page==Folder||page==Settings||page==Threads||page==Chat||
+#include "UiT5Gazette.inc"
+bool direct(){return !locked&&(page==Gazette||editing||page==Home||page==Folder||page==Settings||page==Threads||page==Chat||
  page==Library||page==Network||page==NetList||page==Node||page==Nodes||page==Map||page==Radio||page==Display||page==RolePick);}
 void render(GFXcanvas8& d){
  surface.panel=&d;hardware.font.begin(surface);
@@ -528,10 +529,12 @@ void render(GFXcanvas8& d){
  if(page!=NetList||locked||editing)forgetSsid="";
  if(page!=Map||locked)pinId=0;
  if(page==Map&&mapPathShown&&drawnPage==Chat)fitPaperRoute();
+ if(page==Gazette&&drawnPage!=Gazette&&drawnPage!=Chat)gazette::resetView();
  drawnPage=page;used=0;next=previous=-1;
  if(!direct())shared();
  else{
   if(editing||t5screen::view.keyboard)input();
+  else if(page==Gazette)gazette::draw();
   else if(page==Map)paperMap();
   else{
    header();
@@ -574,6 +577,7 @@ bool swipe(char gesture){
   if(maps.haveCenter)maps.pan(gesture=='l'?dx:gesture=='r'?-dx:0,gesture=='u'?dy:gesture=='d'?-dy:0);
   pinId=0;lastInput=millis();dirty=true;return true;
  }
+ if(page==Gazette){lastInput=millis();gazette::key(gesture=='r'||gesture=='d'?KeyLeft:KeyRight);dirty=true;return true;}
  if(page==Chat){if(gesture!='l')uiKey(gesture=='d'?KeyUp:gesture=='u'?KeyDown:KeyBack);return true;}
  if(gesture=='r'&&previous<0&&page!=Home)uiKey(KeyBack);
  else jump(gesture=='l'||gesture=='u'?next:previous);
@@ -589,6 +593,7 @@ bool tap(char gesture,int x,int y){
   lastInput=millis();dirty=true;
   if(r.cmd!=ForgetWifi)forgetSsid="";
   switch(r.cmd){
+  case PaperStory:case PaperFeeds:case PaperToggle:gazette::tap(r.cmd,r.arg);break;
   case PickGame:if(playMenu){playSel=r.arg;uiKey(Enter);}break;
   case NodeButton:nodeTap(r.arg);break;
   case Atlas:scan.command(r.arg);break;

@@ -16,6 +16,7 @@
 #include "Remote.h"
 #include "Maps.h"
 #include "Pet.h"
+#include "ChessTour.h"
 #include "Dice.h"
 #include "Duel.h"
 #include "Navigation.h"
@@ -174,6 +175,9 @@ static void shot(const char* name){tick();std::string n=name;
  save(outDir+"/"+n+".ppm");printf("%s\n",n.c_str());}
 static uint64_t peerId(int i){return (uint64_t(0x1F+i*0x2B)<<56)|0xB2C3D4E5F600ULL|uint64_t(i*0x1111);} // 8-byte IDs as MeshCore keys give
 static void scenario();
+#if defined(MM_BOARD_T5)
+static void gazetteScenario();
+#endif
 #include "wishlist_checks.inc"
 #include "live.inc"
 int main(int argc,char** argv){
@@ -245,7 +249,11 @@ int main(int argc,char** argv){
   return 0;}
  // "--live LANG [DIR]": the interactive T5 simulator (live.inc, tools/ui_preview/live.py): no scenario, commands on stdin.
  if(std::string(outDir)=="--live"){quickSend::begin();people::begin();wardrive::begin();uiBegin();return liveMain(argc>3?argv[3]:".");}
- quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();scenario();return 0;
+ quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();
+#if defined(MM_BOARD_T5)
+ if(getenv("MM_GAZETTE")){gazetteScenario();return 0;}
+#endif
+ scenario();return 0;
 }
 #include "scenario.inc"
 
