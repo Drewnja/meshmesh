@@ -22,7 +22,7 @@ void fitPaperRoute(){
  maps.changeZoom(z-maps.zoom);
 }
 struct PaperProjection {
- int w=screen().width(),h=screen().height();
+ int w=tall()?540:960,h=tall()?960:540; // canvas rotation resets between frames
  double scale=256.0*(1UL<<maps.zoom),cy=mercatorY(maps.latitude);
  bool project(double lat,double lon,int& x,int& y)const{
   if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180)return false;
@@ -134,7 +134,9 @@ void mapPanel(int x,int y,int w,int h,bool inv=false){
  auto& d=screen();d.fillRoundRect(x,y,w,h,16,inv?0:255);
  for(int j=0;j<2;j++)d.drawRoundRect(x+j,y+j,w-2*j,h-2*j,16-j,0);
 }
+#include "UiT5Group.inc"
 void paperMap(){
+ if(gm::mode!=gm::Closed){gm::draw();return;}
  auto& d=screen();int w=d.width(),h=d.height();
  maps.drawPaper(d,0,0,w,h);
  pinCount=0;
@@ -144,12 +146,13 @@ void paperMap(){
    d.fillRect(w/2-17,h/2-3,35,7,255);d.fillRect(w/2-3,h/2-17,7,35,255);
    d.fillRect(w/2-16,h/2-1,33,3,0);d.fillRect(w/2-1,h/2-16,3,33,0);
   }
-  paperTrail(proj);paperPins(proj);paperStops(proj);
+  paperTrail(proj);paperPins(proj);paperStops(proj);gm::overlay(proj);
  }else{
   symbol(IcPin,w/2,h/2-56,32);
   caption(16,h/2+12,w-32,internet.online()?t("Finding location by IP...","Определяю положение по IP..."):t("Connect Wi-Fi or load a map","Подключите Wi-Fi или загрузите карту"),1);
   label(16,h/2+50,w-32,t("GPS will take over after a fix","После GPS-фиксации карта перейдёт к ней"),small,1);
  }
+ if(!mapPathShown&&groupmap::data)gm::button(12,94,208,60,gm::Open,t("Group map","Общая карта"),true);
  bool online=internet.online(),fix=hardware.gpsFix();
  mapPanel(12,12,66,66);chevron(44,45,-1);spot(0,0,84,86,KeyBack);
  int right=w-258;
@@ -210,6 +213,7 @@ void paperMap(){
 void mapTap(char gesture,int x,int y){
  int w=tall()?540:960,h=tall()?960:540;
  if(!maps.haveCenter||y<86||y>=h-76||(x>=w-90&&y>=h/2-92&&y<=h/2+92))return;
+ if(gesture=='t'&&gm::hit(x,y))return;
  int best=33*33;uint64_t id=0;
  for(int i=0;i<pinCount;i++){
   auto& pt=pins[i];int dx=x-pt.x,dy=y-pt.y,r=dx*dx+dy*dy;

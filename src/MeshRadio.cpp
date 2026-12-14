@@ -3,6 +3,7 @@
 #pragma GCC optimize("Os") // 1 MB flash: chat, contacts and the companion frames are not speed-critical (the rest of the nRF52 image is -O2)
 #endif
 #include "MeshRadio.h"
+#include "GroupMap.h"
 #include "Notifications.h"
 #include "ChannelPolicy.h"
 #include "Config.h"
@@ -272,6 +273,9 @@ class MeshCoreBackend:public BaseChatMesh {
   const char* split=strstr(text,": ");String name=split?String(text).substring(0,split-text):c?String(c->name):String("?");
   if(split&&name==config.name){for(unsigned i=0;i<owner.historyCount;i++){auto& old=owner.history[i];if(old.outgoing&&old.destination==dest&&recentMessage(old)&&!strcmp(old.text,split+2)){if(old.heard<255)old.heard++;old.echoSaved=false;owner.echoDue=millis()+2000;notifications::repeatPacket(old.packet);owner.dirty=true;return;}}}
   uint8_t hash[32];mesh::Utils::sha256(hash,32,(const uint8_t*)name.c_str(),name.length());uint64_t source=aliasOf(hash);
+#ifndef MM_NRF52
+  if(split)groupmap::receive(dest,split+2);
+#endif
   // Channel sender names are unverified; never turn them into keyed contacts.
   if(receiveMessage(source,dest,stamp,name.c_str(),split?split+2:text,packet,packet->isRouteFlood()?packet->getPathHashCount():255))appLink::channelMessage(owner.channelIndex(dest),packet,stamp,text);
  }

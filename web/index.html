@@ -1765,10 +1765,45 @@ function tileFor(z,x,y){const key=`${z}/${x}/${y}`,t=tileCache.get(key);if(t)ret
 const mapHeight=()=>Math.round(Math.min(Math.max(window.innerHeight*.58,280),560));
 function mapZoom(d){mapState.z=Math.max(ZMIN,Math.min(ZMAX,mapState.z+d));drawMap()}
 // The first view: own GPS or the device's area (as before), the newest phone area, the nodes with positions, the wardrive log.
+let groupObjects=[],groupNode='';
+async function loadGroupMap(){
+ if(groupNode!==status.node||!status.groupmap){groupObjects=[];groupNode=status.node}
+ if(!status.groupmap||route!=='map'||standaloneMode)return;
+ const items=[];
+ try{
+  for(let from=0;from<64;){
+   const page=await request('/api/groupmap?from='+from);
+   items.push(...page.items);
+   if(!page.next||page.next<=from)break;
+   from=page.next;
+  }
+  groupObjects=items;
+ }catch{groupObjects=[]}
+}
+function drawGroupMap(ctx,point){
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.font='bold 14px sans-serif';ctx.textBaseline='middle';
+ for(const item of groupObjects){
+  if(!item.points?.length)continue;
+  const pts=item.points.map(([lat,lon])=>point(lat/1e5,lon/1e5));
+  const [x,y]=pts[0],zone=item.kind===7;
+  ctx.strokeStyle=item.kind===2?'#b42318':'#5241af';ctx.lineWidth=3;
+  if(pts.length>1){
+   ctx.beginPath();ctx.moveTo(x,y);for(const p of pts.slice(1))ctx.lineTo(...p);
+   if(zone){ctx.closePath();ctx.fillStyle='#5945bd29';ctx.fill();ctx.setLineDash([7,4])}
+   ctx.stroke();ctx.setLineDash([]);
+  }
+  const label=['⛺','💧','⚠️','🤝','🚗','🚩','↝','▧'][item.kind]+(item.label?' '+item.label:'')+' · '+item.channel;
+  ctx.fillStyle='white';ctx.lineWidth=5;ctx.strokeStyle='white';ctx.strokeText(label,x+10,y);
+  ctx.fillStyle='#292149';ctx.fillText(label,x+10,y);
+  ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fill();
+ }
+ ctx.restore();
+}
 function mapHome(){if(!phoneLoaded)loadPhoneAreas();
  if(!standaloneMode&&(mapInfo.center||status.gps_fix)){const f=mapInfo.follow!==false&&!!status.gps_fix;mapState={lat:f||!mapInfo.center?status.latitude:mapInfo.latitude,lon:f||!mapInfo.center?status.longitude:mapInfo.longitude,z:mapInfo.center?mapInfo.zoom:15,center:true,follow:f};return}
  const a=phoneAreas.find(a=>a.complete);if(a){mapState={lat:a.latitude,lon:a.longitude,z:a.default_zoom||14,center:true,follow:false};return}
  if(mapFit(false))return;
+ if(groupObjects.length){const [lat,lon]=groupObjects[0].points[0];mapState={lat:lat/1e5,lon:lon/1e5,z:15,center:true,follow:false};return}
  if(wdPoints.length){const p=wdPoints.at(-1);mapState={lat:p[1]/1e6,lon:p[2]/1e6,z:15,center:true,follow:false}}}
 // All shown nodes with positions (and own GPS) in view.
 function mapFit(manual){const pts=(mapPath?mapPath.map(s=>s.p):mapPeers()).map(p=>[p.latitude,p.longitude]);if(!mapPath&&status.gps_fix&&!standaloneMode)pts.push([status.latitude,status.longitude]);if(!pts.length){if(manual)notify(L('Нет узлов с координатами'),'warn');return false}
@@ -1823,7 +1858,7 @@ function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'
  for(let y=Math.floor(top/256);y<=Math.floor((top+h-1)/256);y++)for(let x=Math.floor(left/256);x<=Math.floor((left+w-1)/256);x++){if(x<0||y<0||x>=2**z||y>=2**z)continue;const a=x*256-left,b=y*256-top,t=sources?tileFor(z,x,y):{};
   if(t.img){ctx.drawImage(t.img,t.sx,t.sy,t.s,t.s,a,b,256,256);visible++}else{ctx.strokeStyle='#d7d8c9';ctx.strokeRect(a,b,256,256)}if(t.wait)waiting=true}
  const point=(lat,lon)=>{const [a,b]=pixel(lat,lon,z);return[a-left,b-top]};
- wdDraw(ctx,point,w,h);
+ wdDraw(ctx,point,w,h);if(!mapPath)drawGroupMap(ctx,point);
  const list=mapPeers(),own=fix?point(status.latitude,status.longitude):null;mapHits=[];
  // Nodes heard without repeaters in the last hour: a dashed line from own position, coloured by SNR.
  if(own&&!mapPath){ctx.setLineDash([6,4]);ctx.lineWidth=2;for(const p of list){if(!p.heard||p.hops!==0||age(p)>3600)continue;const [x,y]=point(p.latitude,p.longitude);ctx.strokeStyle=['#d64545','#e0812f','#c9a227','#4caf50','#0e9f8a'][snrLevel(p.snr)];ctx.beginPath();ctx.moveTo(own[0],own[1]);ctx.lineTo(x,y);ctx.stroke()}ctx.setLineDash([]);ctx.lineWidth=1}
@@ -1934,6 +1969,7 @@ async function refresh(){if(refreshing||uploading||!auth||companion)return;refre
  const got=[];for(const path of ['/api/status','/api/messages','/api/nodes','/api/config','/api/navigation','/api/maps'])got.push(await request(path));
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!obj(got[0])||!Array.isArray(got[1])||!Array.isArray(got[2])||!obj(got[3]))throw Error(L('неожиданный ответ, повторю')); // a mixed-up answer must not replace the data
  [status,history,peers,config,navInfo,mapInfo]=got;outbox=outbox.filter(m=>!m.okAt||m.okAt>started);fetchedAt=Date.now();clockBase={unix:status.unix_time,at:Date.now()};
+ await loadGroupMap();
  // In the app the phone's clock sets an unset device clock once, so new messages get their reception time.
  if(window.MeshNative&&(!clockSynced||Date.now()-clockSynced>1800000)){clockSynced=Date.now();const now=Math.floor(Date.now()/1000);try{await command('clock '+JSON.stringify({unix:now,source:'phone'}));clockBase={unix:now,at:Date.now()};status.unix_time=now}catch{}}
  await refreshChess(false,false);

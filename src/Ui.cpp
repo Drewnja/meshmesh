@@ -4,6 +4,7 @@
 #include "Hardware.h"
 #include "UiIcons.h"
 #include "MeshRadio.h"
+#include "GroupMap.h"
 #include "Remote.h"
 #include "Maps.h"
 #include "Navigation.h"
@@ -540,7 +541,13 @@ void drawMap(){
   auto yy=[&](double l){double r=l*M_PI/180;return (1-log(tan(r)+1/cos(r))/M_PI)/2*scale;};
   auto point=[&](double lat,double lon,int& x,int& y){if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878)return false;x=160+int((lon-maps.longitude)/360*scale);y=120+int(yy(lat)-yy(maps.latitude));return x>=6&&x<314&&y>=26&&y<216;};
   if(mapPathShown)drawMapPathLines();
-  else {const wardrive::Recent* pts;unsigned n=wardrive::recent(pts);for(unsigned i=0;i<n;i++){int x,y;if(!point(pts[i].lat/1e6,pts[i].lon/1e6,x,y))continue; // the wardrive log: pings larger
+  if(!mapPathShown&&groupmap::data)for(unsigned i=0;i<groupmap::data->size;i++){
+   auto& o=groupmap::data->items[i];int x,y;
+   if(o.count&&point(o.p[0].lat/1e5,o.p[0].lon/1e5,x,y)){
+    icon(IcPin,x,y,8,accent,card);if(o.label[0])text(x+9,y+4,fit(o.label,72,small),ink,small);
+   }
+  }
+  if(!mapPathShown){const wardrive::Recent* pts;unsigned n=wardrive::recent(pts);for(unsigned i=0;i<n;i++){int x,y;if(!point(pts[i].lat/1e6,pts[i].lon/1e6,x,y))continue; // the wardrive log: pings larger
     if(pts[i].kind==wardrive::Ping){d.fillCircle(x,y,5,bar);d.fillCircle(x,y,3,snrColor(pts[i].snr));}else d.fillCircle(x,y,2,snrColor(pts[i].snr));}}
   for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];int x,y;if(!p.position||!point(p.latitude,p.longitude,x,y))continue;
    d.fillCircle(x,y,6,bar);d.fillCircle(x,y,4,typeColor(p.type));String name=fit(p.name,80,small);int w=measure(name,small)+6,lx=constrain(x+8,2,316-w);d.fillRoundRect(lx,y-6,w,11,3,bar);text(lx+3,y+2,name,ink,small);}
@@ -1044,7 +1051,7 @@ void drawLocked(){
 #include "UiServer.inc"
 #include "UiChannels.inc"
 #include "UiRemote.inc"
-String editingTitle(){bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства");}
+String editingTitle(){if(page==Map)return t("Name","Название");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства");}
 void drawEditing(){
  targetCount=hintCount=0; // the page under the dialog does not take taps
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef; // dim the page under the dialog
@@ -1085,7 +1092,7 @@ void t5View(){
 }
 #include "UiSpectrum.inc"
 // The byte limit of the edited field (UTF-8 bytes, as the receiver of each value checks).
-static unsigned editLimit(){return page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
+static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
 #include "UiPackets.inc"
 #if defined(MM_BOARD_T5)
 #include "UiT5.inc"
@@ -1211,7 +1218,11 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
  if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
- if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=rawField();if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
+ if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){
+#if defined(MM_BOARD_T5)
+ if(page==Map){strlcpy(paperui::gm::draft.label,edit.c_str(),sizeof paperui::gm::draft.label);editing=false;return;}
+#endif
+ if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=rawField();if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
  if(page==Node&&playMenu){ // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
   if(key==KeyUp||key==KeyDown||key==KeyLeft||key==KeyRight){playSel=(playSel+(key==KeyUp||key==KeyLeft?playGames-1:1))%playGames;return;}
   if(key==Enter||key==KeyHold){playChoose();return;}if(key==KeyBack||key==Erase){playMenu=false;return;}}

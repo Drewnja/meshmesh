@@ -50,14 +50,17 @@ def script(cp):
     return 'ext'
 
 
-def used():
+def used(compact_only=False):
     """Characters of every translation, per language."""
+    source = json.loads((ROOT/'i18n'/'firmware'/'source.json').read_text()) if compact_only else None
     out = {}
     for path in sorted((ROOT/'i18n'/'firmware').glob('*.json')):
         if path.stem == 'source':
             continue
         text = ''
-        for item in json.loads(path.read_text()).values():
+        for k, item in json.loads(path.read_text()).items():
+            if compact_only and k in source and not ({'compact', 'shared'} & set(source[k]['families'])):
+                continue
             text += item.get('text', '') + ''.join(item.get('forms', {}).values())
         out[path.stem] = set(ord(c) for c in text)
     return out
@@ -104,29 +107,48 @@ def decode(literal):
 def generate():
     if not BDFCONV.exists():
         raise SystemExit(f'{BDFCONV}: build u8g2 tools/font/bdfconv there (see this file)')
-    chars = used()
+    chars = used(False)
+    chars_compact = used(True)
     parts, drawable, report = [], set(), []
     tmp = ROOT/'.pio'/'i18n-fonts'
     tmp.mkdir(parents=True, exist_ok=True)
-    for name, bdf, kind in FONTS:
+
+    def build_subset(name, bdf, kind, char_map, tag=''):
         source = SRC/bdf
-        want = wanted(kind, chars)
+        want = wanted(kind, char_map)
         have = bdf_glyphs(source)
         lost = [cp for cp in want if cp not in have]
         take = [cp for cp in want if cp in have] or [0x20]
-        if lost and kind != 'ar':
+        if lost and kind != 'ar' and not tag:
             report.append(f'{name}: {len(lost)} missing in {bdf}: ' + ''.join(map(chr, lost[:40])))
         mapping = ','.join(f'${cp:x}' for cp in take)
-        out = tmp/f'{name}.c'
+        out = tmp/f'{name}{tag}.c'
         subprocess.run([str(BDFCONV), '-f', '1', '-b', '0', '-m', mapping, '-n', name, '-o', str(out), str(source)], check=True, capture_output=True)
         code = out.read_text()
         m = re.search(r'const uint8_t ' + name + r'\[(\d+)\][^=]*=\s*(.*?);\s*$', code, re.S)
         data = decode(m.group(2))
         assert len(data) == int(m.group(1)) - 1, name
+        label = f'{bdf} ({tag.lstrip("-")})' if tag else bdf
+        lines = [
+            f'// {label}: {len(take)} glyphs, {len(data) + 1} bytes',
+            f'static const uint8_t {name}[{m.group(1)}] U8G2_FONT_SECTION("{name}") =\n  ' + m.group(2).strip() + ';',
+        ]
+        return take, len(data) + 1, lines
+
+    for name, bdf, kind in FONTS:
+        take, size, full_lines = build_subset(name, bdf, kind, chars)
         drawable |= set(take)
-        parts.append(f'// {bdf}: {len(take)} glyphs, {len(data) + 1} bytes')
-        parts.append(f'static const uint8_t {name}[{m.group(1)}] U8G2_FONT_SECTION("{name}") =\n  ' + m.group(2).strip() + ';')
-        print(f'{name}: {len(take)} glyphs, {len(data) + 1} bytes')
+        if kind in ('zh', 'ja', 'ko'):
+            c_take, c_size, c_lines = build_subset(name, bdf, kind, chars_compact, '-compact')
+            parts.append('#if defined(MM_COMPACT)')
+            parts.extend(c_lines)
+            parts.append('#else')
+            parts.extend(full_lines)
+            parts.append('#endif')
+            print(f'{name}: {len(take)} glyphs ({size} B), compact: {len(c_take)} glyphs ({c_size} B)')
+        else:
+            parts.extend(full_lines)
+            print(f'{name}: {len(take)} glyphs, {size} bytes')
     for line in report:
         print('warning:', line)
     drawable |= set(range(0x20, 0x100)) | set(range(0x400, 0x460)) | {0x490, 0x491}

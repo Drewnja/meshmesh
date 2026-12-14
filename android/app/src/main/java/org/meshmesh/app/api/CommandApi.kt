@@ -76,6 +76,7 @@ class CommandApi(
             "/api/chess" -> if (query.containsKey("rating")) "chess rating" else query["id"]?.let { "chess show $it" } ?: "chess web"
             "/api/duel" -> query["id"]?.let { "duel show $it" } ?: "duel"
             "/api/radar" -> "radar web"
+            "/api/groupmap" -> "groupmap " + (query["from"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0)
             "/api/wardrive/log" -> "wardrive log " + (if (query["kind"] == "nets") "nets" else "mesh") + " " + (query["from"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0)
             else -> GETS[route] ?: return ApiReply(404, "Not found")
         }

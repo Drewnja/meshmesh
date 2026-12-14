@@ -11,6 +11,7 @@
 #include "Companion.h"
 #include "Remote.h"
 #include "MeshRadio.h"
+#include "GroupMap.h"
 #include "Hardware.h"
 #include "Maps.h"
 #include "Navigation.h"
@@ -86,6 +87,9 @@ String statusJson() {
   d["clock_trusted"]=hardware.clockTrusted;d["busy"]=meshRadio.busy();if(meshRadio.lastRxAt)d["rx_age"]=(millis()-meshRadio.lastRxAt)/1000;
 #if !defined(MM_NRF52)
   {nvs_stats_t nvs;if(nvs_get_stats(nullptr,&nvs)==ESP_OK){d["nvs_used"]=nvs.used_entries;d["nvs_free"]=nvs.free_entries;}} // 32-byte entries; the contacts no longer live there
+#endif
+#ifndef MM_NRF52
+  d["groupmap"]=groupmap::data!=nullptr;
 #endif
   d["quick_send"]=true;d["people_counter"]=true;d["wardrive"]=bool(MM_WARDRIVE);d["notification_dropped"]=notifications::dropped();
 #if defined(MM_COMPACT)
@@ -320,6 +324,9 @@ String executeCommand(const String& input) {
   if(line.startsWith("contact add ")){StaticJsonDocument<384>d;uint8_t key[32];const char* k=nullptr;bool ok=!deserializeJson(d,line.substring(12))&&(k=d["key"])&&strlen(k)==64;for(int i=0;ok&&i<64;i++)ok=isxdigit((unsigned char)k[i]);
     if(!ok||!mesh::Utils::fromHex(key,32,k))return "ERR contact add {key,name[,type,lat,lon]}";
     return meshRadio.learnContact(key,d["name"]|"",d["type"]|1,lroundf((d["lat"]|0.0f)*1e6f),lroundf((d["lon"]|0.0f)*1e6f))?"OK contact saved":"ERR contact: the normal mode, type 1..4";}
+#ifndef MM_NRF52
+  if(line=="groupmap"||line.startsWith("groupmap "))return groupmap::command(line.substring(9));
+#endif
   if(line=="wardrive")return wardrive::json();
   if(line.startsWith("wardrive do ")){StaticJsonDocument<512>d;if(deserializeJson(d,line.substring(12))||!d.is<JsonObject>())return "ERR wardrive do {JSON}";return wardrive::command(d.as<JsonObjectConst>());}
   if(line.startsWith("wardrive log "))return wardrive::log(line.substring(13));

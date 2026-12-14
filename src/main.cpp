@@ -8,6 +8,7 @@
 #include "Hardware.h"
 #include "Palette.h"
 #include "MeshRadio.h"
+#include "GroupMap.h"
 #include "BleDiagnostics.h"
 #include "Maps.h"
 #include "Navigation.h"
@@ -190,11 +191,18 @@ void appSetup() {
   {esp_reset_reason_t r=esp_reset_reason();if(config.bleOn&&r!=ESP_RST_PANIC&&r!=ESP_RST_INT_WDT&&r!=ESP_RST_TASK_WDT&&r!=ESP_RST_WDT){BOOT("ble");bleToggle();}}
 #endif
   BOOT("selftest");
+#ifndef MM_NRF52
+  groupmap::begin();
+#endif
   Serial.println(meshRadio.selfTest()?"SELFTEST crypto/UTF-8/tamper PASS":"SELFTEST FAIL");
   Serial.println("READY: USB commands are available; type help");
 }
 void appLoop() {
-  hardware.tick();meshRadio.tick();if(config.role==RoleNormal){chessNet.tick();duels.tick();tour::net.tick();ledger::exchange.tick();} // games wait for the normal mode
+  hardware.tick();meshRadio.tick();
+#ifndef MM_NRF52
+  if(config.role==RoleNormal)groupmap::tick();
+#endif
+  if(config.role==RoleNormal){chessNet.tick();duels.tick();tour::net.tick();ledger::exchange.tick();} // games wait for the normal mode
 #if !defined(MM_NO_WIFI) && !defined(MM_QEMU)
   internet.tick();
 #endif

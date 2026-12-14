@@ -28,6 +28,7 @@ static void t5TypeChar(const String& ch){
  }
  t5Fail(("cannot type "+ch).c_str());}
 static void t5Type(const char* s){String t(s);for(unsigned i=0;i<t.length();){unsigned n=(uint8_t(t[i])<0x80)?1:(uint8_t(t[i])&0xe0)==0xc0?2:(uint8_t(t[i])&0xf0)==0xe0?3:4;t5TypeChar(t.substring(i,i+n));i+=n;}}
+#include "scenario_groupmap.inc"
 static void t5Scenario(){
  config.autoLock=config.dimAfter=0;
  auto status=[](const char* key){StaticJsonDocument<1024>d;deserializeJson(d,uiStatus());return String(d[key].as<const char*>());};
@@ -66,7 +67,7 @@ static void t5Scenario(){
  t5Tap(906,500);t5Tap(144,346);t5Expect("region field","\"t5_latin_only\":true");
  hitKey(K::Lang);if(t5screen::keyboard().russian())t5Fail("locked portrait layout");
  shot("native-latin");portrait(40,36);t5Tap(40,36);
- t5Tap(230,506);t5Expect("map","\"page\":\"map\"");shot("native-map");
+ t5Tap(230,506);t5Expect("map","\"page\":\"map\"");shot("native-map");groupScenario(false);
  t5Tap(535,493);t5Expect("view saved",tr("View saved on SD","Вид сохранён на SD"));shot("native-map-saved");
  t5Tap(224,34);
  // The SD card vanishes between rendering the action and tapping it.
@@ -275,7 +276,7 @@ static void t5Scenario(){
  if(!status("composer").startsWith("@["))t5Fail("reply to incoming after own posts");
  while(status("composer").length())key(8);
  t5TapKey(t5KeyOf(K::Hide));
- key(0x82);key(0x85);shot("portrait-map");
+ key(0x82);key(0x85);shot("portrait-map");groupScenario(true);
  portrait(315,909);t5Expect("portrait view saved",tr("View saved on SD","Вид сохранён на SD"));
  portrait(163,34); // dismiss the save confirmation
  double lon=maps.longitude,lat=maps.latitude;
