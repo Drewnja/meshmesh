@@ -1,0 +1,129 @@
+#include "Maps.h"
+#include "Hardware.h"
+#include "Internet.h"
+#include "SD.h"
+#include "T5Screen.h"
+#include <cassert>
+#include <set>
+#include <tuple>
+HardwareSerialShim Serial; EspShim ESP;
+Internet internet;
+static uint32_t now=1000;
+uint32_t millis(){return now;}
+static uint16_t rgb[256*256];
+static bool pending=false;
+static int jobZ,jobX,jobY;
+static std::set<std::tuple<int,int,int>> fetched;
+bool Internet::idle(){return !pending;}
+bool Internet::locate(){return false;}
+bool Internet::fetchTile(int z,int x,int y){
+  assert(online()&&!pending);
+  assert(fetched.emplace(z,x,y).second);
+  jobZ=z;jobX=x;jobY=y;pending=true;return true;
+}
+Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,double&,double&){
+  if(!pending)return None;
+  z=jobZ;x=jobX;y=jobY;
+  for(int i=0;i<65536;i++)rgb[i]=uint16_t(x*7+y*13+i/256);
+  out=rgb;return TileOk;
+}
+void Internet::release(){pending=false;}
+namespace t5screen {uint8_t gray(uint16_t c,bool){return uint8_t(c);}}
+static GFXcanvas8 panel(960,540);
+static void frame(Maps& m){
+  m.drawPaper(panel,0,0,panel.width(),panel.height());
+  now+=5;m.tick();
+}
+int main(){
+  Maps online;online.begin();online.follow=false;online.center(0,0);online.zoom=12;
+  internet.state=Internet::Online;
+  // Position both edges just inside a new tile on each side.
+  online.pan(128,0);
+  frame(online);
+  assert(online.sdTiles==0&&online.visibleTiles==0);
+  for(int i=0;i<200&&online.sdTiles!=online.viewTiles;i++)frame(online);
+  assert(online.sdTiles==online.viewTiles&&online.sdTiles==fetched.size());
+  assert(online.viewTiles==20);
+  std::vector<uint8_t> saved(panel.getBuffer(),panel.getBuffer()+960*540);
+  internet.state=Internet::Off;
+  Maps offline;offline.begin();offline.center(online.latitude,online.longitude);offline.zoom=online.zoom;
+  for(int i=0;i<200;i++)frame(offline);
+  assert(offline.sdTiles==online.sdTiles);
+  assert(!memcmp(saved.data(),panel.getBuffer(),saved.size()));
+  panel.setRotation(1);
+  for(int i=0;i<200;i++)frame(offline);
+  for(int y=0;y<540;y++)for(int x=0;x<540;x++)
+    assert(panel.getBuffer()[x*960+959-(210+y)]==saved[y*960+210+x]);
+  puts("PASS 20 visible tiles -> MMT1 -> offline replay, portrait registration");
+  // A file with a valid header and damaged payload must not count as offline.
+  panel.setRotation(0);
+  auto& files=previewFs::files();
+  assert(files.size()==20);
+  auto& bytes=files.begin()->second;
+  bytes.back()^=1;
+  Maps damaged;damaged.begin();damaged.zoom=12;damaged.center(online.latitude,online.longitude);
+  for(int i=0;i<200;i++)frame(damaged);
+  assert(!damaged.canSavePaperView());
+  assert(damaged.sdTiles==19&&damaged.visibleTiles==19);
+  fetched.clear();internet.state=Internet::Online;
+  for(int i=0;i<200;i++)frame(damaged);
+  assert(damaged.sdTiles==20&&fetched.size()==1);
+  puts("PASS bad CRC excluded and fetched again");
+  // A full card may still display RAM data, but cannot promise persistence.
+  Maps full;full.begin();full.zoom=13;full.center(0,0);
+  SD.space=4096;
+  for(int i=0;i<100;i++)frame(full);
+  assert(full.viewTiles>0&&full.visibleTiles==full.viewTiles&&full.sdTiles==0);
+  assert(files.size()==20);
+  assert(!full.canSavePaperView());
+  puts("PASS SD full keeps online view and reports zero persisted tiles");
+  SD.space=64000000;
+  assert(online.canSavePaperView()&&online.savePaperView("Map"));
+  assert(files.size()==21);
+  DynamicJsonDocument list(8192);
+  assert(!deserializeJson(list,online.areas())&&list.size()==1&&list[0]["tiles"]==20);
+  previewFs::renameFailures=1;
+  assert(!online.savePaperView("Map")&&files.size()==21);
+  {
+    String id=list[0]["id"].as<String>();
+    online.pan(-256,0);
+    assert(!online.canSavePaperView());
+    previewFs::renameFailures=1;
+    assert(online.selectArea(id));
+    assert(previewFs::renameFailures==1);
+    previewFs::renameFailures=0;
+    assert(online.zoom==12&&online.latitude==0&&fabs(online.longitude-damaged.longitude)<1e-7);
+  }
+  assert(files.size()==21);
+  frame(online);
+  for(int i=1;i<24;i++)assert(online.savePaperView("Map "+String(i)));
+  assert(!online.savePaperView("Overflow"));
+  assert(!deserializeJson(list,online.areas())&&list.size()==24);
+  puts("PASS save, pan, reject stale view and reopen bookmark");
+  fetched.clear();
+  Maps ram;ram.available=false;ram.zoom=12;ram.center(damaged.latitude,damaged.longitude);
+  for(int i=0;i<100;i++)frame(ram);
+  assert(ram.visibleTiles==20&&ram.sdTiles==0);
+  internet.state=Internet::Off;
+  ram.pan(-256,0);frame(ram);
+  assert(ram.visibleTiles==16);
+  internet.state=Internet::Online;
+  for(int i=0;i<100;i++)frame(ram);
+  assert(ram.visibleTiles==20&&fetched.size()==24);
+  puts("PASS no SD: westward pan retains 16 tiles offline, fetches only four online");
+  Maps racing;racing.begin();racing.zoom=14;racing.center(0,0);
+  frame(racing);assert(pending);
+  int z=jobZ,x=jobX,y=jobY;
+  // A manual upload takes precedence over a delayed tile response.
+  uint8_t runs[]={255,255,42,0,1,0,42,0};
+  uint32_t crc=mapCrc(0xffffffff,runs,sizeof runs)^0xffffffff;
+  assert(racing.uploadBegin(z,x,y,sizeof runs,crc));
+  assert(racing.uploadChunk(runs,sizeof runs));
+  assert(racing.uploadFinish());
+  internet.state=Internet::Off;
+  for(int i=0;i<200;i++)frame(racing);
+  File f=racing.openTile(z,x,y);uint8_t readback[sizeof runs];
+  assert(f&&f.seek(24)&&f.read(readback,sizeof runs)==sizeof runs);
+  assert(!memcmp(readback,runs,sizeof runs)&&racing.sdTiles==1);
+  puts("PASS delayed worker result does not overwrite manual upload");
+}

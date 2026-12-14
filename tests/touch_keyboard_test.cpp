@@ -77,6 +77,16 @@ int main() {
 
   geometry(960, 270);
   geometry(960, 300);
+  geometry(540, 448);
+  for (int w : {540,960}) {
+    Keyboard symbols;
+    symbols.begin(0,w==540?512:240,w,w==540?448:300);
+    symbols.press(find(symbols,Type::Symbols));
+    for (char c=33;c<=126;c++) if (!isalpha(c)) {
+      char symbol[]={c,0};
+      CHECK(typeable(symbols,symbol));
+    }
+  }
 
   Keyboard k;
   k.begin(0, 240, 960, 300);

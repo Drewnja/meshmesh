@@ -200,7 +200,7 @@ of UTF-8 lines limited to 1000 bytes: `touch t|h|u|d|l|r X Y`, `key INTEGER`, `t
 are rejected. Nominal UART speed is 4 Mbaud. Transmission is synchronous and complex images may delay the main
 loop: this is a UI tool, not a radio real-time test, and it does not model physical UART throughput limits.
 
-The headless smoke waits for a frame, taps MSG → `threads`, checks that the PNG changes, opens a chat, types text,
+The headless smoke waits for a frame, taps Chats → `threads`, checks that the PNG changes, opens a chat, types text,
 and returns with BACK. UART0 `status`/`ui` independently confirm touch and page state. PNGs in
 `logs/qemu-screen-*.png` are checked for 960×540 dimensions. Images, logs and keys stay outside Git. This is not
 hardware validation of the T5.
@@ -317,6 +317,7 @@ The resizable 960×540 window starts at 1×, preserves aspect ratio and uses nea
 scaling. An in-window control area provides Back, Home, Lock and Side hold buttons
 with icons and tooltips, Panel/Raw selection and scale buttons. Controls return keyboard
 focus to the panel after activation. View menu: 0.5× (⌘−), 1× (⌘0), 2× (⌘+), raw/panel (⌘R).
+The window and browser follow the orientation of the active screen or keyboard. You can also rotate the panel left (⌘[) or right (⌘]) in View. Clicks and swipes follow the image. Rotation applies only to this window.
 The title shows frame sequence, mode and source average fps, or reconnecting.
 Click sends tap, a press lasting at least 0.6 seconds sends hold, and a drag of at least
 30 panel pixels sends swipe along its dominant axis. Coordinates account for scale and
@@ -326,7 +327,7 @@ Input menu: BOOT/back (⌘B), BOOT hold/home (⌘H), side/LOCK (⌘L), side hold
 Launcher Ctrl-C/SIGTERM closes its windows and processes. Closing the single run_t5
 window also ends that session; closing one mesh window leaves other nodes running.
 
-With a launcher running, test frame reception and a MSG tap without manual input:
+With a launcher running, test frame reception and a Chats tap without manual input:
 
 ```sh
 mkdir -p logs
@@ -334,7 +335,7 @@ artifacts/bin/t5viewer --port 8765 --title 'T5 selftest' --selftest --frames 2 -
 ```
 
 Within 120 seconds, selftest waits for frames, selects the role if needed, returns home,
-taps MSG, verifies the threads page and changed PNG, saves it and exits 0.
+taps Chats, verifies the threads page and changed PNG, saves it and exits 0.
 `--frames` sets the minimum number of distinct frame sequences received; 2 suffices for
 this scenario. Binaries and PNGs stay out of Git. This checks HTTP input, not physical
 mouse events, keyboard layouts or window appearance. `tools/ui_preview/live.py` remains

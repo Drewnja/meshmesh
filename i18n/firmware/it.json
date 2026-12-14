@@ -1159,6 +1159,266 @@
   "ru": "Батарея садится",
   "text": "Batteria scarica"
  },
+ "85013777": {
+  "en": "Tap",
+  "ru": "Касание",
+  "text": "Tocco"
+ },
+ "e96df6ee": {
+  "en": "Open; hints below are keys; title: back",
+  "ru": "Открыть; кнопки внизу; заголовок - назад",
+  "text": "Apri; in basso: tasti; titolo: indietro"
+ },
+ "dd425d56": {
+  "en": "Delete; with no text: back",
+  "ru": "Удалить; без текста: назад",
+  "text": "Cancella; senza testo: indietro"
+ },
+ "609be88e": {
+  "en": "in text: switch RU/EN",
+  "ru": "в тексте: RU/EN",
+  "text": "nel testo: RU/EN"
+ },
+ "de82dc1b": {
+  "en": "Map: saved maps",
+  "ru": "Карта: список карт",
+  "text": "Mappa: mappe salvate"
+ },
+ "1e70c4ca": {
+  "en": "Map zoom",
+  "ru": "Масштаб карты",
+  "text": "Zoom mappa"
+ },
+ "75783192": {
+  "en": "Nodes: show on map",
+  "ru": "Узлы: показать на карте",
+  "text": "Nodi: mostra su mappa"
+ },
+ "1bd6e4b7": {
+  "en": "Menu: DEL until the tiles",
+  "ru": "Меню: DEL до плиток",
+  "text": "Menu: DEL fino ai riquadri"
+ },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "Scorri"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "Tieni premuto"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "Sblocca lo schermo"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "Tasto tastiera: lingua di input"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "Blocca lo schermo"
+ },
+ "b0916d3b": {
+  "en": "Map; L - saved maps",
+  "ru": "Карта; L - список карт",
+  "text": "Mappa; L - mappe salvate"
+ },
+ "ffad6b6e": {
+  "en": "Menu",
+  "ru": "Главное меню",
+  "text": "Menu principale"
+ },
+ "e446fc2f": {
+  "en": "Previous screen",
+  "ru": "Предыдущий экран",
+  "text": "Schermata precedente"
+ },
+ "60ca84b7": {
+  "en": "Announce this node; hold: GPS on/off",
+  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
+  "text": "Annuncia il nodo; tieni: GPS on/off"
+ },
+ "1d4452cb": {
+  "en": "function key, not Sym+@: RU/EN in chat",
+  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
+  "text": "tasto funzione, non Sym+@: RU/EN in chat"
+ },
+ "db1e8e1b": {
+  "en": "Lock screen (there is no microphone)",
+  "ru": "Блокировка (микрофона нет)",
+  "text": "Blocca schermo (microfono assente)"
+ },
+ "a21c0730": {
+  "en": "Open / send; twice or hold: unlock",
+  "ru": "Открыть / отправить; дважды или удерж.: вход",
+  "text": "Apri / invia; 2 volte o tieni: sblocca"
+ },
+ "9fb377cf": {
+  "en": "in text: switch RU/EN; Right: capital",
+  "ru": "в тексте: RU/EN; -> : заглавная",
+  "text": "nel testo: RU/EN; Destra: maiuscola"
+ },
+ "7311d31b": {
+  "en": "Russian layout",
+  "ru": "Русская раскладка",
+  "text": "Layout russo"
+ },
+ "08d56a77": {
+  "en": {
+   "one": "new message",
+   "other": "new messages"
+  },
+  "ru": {
+   "one": "новое сообщение",
+   "few": "новых сообщения",
+   "many": "новых сообщений"
+  },
+  "forms": {
+   "one": "{n} nuovo messaggio",
+   "other": "{n} nuovi messaggi"
+  }
+ },
+ "127b4873": {
+  "en": "Unlock to read",
+  "ru": "Разблокируйте, чтобы прочитать",
+  "text": "Sblocca per leggere"
+ },
+ "12ff5cad": {
+  "en": "Last from ",
+  "ru": "Последнее от ",
+  "text": "Ultimo da "
+ },
+ "7a531229": {
+  "en": "The repeater keeps relaying",
+  "ru": "Репитер продолжает пересылку",
+  "text": "Il ripetitore continua a inoltrare"
+ },
+ "f3158c93": {
+  "en": "The room keeps serving members",
+  "ru": "Комната продолжает работать",
+  "text": "La stanza continua a servire i membri"
+ },
+ "2bc700f4": {
+  "en": "Radio and GPS keep working",
+  "ru": "Радио и GPS продолжают работать",
+  "text": "Radio e GPS continuano a funzionare"
+ },
+ "b72fb804": {
+  "en": "Radio error",
+  "ru": "Ошибка радио",
+  "text": "Errore radio"
+ },
+ "863c4afd": {
+  "en": "Twice or hold: the game",
+  "ru": "Дважды или удерж.: партия",
+  "text": "2 volte o tieni: partita"
+ },
+ "6179a213": {
+  "en": "Twice or hold: unlock",
+  "ru": "Дважды или удерж.: вход",
+  "text": "2 volte o tieni: sblocca"
+ },
+ "06e4383f": {
+  "en": "Network key · 64 hex",
+  "ru": "Ключ сети · 64 hex",
+  "text": "Chiave di rete · 64 hex"
+ },
+ "5bb9392e": {
+  "en": "Tournament name",
+  "ru": "Название турнира",
+  "text": "Nome del torneo"
+ },
+ "4257ae5d": {
+  "en": "Pet name",
+  "ru": "Имя питомца",
+  "text": "Nome"
+ },
+ "f12916a4": {
+  "en": "Counter name",
+  "ru": "Имя счётчика",
+  "text": "Nome contatore"
+ },
+ "7b04c300": {
+  "en": "Region of the channel",
+  "ru": "Регион канала",
+  "text": "Regione del canale"
+ },
+ "4b20829b": {
+  "en": "Wi-Fi password: ",
+  "ru": "Пароль Wi-Fi: ",
+  "text": "Password Wi-Fi: "
+ },
+ "1fc05d6f": {
+  "en": "Device name",
+  "ru": "Имя устройства",
+  "text": "Nome dispositivo"
+ },
+ "20676a92": {
+  "en": " bytes",
+  "ru": " байт",
+  "text": " byte"
+ },
+ "47f20831": {
+  "en": "Saved after a successful login",
+  "ru": "Сохраняется после удачного входа",
+  "text": "Salvata dopo un accesso riuscito"
+ },
+ "ad5eec0a": {
+  "en": "As in the MeshCore app: ver, get name, neighbors...",
+  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
+  "text": "Come nell'app MeshCore: ver, get name, neighbors..."
+ },
+ "74df0d68": {
+  "en": "As on repeaters: msk, sao...; empty: none",
+  "ru": "Как на репитерах: msk, sao...; пусто - нет",
+  "text": "Come sui ripetitori: msk, sao...; vuoto: nessuna"
+ },
+ "7b6f9672": {
+  "en": "As on repeaters: msk, sao...; empty: default",
+  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
+  "text": "Come sui ripetitori: msk, sao...; vuoto: predefinita"
+ },
+ "60fa6a70": {
+  "en": "8-63 characters; -> after a letter: capital",
+  "ru": "8-63 символа; -> после буквы: заглавная",
+  "text": "8-63 caratteri; -> dopo una lettera: maiuscola"
+ },
+ "e96a0252": {
+  "en": "OK: log in   BACK: cancel",
+  "ru": "OK: войти   BACK: отменить",
+  "text": "OK: accedi   BACK: annulla"
+ },
+ "a000f97c": {
+  "en": "OK: send   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK: invia   BACK: annulla"
+ },
+ "7a1da0b4": {
+  "en": "OK: post   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK: pubblica   BACK: annulla"
+ },
+ "4bff5478": {
+  "en": "OK: save   BACK: cancel",
+  "ru": "OK: сохранить   BACK: отменить",
+  "text": "OK: salva   BACK: annulla"
+ },
+ "70e3f7ea": {
+  "en": "Tournament",
+  "ru": "Турнир",
+  "text": "Torneo"
+ },
+ "5542d75b": {
+  "en": "Chess · ",
+  "ru": "Шахматы · ",
+  "text": "Scacchi · "
+ },
  "99d92ee5": {
   "en": "Input: Russian (phonetic)",
   "ru": "Ввод: русский (фонетический)",
@@ -1289,11 +1549,6 @@
   "ru": "Не отправлено: текст, очередь или радио",
   "text": "Non inviato: vuoto, coda piena o radio"
  },
- "d7961dd2": {
-  "en": "UTF-8 byte limit: ",
-  "ru": "Лимит байт UTF-8: ",
-  "text": "Limite byte UTF-8: "
- },
  "7a7a7a09": {
   "en": "Waiting for GPS fix",
   "ru": "Ожидание GPS-позиции",
@@ -1323,6 +1578,11 @@
   "en": "Map unavailable",
   "ru": "Карта недоступна",
   "text": "Mappa non disponibile"
+ },
+ "dfaaae87": {
+  "en": "Settings not saved",
+  "ru": "Настройки не сохранены",
+  "text": "Impostazioni non salvate"
  },
  "9777035b": {
   "en": "OK again: turn off",
@@ -1498,6 +1758,11 @@
   "en": "All messages read",
   "ru": "Все сообщения прочитаны",
   "text": "Tutti i messaggi letti"
+ },
+ "d7961dd2": {
+  "en": "UTF-8 byte limit: ",
+  "ru": "Лимит байт UTF-8: ",
+  "text": "Limite byte UTF-8: "
  },
  "78219be4": {
   "en": "Clock not set",
@@ -2279,6 +2544,11 @@
   "ru": "GPS: старая дата",
   "text": "GPS: data vecchia"
  },
+ "3db61861": {
+  "en": "Route",
+  "ru": "Маршрут",
+  "text": "Percorso"
+ },
  "2c425015": {
   "en": "Pan",
   "ru": "Сдвиг",
@@ -2408,11 +2678,6 @@
   "en": "Signal",
   "ru": "Сигнал",
   "text": "Segnale"
- },
- "3db61861": {
-  "en": "Route",
-  "ru": "Маршрут",
-  "text": "Percorso"
  },
  "236f8008": {
   "en": " · flood",
@@ -2944,6 +3209,21 @@
   "ru": "Маяк",
   "text": "Beacon"
  },
+ "459140d4": {
+  "en": "Portrait",
+  "ru": "Портретная",
+  "text": "Verticale"
+ },
+ "58c3230d": {
+  "en": "Landscape",
+  "ru": "Альбомная",
+  "text": "Orizzontale"
+ },
+ "b4ae2f8d": {
+  "en": "Alternative UI",
+  "ru": "Альтернативный интерфейс",
+  "text": "Interfaccia alternativa"
+ },
  "7f758b38": {
   "en": "To turn on, hold the trackball pressed",
   "ru": "Включение: удерживать нажатый трекбол",
@@ -2973,6 +3253,16 @@
   "en": "Keys & help",
   "ru": "Клавиши и подсказки",
   "text": "Tasti e aiuto"
+ },
+ "dc316946": {
+  "en": "UI orientation",
+  "ru": "Ориентация интерфейса",
+  "text": "Orientamento schermo"
+ },
+ "da2c2517": {
+  "en": "Keyboard orientation",
+  "ru": "Ориентация клавиатуры",
+  "text": "Orientamento tastiera"
  },
  "30e40a74": {
   "en": "Turn off",
@@ -3918,266 +4208,6 @@
   "en": "Unlock; in chat: Russian layout",
   "ru": "Вход; в чате: русская раскладка",
   "text": "Sblocca; in chat: layout russo"
- },
- "85013777": {
-  "en": "Tap",
-  "ru": "Касание",
-  "text": "Tocco"
- },
- "e96df6ee": {
-  "en": "Open; hints below are keys; title: back",
-  "ru": "Открыть; кнопки внизу; заголовок - назад",
-  "text": "Apri; in basso: tasti; titolo: indietro"
- },
- "dd425d56": {
-  "en": "Delete; with no text: back",
-  "ru": "Удалить; без текста: назад",
-  "text": "Cancella; senza testo: indietro"
- },
- "609be88e": {
-  "en": "in text: switch RU/EN",
-  "ru": "в тексте: RU/EN",
-  "text": "nel testo: RU/EN"
- },
- "de82dc1b": {
-  "en": "Map: saved maps",
-  "ru": "Карта: список карт",
-  "text": "Mappa: mappe salvate"
- },
- "1e70c4ca": {
-  "en": "Map zoom",
-  "ru": "Масштаб карты",
-  "text": "Zoom mappa"
- },
- "75783192": {
-  "en": "Nodes: show on map",
-  "ru": "Узлы: показать на карте",
-  "text": "Nodi: mostra su mappa"
- },
- "1bd6e4b7": {
-  "en": "Menu: DEL until the tiles",
-  "ru": "Меню: DEL до плиток",
-  "text": "Menu: DEL fino ai riquadri"
- },
- "33009871": {
-  "en": "Swipe",
-  "ru": "Свайп",
-  "text": "Scorri"
- },
- "2074bc0c": {
-  "en": "Hold",
-  "ru": "Удержание",
-  "text": "Tieni premuto"
- },
- "3cffc912": {
-  "en": "Unlock the screen",
-  "ru": "Вход с экрана блокировки",
-  "text": "Sblocca lo schermo"
- },
- "086c1efc": {
-  "en": "Keyboard key: input language",
-  "ru": "Клавиша клавиатуры: язык ввода",
-  "text": "Tasto tastiera: lingua di input"
- },
- "216b5bf2": {
-  "en": "Lock the screen",
-  "ru": "Заблокировать экран",
-  "text": "Blocca lo schermo"
- },
- "b0916d3b": {
-  "en": "Map; L - saved maps",
-  "ru": "Карта; L - список карт",
-  "text": "Mappa; L - mappe salvate"
- },
- "ffad6b6e": {
-  "en": "Menu",
-  "ru": "Главное меню",
-  "text": "Menu principale"
- },
- "e446fc2f": {
-  "en": "Previous screen",
-  "ru": "Предыдущий экран",
-  "text": "Schermata precedente"
- },
- "60ca84b7": {
-  "en": "Announce this node; hold: GPS on/off",
-  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
-  "text": "Annuncia il nodo; tieni: GPS on/off"
- },
- "1d4452cb": {
-  "en": "function key, not Sym+@: RU/EN in chat",
-  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
-  "text": "tasto funzione, non Sym+@: RU/EN in chat"
- },
- "db1e8e1b": {
-  "en": "Lock screen (there is no microphone)",
-  "ru": "Блокировка (микрофона нет)",
-  "text": "Blocca schermo (microfono assente)"
- },
- "a21c0730": {
-  "en": "Open / send; twice or hold: unlock",
-  "ru": "Открыть / отправить; дважды или удерж.: вход",
-  "text": "Apri / invia; 2 volte o tieni: sblocca"
- },
- "9fb377cf": {
-  "en": "in text: switch RU/EN; Right: capital",
-  "ru": "в тексте: RU/EN; -> : заглавная",
-  "text": "nel testo: RU/EN; Destra: maiuscola"
- },
- "7311d31b": {
-  "en": "Russian layout",
-  "ru": "Русская раскладка",
-  "text": "Layout russo"
- },
- "08d56a77": {
-  "en": {
-   "one": "new message",
-   "other": "new messages"
-  },
-  "ru": {
-   "one": "новое сообщение",
-   "few": "новых сообщения",
-   "many": "новых сообщений"
-  },
-  "forms": {
-   "one": "{n} nuovo messaggio",
-   "other": "{n} nuovi messaggi"
-  }
- },
- "127b4873": {
-  "en": "Unlock to read",
-  "ru": "Разблокируйте, чтобы прочитать",
-  "text": "Sblocca per leggere"
- },
- "12ff5cad": {
-  "en": "Last from ",
-  "ru": "Последнее от ",
-  "text": "Ultimo da "
- },
- "7a531229": {
-  "en": "The repeater keeps relaying",
-  "ru": "Репитер продолжает пересылку",
-  "text": "Il ripetitore continua a inoltrare"
- },
- "f3158c93": {
-  "en": "The room keeps serving members",
-  "ru": "Комната продолжает работать",
-  "text": "La stanza continua a servire i membri"
- },
- "2bc700f4": {
-  "en": "Radio and GPS keep working",
-  "ru": "Радио и GPS продолжают работать",
-  "text": "Radio e GPS continuano a funzionare"
- },
- "b72fb804": {
-  "en": "Radio error",
-  "ru": "Ошибка радио",
-  "text": "Errore radio"
- },
- "863c4afd": {
-  "en": "Twice or hold: the game",
-  "ru": "Дважды или удерж.: партия",
-  "text": "2 volte o tieni: partita"
- },
- "6179a213": {
-  "en": "Twice or hold: unlock",
-  "ru": "Дважды или удерж.: вход",
-  "text": "2 volte o tieni: sblocca"
- },
- "06e4383f": {
-  "en": "Network key · 64 hex",
-  "ru": "Ключ сети · 64 hex",
-  "text": "Chiave di rete · 64 hex"
- },
- "5bb9392e": {
-  "en": "Tournament name",
-  "ru": "Название турнира",
-  "text": "Nome del torneo"
- },
- "4257ae5d": {
-  "en": "Pet name",
-  "ru": "Имя питомца",
-  "text": "Nome"
- },
- "f12916a4": {
-  "en": "Counter name",
-  "ru": "Имя счётчика",
-  "text": "Nome contatore"
- },
- "7b04c300": {
-  "en": "Region of the channel",
-  "ru": "Регион канала",
-  "text": "Regione del canale"
- },
- "4b20829b": {
-  "en": "Wi-Fi password: ",
-  "ru": "Пароль Wi-Fi: ",
-  "text": "Password Wi-Fi: "
- },
- "1fc05d6f": {
-  "en": "Device name",
-  "ru": "Имя устройства",
-  "text": "Nome dispositivo"
- },
- "20676a92": {
-  "en": " bytes",
-  "ru": " байт",
-  "text": " byte"
- },
- "47f20831": {
-  "en": "Saved after a successful login",
-  "ru": "Сохраняется после удачного входа",
-  "text": "Salvata dopo un accesso riuscito"
- },
- "ad5eec0a": {
-  "en": "As in the MeshCore app: ver, get name, neighbors...",
-  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
-  "text": "Come nell'app MeshCore: ver, get name, neighbors..."
- },
- "74df0d68": {
-  "en": "As on repeaters: msk, sao...; empty: none",
-  "ru": "Как на репитерах: msk, sao...; пусто - нет",
-  "text": "Come sui ripetitori: msk, sao...; vuoto: nessuna"
- },
- "7b6f9672": {
-  "en": "As on repeaters: msk, sao...; empty: default",
-  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
-  "text": "Come sui ripetitori: msk, sao...; vuoto: predefinita"
- },
- "60fa6a70": {
-  "en": "8-63 characters; -> after a letter: capital",
-  "ru": "8-63 символа; -> после буквы: заглавная",
-  "text": "8-63 caratteri; -> dopo una lettera: maiuscola"
- },
- "e96a0252": {
-  "en": "OK: log in   BACK: cancel",
-  "ru": "OK: войти   BACK: отменить",
-  "text": "OK: accedi   BACK: annulla"
- },
- "a000f97c": {
-  "en": "OK: send   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK: invia   BACK: annulla"
- },
- "7a1da0b4": {
-  "en": "OK: post   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK: pubblica   BACK: annulla"
- },
- "4bff5478": {
-  "en": "OK: save   BACK: cancel",
-  "ru": "OK: сохранить   BACK: отменить",
-  "text": "OK: salva   BACK: annulla"
- },
- "70e3f7ea": {
-  "en": "Tournament",
-  "ru": "Турнир",
-  "text": "Torneo"
- },
- "5542d75b": {
-  "en": "Chess · ",
-  "ru": "Шахматы · ",
-  "text": "Scacchi · "
  },
  "13c4173d": {
   "en": "None",
@@ -7254,11 +7284,6 @@
   "ru": "Сбросить путь",
   "text": "Reset percorso"
  },
- "67e918b5": {
-  "en": "Log in",
-  "ru": "Войти",
-  "text": "Accedi"
- },
  "5617eb02": {
   "en": "Log in as guest",
   "ru": "Войти гостем",
@@ -9028,6 +9053,31 @@
   "en": "Cursor",
   "ru": "Курсор",
   "text": "Cursore"
+ },
+ "67e918b5": {
+  "en": "Log in",
+  "ru": "Войти",
+  "text": "Accedi"
+ },
+ "97bceef1": {
+  "en": "View saved on SD",
+  "ru": "Вид сохранён на SD",
+  "text": "Vista salvata su SD"
+ },
+ "d608ab96": {
+  "en": "Could not save view",
+  "ru": "Не удалось сохранить вид",
+  "text": "Impossibile salvare la vista"
+ },
+ "1d040a8d": {
+  "en": "Ten ships each",
+  "ru": "Десять кораблей",
+  "text": "Dieci navi a testa"
+ },
+ "418c0719": {
+  "en": "Save view",
+  "ru": "Сохранить вид",
+  "text": "Salva vista"
  },
  "ef59e9cf": {
   "en": "New counter",

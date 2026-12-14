@@ -17,12 +17,12 @@
 //  * Draw with the UI's U8g2 instance (already begun on `g`): kb.draw(g,font,fontData). Only black/white is used.
 //    For the pressed highlight call setPressed(k) -> draw -> press(k) -> setPressed(-1), or just press then redraw.
 //
-// Geometry: begin(x,y,w,h) in panel pixels; four equal rows (3 letter rows + bottom row), columns by unit width, so
+// Geometry: begin(x,y,w,h) in panel pixels; four equal rows (five for symbols) (3 letter rows + bottom row), columns by unit width, so
 // every pixel of the region belongs to exactly one key (no dead zones between keys; drawing only insets the visuals).
 // Key size trade-off: a 4.7" 960x540 panel is ~0.108 mm/px, so 8 mm = 74 px. The RU top row has 12 keys:
 // 960/12 = 80 px (8.6 mm) on a full-width region; narrower regions go below 8 mm (the 11- and 9-key rows are wider).
 // Height: 4 rows give h/4: 300 px -> 75 px (8.1 mm), 270 px -> 67 px (7.3 mm, under 8 mm). A 5-row layout with a
-// digit row would give only 54-60 px, so digits live on the symbol page; use h >= 300 for >= 8 mm everywhere.
+// digit row would give only 54-60 px, so digits and punctuation share a dedicated five-row page.
 // Yo (Ё) has its own key in the bottom row of the Russian letter page (long press is poor on e-paper).
 #include <Arduino.h>
 #include <stdint.h>

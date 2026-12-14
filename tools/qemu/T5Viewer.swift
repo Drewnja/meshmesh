@@ -33,20 +33,31 @@ class Panel: NSView, NSTextInputClient {
     var down: (NSPoint, TimeInterval)?
     override var acceptsFirstResponder: Bool { true }
     override var isFlipped: Bool { true }
-    var panelRect: NSRect {
-        let scale = min(bounds.width / 960, bounds.height / 540)
-        return NSRect(x: (bounds.width - 960 * scale) / 2, y: (bounds.height - 540 * scale) / 2,
-                      width: 960 * scale, height: 540 * scale)
+    var turns = 0
+    var displaySize: NSSize {
+        turns % 2 == 0 ? NSSize(width:960,height:540) : NSSize(width:540,height:960)
+    }
+    // Rotate the physical panel around its centre. Use the same transform for input.
+    var panelTransform: CGAffineTransform {
+        let scale = min(bounds.width / displaySize.width, bounds.height / displaySize.height)
+        return CGAffineTransform(translationX: bounds.midX, y: bounds.midY)
+            .rotated(by: CGFloat(turns) * .pi / 2)
+            .scaledBy(x: scale, y: scale)
+            .translatedBy(x: -480, y: -270)
     }
     override func draw(_ dirtyRect: NSRect) {
         NSColor.darkGray.setFill(); bounds.fill()
-        NSGraphicsContext.current?.imageInterpolation = .none
-        image?.draw(in: panelRect, from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: nil)
+        guard let context = NSGraphicsContext.current else { return }
+        context.saveGraphicsState()
+        defer { context.restoreGraphicsState() }
+        context.imageInterpolation = .none
+        context.cgContext.concatenate(panelTransform)
+        image?.draw(in: NSRect(x:0,y:0,width:960,height:540), from: .zero, operation: .copy,
+                    fraction: 1, respectFlipped: true, hints: nil)
     }
     func point(_ event: NSEvent) -> NSPoint? {
-        let p = convert(event.locationInWindow, from: nil), r = panelRect
-        guard r.contains(p) else { return nil }
-        return NSPoint(x: (p.x-r.minX)*960/r.width, y: (p.y-r.minY)*540/r.height)
+        let p = convert(event.locationInWindow, from: nil).applying(panelTransform.inverted())
+        return NSRect(x:0,y:0,width:960,height:540).contains(p) ? p : nil
     }
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
@@ -82,7 +93,7 @@ class Viewer: NSObject, NSApplicationDelegate {
     var modeControl: NSSegmentedControl!
     let io = DispatchQueue(label:"meshmesh.viewer.http")
     var raw = false, busy = false, lastSeq = -1, count = 0, stage = 0
-    var baseline = Data(), started = Date()
+    var baseline = Data(), latestPNG = Data(), started = Date()
     var timer: Timer?
     func request(_ path: String, _ body: String? = nil) -> Data? {
         var r = URLRequest(url: URL(string:"http://127.0.0.1:\(port)\(path)")!, timeoutInterval:2)
@@ -111,6 +122,10 @@ class Viewer: NSObject, NSApplicationDelegate {
         let viewMenu=NSMenu(title:"View"); viewItem.submenu=viewMenu
         for (label,key,tag) in [("0.5×","-",50),("1×","0",100),("2×","+",200),("Toggle raw / panel","r",0)] {
             let item=viewMenu.addItem(withTitle:label,action:#selector(viewAction(_:)),keyEquivalent:key); item.target=self; item.tag=tag
+        }
+        for (label,key,step) in [("Rotate left","[",-1),("Rotate right","]",1)] {
+            let item=viewMenu.addItem(withTitle:label,action:#selector(rotatePanel(_:)),keyEquivalent:key)
+            item.target=self; item.tag=step
         }
         let inputMenu=NSMenu(title:"Input"); inputItem.submenu=inputMenu
         for (label,key,wire) in [("BOOT / Back","b","BOOT"),("BOOT hold / Home","h","BOOTHOLD"),("Side / Lock","l","SIDE"),("Side hold","k","SIDEHOLD")] {
@@ -153,9 +168,28 @@ class Viewer: NSObject, NSApplicationDelegate {
         window.makeFirstResponder(panel); NSApp.activate(ignoringOtherApps:true)
         timer=Timer.scheduledTimer(withTimeInterval:0.15,repeats:true) { _ in self.poll() }
     }
+    var requestedScale: CGFloat = 1
+    func resizePanel(_ scale: CGFloat) {
+        requestedScale = scale
+        let size = panel.displaySize
+        let available = window.screen?.visibleFrame ?? window.frame
+        let maxContent = window.contentRect(forFrameRect: available)
+        window.setContentSize(NSSize(width:min(maxContent.width,max(480,size.width*scale)),
+                                     height:min(maxContent.height,size.height*scale+90)))
+        window.setFrame(window.constrainFrameRect(window.frame, to: window.screen), display:true)
+    }
+    var portrait = false
+    @objc func rotatePanel(_ item: NSMenuItem) { rotate(by: item.tag) }
+    func rotate(by step: Int) {
+        panel.down = nil
+        panel.turns = (panel.turns + step + 4) % 4
+        resizePanel(requestedScale)
+        panel.needsDisplay = true
+        window.makeFirstResponder(panel)
+    }
     @objc func viewAction(_ item: NSMenuItem) {
         if item.tag == 0 { raw.toggle(); modeControl.selectedSegment = raw ? 1:0; lastSeq = -1 }
-        else { let s=CGFloat(item.tag)/100; window.setContentSize(NSSize(width:960*s,height:540*s+90)) }
+        else { let s=CGFloat(item.tag)/100; resizePanel(s) }
     }
     @objc func buttonInput(_ button: NSButton) {
         if let key=button.identifier?.rawValue { command("key \(key)") }
@@ -167,7 +201,7 @@ class Viewer: NSObject, NSApplicationDelegate {
     @objc func selectZoom(_ control: NSSegmentedControl) {
         let scale: [CGFloat] = [0.5,1,2]
         let s=scale[max(0,control.selectedSegment)]
-        window.setContentSize(NSSize(width:960*s,height:540*s+90)); window.makeFirstResponder(panel)
+        resizePanel(s); window.makeFirstResponder(panel)
     }
     @objc func inputAction(_ item: NSMenuItem) { command("key \(item.representedObject as! String)") }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -187,9 +221,18 @@ class Viewer: NSObject, NSApplicationDelegate {
                     self.lastSeq = -1; self.window.title="\(title) · reconnecting"; return
                 }
                 self.window.title=String(format:"%@ · %@ · frame %d · %.2f fps",title,mode,seq,state["fps"] as? Double ?? 0)
+                // UART metadata can follow the image. Apply it even if no pixels changed.
+                if let ui=state["ui"] as? [String:Any], let portrait=ui["t5_portrait"] as? Bool,
+                   portrait != self.portrait {
+                    self.portrait = portrait
+                    self.rotate(by: portrait ? -1 : 1)
+                }
                 if let png=png, let image=NSImage(data:png) {
                     self.panel.image=image; self.panel.needsDisplay=true; self.lastSeq=seq; self.count+=1
-                    if selftest { self.test(state,png) }
+                    if selftest { self.latestPNG=png }
+                }
+                if selftest && !self.latestPNG.isEmpty && self.lastSeq == seq {
+                    self.test(state,self.latestPNG)
                 }
             }
         }
@@ -200,7 +243,11 @@ class Viewer: NSObject, NSApplicationDelegate {
             if page == "role" { command("key OK") }
             command("key BOOTHOLD"); stage=1
         } else if stage == 1 && page == "home" {
-            baseline=png; command("tap 720 135"); stage=2
+            let ui = state["ui"] as? [String:Any]
+            baseline=png
+            if portrait { command(ui?["t5_alternative"] as? Bool == true ? "tap 419 128" : "tap 39 162") }
+            else { command(ui?["t5_alternative"] as? Bool == true ? "tap 720 135" : "tap 150 500") }
+            stage=2
         } else if stage == 2 && page == "threads" && png != baseline && count >= requiredFrames {
             do {
                 if !windowDump.isEmpty, let content=window.contentView,
@@ -211,7 +258,7 @@ class Viewer: NSObject, NSApplicationDelegate {
                     }
                 }
                 if !dump.isEmpty { try png.write(to:URL(fileURLWithPath:dump),options:.atomic) }
-                print("viewer selftest OK: \(count) frames, MSG tap changed frame, seq \(lastSeq)"); exit(0)
+                print("viewer selftest OK: \(count) frames, Chats tap changed frame, seq \(lastSeq)"); exit(0)
             } catch { fputs("\(error)\n",stderr); exit(1) }
         }
     }

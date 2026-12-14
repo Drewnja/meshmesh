@@ -1,4 +1,5 @@
 #pragma once
+// Native pages draw directly on the frame. The following diagram describes Alternative UI.
 // Compositor of the LilyGO T5 E-Paper S3 Pro frame (docs/t5-plan.md, stage 4). The M9 interface (Ui.cpp) keeps
 // drawing into its 320x240 RGB565 canvas; compose() turns it into the 960x540 landscape 8-bit gray frame that
 // paper::show takes (0 black, 255 white, 1 byte a pixel, rows top to bottom):
@@ -26,6 +27,7 @@
 
 #include "Paper.h" // paper::show takes the composed frame
 
+class GFXcanvas8;
 namespace t5screen {
 constexpr int Width = 960, Height = 540, Scale = 2;
 constexpr int CanvasW = 320, CanvasH = 240;
@@ -37,6 +39,10 @@ constexpr int WindowRows = KeyboardY / Scale;  // canvas rows shown above the ke
 constexpr int KeyKeyboard = 0x1f0;  // brings the hidden keyboard back
 
 struct View {
+  void (*native)(GFXcanvas8&) = nullptr;
+  bool portrait = false;  // layout of this frame, chosen independently for text entry
+  bool shared = false;  // draw a shared application canvas before its touch actions
+
   bool grayFrame = false; // image frame (spectrum waterfall); trace-only remains 1-bit
   bool keyboard = false;    // show the keyboard and the window over the text field
   bool textPage = false;    // a text field is open (the KBD key is live)
@@ -54,6 +60,7 @@ const uint8_t* compose(const uint16_t* canvas);  // the whole frame from the can
 const uint8_t* frame();             // the last composed frame (nullptr before the first)
 int windowTop();                    // first canvas row of the last composed frame (0 without the keyboard)
 bool keyboardShown();               // the last composed frame has the keyboard
+bool portrait();                     // orientation on the panel for swipe mapping
 bool rotated();                     // the frame on the panel is turned 180 degrees: hit() takes panel points of it, swipes flip
 
 // Touch is hit-tested against the frame the panel shows, not the newest composed one: an e-paper refresh takes
@@ -63,7 +70,7 @@ bool rotated();                     // the frame on the panel is turned 180 degr
 uint32_t sequence();                // the number of the last composed frame
 void displayed(uint32_t seq);       // the frame on the panel now
 
-enum class Area : uint8_t { None, Ui, Key, Keyboard };
+enum class Area : uint8_t { None, Ui, Key, Keyboard, Native };
 // A panel point of the displayed frame: Ui -> a,b canvas x,y; Key -> a = key code (M9 or KeyKeyboard);
 // Keyboard -> a = key index of that frame's keyboard, for press(); None: a margin or a gap, or a canvas tap on a frame
 // older than the newest one (the interface under the finger has changed since: like the M9 "dirty" guard), unless

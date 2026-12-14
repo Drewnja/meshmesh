@@ -34,28 +34,71 @@ def main():
     if initial['page']=='role':
         cmd('key OK')
         until(lambda s:s['page']!='role')
-    cmd('key BOOTHOLD')
-    until(lambda s:s['page']=='home')
+    if state()['page']!='home':
+        cmd('key BOOTHOLD')
+    def settled(page):
+        # UART state can precede the matching e-paper frame. Wait for the panel to settle before tapping.
+        return until(lambda s:s['page']==page and s['server_time']-s['updated']>.65)
+    settled('home')
     before=shot('qemu-screen-home.png')
-    start=time.monotonic();cmd('tap 720 135') # production MSG strip, x=640..799, y=90..179
-    s=until(lambda s:s['page']=='threads')
+    start=time.monotonic();cmd('tap 150 500') # native Chats tab
+    s=settled('threads')
     tap_seconds=time.monotonic()-start
     until(lambda s:s['seq']>initial['seq'])
     until(lambda s:get('/frame.png')!=before)
     after=shot('qemu-screen-threads.png');assert before!=after
-    cmd('key OK')
-    chat=until(lambda s:s['page']=='chat')
-    time.sleep(.5)
-    chat=state()
+    cmd('tap 250 112') # first conversation
+    settled('chat')
+    cmd('tap 410 495')
+    until(lambda s:s['ui'].get('t5_keyboard'))
+    chat=settled('chat')
+    shot('qemu-screen-portrait.png')
     for _ in chat.get('ui',{}).get('composer',''):
         cmd('key DEL')
     until(lambda s:not s.get('ui',{}).get('composer'))
+    # In portrait, Q is at (27,568), i.e. (391,27) on the panel.
+    cmd('tap 391 27')
+    until(lambda s:s['ui'].get('composer')=='q')
+    cmd('key DEL')
+    until(lambda s:not s['ui'].get('composer'))
     cmd('text QEMU smoke')
     until(lambda s:s.get('ui',{}).get('composer')=='QEMU smoke')
     cmd('key BOOT')
     until(lambda s:s['page']=='threads')
     cmd('key BOOT')
     until(lambda s:s['page']=='home')
+    # Switch the interface and keyboard independently, then restore both defaults. Coordinates are physical panel pixels.
+    def tap_frame(x,y,page,portrait,keyboard=False):
+        seq=state()['seq']
+        cmd(f'tap {x} {y}')
+        until(lambda s:s['seq']!=seq and s.get('page')==page and
+              s['ui'].get('t5_portrait')==portrait and s['ui'].get('t5_keyboard')==keyboard)
+        settled(page)
+    tap_frame(322,500,'settings',False)
+    tap_frame(700,364,'settings',True)
+    shot('qemu-portrait-settings.png')
+    tap_frame(959-746,210,'settings',True)
+    tap_frame(959-920,162,'threads',True)
+    tap_frame(959-114,185,'chat',True)
+    tap_frame(959-914,260,'chat',False,True)
+    shot('qemu-landscape-keyboard.png')
+    tap_frame(920,505,'chat',True)
+    tap_frame(959-36,40,'threads',True)
+    tap_frame(959-920,378,'settings',True)
+    tap_frame(959-746,210,'settings',True)
+    tap_frame(959-682,210,'settings',False)
+    tap_frame(64,500,'home',False)
+    # QEMU has no SD or upstream Wi-Fi. Both empty states must remain navigable.
+    tap_frame(230,506,'map',False)
+    shot('qemu-map-offline.png')
+    tap_frame(891,39,'library',False)
+    cmd('key BOOTHOLD')
+    settled('home')
+    tap_frame(230,506,'map',False)
+    tap_frame(747,43,'internet',False)
+    shot('qemu-map-wifi.png')
+    cmd('key BOOTHOLD')
+    settled('home')
     # UART0 checks real firmware commands independently of bridge metadata.
     with socket.create_connection(('127.0.0.1',a.console_port),timeout=5) as console:
         console.sendall(b'status\nui\n');console.settimeout(5)

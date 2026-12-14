@@ -1,4 +1,8 @@
 #include "Maps.h"
+#if defined(MM_BOARD_T5)
+#include "PaperMap.h"
+#include "T5Screen.h"
+#endif
 #include "Hardware.h"
 #include "Internet.h"
 #include <Preferences.h>
@@ -36,7 +40,7 @@ void Maps::begin() {
   SD.mkdir("/meshmesh/maps/areas");
   if(!SD.exists("/meshmesh/maps/area.json")&&SD.exists("/meshmesh/maps/area.json.old"))SD.rename("/meshmesh/maps/area.json.old","/meshmesh/maps/area.json");
   File f=SD.open("/meshmesh/maps/area.json");
-  if(f) {DynamicJsonDocument d(2048);if(!deserializeJson(d,f)) {double lat=d["latitude"]|0.0,lon=d["longitude"]|0.0;int z=d["default_zoom"]|15;if(isfinite(lat)&&isfinite(lon)&&fabs(lat)<=85.05112878&&fabs(lon)<=180&&z>=10&&z<=17){if(!haveCenter){latitude=lat;longitude=lon;haveCenter=true;zoom=z;}title=d["name"]|"Offline map";tileCount=d["tiles"]|0;readBounds(d.as<JsonVariantConst>());}}f.close();}
+  if(f) {DynamicJsonDocument d(2048);if(!deserializeJson(d,f)) {double lat=d["latitude"]|0.0,lon=d["longitude"]|0.0;int z=d["default_zoom"]|15;if(isfinite(lat)&&isfinite(lon)&&fabs(lat)<=85.05112878&&fabs(lon)<=180&&z>=MinZoom&&z<=MaxZoom){if(!haveCenter){latitude=lat;longitude=lon;haveCenter=true;zoom=z;}title=d["name"]|"Offline map";tileCount=d["tiles"]|0;readBounds(d.as<JsonVariantConst>());}}f.close();}
 }
 void Maps::center(double lat,double lon) {if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180)return;latitude=lat;longitude=lon;haveCenter=true;dirty=true;}
 void Maps::pan(int dx,int dy) {
@@ -51,15 +55,23 @@ void Maps::markView(){viewChanged=true;viewChangedAt=millis();}
 // Written only after the view settles: NVS wear stays low while panning.
 void Maps::saveView(){viewChanged=false;Preferences p;if(p.begin("mm-map",false)){p.putDouble("lat",latitude);p.putDouble("lon",longitude);p.putUChar("z",zoom);p.end();}}
 bool Maps::recentlyFailed(int z,int x,int y){for(auto& f:failed)if(f.z==z&&f.x==x&&f.y==y&&millis()-f.at<60000)return true;return false;}
-void Maps::invalidate() {if(input)input.close();loading=-1;for(auto& t:tiles) {t.z=-1;t.ready=t.missing=t.fetch=false;}dirty=true;}
+void Maps::invalidate() {
+#if defined(MM_BOARD_T5)
+  viewTiles=sdTiles=0;
+#endif
+  if(input)input.close();loading=-1;for(auto& t:tiles) {t.z=-1;t.ready=t.missing=t.fetch=false;}dirty=true;}
 Maps::Tile* Maps::request(int z,int x,int y) {
   int count=1<<z;if(x<0||y<0||x>=count||y>=count)return nullptr;
-  for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y) {t.stamp=millis();return &t;}
+  for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y) {
+    t.stamp=millis();t.used=++useCounter;
+    if(t.missing&&t.pixels&&internet.online()&&!recentlyFailed(z,x,y)){t.missing=false;t.fetch=true;}
+    return &t;
+  }
   if(loading>=0 || output)return nullptr;
-  int chosen=-1;for(int i=0;i<6;i++)if(tiles[i].z<0){chosen=i;break;}
-  if(chosen<0)for(int i=0;i<6;i++)if(chosen<0||int32_t(tiles[i].stamp-tiles[chosen].stamp)<0)chosen=i;
-  Tile& t=tiles[chosen];t.z=z;t.x=x;t.y=y;t.stamp=millis();t.ready=t.missing=t.fetch=false;
-  if(!t.pixels)t.pixels=(uint16_t*)heap_caps_malloc(Pixels*2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  int chosen=-1;for(int i=0;i<TileSlots;i++)if(tiles[i].z<0){chosen=i;break;}
+  if(chosen<0)for(int i=0;i<TileSlots;i++)if(chosen<0||int32_t(tiles[i].used-tiles[chosen].used)<0)chosen=i;
+  Tile& t=tiles[chosen];t.z=z;t.x=x;t.y=y;t.stamp=millis();t.used=++useCounter;t.ready=t.missing=t.fetch=t.saved=false;
+  if(!t.pixels)t.pixels=(Pixel*)heap_caps_malloc(Pixels*sizeof(Pixel),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   if(!t.pixels) {t.missing=true;error="Map RAM allocation";return &t;}
   uint8_t h[24];
   if(available){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
@@ -85,11 +97,16 @@ void Maps::tick() {
     readCrc=mapCrc(readCrc,data,size);readSize+=size;
     for(unsigned i=0;i<size;i+=4) {unsigned n=data[i]|unsigned(data[i+1])<<8;uint16_t color=data[i+2]|uint16_t(data[i+3])<<8;
       if(!n||loadedPixels+n>Pixels){bad=true;break;}
+#if defined(MM_BOARD_T5)
+      memset(tiles[loading].pixels+loadedPixels,t5screen::gray(color,true),n);
+      loadedPixels+=n;
+#else
       for(unsigned j=0;j<n;j++)tiles[loading].pixels[loadedPixels++]=color;
+#endif
     }
   }
   if(bad || readSize==fileSize) {
-    Tile& t=tiles[loading];t.ready=!bad&&loadedPixels==Pixels&&(readCrc^0xffffffff)==expectedCrc;t.missing=!t.ready;
+    Tile& t=tiles[loading];t.ready=!bad&&loadedPixels==Pixels&&(readCrc^0xffffffff)==expectedCrc;t.missing=!t.ready;t.saved=t.ready;
     if(!t.ready)error="Damaged map tile";input.close();loading=-1;dirty=true;
   }
 }
@@ -99,14 +116,69 @@ void Maps::draw(int x,int y,int w,int h) {
   int left=floor(px(longitude,zoom)-w/2),top=floor(py(latitude,zoom)-h/2);
   for(int ty=int(floor(double(top)/256));ty<=int(floor(double(top+h-1)/256));ty++)for(int tx=int(floor(double(left)/256));tx<=int(floor(double(left+w-1)/256));tx++) {
     Tile* t=request(zoom,tx,ty);int sx=max(left,tx*256),sy=max(top,ty*256),ex=min(left+w,(tx+1)*256),ey=min(top+h,(ty+1)*256);
-    if(t&&t->ready){visibleTiles++;for(int row=sy;row<ey;row++)memcpy(hardware.canvas->getBuffer()+(y+row-top)*hardware.canvas->width()+x+sx-left,t->pixels+(row-ty*256)*256+sx-tx*256,(ex-sx)*2);}
+    if(t&&t->ready){
+      visibleTiles++;
+      for(int row=sy;row<ey;row++){
+        auto* dst=hardware.canvas->getBuffer()+(y+row-top)*hardware.canvas->width()+x+sx-left;
+        auto* src=t->pixels+(row-ty*256)*256+sx-tx*256;
+#if defined(MM_BOARD_T5)
+        for(int i=0;i<ex-sx;i++){
+          unsigned v=src[i];dst[i]=((v>>3)<<11)|((v>>2)<<5)|(v>>3);
+        }
+#else
+        memcpy(dst,src,(ex-sx)*2);
+#endif
+      }
+    }
     else {hardware.canvas->fillRect(x+sx-left,y+sy-top,ex-sx,ey-sy,0xe73c);hardware.canvas->drawRect(x+sx-left,y+sy-top,ex-sx,ey-sy,0xc618);}
     if(!t||(!t->ready&&!t->missing))waiting=true;
     if(t&&t->fetch)fetching++;
   }
 }
+#if defined(MM_BOARD_T5)
+void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
+  visibleTiles=viewTiles=sdTiles=fetching=0;waiting=false;
+  if(!haveCenter||x<0||y<0||w<=0||h<=0||
+     w>d.width()-x||h>d.height()-y)return;
+  viewLat=latitude;viewLon=longitude;viewZoom=zoom;viewWidth=w;viewHeight=h;
+  // The compositor applies the optional 180-degree turn after the whole frame.
+  const bool portrait=d.getRotation()==1;
+  auto* frame=d.getBuffer();
+  const double cx=px(longitude,zoom),cy=py(latitude,zoom);
+  // Protect the overlap before allocating the leading edge. Otherwise a westward
+  // pan can evict each still-visible tile just before the renderer reaches it.
+  papermap::visit(cx,cy,zoom,w,h,[&](papermap::Fragment f){
+    for(auto& t:tiles)if(t.z==zoom&&t.x==f.x&&t.y==f.y){t.used=++useCounter;break;}
+  });
+  papermap::visit(cx,cy,zoom,w,h,[&](papermap::Fragment f){
+    ++viewTiles;
+    Tile* t=request(zoom,f.x,f.y);
+    int left=x+f.dx,top=y+f.dy;
+    if(!t||!t->ready){
+      if(!t||!t->missing)waiting=true;
+      if(t&&t->fetch)++fetching;
+      d.fillRect(left,top,f.w,f.h,238);
+      d.drawRect(left,top,f.w,f.h,221);
+      return;
+    }
+    ++visibleTiles;if(t->saved)++sdTiles;
+    const auto* src=t->pixels+f.sy*256+f.sx;
+    if(!portrait){
+      for(int j=0;j<f.h;j++)memcpy(frame+(top+j)*t5screen::Width+left,src+j*256,f.w);
+    }else{
+      for(int i=0;i<f.w;i++){
+        auto* out=frame+(left+i)*t5screen::Width+t5screen::Width-1-top;
+        for(int j=0;j<f.h;j++)out[-j]=src[j*256+i];
+      }
+    }
+  });
+}
+#endif
 String Maps::info() {
   StaticJsonDocument<1024> d;d["available"]=available;d["tiles"]=tileCount;d["name"]=title;d["latitude"]=latitude;d["longitude"]=longitude;d["center"]=haveCenter;d["zoom"]=zoom;d["follow"]=follow;d["uploading"]=bool(output);d["received"]=writeSize;d["expected"]=uploadSize;d["error"]=error;d["compressed_upload"]=true;d["online"]=internet.online();d["fetching"]=fetching;d["located"]=located;d["min_zoom"]=MinZoom;d["max_zoom"]=MaxZoom;
+#if defined(MM_BOARD_T5)
+  d["view_tiles"]=viewTiles;d["sd_tiles"]=sdTiles;
+#endif
   unsigned ready=0;for(auto& t:tiles)if(t.ready)ready++;d["cached"]=ready;
   if(available){d["sd_total"]=double(SD.totalBytes());d["sd_used"]=double(SD.usedBytes());}String s;serializeJson(d,s);return s;
 }
@@ -114,6 +186,11 @@ File Maps::openTile(unsigned z,uint32_t x,uint32_t y){if(!available||z<MinZoom||
 bool Maps::uploadBegin(unsigned z,uint32_t x,uint32_t y,uint32_t size,uint32_t crc) {
   if(!available||z<10||z>17||x>=(1UL<<z)||y>=(1UL<<z)||!size||size>Pixels*4||size%4) {error="Invalid map tile or SD unavailable";return false;}
   if(output){error="Map upload already active";return false;}
+  // Explicit uploads own their .part file. Never let a delayed network response
+  // replace the user's freshly uploaded tile.
+  if(cacheOut&&cacheTarget==path(z,x,y)){
+    cacheOut.close();SD.remove(cacheTarget+".part");
+  }
   if(SD.totalBytes()-SD.usedBytes()<size+8192){error="SD full";return false;}
   if(input){input.close();loading=-1;invalidate();}
   SD.mkdir("/meshmesh/maps/"+String(z));destination=path(z,x,y);SD.remove(destination+".part");output=SD.open(destination+".part",FILE_WRITE);
@@ -146,20 +223,82 @@ bool Maps::uploadFinish() {
   SD.remove(old);invalidate();error="";return true;
 }
 void Maps::uploadCancel() {if(output){output.close();SD.remove(destination+".part");}if(uploadBuffer)free(uploadBuffer);uploadBuffer=nullptr;compressed=false;writeSize=0;}
-bool Maps::saveManifest(const String& value) {
+namespace {
+String catalogName(const String& name,double lat,double lon,int zoom){
+  String identity=name+String(lat,5)+String(lon,5)+String(zoom);
+  char id[9];snprintf(id,sizeof(id),"%08x",mapCrc(0xffffffff,(const uint8_t*)identity.c_str(),identity.length())^0xffffffff);
+  return "/meshmesh/maps/areas/"+String(id)+".json";
+}
+// The library lists 24 entries. Do not silently create unreachable bookmarks.
+bool storeCatalog(const String& target,const String& value){
+  String old=target+".old",part=target+".part";
+  if(!SD.exists(target)&&SD.exists(old)&&!SD.rename(old,target))return false;
+  bool previous=SD.exists(target);
+  if(!previous){
+    File dir=SD.open("/meshmesh/maps/areas");
+    unsigned entries=0;
+    for(File f=dir.openNextFile();f;f=dir.openNextFile()){
+      if(String(f.name()).endsWith(".json"))++entries;
+      f.close();if(entries>=24)break;
+    }
+    dir.close();if(entries>=24)return false;
+  }
+  SD.remove(part);
+  File f=SD.open(part,FILE_WRITE);if(!f)return false;
+  bool complete=f.print(value)==value.length();f.flush();f.close();
+  if(!complete){SD.remove(part);return false;}
+  SD.remove(old);
+  if(previous&&!SD.rename(target,old)){SD.remove(part);return false;}
+  if(!SD.rename(part,target)){
+    if(previous)SD.rename(old,target);
+    SD.remove(part);return false;
+  }
+  SD.remove(old);return true;
+}
+}
+#if defined(MM_BOARD_T5)
+bool Maps::canSavePaperView() const{
+  return available&&haveCenter&&viewTiles&&viewTiles==sdTiles&&viewZoom==zoom&&
+         viewLat==latitude&&viewLon==longitude&&!output;
+}
+bool Maps::savePaperView(const String& name){
+  // Bookmark only tiles already on the card. This never queues a download.
+  if(!canSavePaperView())return false;
+  String label=name+" z"+String(zoom)+" · "+String(latitude,4)+", "+String(longitude,4);
+  if(label.length()>96)return false;
+  StaticJsonDocument<1024> d;
+  d["version"]=1;d["name"]=label;d["latitude"]=latitude;d["longitude"]=longitude;
+  d["default_zoom"]=zoom;d["tiles"]=sdTiles;d["paper_view"]=true;
+  d.createNestedArray("zooms").add(zoom);
+  const double world=256UL<<zoom;
+  auto latAt=[&](double v){return atan(sinh(M_PI*(1-2*v/world)))*180/M_PI;};
+  auto bounds=d.createNestedArray("bounds");
+  double centerY=py(latitude,zoom),halfLon=viewWidth*180.0/world;
+  bounds.add(latAt(centerY+viewHeight/2));bounds.add(longitude-halfLon);
+  bounds.add(latAt(centerY-viewHeight/2));bounds.add(longitude+halfLon);
+  String value;if(d.overflowed()||!serializeJson(d,value))return false;
+  if(!storeCatalog(catalogName(label,latitude,longitude,zoom),value)){
+    error="Cannot save map catalog entry";return false;
+  }
+  dirty=true;return true;
+}
+#endif
+bool Maps::saveManifest(const String& value){return applyManifest(value,true);}
+bool Maps::applyManifest(const String& value,bool persist) {
   DynamicJsonDocument d(2048);if(!available||output||deserializeJson(d,value)||!d.is<JsonObject>()||!d["latitude"].is<double>()||!d["longitude"].is<double>()||!d["tiles"].is<unsigned>()||!d["name"].is<const char*>()){error="Invalid map manifest";return false;}
   double lat=d["latitude"],lon=d["longitude"];unsigned z=d["default_zoom"]|15;
-  const char* name=d["name"];if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180||z<10||z>17||!strlen(name)||strlen(name)>96||!meshmesh::validUtf8((const uint8_t*)name,strlen(name))){error="Invalid map bounds or name";return false;}
+  const char* name=d["name"];if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180||z<MinZoom||z>MaxZoom||!strlen(name)||strlen(name)>96||!meshmesh::validUtf8((const uint8_t*)name,strlen(name))){error="Invalid map bounds or name";return false;}
+  if(persist){
+  if(!storeCatalog(catalogName(name,lat,lon,z),value)){error="Cannot save map catalog entry";return false;}
   String p="/meshmesh/maps/area.json";SD.remove(p+".part");File f=SD.open(p+".part",FILE_WRITE);if(!f){error="Cannot save map manifest";return false;}
   bool ok=f.print(value)==value.length();f.flush();f.close();if(!ok){SD.remove(p+".part");return false;}
   SD.remove(p+".old");bool previous=SD.exists(p);if(previous&&!SD.rename(p,p+".old"))return false;
   if(!SD.rename(p+".part",p)){if(previous)SD.rename(p+".old",p);return false;}SD.remove(p+".old");
-  String identity=d["name"].as<String>()+String(lat,5)+String(lon,5)+String(z);char id[9];snprintf(id,sizeof(id),"%08x",mapCrc(0xffffffff,(const uint8_t*)identity.c_str(),identity.length())^0xffffffff);
-  String catalog="/meshmesh/maps/areas/"+String(id)+".json";SD.remove(catalog+".part");File entry=SD.open(catalog+".part",FILE_WRITE);if(entry){entry.print(value);entry.close();SD.remove(catalog);SD.rename(catalog+".part",catalog);}
+  }
   title=d["name"].as<String>();tileCount=d["tiles"];readBounds(d.as<JsonVariantConst>());zoom=z;center(lat,lon);follow=false;markView();error="";return true;
 }
 String Maps::areas(){DynamicJsonDocument d(8192);JsonArray list=d.to<JsonArray>();if(available){File dir=SD.open("/meshmesh/maps/areas");for(File f=dir.openNextFile();f&&list.size()<24;f=dir.openNextFile()){String name=f.name();if(name.endsWith(".json")){StaticJsonDocument<2048> area;if(!deserializeJson(area,f)){JsonObject j=list.createNestedObject();j["id"]=name.substring(name.lastIndexOf('/')+1,name.length()-5);j["name"]=area["name"];j["latitude"]=area["latitude"];j["longitude"]=area["longitude"];j["zoom"]=area["default_zoom"];j["tiles"]=area["tiles"];}}f.close();}dir.close();}String s;serializeJson(d,s);return s;}
-bool Maps::selectArea(const String& id){if(id.length()!=8)return false;for(char c:id)if(!isxdigit(c))return false;File f=SD.open("/meshmesh/maps/areas/"+id+".json");if(!f)return false;String value=f.readString();f.close();return saveManifest(value);}
+bool Maps::selectArea(const String& id){if(id.length()!=8)return false;for(char c:id)if(!isxdigit(c))return false;File f=SD.open("/meshmesh/maps/areas/"+id+".json");if(!f)return false;String value=f.readString();f.close();return applyManifest(value,false);}
 String Maps::command(const String& line) {
   if(line=="map info")return info();
   if(line=="map areas")return areas();
@@ -200,10 +339,20 @@ void Maps::netTick(){
     int z,x,y;const uint16_t* pixels;double lat,lon;
     switch(internet.result(z,x,y,pixels,lat,lon)){
     case Internet::TileOk:
-      for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y&&t.pixels){memcpy(t.pixels,pixels,Pixels*2);t.ready=true;t.fetch=t.missing=false;dirty=true;}
-      if(available)cacheBegin(z,x,y,pixels);internet.release();break;
+      for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y&&t.fetch&&t.pixels){
+        if(output&&destination==path(z,x,y)){t.z=-1;t.fetch=false;dirty=true;break;}
+#if defined(MM_BOARD_T5)
+        for(unsigned i=0;i<Pixels;i++)t.pixels[i]=t5screen::gray(pixels[i],true);
+#else
+        memcpy(t.pixels,pixels,Pixels*2);
+#endif
+        t.ready=true;t.fetch=t.missing=false;dirty=true;
+        if(available)cacheBegin(z,x,y,pixels);
+        break;
+      }
+      internet.release();break;
     case Internet::TileFailed:
-      failed[failedNext]={z,x,y,millis()};failedNext=(failedNext+1)%16;
+      failed[failedNext]={z,x,y,millis()};failedNext=(failedNext+1)%(sizeof failed/sizeof *failed);
       for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y&&t.fetch){t.fetch=false;t.missing=true;dirty=true;}
       internet.release();break;
     case Internet::Located:
@@ -228,7 +377,7 @@ void Maps::cacheBegin(int z,int x,int y,const uint16_t* pixels){
   // Free space is slow to compute on a large FAT volume: refresh it once a minute.
   if(!freeAt||millis()-freeAt>60000){freeAt=millis();freeBytes=SD.totalBytes()-SD.usedBytes();}
   if(freeBytes<n+65536){error="SD full: web tiles not cached";return;}
-  SD.mkdir("/meshmesh/maps/"+String(z));cacheTarget=path(z,x,y);SD.remove(cacheTarget+".part");cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);if(!cacheOut)return;
+  SD.mkdir("/meshmesh/maps/"+String(z));cacheZ=z;cacheX=x;cacheY=y;cacheTarget=path(z,x,y);SD.remove(cacheTarget+".part");cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);if(!cacheOut)return;
   uint8_t h[24]={};memcpy(h,"MMT1",4);h[4]=z;put32(h+8,x);put32(h+12,y);put32(h+16,n);put32(h+20,mapCrc(0xffffffff,cacheBuffer,n)^0xffffffff);
   if(cacheOut.write(h,24)!=24){cacheOut.close();SD.remove(cacheTarget+".part");return;}
   cacheSize=n;cacheAt=0;freeBytes-=n+24;
@@ -244,4 +393,5 @@ void Maps::cacheTick(){
   if(previous&&!SD.rename(cacheTarget,old)){SD.remove(cacheTarget+".part");return;}
   if(!SD.rename(cacheTarget+".part",cacheTarget)){if(previous)SD.rename(old,cacheTarget);return;}
   SD.remove(old);
+  for(auto& t:tiles)if(t.z==cacheZ&&t.x==cacheX&&t.y==cacheY&&t.ready){t.saved=true;dirty=true;}
 }

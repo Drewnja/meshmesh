@@ -31,6 +31,36 @@ void drawIcon(Adafruit_GFX& d,Icon id,int cx,int cy,int s,uint16_t c,uint16_t ho
  case IcPulse:{int p[][2]={{-s,0},{-h,0},{-q,-s*3/4},{q,s*3/4},{h,0},{s,0}};for(int k=0;k<5;k++)thick(d,cx+p[k][0],cy+p[k][1],cx+p[k+1][0],cy+p[k+1][1],c);break;}
  case IcHelp:d.drawCircle(cx,cy,s,c);break; // the caller writes "?" in its font
  case IcRadio:d.drawFastVLine(cx,cy-h,s+h,c);d.fillCircle(cx,cy-h,max(1,s/5),c);arc(d,cx,cy-h,h+1,-120,-60,c);arc(d,cx,cy-h,h+1,60,120,c);arc(d,cx,cy-h,s,-125,-55,c);arc(d,cx,cy-h,s,55,125,c);break;
+#if defined(MM_BOARD_T5)
+ case IcSpectrum:{
+  const int bars[]={2,4,7,3,5,8,2};
+  for(int i=0;i<7;i++){
+   int height=max(2,bars[i]*s/5);
+   d.fillRoundRect(cx+(i-3)*s/4-w/2,cy+s*3/4-height,w+1,height,1,c);
+  }
+  d.fillRect(cx-s,cy+s-1,2*s,2,c);break;}
+ case IcPackets:
+  for(int k:{-1,1}){
+   int y=cy-k*h;
+   d.fillRect(cx-s+q,y-w/2,2*s-2*q,w+1,c);
+   d.fillTriangle(cx+k*s,y,cx+k*(s-h),y-h+1,cx+k*(s-h),y+h-1,c);
+  }break;
+ case IcKeyboard:
+  d.fillRoundRect(cx-s,cy-3*s/4,2*s,3*s/2,3,c);
+  for(int row=0;row<2;row++)for(int col=0;col<5;col++)
+   d.fillRect(cx+(col-2)*s/3-w,cy-h+row*s/3,2*w,2*w,hole);
+  d.fillRect(cx-h,cy+q,2*h,w+1,hole);break;
+ case IcOrientation:
+  d.drawRoundRect(cx-s,cy-h,2*s,2*h+1,3,c);
+  d.fillRoundRect(cx-h-2,cy-s,2*h+4,2*s,3,hole);
+  d.fillRoundRect(cx-h,cy-s,2*h,2*s,3,c);
+  d.fillRect(cx-q,cy+s-5,2*q,2,hole);break;
+ case IcLayout:
+  d.drawRoundRect(cx-s,cy-3*s/4,2*s,3*s/2,3,c);
+  d.fillRect(cx-s+3,cy-3*s/4+3,s,3*s/2-6,c);
+  for(int j=-1;j<=1;j++)d.fillRect(cx+6,cy+j*s/3-1,s-9,3,c);
+  break;
+#endif
  case IcRadar:d.drawCircle(cx,cy,s,c);d.drawCircle(cx,cy,max(2,s/2),c);thick(d,cx,cy,cx+roundf(s*.7f)-1,cy-roundf(s*.7f)+1,c);d.fillCircle(cx,cy,max(1,s/6),c);d.fillCircle(cx-h,cy+q+1,max(1,s/6),c);break;
  case IcCards:{d.fillRoundRect(cx-s,cy-s,s*9/8,s*3/2,2,c);int x0=cx-s/4,y0=cy-s/2,w=s*5/4,h=s*3/2,mx=x0+w/2,my=y0+h/2;d.fillRoundRect(x0-2,y0-2,w+4,h+4,3,hole);d.fillRoundRect(x0,y0,w,h,2,c);d.fillTriangle(mx,my-q-2,mx-q-1,my,mx+q+1,my,hole);d.fillTriangle(mx,my+q+2,mx-q-1,my,mx+q+1,my,hole);break;}
  case IcPaw:{int r=max(1,s/5);d.fillCircle(cx,cy+q+1,h+1,c);d.fillCircle(cx-q,cy+h,q+1,c);d.fillCircle(cx+q,cy+h,q+1,c);

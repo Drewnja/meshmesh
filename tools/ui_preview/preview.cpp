@@ -86,6 +86,29 @@ void Maps::changeZoom(int d){zoom=constrain(int(zoom)+d,10,17);dirty=true;}
 String Maps::areas(){return "[{\"id\":\"kazan\",\"name\":\"Казань\",\"tiles\":1022},{\"id\":\"center\",\"name\":\"Центр 4×4 км\",\"tiles\":218}]";}
 bool Maps::selectArea(const String&){title="Казань";return true;}
 String Maps::info(){return "{}";}
+#if defined(MM_BOARD_T5)
+bool Maps::canSavePaperView() const{return available&&viewTiles&&viewTiles==sdTiles;}
+bool Maps::savePaperView(const String&){return canSavePaperView();}
+void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
+ visibleTiles=viewTiles=sdTiles=fetching=0;waiting=false;
+ if(!haveCenter||!available)return;
+ visibleTiles=viewTiles=sdTiles=12;
+ // A fictional neighbourhood, deliberately without geographic data.
+ d.fillRect(x,y,w,h,238);
+ int ox=int(longitude*10000)%120,oy=int(latitude*10000)%104;
+ for(int i=-1;i<w/120+2;i++)for(int j=-1;j<h/104+2;j++){
+  int l=i*120-ox,t=j*104+oy-104;
+  if(l<0||t<0||l+108>w||t+94>h)continue;
+  d.fillRoundRect(x+l,y+t,108,94,5,(i+j)%5?221:187);
+  for(int b=0;b<3;b++)d.fillRect(x+l+10+b*32,y+t+12,21,66,204);
+ }
+ for(int i=0;i<w;i++){
+  int sy=h*2/3+int(32*sin((i+ox)/94.0));
+  if(sy>=0&&sy+35<h)d.drawFastVLine(x+i,y+sy,35,153);
+ }
+ for(int i=0;i<14;i++)d.drawLine(x+i,y+h/5,x+w-15+i,y+h*4/5,255);
+}
+#endif
 void Maps::draw(int x,int y,int w,int h){
  auto& c=*hardware.canvas;visibleTiles=available&&haveCenter?4:0;waiting=false;if(!visibleTiles)return;
  c.fillRect(x,y,w,h,0xef5b);

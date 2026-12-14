@@ -30,10 +30,19 @@ Using binary HTTP `arg("plain")` on Arduino 2.x would truncate at NUL, so the
 API deliberately uses base64 and tests payloads containing NUL bytes.
 The tile GET API returns the exact binary `.mmt` file.
 
-Rendering caches six expanded tiles in PSRAM. Storage reads and RLE decoding
+M9 caches six RGB565 tiles in PSRAM. T5 caches up to 20 luminance tiles
+(1.25 MiB), enough for the worst-case 5×4 or 4×5 grid. Its SD files remain
+RGB565. The renderer protects visible tiles before fetching a newly exposed edge.
+On T5, `map info` reports `view_tiles` and `sd_tiles` for the native viewport.
+**Save view** adds a catalog entry with `paper_view: true`, center, bounds and
+one zoom level when every visible tile has been read from or committed to SD.
+It does not fetch other zoom levels or duplicate files. The catalog holds 24
+entries. The same coordinates can later receive updated tiles.
+
+Storage reads and RLE decoding
 run in bounded batches between radio ticks. The UI only copies visible rows
 from complete, validated tiles. Gray regions indicate unavailable tiles;
-M9's own access point provides no internet.
+the device's own access point provides no internet.
 
 Optional USB transfer compression: `map zbegin {z,x,y,size,crc,packed_size}`
 announces a zlib stream containing the same RLE payload. `map chunk` receives
@@ -44,7 +53,7 @@ allocated because it does not fit the Arduino loop stack. Stored files and
 web packages remain unchanged. Upload data are buffered per tile in PSRAM;
 only a complete validated tile is written to SD.
 
-Web tiles (M9, Wi-Fi client with internet): a missing tile is requested from the
+Web tiles (M9 and T5, Wi-Fi client with internet): a missing tile is requested from the
 tile server (default `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, USB
 `internet tiles URL|default`), shown as soon as it arrives and written to SD as the
 same MMT1 file an upload produces, in 4 KB steps with the `.part`/`.old` order.

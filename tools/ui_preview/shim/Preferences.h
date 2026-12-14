@@ -10,6 +10,8 @@ class Preferences {
   bool begin(const char* name,bool readOnly=false){ns=name;ro=readOnly;return true;}
   void end(){}
   bool isKey(const char* key){return store().count(k(key));}
+  double getDouble(const char* key,double d=0){auto i=store().find(k(key));return i==store().end()?d:strtod(i->second.c_str(),nullptr);}
+  size_t putDouble(const char* key,double v){store()[k(key)]=std::to_string(v);return sizeof v;}
   uint32_t getUInt(const char* key,uint32_t d=0){auto i=store().find(k(key));return i==store().end()?d:strtoul(i->second.c_str(),nullptr,10);}
   size_t putUInt(const char* key,uint32_t v){store()[k(key)]=std::to_string(v);return 4;}
   int32_t getInt(const char* key,int32_t d=0){auto i=store().find(k(key));return i==store().end()?d:atol(i->second.c_str());}

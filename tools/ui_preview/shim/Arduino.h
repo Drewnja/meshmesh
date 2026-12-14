@@ -60,6 +60,9 @@ class String {
   String substring(unsigned a,unsigned b) const{if(a>b)std::swap(a,b);if(a>=s.size())return String();return String(s.substr(a,std::min<size_t>(b,s.size())-a));}
   bool startsWith(const String& p) const{return s.compare(0,p.s.size(),p.s)==0;}
   bool endsWith(const String& p) const{return s.size()>=p.s.size()&&s.compare(s.size()-p.s.size(),p.s.size(),p.s)==0;}
+  const char* begin() const{return s.data();}
+  const char* end() const{return s.data()+s.size();}
+  int lastIndexOf(char c) const{auto i=s.rfind(c);return i==s.npos?-1:int(i);}
   int indexOf(char c,unsigned from=0) const{auto r=s.find(c,from);return r==std::string::npos?-1:int(r);}
   int indexOf(const String& v,unsigned from=0) const{auto r=s.find(v.s,from);return r==std::string::npos?-1:int(r);}
   void remove(unsigned i){if(i<s.size())s.erase(i);}

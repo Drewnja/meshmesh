@@ -111,6 +111,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui,sans-seri
 main{max-width:1000px;margin:0 auto;padding:12px 16px}
 #wrap{background:#fff;line-height:0;border:1px solid var(--line);touch-action:none;user-select:none;position:relative}
 #panel{width:100%;aspect-ratio:960/540;image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:pointer}
+#wrap.portrait{width:min(100%,540px,46vh);aspect-ratio:540/960;margin:auto}
+#wrap.portrait #panel{position:absolute;width:177.777778%;left:0;top:100%;transform-origin:top left;transform:rotate(-90deg)}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 button:active{background:var(--line)}label{display:flex;gap:4px;align-items:center}
@@ -132,13 +134,16 @@ button:active{background:var(--line)}label{display:flex;gap:4px;align-items:cent
 </main>
 <script>
 const $=s=>document.querySelector(s), img=$('#panel'), cap=$('#cap');
-let rot=false, raw=false, lastRef=-1, busy=0;
+let portrait=false, rot=false, raw=false, lastRef=-1, busy=0;
 const LANGS=%LANGS%; for(const l of LANGS){const o=document.createElement('option');o.value=o.textContent=l;$('#lang').append(o)}
 async function cmd(line){const r=await fetch('/api/cmd',{method:'POST',body:line});return r.json()}
 function show(){img.src='/frame.png?mode='+(raw?'raw':'panel')+'&r='+lastRef+'&t='+Date.now()}
 function info(s){
   const age=Math.max(0,Math.round(s.server_time-s.updated));
   $('#info').textContent=`page ${s.page||'?'} · refreshes ${s.refreshes} · last change ${new Date(s.updated*1000).toLocaleTimeString()} (${age}s ago) · ${s.depth||''} · frame #${s.seq} · lang ${s.lang} · sim ${(s.ms/1000).toFixed(0)}s`+(s.ui&&s.ui.toast?` · toast: ${s.ui.toast}`:'');
+  if(s.ui && portrait!==!!s.ui.t5_portrait){
+    portrait=!!s.ui.t5_portrait;down=null;$('#wrap').classList.toggle('portrait',portrait)
+  }
   if(s.refreshes!==lastRef){lastRef=s.refreshes;show()}
   rot=!!s.rotated; $('#rot').style.fontWeight=rot?'700':'400'; if($('#lang').value!==s.lang)$('#lang').value=s.lang;
 }
@@ -147,11 +152,15 @@ async function act(line){const r=await cmd(line);if(!r.ok&&r.error)console.log(l
 setInterval(poll,600);poll();
 // pointer: tap / hold / swipe
 let down=null;
-function pt(e){const b=img.getBoundingClientRect();return[Math.round((e.clientX-b.left)/b.width*960),Math.round((e.clientY-b.top)/b.height*540)]}
+function pt(e){
+  const b=img.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+  const pixel=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(v*n)));
+  return portrait?[959-pixel(y,960),pixel(x,540)]:[pixel(x,960),pixel(y,540)]
+}
 img.addEventListener('pointerdown',e=>{down={p:pt(e),x:e.clientX,y:e.clientY,t:Date.now()};img.setPointerCapture(e.pointerId);cap.focus({preventScroll:true})});
 img.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,dt=Date.now()-down.t,b=img.getBoundingClientRect();
-  const sc=960/b.width,d=Math.hypot(dx,dy)*sc;const [x,y]=down.p;down=null;
-  if(d>40){const h=Math.abs(dx)>Math.abs(dy);act('swipe '+(h?(dx<0?'l':'r'):(dy<0?'u':'d')))}
+  const sc=(portrait?540:960)/b.width,d=Math.hypot(dx,dy)*sc;const [x,y]=down.p;down=null;
+  if(d>40){const h=Math.abs(dx)>Math.abs(dy);const dir=h?(dx<0?'l':'r'):(dy<0?'u':'d');act('swipe '+(portrait?{l:'u',r:'d',u:'r',d:'l'}[dir]:dir))}
   else act((dt>600?'hold ':'tap ')+x+' '+y)});
 img.addEventListener('pointercancel',()=>down=null);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act('key '+b.dataset.k));

@@ -11,6 +11,7 @@ class Maps {
 };
 #else
 #include <FS.h>
+class GFXcanvas8;
 class Maps {
  public:
   bool available=false,dirty=false,follow=true,haveCenter=false;
@@ -21,6 +22,12 @@ class Maps {
   unsigned visibleTiles=0,fetching=0;bool waiting=false,located=false;
   static const int MinZoom=3,MaxZoom=18;
   void begin();void tick();void draw(int x,int y,int w,int h);
+#if defined(MM_BOARD_T5)
+  unsigned viewTiles=0,sdTiles=0;
+  bool canSavePaperView() const;
+  bool savePaperView(const String& name);
+  void drawPaper(GFXcanvas8& d,int x,int y,int w,int h);
+#endif
   void center(double lat,double lon);void pan(int dx,int dy);void changeZoom(int delta);
   bool inArea() const; // the view centre lies inside the active offline area
   String info();String command(const String& line);
@@ -31,9 +38,22 @@ class Maps {
   bool uploadChunk(const uint8_t* bytes,size_t size);
   bool uploadFinish();void uploadCancel();bool saveManifest(const String& value);
  private:
+  bool applyManifest(const String& value,bool persist);
   // fetch: absent on SD, waiting for the internet worker.
-  struct Tile {int z=-1,x=-1,y=-1;uint16_t* pixels=nullptr;uint32_t stamp=0;bool ready=false,missing=false,fetch=false;} tiles[6];
-  struct Failed {int z=-1,x=-1,y=-1;uint32_t at=0;} failed[16];unsigned failedNext=0;
+#if defined(MM_BOARD_T5)
+  // 960x540 straddles at most 5x4 tiles. Cache luminance only, keep RGB565 on SD.
+  double viewLat=0,viewLon=0;
+  int viewZoom=-1,viewWidth=0,viewHeight=0;
+  using Pixel=uint8_t;
+  static constexpr int TileSlots=20;
+#else
+  using Pixel=uint16_t;
+  static constexpr int TileSlots=6;
+#endif
+  struct Tile {int z=-1,x=-1,y=-1;Pixel* pixels=nullptr;uint32_t stamp=0,used=0;bool ready=false,missing=false,fetch=false,saved=false;} tiles[TileSlots];
+  uint32_t useCounter=0;
+  int cacheZ=-1,cacheX=0,cacheY=0;
+  struct Failed {int z=-1,x=-1,y=-1;uint32_t at=0;} failed[TileSlots>16?TileSlots:16];unsigned failedNext=0;
   File cacheOut;String cacheTarget;uint8_t* cacheBuffer=nullptr;uint32_t cacheSize=0,cacheAt=0,freeAt=0;uint64_t freeBytes=0;
   double bounds[4]={};bool haveBounds=false;
   void readBounds(JsonVariantConst d);

@@ -79,7 +79,9 @@ void Keyboard::reset() {
 }
 
 void Keyboard::layout() {
-  Row rows[Rows];
+  // Both orientations include the rest of printable ASCII for passwords and commands.
+  const int rowCount = pg == Page::Symbols ? Rows + 1 : Rows;
+  Row rows[Rows + 1];
   if (pg == Page::Letters) {
     if (ru) {
       rows[0].chars(RuLo1, RuUp1);
@@ -112,7 +114,9 @@ void Keyboard::layout() {
     rows[1].chars("-/:;()$&@\"", "-/:;()$&@\"");
     rows[2].chars("#%*+=_?!'", "#%*+=_?!'");
     rows[2].add(Type::Erase, 15);
-    Row& b = rows[3];
+    const char extra[] = "[]{}<>\\|^`~";
+    rows[3].chars(extra, extra);
+    Row& b = rows[rowCount - 1];
     b.add(Type::Symbols, 15);
     b.add(Type::Lang, 15);
     b.text(Type::Char, ",", ",", 10);
@@ -122,10 +126,10 @@ void Keyboard::layout() {
     b.add(Type::Hide, 10);
   }
   n = 0;
-  for (int r = 0; r < Rows; r++) {
+  for (int r = 0; r < rowCount; r++) {
     int total = 0;
     for (int i = 0; i < rows[r].n; i++) total += rows[r].cells[i].units;
-    int y0 = ry + r * rh / Rows, y1 = ry + (r + 1) * rh / Rows, cum = 0;
+    int y0 = ry + r * rh / rowCount, y1 = ry + (r + 1) * rh / rowCount, cum = 0;
     for (int i = 0; i < rows[r].n; i++) {
       const Cell& c = rows[r].cells[i];
       int x0 = rx + cum * rw / total;
@@ -247,7 +251,7 @@ void icon(Adafruit_GFX& g, const Key& k, ShiftState sh, uint16_t fg, uint16_t bg
       thick(g, cx, cy + s / 2, cx + s, cy - s / 2, 4, fg);
       break;
     case Type::Space:
-      thick(g, cx - 3 * s, cy + s / 2, cx + 3 * s, cy + s / 2, 3, fg);
+      thick(g, cx - k.w / 3, cy + s / 2, cx + k.w / 3, cy + s / 2, 3, fg);
       break;
     default: break;
   }
@@ -275,6 +279,11 @@ void Keyboard::draw(Adafruit_GFX& g, U8G2_FOR_ADAFRUIT_GFX& f, const uint8_t* fo
     else if (k.type == Type::Symbols) label = pg == Page::Letters ? "?123" : (ru ? "АБВ" : "ABC");
     else if (k.type == Type::Lang) label = ru ? "RU" : "EN";
     if (label.length()) {
+      // Narrow portrait modifier keys need a smaller legend.
+      if (rw == 540) {
+        f.setFont(k.type == Type::Symbols ? u8g2_font_10x20_t_cyrillic : u8g2_font_inr24_t_cyrillic);
+        f.setFontMode(1);
+      }
       f.setForegroundColor(fg);
       f.setBackgroundColor(bg);
       int tw = f.getUTF8Width(label.c_str());

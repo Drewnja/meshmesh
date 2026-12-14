@@ -67,7 +67,9 @@ const char* const LockKey="MIC";
 #endif
 #if defined(MM_BOARD_T5)
 // T5 e-paper (T5Screen.h): the composer's top row; the keyboard hidden by its key, until another text field opens.
-int t5Composer=216,kbField=-1;bool kbHidden=false;
+int t5Composer=216,kbField=-1;bool kbHidden=false,alternative=false,uiPortrait=false,kbPortrait=true;
+int caret=-1;
+String touchHints[6];int touchCodes[6],touchCount=0;
 #endif
 Config draft;
 struct ComposerDraft{uint64_t recipient=0;String text;uint32_t touched=0;} drafts[16];
@@ -110,7 +112,7 @@ int glyph(int x,int y,uint32_t cp,const Face& f,uint16_t color,bool paint){
   int e=emoji::find(cp);
   if(e>=0){int s=f.main==small.main?8:emoji::Size;uint8_t px[emoji::Size*emoji::Size];
    if(paint&&emoji::decode(e,px)){
-    if(monoUi){emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.canvas->drawPixel(a,b,color);});} // silhouette in the text colour
+    if(monoUi){emoji::mono(px);emoji::draw(px,x,y-s+1+s/12,s,[color](int a,int b,uint8_t){hardware.font.u8g2.gfx->drawPixel(a,b,color);});} // silhouette in the text colour
     else emoji::draw(px,x,y-s+1+s/12,s,[](int a,int b,uint8_t v){hardware.canvas->drawPixel(a,b,rgb(emoji::palette[v-1]));});}
    return s+2;}
  }
@@ -187,6 +189,11 @@ int hintKey(const char* k){
 // Softkey footer: [KEY] action pairs; "<>" and "^v" draw arrow pairs.
 struct Hint{const char* key;String action;};
 void footer(std::initializer_list<Hint> hints){
+#if defined(MM_BOARD_T5)
+ touchCount=0;
+ for(auto& h:hints)if(touchCount<6&&hintKey(h.key)&&hintKey(h.key)!=KeyBack){
+  touchHints[touchCount]=h.action;touchCodes[touchCount++]=hintKey(h.key);}
+#endif
  auto& d=g();d.fillRect(0,221,320,19,bar);d.drawFastHLine(0,220,320,line);int x=6;
  for(auto& h:hints){
   bool arrows=!strcmp(h.key,"<>")||!strcmp(h.key,"^v")||!strcmp(h.key,"<");int kw=arrows?17:measure(h.key,small)+8,aw=measure(h.action,body);
@@ -240,7 +247,23 @@ void markRead(){markReadFor(recipient);}
 void markAllRead(){threads();bool changed=false;for(unsigned i=0;i<conversationCount;i++)if(conversations[i]&&markReadFor(conversations[i],false))changed=true;
  if(changed&&!saveMarks()){Preferences p;if(p.begin("meshmesh-ui",false)){for(unsigned i=0;i<markCount;i++)p.putUInt(readKey(marks[i].id).c_str(),marks[i].at);p.end();}}
  notice(t("All messages read","Все сообщения прочитаны"),ok);dirty=true;}
-void channelReply(){int skip=chatOffset;for(int i=int(meshRadio.historyCount)-1;i>=0;i--){const auto& m=meshRadio.history[i];if(!belongs(m,recipient)||skip-->0)continue;if(!m.outgoing&&m.name[0]){String tag="@["+String(m.name)+"] ";if(!composer.startsWith(tag)&&composer.length()+tag.length()<=meshRadio.messageLimit(recipient))composer=tag+composer;chatOffset=0;}return;}}
+bool channelReply(int offset){
+ for(int i=int(meshRadio.historyCount)-1;i>=0;i--){
+  const auto& m=meshRadio.history[i];
+  if(!belongs(m,recipient)||offset-->0)continue;
+  if(m.outgoing||!m.name[0])return false;
+  String tag="@["+String(m.name)+"] ";
+  if(!composer.startsWith(tag)){
+   if(composer.length()+tag.length()>meshRadio.messageLimit(recipient)){
+    notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);
+    return false;
+   }
+   composer=tag+composer;
+  }
+  chatOffset=0;return true;
+ }
+ return false;
+}
 void rememberComposer(){int chosen=-1;for(int i=0;i<16;i++)if(drafts[i].recipient==recipient){chosen=i;break;}if(chosen<0)for(int i=0;i<16;i++)if(!drafts[i].recipient){chosen=i;break;}if(chosen<0){chosen=0;for(int i=1;i<16;i++)if(drafts[i].touched<drafts[chosen].touched)chosen=i;}drafts[chosen].recipient=recipient;drafts[chosen].text=composer;drafts[chosen].touched=millis();}
 String restoredComposer(){for(auto& d:drafts)if(d.recipient==recipient)return d.text;return "";}
 // Nodes: most recently heard first; focus follows the node, not its row.
@@ -263,7 +286,18 @@ int homeSelected=0,settingsSelected=0,folderSelected=0;
 // Ui.cpp is excluded from all MM_NRF52 and compact builds in platformio.ini.
 bool mapPathShown=false;
 int mapChatOffset=0;
-void change(Page next,bool back=false){mapPathShown=false;if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
+void change(Page next,bool back=false){
+#if defined(MM_BOARD_T5)
+ // A detour through the library or network settings must preserve the route
+ // and its chat offset. Choosing a different area explicitly ends the route.
+ static bool resumeRoute=false;
+ if(page==Map)resumeRoute=mapPathShown&&(next==Library||next==Network);
+ mapPathShown=resumeRoute&&back&&next==Map;
+ if(next!=Library&&next!=Network&&next!=NetList)resumeRoute=false;
+#else
+ mapPathShown=false;
+#endif
+ if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
 
 // Time, distances and short labels.
 bool localTime(time_t at,tm& out){if(at<1700000000)return false;at+=config.utcOffset*60;out=*gmtime(&at);return true;}
@@ -332,6 +366,11 @@ struct AppTile{Icon ic;uint16_t hue;String name,detail;unsigned badge;};
 void appTiles(AppTile* out){
  unsigned unreadCount=unreadTotal(),near=0,total=meshRadio.peerCount;for(unsigned i=0;i<total;i++)if(meshRadio.peers[i].heard&&millis()-meshRadio.peers[i].seen<1800000)near++;
  String links=portalActive()?"Wi-Fi":internet.online()?t("Internet","Интернет"):"";if(bleActive())links+=links.length()?" + BLE":"Bluetooth";if(!links.length())links=t("All off","Всё выключено");unsigned faults=moduleStates(nullptr);
+#if defined(MM_BOARD_T5)
+ constexpr Icon spectrumIcon=IcSpectrum,packetsIcon=IcPackets;
+#else
+ constexpr Icon spectrumIcon=IcRadar,packetsIcon=IcRadar;
+#endif
  AppTile tiles[]={
   {IcChat,accent,t("Chats","Чаты"),unreadCount?count(unreadCount,"new","new","новое","новых","новых"):count(meshRadio.historyCount,"message","messages","сообщение","сообщения","сообщений"),unreadCount},
   {IcSend,info,t("Quick send","Быстрая отправка"),quickSend::targetName(),0},
@@ -339,8 +378,8 @@ void appTiles(AppTile* out){
   {IcCompass,warn,t("Navigation","Навигация"),hardware.gpsFix()?"GPS: "+count(hardware.gps.satellites.value(),"sat","sats","спутник","спутника","спутников"):config.gps?t("GPS: searching","GPS: поиск"):t("GPS off","GPS выключен"),0},
   {IcPin,ok,t("Map","Карта"),maps.title.length()&&maps.available?maps.title:internet.online()?t("Online map","Онлайн-карта"):!maps.available?t("No SD card","Нет SD-карты"):t("No maps yet","Карт пока нет"),0},
   {IcRadar,accent,t("Radar","Радар"),"Wi-Fi, BLE, LoRa",0},
-  {IcRadar,accent,t("Spectrum","Спектр"),"LoRa RSSI",0},
-  {IcRadar,accent,t("Packets","Пакеты"),"RX / TX",0},
+  {spectrumIcon,accent,t("Spectrum","Спектр"),"LoRa RSSI",0},
+  {packetsIcon,accent,t("Packets","Пакеты"),"RX / TX",0},
   {IcTower,wardrive::running()?ok:dim,t("Wardrive","Вардрайв"),wardrive::running()?count(wardrive::points(),"point","points","точка","точки","точек"):t("Off","Выключен"),0},
   {IcTally,tallyHue(people::tally.current),t("Quick counter","Быстрый счётчик"),tallyTileDetail(),0},
   {IcChess,ink,t("Chess","Шахматы"),chessTileDetail(),chessNet.waiting()},
@@ -720,22 +759,49 @@ void drawMotion(){
  if(beacon)footer({{"<>",t("Signals","Сигналы")},{"B",t("Sensor","Приёмник")},{"BACK",t("Menu","Меню")}});
  else footer({{"OK",t("Calibrate","Калибровка")},{"<>",t("Signals","Сигналы")},{"B",t("Beacon","Маяк")},{"BACK",t("Menu","Меню")}});
 }
+#if defined(MM_BOARD_T5)
+const int settingsCount=12;
+String orientationName(bool vertical){return vertical?t("Portrait","Портретная"):t("Landscape","Альбомная");}
+String alternativeName(){return t("Alternative UI","Альтернативный интерфейс");}
+#else
 const int settingsCount=9;
+#endif
 // Power off (Power.cpp): the M9 has no button on a GPIO, the T-Deck wakes on a held trackball click.
 String powerOnHint(){return powerOnWay()>=0?t("To turn on, hold the trackball pressed","Включение: удерживать нажатый трекбол"):t("To turn on: RESET or the power switch","Включение: RESET или выключатель питания");}
 bool farewell=false; // the board is about to turn off: the last frame
 void drawOff(){panel(30,62,260,116,card,10);icon(IcPower,160,96,14,farewell?dim:warn,card);textCenter(160,138,farewell?t("Device is off","Устройство выключено"):t("Turning off...","Выключение..."),ink,bold);textCenter(160,160,powerOnHint(),dim,small);}
 uint32_t powerArmed=0; // the first OK on "Turn off" arms it for 5 s
-void drawSettings(){
- Icon icons[]={IcRadio,IcScreen,IcCompass,IcWifi,IcPulse,IcHelp,IcPin,IcTower,IcPower};uint16_t hues[]={accent,info,warn,info,ok,dim,ok,violet,bad};
- String names[]={t("Radio","Радио"),t("Screen & device","Экран и устройство"),t("GPS & compass","GPS и компас"),t("Connections","Подключения"),t("Module health","Состояние модулей"),t("Keys & help","Клавиши и подсказки"),t("Saved maps","Сохранённые карты"),t("Device mode","Режим работы"),t("Turn off","Выключить")};
- String details[]={String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · "+String(config.power)+" dBm",
+struct SettingsMenu {
+
+ Icon icons[settingsCount]={IcRadio,IcScreen,IcCompass,IcWifi,IcPulse,IcHelp,IcPin,IcTower,
+#if defined(MM_BOARD_T5)
+ IcLayout,IcOrientation,IcKeyboard,
+#endif
+ IcPower};
+ String names[settingsCount]={t("Radio","Радио"),t("Screen & device","Экран и устройство"),t("GPS & compass","GPS и компас"),t("Connections","Подключения"),t("Module health","Состояние модулей"),t("Keys & help","Клавиши и подсказки"),t("Saved maps","Сохранённые карты"),t("Device mode","Режим работы"),
+#if defined(MM_BOARD_T5)
+ alternativeName(),t("UI orientation","Ориентация интерфейса"),t("Keyboard orientation","Ориентация клавиатуры"),
+#endif
+ t("Turn off","Выключить")};
+ String details[settingsCount]={String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · "+String(config.power)+" dBm",
   t("Brightness ","Яркость ")+String(config.brightness)+" · "+langNames[config.lang<LangCount?config.lang:0],
   "GPS "+flag(config.gps)+" · "+(navigation.calibrated?t("compass calibrated","компас откалиброван"):t("compass not calibrated","компас не откалиброван")),
   "Wi-Fi "+flag(portalActive())+" · BLE "+flag(bleActive()),"RX "+String(meshRadio.rxCount)+" · TX "+String(meshRadio.txCount)+" · "+String(meshRadio.relayed)+t(" relayed"," переслано"),
-  t("What every key does","Что делает каждая клавиша"),maps.title.length()?maps.title+" · "+count(maps.tileCount,"tile","tiles","тайл","тайла","тайлов"):t("No maps","Карт нет"),config.role==RoleRepeater?t("MeshCore repeater","Репитер MeshCore"):config.role==RoleRoom?t("MeshCore room server","Комната MeshCore"):t("Normal: chats, maps, radar","Обычный: чаты, карты, радар"),powerOnHint()};
+  t("What every key does","Что делает каждая клавиша"),maps.title.length()?maps.title+" · "+count(maps.tileCount,"tile","tiles","тайл","тайла","тайлов"):t("No maps","Карт нет"),config.role==RoleRepeater?t("MeshCore repeater","Репитер MeshCore"):config.role==RoleRoom?t("MeshCore room server","Комната MeshCore"):t("Normal: chats, maps, radar","Обычный: чаты, карты, радар"),
+#if defined(MM_BOARD_T5)
+ flag(alternative),orientationName(uiPortrait),orientationName(kbPortrait),
+#endif
+ powerOnHint()};
+};
+void drawSettings(){
+ SettingsMenu menu;
+ uint16_t hues[]={accent,info,warn,info,ok,dim,ok,violet,
+#if defined(MM_BOARD_T5)
+ info,info,info,
+#endif
+ bad};
  int first=max(0,selected-5);for(int i=first;i<settingsCount&&i<first+6;i++){int y=24+(i-first)*32;bool focus=selected==i;listRow(y,30,focus);target(8,y,304,30,i);
-  g().fillRoundRect(16,y+4,22,22,5,card);icon(icons[i],27,y+15,7,hues[i],card);text(46,y+14,names[i],ink,bold);text(46,y+26,fit(details[i],250,small),dim,small);tri(302,y+15,1,4,focus?accent:faint);}
+  g().fillRoundRect(16,y+4,22,22,5,card);icon(menu.icons[i],27,y+15,7,hues[i],card);text(46,y+14,fit(menu.names[i],244,bold),ink,bold);text(46,y+26,fit(menu.details[i],250,small),dim,small);tri(302,y+15,1,4,focus?accent:faint);}
  scrollbar(first,6,settingsCount,24,190);footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Menu","Меню")}});
 }
 #if defined(MM_BOARD_T5)
@@ -978,11 +1044,12 @@ void drawLocked(){
 #include "UiServer.inc"
 #include "UiChannels.inc"
 #include "UiRemote.inc"
+String editingTitle(){bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства");}
 void drawEditing(){
  targetCount=hintCount=0; // the page under the dialog does not take taps
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef; // dim the page under the dialog
  bool key=page==Network,pass=page==NetList||page==ServerHome;panel(12,60,296,122,cardHi,10);g().drawRoundRect(12,60,296,122,10,line);
- text(26,82,key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства"),ink,bold);
+ text(26,82,editingTitle(),ink,bold);
  panel(24,92,272,52,bg,6);g().drawRoundRect(24,92,272,52,6,accent);String rows[10];unsigned n=wrap(edit,rows,10,258),first=n>3?n-3:0;int cx=32;for(unsigned i=first;i<n;i++)cx=text(32,108+(i-first)*15,rows[i],ink);g().fillRect(cx+1,98+max(0,int(n-first)-1)*15,2,12,accent); // a long text shows its end, where the cursor is
  textRight(294,160,String(edit.length())+"/"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?63:page==ChessTourNew?32:page==PetView?15:page==DiceView?diceEditLimit():page==PeopleView?int(people::NameBytes):24)+t(" bytes"," байт"),faint,small);if(page==DiceView){text(26,160,diceEditHint(),faint,small);if(!diceEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==ChannelAdd){text(26,160,fit(channelEditHint(),230,small),faint,small);if(!channelEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Remote){text(26,160,remoteEdit==EditPassword?t("Saved after a successful login","Сохраняется после удачного входа"):t("As in the MeshCore app: ver, get name, neighbors...","Как в приложении MeshCore: ver, get name, neighbors..."),faint,small);}else if(page==ServerHome){text(26,160,serverEditHint(),faint,small);if(serverPostEdit())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Radio||page==ChannelInfo){text(26,160,page==Radio?t("As on repeaters: msk, sao...; empty: none","Как на репитерах: msk, sao...; пусто - нет"):t("As on repeaters: msk, sao...; empty: default","Как на репитерах: msk, sao...; пусто - по умолчанию"),faint,small);}
  else if(pass)text(26,160,t("8-63 characters; -> after a letter: capital","8-63 символа; -> после буквы: заглавная"),faint,small);else if(!key)text(26,160,keyboardRussian?"RU":"EN",accent,small);
@@ -1010,18 +1077,27 @@ static bool t5LatinOnly(){return editing&&rawField();}
 void t5View(){
 #if defined(MM_BOARD_T5)
  auto& v=t5screen::view;auto& kb=t5screen::keyboard();bool text=!locked&&!layoutHelp&&!powerOffPending()&&(editing||page==Chat);int field=text?int(page)*2+editing:-1;
- if(field!=kbField){kbField=field;kbHidden=false;kb.reset();}
+ if(field!=kbField){kbField=field;kbHidden=!alternative&&!editing;kb.reset();caret=-1;}
  bool latin=text&&t5LatinOnly(),ru=latin?false:keyboardRussian;
  if(kb.russian()!=ru)kb.setRussian(ru);
- v.rotate=config.rotate180;v.textPage=text;v.keyboard=text&&!kbHidden;v.focusBottom=editing?182:218;v.russian=ru;v.langLocked=latin;
+ v.rotate=config.rotate180;v.textPage=text;v.keyboard=text&&!kbHidden;v.portrait=v.keyboard?kbPortrait:uiPortrait;v.focusBottom=editing?182:218;v.russian=ru;v.langLocked=latin;
 #endif
 }
 #include "UiSpectrum.inc"
+// The byte limit of the edited field (UTF-8 bytes, as the receiver of each value checks).
+static unsigned editLimit(){return page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
 #include "UiPackets.inc"
+#if defined(MM_BOARD_T5)
+#include "UiT5.inc"
+#endif
 void draw(){
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;
 #if defined(MM_BOARD_T5)
- t5screen::view.natW=0;t5screen::view.grayFrame=false;
+ touchCount=0;
+ auto& v=t5screen::view;v.natW=0;v.grayFrame=false;
+ v.native=alternative||powerOffPending()?nullptr:paperui::render;
+ v.shared=!paperui::direct();
+ if(v.native&&!v.shared){t5View();hardware.flush();return;}
 #endif
  if(powerOffPending()){drawOff();t5View();hardware.flush();return;}
  if(locked)drawLocked();
@@ -1107,17 +1183,21 @@ void runNodeAction(){
  }
 }
 }
-// The byte limit of the edited field (UTF-8 bytes, as the receiver of each value checks).
-static unsigned editLimit(){return page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
 static bool realErase=false; // DEL tapped in the footer: a real delete, also on the T-Deck
 bool uiRadarPage(){return page==Scope||page==Homing||page==Motion;}
 bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
-void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
+void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
+#if defined(MM_BOARD_T5)
+ alternative=p.getBool("alt_ui",false);
+ uiPortrait=p.getBool("ui_portrait",false);
+ kbPortrait=p.getBool("kb_portrait",true);
+#endif
+ p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
 String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(d);d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
 #if defined(MM_BOARD_T5)
- d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
+ d["t5_alternative"]=alternative;d["t5_portrait"]=t5screen::view.portrait;d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
@@ -1140,7 +1220,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  if(key==KeyHome||key==KeyMsg||key==KeyMap||key==KeySet)appFolder=-1; // straight there, not back to a folder
  if(page==PacketsView&&key!=KeyHome&&key!=KeyMsg&&key!=KeyMap&&key!=KeySet&&packetsKey(key))return;
  if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
- if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply();return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
+ if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply(chatOffset);return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
  if(page==Game&&gameKey(key))return; // the game handles BACK, arrows, OK and letters itself
  if(chessPage()&&chessKey(key))return;
@@ -1187,6 +1267,18 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=m
  else if(page==ChannelAdd)channelAddEnter();
  else if(page==Nodes&&nodeTotal){focusNode=meshRadio.peers[nodeOrder[selected]].id;change(Node);}
  else if(page==Node)runNodeAction();
+#if defined(MM_BOARD_T5)
+ else if(page==Settings&&selected>=8&&selected<=10){
+  bool& value=selected==8?alternative:selected==9?uiPortrait:kbPortrait;
+  const char* pref=selected==8?"alt_ui":selected==9?"ui_portrait":"kb_portrait";
+  Preferences prefs;
+  if(prefs.begin("meshmesh-ui",false)){
+   if(prefs.putBool(pref,!value))value=!value;
+   else notice(t("Settings not saved","Настройки не сохранены"),bad);
+   prefs.end();
+  }else notice(t("Settings not saved","Настройки не сохранены"),bad);
+ }
+#endif
  else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t("OK again: turn off","Ещё раз OK: выключить"),warn);return;}powerArmed=0;powerOff();}
  else if(page==Settings){Page pages[]={Radio,Display,Sensors,Network,Diagnostics,Help,Library,RolePick};if(pages[selected]==RolePick)openRolePick(false);else change(pages[selected]);}
  else if(page==Radio||page==Display){if(selected==settingRows()-1){if(draftChanged())saveDraft();else notice(t("Nothing to save","Изменений нет"),dim);}else if(page==Display&&selected==0){editing=true;edit=draft.name;}
@@ -1222,23 +1314,36 @@ bool uiInsertText(const String& s){
  if(editing){
   if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t("Latin letters, digits and symbols only","Только латиница, цифры и символы"),warn);return false;}
   if(edit.length()+s.length()>editLimit()){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(editLimit()),warn);return false;}
-  edit+=s;return true;}
+  paperui::insert(edit,s);return true;}
  if(page!=Chat)return false;
  if(composer.length()+s.length()>meshRadio.messageLimit(recipient)){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);return false;}
- composer+=s;return true;
+ paperui::insert(composer,s);return true;
 }
 void uiErase(){
  if(powerOffPending()||locked||wakeOnly)return;lastInput=millis();dirty=true;
- String& s=editing?edit:composer;if(editing||page==Chat)s.remove(meshmesh::previousCharacter(s.c_str(),s.length()));
+ String& s=editing?edit:composer;if(editing||page==Chat)paperui::erase(s);
 }
 // Panel coordinates (T5Screen.h): swipes are arrows wherever they start; a tap or hold goes to the keyboard, a strip
 // key (hold on OK: hold OK) or the interface, divided by two as on the T-Deck. A tap on the text field brings the
 // hidden keyboard back.
 void uiTouch(char gesture,int px,int py){
  if(t5screen::rotated()){if(gesture=='u')gesture='d';else if(gesture=='d')gesture='u';else if(gesture=='l')gesture='r';else if(gesture=='r')gesture='l';} // the panel is turned: swipes are too
+ if(t5screen::portrait()){
+  if(gesture=='u')gesture='l';else if(gesture=='d')gesture='r';else if(gesture=='l')gesture='d';else if(gesture=='r')gesture='u';
+ }
+ // A second tap can arrive before e-paper has refreshed the lock screen.
+ if(locked&&(gesture=='t'||gesture=='h')&&!alternative){uiKey(gesture=='h'?KeyHold:Enter);return;}
+ if(!alternative&&gesture!='t'&&gesture!='h'&&paperui::swipe(gesture))return;
  if(gesture!='t'&&gesture!='h'){touchCanvas(gesture,px/2,py/2);return;}
  int a=0,b=0;
  switch(t5screen::hit(px,py,a,b)){
+ case t5screen::Area::Native:
+  if(locked||wakeOnly){uiKey(gesture=='h'?KeyHold:0);return;}
+  if(!dirty&&!alternative&&!paperui::tap(gesture,a,b)){
+   if(t5screen::portrait())touchCanvas(gesture,a*320/540,b*240/405);
+   else touchCanvas(gesture,a/2,(b-t5screen::UiTop)/2);
+  }
+  return;
  case t5screen::Area::Ui:
   if(gesture=='t'&&kbHidden&&!locked&&!wakeOnly&&!editing&&page==Chat&&b>=t5Composer&&b<220){kbHidden=false;lastInput=millis();dirty=true;return;}
   touchCanvas(gesture,a,b);return;
@@ -1252,6 +1357,7 @@ void uiTouch(char gesture,int px,int py){
   uiKey(a);return;
  case t5screen::Area::Keyboard:{
   if(locked||wakeOnly){uiKey(0);return;}
+  if((!editing&&page!=Chat)||(!alternative&&kbHidden))return;
   // The key of the keyboard on the panel (t5screen::press: that frame's page, Shift and language).
   auto& kb=t5screen::keyboard();touchkb::Event e=t5screen::press(a);lastInput=millis();dirty=true;
   if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t("Latin letters, digits and symbols only","Только латиница, цифры и символы"),warn);}} // the field stays EN, the choice is kept
@@ -1259,8 +1365,8 @@ void uiTouch(char gesture,int px,int py){
   switch(e.kind){
   case touchkb::Kind::Text:uiInsertText(e.text);break;
   case touchkb::Kind::Erase:uiErase();break;
-  case touchkb::Kind::Enter:uiKey(Enter);break;
-  case touchkb::Kind::Hide:kbHidden=true;break;
+  case touchkb::Kind::Enter:uiKey(Enter);if(!alternative&&!editing&&!composer.length())kbHidden=true;break;
+  case touchkb::Kind::Hide:kbHidden=true;caret=-1;break;
   default:break;
   }
   return;}

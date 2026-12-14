@@ -30,7 +30,7 @@ bool composed = false;
 // waiting, and slack for frames composed while a refresh runs (Ui.cpp skips composing then, so two are normal).
 struct Layout {
   uint32_t seq = 0, at = 0;          // compose sequence (0: empty slot), millis() of compose
-  bool keyboard = false, rotated = false;
+  bool keyboard = false, rotated = false, native = false, portrait = false;
   int top = 0;                       // first canvas row
   int stripCount = 0;
   StripKey strip[MaxStrip];
@@ -165,6 +165,7 @@ touchkb::Keyboard& keyboard() { return kb; }
 const uint8_t* frame() { return composed && canvas ? canvas->getBuffer() : nullptr; }
 int windowTop() { return newest().top; }
 bool keyboardShown() { return newest().keyboard; }
+bool portrait() { return onPanel().portrait; }
 bool rotated() { return onPanel().rotated; }
 uint32_t sequence() { return seqNow; }
 void displayed(uint32_t seq) { seqShown = seq; }
@@ -184,37 +185,78 @@ const uint8_t* compose(const uint16_t* src) {
   const bool shownKeyboard = view.keyboard;
   int rows = shownKeyboard ? WindowRows : CanvasH, y0 = shownKeyboard ? 0 : UiTop;
   const int top = shownKeyboard ? constrain(view.focusBottom + 1 - WindowRows, 0, CanvasH - WindowRows) : 0;
-  for (int r = 0; r < rows; r++) {
-    int cy = top + r;
-    const uint16_t* in = src + cy * CanvasW;
-    uint8_t* out = px + (y0 + r * Scale) * Width;
-    bool natRow = view.natW > 0 && cy >= view.natY && cy < view.natY + view.natH;
-    for (int cx = 0; cx < CanvasW; cx++) {
-      bool nat = natRow && cx >= view.natX && cx < view.natX + view.natW;
-      uint8_t v = nat ? gray(in[cx], true) : mono(in, cx, cy);
-      out[cx * 2] = out[cx * 2 + 1] = v;
-    }
-    memcpy(out + Width, out, UiW);
-  }
-  // The interface and the strip apart: a 2 px rule; the keyboard has its own top edge.
-  g.fillRect(UiW, 0, 2, shownKeyboard ? KeyboardY : Height, 0);
-  if (!shownKeyboard) {
-    g.drawFastHLine(0, UiTop - 1, UiW, 0);
-    g.drawFastHLine(0, UiTop + UiH, UiW, 0);
-  }
-  layoutStrip(shownKeyboard);
-  for (int i = 0; i < stripCount; i++) drawKey(strip[i]);
-  if (shownKeyboard) {
-    g.fillRect(0, KeyboardY - 2, Width, 2, 0);
+  g.setRotation(view.portrait ? 1 : 0);
+  if (kb.w() != g.width()) kb.begin(0, view.portrait ? 512 : KeyboardY, g.width(), view.portrait ? 448 : KeyboardH);
+  if (view.native && shownKeyboard) {
+    view.native(g);
     kb.draw(g, font);
+  } else if (view.portrait) {
+    // Shared 4:3 applications keep their aspect ratio. Write rotated columns directly.
+    if (!view.native || view.shared) for (int x=0; x<Height; ++x) {
+      int cx=x*CanvasW/Height;
+      uint8_t* out=px+x*Width+Width-1;
+      for (int y=0; y<405; ++y) {
+        int cy=y*CanvasH/405;
+        const uint16_t* in=src+cy*CanvasW;
+        bool nat=cx>=view.natX && cx<view.natX+view.natW && cy>=view.natY && cy<view.natY+view.natH;
+        out[-y]=nat?gray(in[cx],true):mono(in,cx,cy);
+      }
+    }
+    if (view.native) view.native(g);
+    else {
+      layoutStrip(shownKeyboard);
+      for (int i=0; i<stripCount; ++i) {
+        auto& k=strip[i];
+        if (shownKeyboard) { k.x=i*135; k.w=135; k.y=408; k.h=100; }
+        else {
+          int row=k.y/90;
+          int left=(k.x-StripX)*Height/StripW;
+          k.w=(k.x+k.w-StripX)*Height/StripW-left;
+          k.x=left; k.y=408+row*92; k.h=92;
+        }
+        drawKey(k);
+      }
+      if (shownKeyboard) kb.draw(g,font);
+    }
+  } else {
+    if (!view.native || view.shared) for (int r = 0; r < rows; r++) {
+      int cy = top + r;
+      const uint16_t* in = src + cy * CanvasW;
+      uint8_t* out = px + (y0 + r * Scale) * Width;
+      bool natRow = view.natW > 0 && cy >= view.natY && cy < view.natY + view.natH;
+      for (int cx = 0; cx < CanvasW; cx++) {
+        bool nat = natRow && cx >= view.natX && cx < view.natX + view.natW;
+        uint8_t v = nat ? gray(in[cx], true) : mono(in, cx, cy);
+        out[cx * 2] = out[cx * 2 + 1] = v;
+      }
+      memcpy(out + Width, out, UiW);
+    }
+    if (view.native) view.native(g);
+    else {
+      // The interface and the strip apart: a 2 px rule; the keyboard has its own top edge.
+      g.fillRect(UiW, 0, 2, shownKeyboard ? KeyboardY : Height, 0);
+      if (!shownKeyboard) {
+        g.drawFastHLine(0, UiTop - 1, UiW, 0);
+        g.drawFastHLine(0, UiTop + UiH, UiW, 0);
+      }
+      layoutStrip(shownKeyboard);
+      for (int i = 0; i < stripCount; i++) drawKey(strip[i]);
+      if (shownKeyboard) {
+        g.fillRect(0, KeyboardY - 2, Width, 2, 0);
+        kb.draw(g, font);
+      }
+    }
   }
+  g.setRotation(0);
   if (view.rotate) std::reverse(px, px + Width * Height);  // 180 degrees = the bytes in reverse order
   composed = true;
   // Remember how this frame is laid out, for touches while it is the one on the panel.
   Layout& l = layouts[++seqNow % Layouts];
   if (!seqNow) l = layouts[++seqNow % Layouts];  // 0 means "none": skip it on wrap-around
-  l.seq = seqNow; l.at = millis(); l.keyboard = shownKeyboard; l.rotated = view.rotate; l.top = top;
-  l.stripCount = stripCount; std::copy(strip, strip + stripCount, l.strip); l.kb = kb;
+  l.seq = seqNow; l.at = millis(); l.keyboard = shownKeyboard; l.rotated = view.rotate; l.top = view.native ? 0 : top;
+  l.native = !!view.native; l.portrait = view.portrait;
+  if (l.portrait) l.top = 0;
+  l.stripCount = view.native ? 0 : stripCount; std::copy(strip, strip + stripCount, l.strip); l.kb = kb;
   return px;
 }
 
@@ -223,13 +265,25 @@ Area hit(int px, int py, int& a, int& b) {
   const Layout& l = onPanel();
   if (l.rotated) { px = Width - 1 - px; py = Height - 1 - py; }  // the point of the frame before it was turned
   if (px < 0 || py < 0 || px >= Width || py >= Height) return Area::None;
+  if (l.portrait != newest().portrait) return Area::None;
+  if (l.portrait) { int x = py; py = Width - 1 - px; px = x; }
   if (l.keyboard && l.kb.inside(px, py)) {
     a = l.kb.hit(px, py);
     return a < 0 ? Area::None : Area::Keyboard;
   }
+  if (l.native) {
+    if (&l != &newest() && millis() - newest().at < 2000) return Area::None;
+    a = px; b = py;
+    return Area::Native;
+  }
   for (int i = 0; i < l.stripCount; i++) {  // strip keys are fixed M9 key codes: valid whatever the page now
     const StripKey& k = l.strip[i];
     if (px >= k.x && px < k.x + k.w && py >= k.y && py < k.y + k.h) { a = k.code; return Area::Key; }
+  }
+  if (l.portrait) {
+    if (py>=405 || (&l!=&newest() && millis()-newest().at<2000)) return Area::None;
+    a=px*CanvasW/Height; b=py*CanvasH/405;
+    return Area::Ui;
   }
   if (px >= UiW) return Area::None;
   int y0 = l.keyboard ? 0 : UiTop, rows = l.keyboard ? WindowRows : CanvasH;
