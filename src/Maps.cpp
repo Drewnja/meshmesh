@@ -137,7 +137,35 @@ void Maps::draw(int x,int y,int w,int h) {
 #endif
       }
     }
+#if defined(MM_BOARD_M9)
+    else {
+      // Reproject only previously validated neighbours from RAM while loading.
+      // Never count this preview as a real tile for the SD bookmark.
+      for(const auto& old:tiles){
+        if(!old.ready||!old.pixels)continue;
+        int dz=zoom-old.z;
+        if(dz==1&&old.x==tx/2&&old.y==ty/2){
+          for(int row=sy;row<ey;row++){
+            auto* dst=hardware.canvas->getBuffer()+(y+row-top)*320+x+sx-left;
+            auto* src=old.pixels+((row/2)&255)*256;
+            for(int col=sx;col<ex;col++)*dst++=src[(col/2)&255];
+          }
+          break;
+        }
+        if(dz==-1&&old.x/2==tx&&old.y/2==ty){
+          int l=max(sx,old.x*128),r=min(ex,old.x*128+128);
+          if(l>=r)continue;
+          for(int row=max(sy,old.y*128);row<min(ey,old.y*128+128);row++){
+            auto* dst=hardware.canvas->getBuffer()+(y+row-top)*320+x+l-left;
+            auto* src=old.pixels+((row*2)&255)*256;
+            for(int col=l;col<r;col++)*dst++=src[(col*2)&255];
+          }
+        }
+      }
+    }
+#else
     else {hardware.canvas->fillRect(x+sx-left,y+sy-top,ex-sx,ey-sy,0xe73c);hardware.canvas->drawRect(x+sx-left,y+sy-top,ex-sx,ey-sy,0xc618);}
+#endif
     if(!t||(!t->ready&&!t->missing))waiting=true;
     if(t&&t->fetch)fetching++;
   }

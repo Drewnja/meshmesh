@@ -14,6 +14,9 @@ static void tile(const char* id){
 #include "scenario_map_path.inc"
 #endif
 #if !defined(MM_HELTEC_V4) && !defined(MM_BOARD_T5)
+#if defined(MM_BOARD_M9)
+#include "scenario_reactions.inc"
+#endif
 #include "scenario_motion.inc"
 #endif
 #if defined(MM_BOARD_T5)

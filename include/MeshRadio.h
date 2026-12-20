@@ -22,6 +22,12 @@ struct RegionAccess;
 struct ChatMessage {
   uint64_t source=0,destination=meshmesh::Broadcast;
   uint32_t session=0,id=0,timestamp=0;
+#if defined(MM_BOARD_M9)
+  // Incoming session already contains the sender timestamp. Outgoing session
+  // is the boot counter used for delivery tracking, so keep its wire time apart.
+  uint32_t sentStamp=0;
+  uint32_t senderTime()const{return outgoing?sentStamp:session;}
+#endif
   char name[25]={},text[161]={};
   bool outgoing=false;
   uint8_t protocol=2; // 1: archived MM/1; 2: MeshCore
@@ -62,6 +68,9 @@ class MeshRadio {
   uint32_t received=0,delivered=0; // chat messages received and delivery ACKs since boot (the pet counts them)
   float lastRssi=0,lastSnr=0;uint32_t lastRxAt=0;
   // On the heap: in static memory it does not fit the classic ESP32 boards (dram0 segment).
+#if defined(MM_BOARD_M9)
+  uint32_t historyRevision()const{return historyGeneration;}
+#endif
   ChatMessage* const history=new ChatMessage[64];unsigned historyCount=0;
   Peer peers[MAX_CONTACTS];unsigned peerCount=0;
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.

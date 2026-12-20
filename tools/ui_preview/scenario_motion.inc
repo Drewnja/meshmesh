@@ -48,6 +48,9 @@ static void motionInterrupt(const char* name,int k1,int framesBefore,int k2){
  fakeMillis+=34;uiTick();panelCheck(name);
  printf("motion %-16s goes on after the second key\n",name);
 }
+#if defined(MM_BOARD_M9)
+#include "scenario_scroll.inc"
+#endif
 static void motionScenario(){
  auto at=[](const char* p){if(uiStatus().indexOf(String("\"page\":\"")+p+"\"")<0){printf("FAIL motion: not on %s: %s\n",p,uiStatus().c_str());exit(1);}};
  key(0x82);at("home");
@@ -124,7 +127,7 @@ static void motionScenario(){
  key(13);for(int i=0;i<5;i++)key(0xb6);key(13);expect("\"alerts\":0");
  motionRun("chat-focus",0xb5,3);motionRun("chat-up",0xb5,3);shot("chat-focus");
  receive("OK");expect("\"new_messages\":1");expect("\"unread\":1");expect("\"chat_offset\":2");
- motionRun("chat-info",13,4);shot("chat-info");key(0xb7);key(13);
+ motionRun("chat-info",13,4);shot("chat-info");key(0xb7);key('r');
  expect("Base camp");expect("\"unread\":0");
  motionRun("chat-send",13,4);shot("chat-sent");
  key('a');key('b');key(0xb4);key(8);key(0xb7);key(8);expect("\"composer_bytes\":0");
@@ -135,13 +138,21 @@ static void motionScenario(){
  shot("chat-search");key(13);expect("\"browsing\":true");expect("\"chat_offset\":2");
  key(0x82);tile("gazette");key(13);at("gazette");shot("m9-gazette");key('c');shot("m9-feeds");key(0x86);
  key(0x85);at("map");maps.center(0,-.005);maps.available=true;maps.zoom=15;
- key('m');shot("m9-tools");key(13);key('a');key(13);
+ tick();shot("m9-camera");
+ motionRun("map-pan",0xb7,4);motionRun("map-zoom",'o',4);
+ if(maps.zoom!=16){puts("FAIL plain O zoom in");exit(1);}
+ motionRun("map-out",'I',4);
+ if(maps.zoom!=15){puts("FAIL plain I zoom out");exit(1);}
+ motionInterrupt("map-retarget",0xb4,2,0xb4);
+ maps.center(0,-.005);tick();motionRun("map-menu",'m',3);shot("m9-tools");key(13);key('a');key(13);
  maps.center(0,.005);key(13);
  for(int i=0;i<330;i++){fakeMillis+=16;uiTick();}
  expect("\"atlas_ready\":true");expect("\"atlas_steps\":3");shot("m9-atlas");key(0x86);
  static groupmap::Store store;groupmap::data=&store;
  key('g');key('+');shot("m9-group");key(13);key(13);expect("\"group_mode\":4");shot("m9-object");
  key(0x82);
+ scrollScenario();
+ reactionChecks();
 #endif
  printf("motion checks passed\n");
 }

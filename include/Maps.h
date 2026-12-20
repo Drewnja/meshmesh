@@ -54,7 +54,12 @@ class Maps {
   static constexpr int TileSlots=20;
 #else
   using Pixel=uint16_t;
+#if defined(MM_BOARD_M9)
+  // Two adjacent zoom levels of a 320x199 viewport (up to 3x2 each).
+  static constexpr int TileSlots=12;
+#else
   static constexpr int TileSlots=6;
+#endif
 #endif
   struct Tile {int z=-1,x=-1,y=-1;Pixel* pixels=nullptr;uint32_t stamp=0,used=0;bool ready=false,missing=false,fetch=false,saved=false;} tiles[TileSlots];
   uint32_t useCounter=0;

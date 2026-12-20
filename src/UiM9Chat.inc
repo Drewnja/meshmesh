@@ -100,6 +100,7 @@ int search(){
  if(!query.length())return 0;
  for(int i=int(meshRadio.historyCount)-1;i>=0&&n<65;--i){
   auto& m=meshRadio.history[i];
+  if(attached(m))continue;
   uint64_t id=channels::isChannel(m.destination)||m.outgoing?m.destination:m.source;
   if(channels::isChannel(id)&&!meshRadio.channel(id))continue;
   if(kbMatch(bubbleText(m),query)||kbMatch(m.name,query))results[n++]={id,i};
@@ -135,7 +136,7 @@ bool browsing=false;
 int pending=0,window=0,reaction=0;
 // Bytes after the insertion point. Appending and restoring a draft start at the end.
 unsigned tail=0;
-const char* const reactions[]={"👍","❤️","🔥","😂","😮","👎"};
+const char* const picks[]={"👍","❤️","🔥","😂","😮","👎"};
 bool counts(uint64_t id,const ChatMessage* m){
  switch(mode(id)){
  case Silent:return false;
@@ -144,11 +145,109 @@ bool counts(uint64_t id,const ChatMessage* m){
  default:{auto* ch=meshRadio.channel(id);return !ch||!ch->policy.muted;}
  }
 }
+// MeshCore One reactions (UiM9Reactions.inc). A reaction names its target by the hash of the text and the sender
+// timestamp. Room posts use another hash. Legacy outgoing rows lack a wire time.
+uint64_t chatOf(const ChatMessage& m){return channels::isChannel(m.destination)||m.outgoing?m.destination:m.source;}
+bool reactable(const ChatMessage& m){
+ uint64_t chat=chatOf(m);
+ return m.protocol==2&&(!m.outgoing||m.sentStamp)&&m.text[0]&&!isRoom(chat)&&(!channels::isChannel(chat)||m.name[0]);
+}
+bool reactionOf(const ChatMessage& m,reactions::Parsed& p){
+ uint64_t chat=chatOf(m);
+ return m.protocol==2&&strchr(m.text,'\n')&&!isRoom(chat)&&reactions::parse(m.text,channels::isChannel(chat),p);
+}
+bool isReaction(const ChatMessage& m){reactions::Parsed p;return reactionOf(m,p);}
+bool hits(const ChatMessage& target,const char* hash,const reactions::Parsed& p){
+ if(!reactable(target)||strcmp(p.hash,hash))return false;
+ return !channels::isChannel(chatOf(target))||!strcmp(p.sender,target.name);
+}
+// Resolve at most once per history change, never SHA per animation frame.
+// Indexes only live until the next insert, trim or erase. Preserve orphan
+// reactions as a readable line when their target has fallen out of history.
+struct Link {int8_t target=-1;uint8_t count=0;};
+Link links[64];
+uint32_t reactionRevision=0;
+void resolve(){
+ static uint32_t revision=~0u;
+ static unsigned size=0;
+ if(revision==meshRadio.historyRevision()&&size==meshRadio.historyCount)return;
+ static bool hadLinks=false;
+ if(hadLinks)++reactionRevision;
+ hadLinks=false;
+ revision=meshRadio.historyRevision();size=meshRadio.historyCount;
+ static char hashes[64][reactions::HashLen+1];
+ for(unsigned i=0;i<size;i++){links[i]={};hashes[i][0]=0;}
+ for(unsigned i=0;i<size;i++){
+  const auto& reaction=meshRadio.history[i];reactions::Parsed p;
+  if(!reactionOf(reaction,p))continue;
+  for(int j=int(size)-1;j>=0;j--){
+   const auto& m=meshRadio.history[j];
+   if(chatOf(m)!=chatOf(reaction)||!reactable(m)||isReaction(m))continue;
+   if(!hashes[j][0])reactions::hash(m.text,m.senderTime(),hashes[j]);
+   if(!hits(m,hashes[j],p))continue;
+   if(!hadLinks){hadLinks=true;++reactionRevision;}
+   links[i].target=j;links[i].count=1;
+   for(unsigned k=0;k<i;k++)if(links[k].target==j&&links[k].count){
+    const auto& other=meshRadio.history[k];reactions::Parsed q;
+    if(!reactionOf(other,q)||strcmp(p.emoji,q.emoji))continue;
+    links[i].count=0;
+    bool duplicate=false;
+    for(unsigned r=k;r<i;r++)if(links[r].target==j&&meshRadio.history[r].source==reaction.source){
+     reactions::Parsed prev;
+     if(reactionOf(meshRadio.history[r],prev)&&!strcmp(prev.emoji,p.emoji)){duplicate=true;break;}
+    }
+    if(!duplicate)links[k].count++;
+    break;
+   }
+   break;
+  }
+ }
+}
+bool attached(const ChatMessage& m){
+ if(!isReaction(m))return false;
+ resolve();
+ for(unsigned i=0;i<meshRadio.historyCount;i++){
+  const auto& row=meshRadio.history[i];
+  if(links[i].target>=0&&row.source==m.source&&row.destination==m.destination&&row.session==m.session&&row.id==m.id)return true;
+ }
+ return false;
+}
+String reactionSummary(const ChatMessage& target){
+ resolve();String out;int drawn=0;
+ for(unsigned i=0;i<meshRadio.historyCount;i++){
+  auto link=links[i];if(link.target<0||!link.count)continue;
+  const auto& row=meshRadio.history[link.target];
+  if(row.source!=target.source||row.destination!=target.destination||row.session!=target.session||row.id!=target.id)continue;
+  reactions::Parsed p;if(!reactionOf(meshRadio.history[i],p))continue;
+  if(drawn++==6){out+=" …";break;}
+  if(out.length())out+="  ";
+  out+=p.emoji;if(link.count>1)out+=" "+String(link.count);
+ }
+ return out;
+}
+String reactionText(const ChatMessage& m){
+ reactions::Parsed p;if(!reactionOf(m,p))return "";
+ return String(p.emoji)+" · "+t("reaction to an unknown message","реакция на неизвестное сообщение");
+}
+bool react(){
+ if(!reactable(snapshot)||isReaction(snapshot)||snapshot.outgoing){
+  notice(t("Reaction unavailable","Реакция недоступна"),warn);return false;
+ }
+ char h[reactions::HashLen+1],wire[96];reactions::hash(snapshot.text,snapshot.senderTime(),h);
+ bool channel=channels::isChannel(recipient);
+ if(!reactions::build(picks[reaction],channel?snapshot.name:nullptr,h,wire,sizeof wire)||strlen(wire)>meshRadio.messageLimit(recipient)){
+  notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);
+  return false;
+ }
+ if(!meshRadio.sendMessage(wire,recipient)){notice(t("Not sent","Не отправлено"),warn);return false;}
+ sheet=Closed;notice(t("Queued","В очереди"));
+ return true;
+}
 void quote(){
  String excerpt=bubbleText(snapshot);excerpt.replace("\n"," ");
  unsigned end=0;
  for(int n=0;n<24&&end<excerpt.length();n++)nextCp(excerpt,end);
- String reply=String(reactions[reaction])+" «"+excerpt.substring(0,end)+(end<excerpt.length()?"…»":"»");
+ String reply=String(picks[reaction])+" «"+excerpt.substring(0,end)+(end<excerpt.length()?"…»":"»");
  if(composer.length())reply+=" "+composer;
  if(reply.length()>meshRadio.messageLimit(recipient)){
   notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);
@@ -225,7 +324,8 @@ bool handle(int key){
  if(sheet==MessageInfo){
   if(key==KeyUp||key==KeyDown)detailLine=max(0,detailLine+(key==KeyUp?-1:1));
   if(key==KeyLeft||key==KeyRight)reaction=(reaction+(key==KeyRight?1:5))%6;
-  if(key==Enter)quote();
+  if(key==Enter)react();
+  if(key=='r'||key=='R')quote();
   if(key==KeyAdv&&channels::isChannel(recipient)){sheet=Closed;return false;}
   return true;
  }
@@ -293,8 +393,8 @@ void draw(){
  for(int i=0;i<6;i++){
   int x=28+45*i;
   if(reaction==i){panel(x,191,36,21,cardHi,7);d.drawRoundRect(x,191,36,21,7,accent);}
-  textCenter(x+18,207,reactions[i],ink);
+  textCenter(x+18,207,picks[i],ink);
  }
- footer({{"<>",t("Select","Выбор")},{"OK",t("Reply","Ответить")},{"MAP",t("On map","На карте")}});
+ footer({{"<>",t("Select","Выбор")},{"OK",t("React","Реакция")},{"MAP",t("Route","Маршрут")},{"R",t("Quote","Цитата")}});
 }
 }

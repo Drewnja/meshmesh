@@ -113,6 +113,9 @@ void collect(){
  auto newer=[](uint32_t ts,uint32_t id,const Story& b){return ts>b.stamp||(ts==b.stamp&&id>b.id);};
  for(unsigned i=0;i<meshRadio.historyCount;i++){
   const auto& m=meshRadio.history[i];
+#if defined(MM_BOARD_M9)
+  if(inbox::isReaction(m))continue;
+#endif
   if(m.game||!today.day||dayOf(m.timestamp)!=today.day||!enabled(m.destination)||!m.text[0]||
      m.status==ChatMessage::Failed||m.status==ChatMessage::Queued)continue;
   bool seen=false;

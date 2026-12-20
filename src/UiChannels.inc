@@ -42,7 +42,14 @@ void chatLeft(){
 }
 // A link in a bubble reads as an invitation.
 String bubbleText(const ChatMessage& m){
+#if !defined(MM_TOUCH_UI)
+ // MeshCore One reactions: a reaction reads as its emoji and target, a message gets its reactions below.
+ String reaction=inbox::reactionText(m);if(reaction.length())return reaction;
+ String summary=inbox::reactionSummary(m);
+ String name;uint8_t key[16];if(!channels::parseLink(m.text,name,key))return summary.length()?String(m.text)+"\n"+summary:String(m.text);
+#else
  String name;uint8_t key[16];if(!channels::parseLink(m.text,name,key))return m.text;
+#endif
  bool in=meshRadio.channel(channels::idOf(key))!=nullptr;
  return t("Channel invitation: ","Приглашение в канал: ")+name+"\n"+(in?t("you are in it","вы в нём"):t("<- join","<- вступить"));
 }

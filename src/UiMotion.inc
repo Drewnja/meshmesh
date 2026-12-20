@@ -50,15 +50,19 @@ struct Rect{
 enum Style:uint8_t{NoFocus,RowFocus,CardFocus};
 // What a frame showed, for the decision between two frames.
 struct Frame{
+#if defined(MM_BOARD_M9)
+ bool mapLayer=false,mapMove=false,mapFade=false;
+ uint8_t mapScene=0;
+#endif
  int8_t page=-1;bool locked=false;int selected=0;
  Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
  Rect rows;int16_t pitch=0;uint8_t rowCount=0;bool rowsOk=true; // equal rows: the first one, the step and how many
- Rect bubble;bool ring=false;
+ int16_t chatBottom=0;
  Rect dialog;uint8_t dialogR=10;
 };
 Frame cur,last;
 int chatStep=0;
-enum Kind:uint8_t{Idle,Push,Pop,Fade,Bubble,Unlock,Glide,Scroll,DialogIn,DialogOut};
+enum Kind:uint8_t{Idle,Push,Pop,Fade,Unlock,Glide,Scroll,DialogIn,DialogOut,Camera};
 struct Anim{
  Kind kind=Idle;Tween tw;
  Rect from,to,left;Style style=NoFocus;uint8_t radius=7; // glide: where it starts and ends; left: the card it leaves
@@ -151,11 +155,26 @@ void lit(uint16_t* row,int y,const Rect& f,Style s,int radius){
  Rect in={int16_t(f.x+2),int16_t(f.y+2),int16_t(f.w-4),int16_t(f.h-4)};Span i=span(in,max(1,radius-2),y);
  for(int x=o.x0;x<o.x1;x++)if(!i.has(x))row[x]=accent; // a card's focus: its ring (the fills cross-fade, see composeGlide)
 }
+// A bubble outline follows the actual bubble through the clipped chat viewport.
+void bubbleOutline(int x,int y,int w,int h,int top,int bottom,float opacity){
+ uint32_t k=alpha(opacity);if(!k)return;
+ Rect outer={int16_t(x-2),int16_t(y-2),int16_t(w+4),int16_t(h+4)};
+ Rect inner={int16_t(x),int16_t(y),int16_t(w),int16_t(h)};
+ for(int row=max(top,y-2);row<min(bottom,y+h+2);row++){
+  Span o=span(outer,10,row),i=span(inner,8,row);
+  uint16_t* pixels=g().getBuffer()+row*W;
+  for(int col=o.x0;col<o.x1;col++)
+   if(!i.has(col))pixels[col]=blend(pixels[col],accent,k);
+ }
+}
 
 // --- Rows ----------------------------------------------------------------------------------------------------
 inline const uint16_t* rowA(int y){return shown+y*W;}
 inline const uint16_t* rowB(int y){return toastHold&&y>=ToastTop&&y<ToastTop+ToastRows?toastUnder+(y-ToastTop)*W:g().getBuffer()+y*W;}
 inline const uint16_t* rowPrev(int y){return held[y]?prev+y*W:panel+y*W;} // the last drawn frame (B of the last present)
+#if defined(MM_BOARD_M9)
+#include "UiM9Camera.inc"
+#endif
 inline uint16_t darken(uint16_t c,uint32_t a){return a?blend(c,0,a):c;}
 
 void composePage(int y,float e,uint16_t* out){
@@ -237,7 +256,7 @@ float eased(uint32_t now){
  float r=a.tw.raw(now);
  switch(a.kind){
   case Glide:case Scroll:{float s=spring(r*a.tw.ms/1000.f,.82f,a.kind==Scroll?.30f:.26f,a.v0);return r>=1?1:s;}
-  case Push:case Pop:case Unlock:return Ease(r); // of the curves that settle softly, the smallest step per frame at ~27 fps
+  case Camera:case Push:case Pop:case Unlock:return Ease(r); // of the curves that settle softly, the smallest step per frame at ~27 fps
   case DialogIn:return Navigate(r);
   case DialogOut:return EaseOut(r);
   default:return EaseInOut(r);
@@ -251,6 +270,9 @@ void frame(uint32_t now){
  if(a.kind!=Idle&&a.tw.done(now))a.kind=Idle; // the end: B as it is, through the row diff below
  toastHold=toastWaits(now);
  float e=a.kind!=Idle?eased(now):1;
+#if defined(MM_BOARD_M9)
+ if(a.kind==Camera)camera::prepare(e);
+#endif
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
 #if defined(MM_M9_PANEL_LAB)
@@ -265,28 +287,9 @@ void frame(uint32_t now){
   const uint16_t* px=rowBuf;
   if(!composed)px=rowB(y);
   else if(a.kind==Push||a.kind==Pop||a.kind==Fade)composePage(y,e,rowBuf);
-  else if(a.kind==Bubble){
-   if(a.dir==2){
-    // Slide the new bubble in from the composer edge. Keep both text layers sharp.
-    int dy=lerp(a.to.h+1,0,e),sy=y-dy;
-    if(sy>=a.y0)px=rowB(sy);
-    else{
-     int old=y+a.to.h+1-dy;
-     if(old<a.y1)px=rowA(old);
-     else for(auto& c:rowBuf)c=bg;
-    }
-   }else if(a.dir==0){
-    // Only the outline moves when both bubbles are already visible.
-    memcpy(rowBuf,rowB(y),W*2);
-    auto inner=span({int16_t(a.to.x+3),int16_t(a.to.y+3),int16_t(a.to.w-6),int16_t(a.to.h-6)},7,y);
-    if(y>=a.to.y&&y<a.to.bottom())for(int x=a.to.x;x<a.to.x+a.to.w;x++)
-     if(!inner.has(x)&&rowBuf[x]==accent)rowBuf[x]=bg;
-    lit(rowBuf,y,lerpRect(a.from,a.to,e),CardFocus,10);
-   }else{
-    const auto* old=rowA(y);const auto* next=rowB(y);uint32_t k=alpha(e);
-    for(int x=0;x<W;x++)rowBuf[x]=blend(old[x],next[x],k);
-   }
-  }
+#if defined(MM_BOARD_M9)
+  else if(a.kind==Camera)camera::compose(y,rowBuf);
+#endif
   else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
   else if(a.kind==Glide)composeGlide(y,e,rowBuf);
   else if(a.kind==Scroll)composeScroll(y,e,rowBuf);
@@ -357,7 +360,7 @@ void decideMotion(uint32_t now);
 void decide(uint32_t now){
  Kind before=a.kind;uint32_t at=a.tw.start;decideMotion(now);
  if(a.kind==before&&a.tw.start==at){keepOrStop();return;}
- if(a.kind!=Idle&&a.kind!=Glide)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll?rowPrev(y):panel+y*W,W*2);
+ if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Camera)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll?rowPrev(y):panel+y*W,W*2);
 }
 void decideMotion(uint32_t now){
  int step=chatStep;chatStep=0;
@@ -380,15 +383,22 @@ void decideMotion(uint32_t now){
   bool in=!cur.dialog.empty();a.dialog=in?cur.dialog:last.dialog;a.dialogR=in?cur.dialogR:last.dialogR;
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
- if(step&&cur.page==Chat&&cur.dialog.empty()&&!cur.bubble.empty()){
-  start(full?Bubble:Fade,now,full?(abs(step)==2?230:160):110);
-  a.from=last.bubble;a.to=cur.bubble;
-  a.y0=39;a.y1=max(a.from.bottom(),a.to.bottom());
-  a.dir=step==2?2:last.ring&&cur.ring&&a.from.y!=a.to.y?0:1;
+#if defined(MM_BOARD_M9)
+ if(cur.page==Map){
+  if(cur.mapScene!=last.mapScene||cur.mapFade||cur.mapMove){
+   bool moving=full&&cur.mapMove&&cur.mapScene==last.mapScene;
+   start(moving?Camera:Fade,now,moving?(camera::dz?280:215):135);
+   a.y0=Bar;a.y1=Foot;return;
+  }
+  if(a.kind==Camera&&!cur.mapLayer)a.kind=Idle;
+ }
+#endif
+ if(step&&!full&&cur.page==Chat&&cur.dialog.empty()&&cur.chatBottom){
+  start(Fade,now,110);a.y0=39;a.y1=min(last.chatBottom,cur.chatBottom);
   return;
  }
  if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Scroll&&!a.tw.done(now))return; // a key during a page or dialog motion: it goes on over the new B
- if(!input||!full||!cur.dialog.empty())return;
+ if(!input||!full||(!cur.dialog.empty()&&cur.page!=Map))return;
  if(cur.focusCount!=1||last.focusCount!=1||cur.style!=last.style)return;
  if(cur.focus!=last.focus){
   Rect from=last.focus;float v0=0;

@@ -36,7 +36,11 @@ bool commitSnapshot(HistoryFs* fs){
  fs->remove("/meshmesh/history.previous.jsonl");snapshotReady=false;return true;
 }
 uint32_t rowChecksum(uint32_t crc,const String& row){for(unsigned i=0;i<row.length();i++){crc^=uint8_t(row[i]);crc*=16777619u;}crc^='\n';return crc*16777619u;}
-String historyRow(const MeshRadio& radio,const ChatMessage& m){StaticJsonDocument<1024>d;d["protocol"]=m.protocol;d["source"]=radio.idText(m.source);d["destination"]=radio.idText(m.destination);d["session"]=m.session;d["id"]=m.id;d["time"]=m.timestamp;d["name"]=m.name;d["text"]=m.text;d["outgoing"]=m.outgoing;d["status"]=int(m.status);if(m.route){d["route"]=int(m.route);d["hops"]=m.hops;d["tries"]=m.tries;}MeshRadio::pathJson(d.as<JsonObject>(),m);String row;serializeJson(d,row);return row;}
+String historyRow(const MeshRadio& radio,const ChatMessage& m){StaticJsonDocument<1024>d;d["protocol"]=m.protocol;d["source"]=radio.idText(m.source);d["destination"]=radio.idText(m.destination);d["session"]=m.session;
+#if defined(MM_BOARD_M9)
+ if(m.outgoing&&m.sentStamp)d["sent_stamp"]=m.sentStamp;
+#endif
+ d["id"]=m.id;d["time"]=m.timestamp;d["name"]=m.name;d["text"]=m.text;d["outgoing"]=m.outgoing;d["status"]=int(m.status);if(m.route){d["route"]=int(m.route);d["hops"]=m.hops;d["tries"]=m.tries;}MeshRadio::pathJson(d.as<JsonObject>(),m);String row;serializeJson(d,row);return row;}
 bool completedHistory(HistoryFs* fs){File f=fs->open("/meshmesh/history.next.jsonl",FILE_READ);if(!f)return false;unsigned n=0;uint32_t crc=2166136261u;bool valid=false;while(f.available()){String row=f.readStringUntil('\n');StaticJsonDocument<1024>d;if(deserializeJson(d,row))break;if(d.containsKey("mm_commit")){valid=!f.available()&&d["mm_commit"].as<unsigned>()==n&&d["crc"].as<uint32_t>()==crc;break;}if(!d.containsKey("source")||++n>64)break;crc=rowChecksum(crc,row);}f.close();return valid;}
 }
 void MeshRadio::compactHistoryTick(){
@@ -72,6 +76,9 @@ void MeshRadio::restoreHistory() {
       String row=f.readStringUntil('\n');StaticJsonDocument<1024> d;if(deserializeJson(d,row)||!d.containsKey("source"))continue;
       ChatMessage m;m.protocol=d["protocol"]|1;m.source=strtoull(d["source"]|"0",nullptr,16);const char* dest=d["destination"]|"ALL";m.destination=strcmp(dest,"ALL")==0?meshmesh::Broadcast:strtoull(dest,nullptr,16);
       m.session=d["session"]|0u;m.id=d["id"]|0u;m.timestamp=d["time"]|0u; // unsigned: "|0" reads an id above 2^31 as 0
+#if defined(MM_BOARD_M9)
+      m.sentStamp=d["sent_stamp"]|0u;
+#endif
       m.outgoing=d["outgoing"]|false;m.status=ChatMessage::Status(constrain(d["status"]|0,0,4));
       m.route=ChatMessage::Route(constrain(d["route"]|0,0,2));m.hops=d["hops"]|255;m.tries=d["tries"]|0;
       strlcpy(m.name,d["name"]|"?",sizeof(m.name));strlcpy(m.text,d["text"]|"",sizeof(m.text));pathRead(d.as<JsonObjectConst>(),m);

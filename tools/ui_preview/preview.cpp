@@ -132,10 +132,34 @@ void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
 #endif
 void Maps::draw(int x,int y,int w,int h){
  auto& c=*hardware.canvas;visibleTiles=available&&haveCenter?4:0;waiting=false;if(!visibleTiles)return;
+#if defined(MM_BOARD_M9)
+ // Fictional streets in world coordinates. A pan must move the same pixels
+ // as the real tiles, including where the next viewport comes into view.
+ double factor=ldexp(1.,zoom-15),world=256.*(1<<15);
+ double ox=longitude/360.*world,oy=-asinh(tan(latitude*M_PI/180.))/(2*M_PI)*world;
+ auto mod=[](double v,int period){int n=int(floor(v))%period;return n<0?n+period:n;};
+ for(int j=y;j<y+h;j++){
+  double v=oy+(j-120)/factor;
+  double river=55+18*sin(v/46.);
+  for(int i=x;i<x+w;i++){
+   double u=ox+(i-160)/factor;
+   int a=mod(u+v*.19,72),b=mod(v-u*.19,54);
+   bool park=mod(u+v*.19,216)<72&&mod(v-u*.19,108)<54;
+   uint16_t color=park?0xc738:0xef5c;
+   if(!park&&a>9&&a<65&&b>10&&b<47&&a%20>4&&b%19>3)color=0xd699;
+   if(a<5||b<5)color=0xffff;
+   if(fabs(mod(u,480)-river)<15)color=0x9e7e;
+   double road=fabs(mod(v+.42*u+50,220)-110);
+   if(road<5)color=road<4?0xff32:0xe60e;
+   c.drawPixel(i,j,color);
+  }
+ }
+#else
  c.fillRect(x,y,w,h,0xef5b);
  for(int i=0;i<14;i++){int ry=i*29+(zoom*7)%29,rx=i*37+(zoom*5)%37;if(ry<h-4)c.fillRect(x,y+ry,w,4,0xffff);if(rx<w-3)c.fillRect(x+rx,y,3,h,0xffff);}
  c.fillRect(x+40,y+60,70,40,0xb7d6);c.fillRect(x+180,y+20,60,90,0xc618);c.fillRect(x+220,y+110,90,30,0x9e7f);
  c.fillRect(x,y+h-40,w,14,0xfee0);
+#endif
 }
 void Navigation::begin(){}void Navigation::tick(){}void Navigation::start(){calibrating=true;}bool Navigation::finish(){calibrating=false;return true;}String Navigation::info(){return "{}";}
 static void save(const std::string& path){

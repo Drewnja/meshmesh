@@ -172,6 +172,9 @@ struct CompanionCore {
   auto& w=*slot;w={};w.active=true;w.app=true;w.appAttempt=attempt;w.wireTimestamp=stamp;w.scoped=r.scopeKey(-1,w.scopeKey);
   auto& m=w.message;m.source=r.nodeId;m.destination=to;m.session=config.bootCounter;m.id=again?again->id:++r.sequence;m.timestamp=time(nullptr);m.outgoing=true;
   m.status=ChatMessage::Queued;strcpy(m.name,config.name);memcpy(m.text,text,size);m.text[size]=0;
+#if defined(MM_BOARD_M9)
+  m.sentStamp=w.wireTimestamp;
+#endif
   if(again)r.status(m.id,ChatMessage::Queued);else r.addMessage(m);
   uint8_t bytes[5+MAX_TEXT_LEN];meshmesh::put32(bytes,stamp);bytes[4]=attempt&3;memcpy(bytes+5,text,size);
   uint32_t ack;mesh::Utils::sha256((uint8_t*)&ack,4,bytes,5+size,core()->self_id.pub_key,32);w.ack[0]=ack;

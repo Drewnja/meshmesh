@@ -30,7 +30,7 @@ Using binary HTTP `arg("plain")` on Arduino 2.x would truncate at NUL, so the
 API deliberately uses base64 and tests payloads containing NUL bytes.
 The tile GET API returns the exact binary `.mmt` file.
 
-M9 caches six RGB565 tiles in PSRAM. T5 caches up to 20 luminance tiles
+M9 caches up to 12 RGB565 tiles in PSRAM. While a zoom level loads, cached adjacent levels can temporarily fill gaps without counting towards SD coverage. T5 caches up to 20 luminance tiles
 (1.25 MiB), enough for the worst-case 5×4 or 4×5 grid. Its SD files remain
 RGB565. The renderer protects visible tiles before fetching a newly exposed edge.
 On M9 and T5, `map info` reports `view_tiles` and `sd_tiles` for the native viewport.

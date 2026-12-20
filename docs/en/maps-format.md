@@ -32,7 +32,7 @@ Using binary HTTP `arg("plain")` on Arduino 2.x would truncate at NUL, so the
 API deliberately uses base64 and tests payloads containing NUL bytes.
 The tile GET API returns the exact binary `.mmt` file.
 
-Rendering caches six expanded tiles in PSRAM. Storage reads and RLE decoding
+M9 caches up to 12 expanded tiles in PSRAM. It can temporarily display cached tiles from an adjacent zoom level without counting them towards SD coverage. Storage reads and RLE decoding
 run in bounded batches between radio ticks. The UI only copies visible rows
 from complete, validated tiles. Gray regions indicate unavailable tiles;
 M9's own access point provides no internet.

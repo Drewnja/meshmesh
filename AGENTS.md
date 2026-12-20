@@ -522,3 +522,10 @@ littlefs v1) — там код заводской Meshtastic T114 (`foreignCode`
 «Анимации» — `meshmesh-ui`/`motion` (вне `Config`, на nRF52 ничего не добавляет). Проверка — `scenario_motion.inc` в
 `tools/ui_preview` (панель = кадр после каждого движения, прерывания), кадры/GIF — `MM_MOTION=DIR` и `motion_gif.py`.
 На железе не проверено.
+
+### Чаты и навигация M9
+
+Ветка `m9-messenger` от `m9-animations`. На физической клавиатуре M9 **I** — минус, **O** — плюс.
+На карте они работают без Sym. Фото раскладки локально в `artifacts/references/thinknode-m9-keyboard.png`.
+Маршруты, прокрутка, реакции и управление описаны в `docs/m9-messenger.md`. Проверки — `bash tests/reactions_host.sh`
+и предпросмотр M9 со сценариями `scenario_map_path.inc`, `scenario_scroll.inc`, `scenario_reactions.inc`.

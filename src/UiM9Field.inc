@@ -144,7 +144,7 @@ void profile(){
  for(int i=1;i<=2;i++)text(12+(i-1)*100,193,String(i==1?"A ":"B ")+String(i==1?scan.ha:scan.hb)+" m",antenna==i?accent:dim,bold);
  textRight(310,193,"© Mapzen",faint,small);
  text(10,211,fit(t("No trees/buildings. RSSI gives no range/bearing.","Без леса и зданий. RSSI не даёт дальность и азимут."),302,small),dim,small);
- footer({{"<>","A/B"},{"+/-","m"},{"OK",t("Map","Карта")},{"BACK",t("Back","Назад")}});
+ footer({{"<>","A/B"},{"I/O","m"},{"OK",t("Map","Карта")},{"BACK",t("Back","Назад")}});
 }
 int groupCount=0;
 void groupDraw(){
@@ -185,24 +185,26 @@ void groupDraw(){
   else footer({{"OK",t("Map","Карта")},{"E",t("Edit","Изменить")},{"DEL",t("Remove","Удалить")},{"BACK",t("Back","Назад")}});
  }
 }
+#include "UiM9Map.inc"
 void mapDraw(){
- if(toolsOpen){
-  String names[]={"A–B · "+t("Link","Связь"),t("Group map","Общая карта"),t("Save view","Сохранить вид"),t("Maps","Карты"),"Wi-Fi",t("Nodes","Узлы")};
-  names[2]+="  SD "+String(maps.sdTiles)+"/"+String(maps.viewTiles);
-  for(int i=0;i<6;i++){listRow(24+i*32,30,i==groupRow);text(22,44+i*32,fit(names[i],274,bold),ink,bold);}
-  footer({{"OK",t("Open","Открыть")},{"BACK",t("Back","Назад")}});return;
+ if(mapPathShown){
+  mo::cur.mapScene=m9RouteMapVisible()?2:1;
+  if(m9RouteMapVisible()){
+   baseMap();drawMapPathLines();drawMapPathStops();
+   mapHud(true);
+  }
+  m9RouteDraw();return;
  }
- if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing){groupDraw();return;}
- if(scan.mode>=LinkModel::Running&&!scan.overlay){profile();return;}
- drawMap();if(mapPathShown)return;
- if(picked)if(auto p=peerOf(picked))pin(project({p->latitude,p->longitude}),fit(p->name,130,small),accent);
+ if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing){mo::cur.mapScene=10+gm::mode;groupDraw();return;}
+ if(scan.mode>=LinkModel::Running&&!scan.overlay){mo::cur.mapScene=20;profile();return;}
+ baseMap();mapNodes();
  if(gm::index()<0&&meshRadio.channelCount)gm::channel=meshRadio.channelList[0].id;
  if(groupmap::data)for(unsigned i=0;i<groupmap::data->size;i++){
   auto& o=groupmap::data->items[i];
   if(o.channel==gm::channel&&(gm::mode!=gm::Drawing||gm::draft.id!=o.id))plot(o,false);
  }
  if(gm::mode==gm::Drawing){
-  plot(gm::draft,true);
+  plot(gm::draft,true);mapHud();
   footer({{"OK",t("Add","Добавить")},{"DEL",t("Undo point","Убрать точку")},{"D",t("Done","Готово")}});return;
  }
  if(scan.mode!=LinkModel::Off){
@@ -211,9 +213,13 @@ void mapDraw(){
    auto a=project(scan.a),b=project(scan.b);pathSegment(a.x,a.y,b.x,b.y,true);pin(b,"B",accent);
    for(int i=0;i<scan.count;i++)pin(project(atlas::step(scan.a,scan.best[i].metres,scan.best[i].degrees)),String(i+1),warn);
   }
+  mapHud();
   footer({{"P",t("Nodes","Узлы")},{"OK",scan.overlay?t("Prediction","Прогноз"):scan.mode==LinkModel::PickA?"A":"B"},{"<>",t("Pan","Сдвиг")},{"BACK",t("Back","Назад")}});return;
  }
- footer({{"M",t("Menu","Меню")},{"A","A–B"},{"G",t("Group map","Общая карта")},{"L",t("Maps","Карты")}});
+ mapHud();
+ if(toolsOpen){mapTools();return;}
+ footer({{"I/O",t("Zoom","Масштаб")},{"M",t("Menu","Меню")},{"OK",picked?t("Open","Открыть"):t("To GPS","К GPS")},{"P",t("Nodes","Узлы")}});
+
 }
 bool groupKey(int k){
  using namespace gm;
@@ -248,14 +254,25 @@ bool groupKey(int k){
 bool mapKey(int k){
  if(k==KeyHome||k==KeyMsg||k==KeySet||k==KeyMap)return false;
  if(k>='A'&&k<='Z')k+=32;
+ if(mapPathShown&&m9RouteKey(k))return true;
+ // Physical I and O are printed with minus and plus on the M9 keyboard.
+ if(k=='i'||k=='o'){
+  int delta=k=='i'?-1:1;
+  if(toolsOpen)return true;
+  if(scan.mode>=LinkModel::Running&&!scan.overlay)scan.adjust(delta*antenna);
+  else if(gm::mode==gm::Closed||gm::mode==gm::Drawing)maps.changeZoom(delta);
+  return true;
+ }
  if(mapPathShown){
-  if(k==Enter){mapPathFit();return true;}
   if(k=='w'){change(Network);return true;}
   return false;
  }
  if(toolsOpen){
-  if(k==KeyBack)toolsOpen=false;
-  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?5:1))%6;
+  if(k==KeyBack||k=='m'){toolsOpen=false;return true;}
+  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?4:2))%6;
+  if(k==KeyLeft||k==KeyRight)groupRow^=1;
+  const char* shortcuts="agslwp";
+  for(int i=0;i<6;i++)if(k==shortcuts[i]){groupRow=i;k=Enter;break;}
   if(k!=Enter)return true;
   toolsOpen=false;
   if(groupRow==5){cyclePeer();return true;}
@@ -290,6 +307,7 @@ bool mapKey(int k){
  }
  if(k==Enter&&picked&&peerOf(picked)){focusNode=picked;change(Node);return true;}
  if(k=='w'){change(Network);return true;}
+ if(k=='s'){bool saved=maps.savePaperView(t("Map","Карта"));notice(saved?t("Done","Готово"):t("Save failed","Ошибка сохранения"),saved?ok:warn);return true;}
  if(k=='m'){toolsOpen=true;groupRow=0;return true;}
  if(k=='a'){scan.open();maps.follow=false;return true;}
  if(k=='g'){gm::action(gm::Open);groupRow=0;return true;}
