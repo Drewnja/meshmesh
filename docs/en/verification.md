@@ -1,5 +1,16 @@
 # MeshMesh verification
 
+> **M9 V1.1, 21 December 2026, `eba9abc`.** Installed standard `m9` 0.33.0 over USB. Verified the full backup,
+> flash contents, running build hash, identity and radio settings. On boots 12 and 14, injected O and I events
+> changed the zoom from 9 to 10 and back to 9. Opened map tools and returned home. The Mac connected
+> to both GATT services without a reboot. Physical keys, frame rate, LoRa exchange and reaction
+> interoperability with the phone were not tested. No full hardware suite.
+> SD failed to mount on boots 12 and 13. After a hardware reset, boot 14 reported SD and map storage available. Cause unknown.
+>
+> Built m9, T-Deck, Heltec V4, T114 (Chinese image 706968 bytes), T5 and t5_qemu. Preview tests passed
+> for M9, T-Deck and T5, as did i18n, reaction vectors under ASan/UBSan, map cache, atlas and GroupMap tests.
+> T5 QEMU passed three-node messaging and screen smoke checks. Scroll and route scenarios used synthetic data.
+
 > **M9 V1.1 installation (21 December 2026).** Installed standard `m9` 0.33.0 from `8094f9c`.
 > Verified the complete pre-update snapshot, the application on flash and the running
 > `build_sha256`. Boot 11 reported full motion, keyboard 0x6d, RTC, LittleFS, SD, radio
