@@ -36,6 +36,7 @@
 #include <math.h>
 #include <initializer_list>
 #include "Emoji.h"
+#include "Motion.h"
 #if defined(MM_BOARD_T5)
 #if !defined(MM_UI_PREVIEW)
 #include <LittleFS.h>
@@ -44,6 +45,12 @@
 #include "Paper.h" // paper::idle: no composing while the panel is busy
 #endif
 #include <algorithm>
+// Interface motion (UiMotion.inc): the colour 320x240 screens (M9, T-Deck); the T5 e-paper shows final frames only.
+#if !defined(MM_BOARD_T5)
+#define MM_MOTION 1
+#else
+#define MM_MOTION 0
+#endif
 // Defined in U8g2_for_Adafruit_GFX.cpp; used to fall back to Latin-1 and placeholders for missing glyphs.
 uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2,uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2,uint16_t encoding);
@@ -194,6 +201,23 @@ void avatar(int cx,int cy,int r,uint64_t id,const String& name,int type=-1){
  if(type>1){uint16_t tc=type==2?violet:type==3?warn:info;g().fillCircle(cx,cy,r,card);g().drawCircle(cx,cy,r,tc);icon(type==2?IcTower:type==3?IcRoom:IcSensor,cx,cy,r/2+1,tc,card);return;}
  g().fillCircle(cx,cy,r,hue);textCenter(cx,cy+(r>12?5:4),initial(name),ink,r>12?bold:small);
 }
+#if MM_MOTION
+#include "UiMotion.inc"
+uint8_t motionDraft=mo::Full; // the Animations row of the screen settings, saved with them (NVS meshmesh-ui "motion")
+String motionName(uint8_t m){return m==mo::Off?t("Off","Выкл"):m==mo::Reduced?t("Reduced","Меньше движения"):t("On","Вкл");}
+#endif
+// Loading: eight spokes fading behind the brightest one, one step each 125 ms (uiTick redraws while one is shown).
+// Not on the T5 e-paper, which redraws only on changes.
+bool spinnerShown=false;
+void spinner(int cx,int cy,int r,uint16_t color,uint16_t under){
+#if !MM_MOTION
+ return;
+#endif
+ spinnerShown=true;int head=(millis()/125)%8;
+ for(int i=0;i<8;i++){int age=(head-i+8)%8;uint16_t c=motion::blend(under,color,age==0?32:max(5,28-age*4));
+  float a=i*float(M_PI)/4,sx=sinf(a),cy2=-cosf(a);
+  for(int k=0;k<2;k++){float o=k?.6f:-.6f;g().drawLine(cx+lroundf(sx*r*.45f+cy2*o),cy+lroundf(cy2*r*.45f-sx*o),cx+lroundf(sx*r+cy2*o),cy+lroundf(cy2*r-sx*o),c);}}
+}
 // Touch targets of the frame on screen (uiTouch): the items a tap selects (index as in "selected")
 // and the footer hints, which act as their keys. draw() clears them.
 struct Target{int16_t x,y,w,h,index;};Target targets[16];unsigned targetCount=0;
@@ -305,6 +329,7 @@ int homeSelected=0,settingsSelected=0,folderSelected=0;
 // Ui.cpp is excluded from all MM_NRF52 and compact builds in platformio.ini.
 bool mapPathShown=false;
 int mapChatOffset=0;
+Page homePage();
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_T5)
  // A detour through the library or network settings must preserve the route
@@ -316,7 +341,24 @@ void change(Page next,bool back=false){
 #else
  mapPathShown=false;
 #endif
- if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
+#if MM_MOTION
+ // The direction of the page motion: back to the menu or to a page it came through (a trail of the pages under this
+ // one, so saving a setting that returns to its list slides back too) slides back; the radar's two views (left/right)
+ // and the role choice fade. Used only when a key or a tap led here (UiMotion.inc).
+ {static uint8_t trail[8];static uint8_t trailLen=0;
+  bool radarSwap=(page==Scope&&next==Motion)||(page==Motion&&next==Scope);
+  int found=-1;for(int i=trailLen-1;i>=0;i--)if(trail[i]==next){found=i;break;}
+  int8_t dir=radarSwap||next==RolePick?2:back||next==Home||next==homePage()||found>=0?-1:1;
+  if(next==Home||next==homePage())trailLen=0;
+  else if(dir<0)trailLen=found>=0?found:trailLen?trailLen-1:0;
+  else if(dir>0&&next!=page){if(trailLen==sizeof trail){memmove(trail,trail+1,sizeof trail-1);trailLen--;}trail[trailLen++]=uint8_t(page);}
+  mo::intent=dir;}
+#endif
+ if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;
+#if MM_MOTION
+ motionDraft=mo::mode;
+#endif
+if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
 
 // Time, distances and short labels.
 bool localTime(time_t at,tm& out){if(at<1700000000)return false;at+=config.utcOffset*60;out=*gmtime(&at);return true;}
@@ -372,12 +414,26 @@ void statusBar(){
  String name=title();if(page==Chat||page==Node){tri(10,10,3,4,dim);text(17,15,fit(name,x-22,bold),ink,bold);}else text(8,15,fit(name,x-14,bold),page==Home?accent:ink,bold);
 }
 void drawToast(){
+#if MM_MOTION
+ if(!toast.length()||millis()-toastAt>=3500){motionNoToast();return;}String s=fit(toast,280);int w=measure(s)+26,x=160-w/2;motionToast(x,w);
+#else
  if(!toast.length()||millis()-toastAt>=3500)return;String s=fit(toast,280);int w=measure(s)+26,x=160-w/2;
+#endif
  panel(x,193,w,23,cardHi,6);g().drawRoundRect(x,193,w,23,6,line);g().fillRoundRect(x+5,198,3,13,1,toastColor);text(x+15,209,s,ink);
  if(monoUi&&(toastColor==bad||toastColor==warn))ring(x,193,w,23,6,toastColor); // mono: an error or a warning has a bold frame
 }
 void scrollbar(int first,int visible,int total,int y,int h){if(total<=visible)return;int th=max(12,h*visible/total),ty=y+(h-th)*first/max(1,total-visible);g().fillRoundRect(315,y,3,h,1,card);g().fillRoundRect(315,ty,3,th,1,faint);}
-void listRow(int y,int h,bool focus){panel(8,y,304,h,focus?cardHi:bg,7);if(focus)g().fillRoundRect(8,y+6,3,h-12,1,accent);}
+void listRow(int y,int h,bool focus){panel(8,y,304,h,focus?cardHi:bg,7);if(focus)g().fillRoundRect(8,y+6,3,h-12,1,accent);
+#if MM_MOTION
+ mo::rowAt(8,y,304,h);if(focus)mo::focusAt(8,y,304,h,mo::RowFocus,7);
+#endif
+}
+// A focused card (fill cardHi, accent ring): the focus glides between cards (UiMotion.inc).
+void focusCard(int x,int y,int w,int h,int r){
+#if MM_MOTION
+ mo::focusAt(x,y,w,h,mo::CardFocus,r);
+#endif
+}
 
 // Module health: the same eight modules as the diagnostics page.
 unsigned moduleStates(bool* state){bool s[]={meshRadio.ready,hardware.keyboardOk,hardware.sdOk,hardware.fsOk,hardware.rtcValid,hardware.gps.passedChecksum()>0,hardware.compassSample,hardware.imuSample};unsigned faults=0;for(int i=0;i<8;i++){if(state)state[i]=s[i];faults+=!s[i];}return faults;}
@@ -433,7 +489,10 @@ void drawTiles(const uint8_t* order,int shown,const AppTile* tiles){
   bool folder=order[i]&AppFolder;AppTile tile=folder?folderTile(order[i]&~AppFolder,tiles):tiles[order[i]];
   int x=8+(i%tileColumns)*104,y=71+(i/tileColumns-firstRow)*74;bool focus=selected==i;
   if(folder)d.fillRoundRect(x+6,y-3,40,10,4,focus?accent:line);
-  panel(x,y,96,68,focus?cardHi:card,8);if(focus)ring(x,y,96,68,8);target(x,y,96,min(68,219-y),i);
+  panel(x,y,96,68,focus?cardHi:card,8);if(focus){ring(x,y,96,68,8);focusCard(x,y,96,68,8);}target(x,y,96,min(68,219-y),i);
+#if MM_MOTION
+  mo::rowAt(8,y,96,68);
+#endif
   d.fillRoundRect(x+9,y+8,26,26,6,bg);icon(tile.ic,x+22,y+21,8,tile.hue,bg);
   if(tile.badge){String b=tile.badge>99?"99+":String(tile.badge);int w=max(16,measure(b,small)+8);d.fillRoundRect(x+88-w,y+8,w,13,6,bad);textCenter(x+88-w/2,y+18,b,ink,small);}
   String rows[2];if(measure(tile.name,bold)>80&&wrap(tile.name,rows,2,80,bold)==2){text(x+9,y+45,rows[0],ink,bold);text(x+9,y+57,fit(rows[1],80,bold),ink,bold);text(x+9,y+65,fit(tile.detail,80,small),dim,small);} // a long name takes two rows
@@ -637,6 +696,9 @@ unsigned nodeActions(const Peer& p,NodeAction* out){unsigned n=0;if(p.type==1||p
 const int playGames=3;
 void drawPlayMenu(const Peer& p){
  targetCount=hintCount=0;uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef; // dim the card under the menu
+#if MM_MOTION
+ mo::dialogAt(40,46,240,142,10);
+#endif
  panel(40,46,240,142,cardHi,10);g().drawRoundRect(40,46,240,142,10,line);text(54,66,fit(t("Play with ","Играть с ")+p.name,212,bold),ink,bold);
  const Icon icons[]={IcChess,IcCheckers,IcShip};const String names[]={t("Chess","Шахматы"),t("Checkers","Шашки"),t("Sea battle","Морской бой")};
  const String about[]={t("Rated or friendly","На рейтинг или товарищеская"),t("Russian draughts","Русские шашки"),t("Ten ships each","По десять кораблей")};
@@ -658,7 +720,7 @@ void drawNode(){
  const String names[]={p->type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),t("Reset path","Сброс пути"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить"),t("Server","Сервер"),t("Trace","Трасса"),t("Play","Играть")};
  unsigned per=two?(n+1)/2:n;
  for(unsigned i=0;i<n;i++){unsigned row=i/per,k=i%per,inRow=min(per,n-row*per);int w=(304-(inRow-1)*6)/inRow,x=8+k*(w+6),h=two?25:28,y=two?160+row*29:184;
-  bool focus=action==int(i),danger=acts[i]==ActForget;target(x,y,w,h,i);panel(x,y,w,h,focus?(danger&&deleteArmed?bad:cardHi):card,7);if(focus)ring(x,y,w,h,7,danger?bad:accent);
+  bool focus=action==int(i),danger=acts[i]==ActForget;target(x,y,w,h,i);panel(x,y,w,h,focus?(danger&&deleteArmed?bad:cardHi):card,7);if(focus)ring(x,y,w,h,7,danger?bad:accent);if(focus&&!danger)focusCard(x,y,w,h,7);
   if(acts[i]==ActPlay){int tw=measure(names[ActPlay])+16;icon(IcChess,x+w/2-tw/2+5,y+h/2,5,focus?accent:dim,focus?cardHi:card);text(x+w/2-tw/2+16,y+h/2+5,names[ActPlay],ink);continue;}
   textCenter(x+w/2,y+h/2+5,fit(names[acts[i]],w-8),danger?(focus?ink:bad):ink);}
  footer({{"<>",t("Action","Действие")},{"OK",t("Run","Выполнить")},{"BACK",t("Nodes","Узлы")}});
@@ -677,7 +739,7 @@ void drawSensors(){
  bool fix=hardware.gpsFix();int y=38;
  auto row=[&](const String& name,const String& value,uint16_t color){text(130,y,name,dim,small);textRight(306,y,fit(value,120),color);y+=19;};
  // The GPS switch is the first item: the receiver is turned on and off where its position is used.
- {bool focus=selected==0;target(122,24,192,22,0);panel(122,24,192,22,focus?cardHi:card,6);if(focus)ring(122,24,192,22,6);text(130,y,"GPS",dim,small);
+ {bool focus=selected==0;target(122,24,192,22,0);panel(122,24,192,22,focus?cardHi:card,6);if(focus){ring(122,24,192,22,6);focusCard(122,24,192,22,6);}text(130,y,"GPS",dim,small);
   g().fillRoundRect(280,28,26,14,7,config.gps?ok:line);g().fillCircle(config.gps?298:287,35,5,ink);
   textRight(274,y,fit(!config.gps?t("off","выключен"):fix?t("fix","позиция есть"):hardware.clockConflict?t("old date","старая дата"):t("searching","поиск"),136),!config.gps?dim:fix?ok:warn);y+=19;}
  unsigned view=config.gps?hardware.gpsInView():0;
@@ -688,7 +750,7 @@ void drawSensors(){
  row(t("Compass","Компас"),navigation.calibrating?count(navigation.samples,"sample","samples","отсчёт","отсчёта","отсчётов"):navigation.calibrated?t("calibrated","откалиброван"):t("needs calibration","нужна калибровка"),navigation.calibrating?warn:ink);
  String actions[]={t("Share position","Передать позицию"),navigation.calibrating?t("Finish calibration","Завершить калибровку"):t("Calibrate compass","Калибровать компас")};
  String hints[]={fix?t("Advert with GPS","Объявление с GPS"):t("Needs a fresh GPS fix","Нужна свежая позиция GPS"),navigation.calibrating?t("Rotate in all directions","Вращайте во все стороны"):t("Rotate for 20+ seconds","Вращение 20+ секунд")};
- for(int i=0;i<2;i++){int x=8+i*154;bool focus=selected==i+1;target(x,168,150,46,i+1);panel(x,168,150,46,focus?cardHi:card,7);if(focus)ring(x,168,150,46,7);text(x+10,186,fit(actions[i],132,bold),ink,bold);text(x+10,203,fit(hints[i],132,small),dim,small);}
+ for(int i=0;i<2;i++){int x=8+i*154;bool focus=selected==i+1;target(x,168,150,46,i+1);panel(x,168,150,46,focus?cardHi:card,7);if(focus){ring(x,168,150,46,7);focusCard(x,168,150,46,7);}text(x+10,186,fit(actions[i],132,bold),ink,bold);text(x+10,203,fit(hints[i],132,small),dim,small);}
  footer({{"<>",t("Select","Выбор")},{"OK",selected?t("Run","Выполнить"):config.gps?t("GPS off","Выкл. GPS"):t("GPS on","Вкл. GPS")},{"BACK",t("Back","Назад")}});
 }
 // Signal radar: Wi-Fi access points, Bluetooth devices and directly heard LoRa nodes. Nearer the centre means a
@@ -843,6 +905,8 @@ void drawSettings(){
 }
 #if defined(MM_BOARD_T5)
 int settingRows(){return page==Radio?13:14;} // T5 Display: one more value, the screen rotation
+#elif MM_MOTION
+int settingRows(){return page==Radio?13:14;} // Display: one more value, the animations
 #else
 int settingRows(){return page==Radio?13:13;}
 #endif
@@ -876,6 +940,8 @@ String settingName(int i){
  const char* names[]={tr("Name","Имя"),tr("Language","Язык"),tr("Brightness","Яркость"),tr("Sounds","Звуки"),tr("Auto lock","Автоблокировка"),tr("Dim screen","Гасить экран"),tr("GPS receiver","Приёмник GPS"),tr("UTC offset","Смещение UTC"),tr("Battery shows","Батарея в строке"),tr("Lock screen","Экран блокировки"),tr("Wake on message","Будить сообщением"),tr("Message popup","Окно сообщения")};
 #if defined(MM_BOARD_T5)
  if(i==12)return t("Rotate screen 180°","Повернуть экран на 180°");
+#elif MM_MOTION
+ if(i==12)return t("Animations","Анимации");
 #endif
  return i<12?names[i]:"";
 }
@@ -884,6 +950,8 @@ String settingValue(const Config& c,int i){
  switch(i){case 0:return c.name;case 1:return langNames[c.lang<LangCount?c.lang:0];case 2:return String(c.brightness);case 3:return flag(c.sound);case 4:return c.autoLock?String(c.autoLock)+t(" s"," с"):t("Off","Выкл");case 5:return c.dimAfter?String(c.dimAfter)+t(" s"," с"):t("Off","Выкл");case 6:return flag(c.gps);case 7:{int m=abs(c.utcOffset);char b[12];snprintf(b,sizeof b,"%c%02d:%02d",c.utcOffset<0?'-':'+',m/60,m%60);return b;}case 8:return c.batteryVolts?t("Volts","Вольты"):t("Percent","Проценты");case 9:return c.lockDetails?t("Details","Подробно"):t("Hidden","Скрыто");case 10:case 11:{unsigned mode=i==10?c.notifyWake:c.notifyPopup;return mode==0?t("Off","Выкл"):mode==1?t("All","Все"):t("Mentions","Упоминания");}
 #if defined(MM_BOARD_T5)
  case 12:return flag(c.rotate180);
+#elif MM_MOTION
+ case 12:return motionName(&c==&draft?motionDraft:mo::mode);
 #endif
  }return "";
 }
@@ -896,6 +964,8 @@ String settingHint(int i){
  switch(i){case 0:return t("OK: edit, 1-24 UTF-8 bytes","OK: изменить, 1-24 байта UTF-8");case 1:return t("Menu language; typing layout is the @ key","Язык меню; раскладка ввода - клавиша @");case 2:return "10-255";case 3:return t("Tone for messages and ACKs","Сигнал о сообщениях и подтверждениях");case 4:return t("0 = off, 30-600 s","0 = выкл, 30-600 с");case 5:return t("0 = off, 10-600 s","0 = выкл, 10-600 с");case 6:return t("Receiver power","Питание приёмника");case 7:return t("Local time, 15 minute steps","Местное время, шаг 15 минут");case 8:return t("Status bar: charge estimate or measured voltage","Строка состояния: оценка заряда или измеренное напряжение");case 9:return t("Chess moves and message senders while locked","Ходы шахмат и отправители при блокировке");
 #if defined(MM_BOARD_T5)
  case 12:return t("For USB on the other side; touch follows","USB с другой стороны; касания поворачиваются вместе");
+#elif MM_MOTION
+ case 12:return t("Page slides and focus glides; reduced: fades only","Сдвиги страниц и фокуса; меньше движения: только затухания");
 #endif
  }return t("Stored in device memory","Сохраняется в памяти устройства");
 }
@@ -912,7 +982,7 @@ void drawWardrive(){
  text(18,90,fit(counts,288,small),ink,small);
  const auto& r=wardrive::last();String last=wardrive::pinging()?t("Ping sent, listening for repeaters...","Пинг отправлен, слушаю ретрансляторы..."):!r.done?t("No pings yet: P sends one","Пингов пока нет: P отправит пинг"):
   r.count?t("Last ping: ","Пинг: ")+count(r.count,"repeater","repeaters","ретранслятор","ретранслятора","ретрансляторов")+", "+hashText(r.hash,r.size)+" "+snrText(r.snr)+" · "+ago(millis()-r.at):t("Last ping: no repeater heard it","Пинг: ни один ретранслятор не ответил")+String(" · ")+ago(millis()-r.at);
- text(18,107,fit(last,288,small),wardrive::pinging()?accent:r.done&&!r.count?bad:dim,small);
+ text(18,107,fit(last,MM_MOTION?272:288,small),wardrive::pinging()?accent:r.done&&!r.count?bad:dim,small);if(wardrive::pinging())spinner(298,103,5,accent,card);
  const wardrive::Repeater* list;unsigned n=wardrive::repeaters(list),order[24];for(unsigned i=0;i<n;i++)order[i]=i;
  std::sort(order,order+n,[&](unsigned a,unsigned b){unsigned x=list[a].echoes*4+list[a].rx,y=list[b].echoes*4+list[b].rx;return x!=y?x>y:list[a].snr>list[b].snr;});
  if(!n)textCenter(160,150,on?t("No repeaters heard yet","Ретрансляторов пока не слышно"):t("OK starts listening and pings","OK: начать приём и пинги"),faint,small);
@@ -936,7 +1006,7 @@ void drawQuick(){unsigned n=quickTargets?quickSend::targetCount():quickSend::Cou
   for(unsigned i=first;i<n&&i<unsigned(first+6);i++){int y=52+(i-first)*26;listRow(y,24,int(i)==selected);target(8,y,304,24,i);text(18,y+17,fit(quickName(quickSend::target(i)),284),int(i)==selected?ink:dim);}
   scrollbar(first,6,n,52,156);
  }else{
-  bool focus=selected==0;target(8,28,304,40,0);panel(8,28,304,40,focus?cardHi:card,7);if(focus)ring(8,28,304,40,7);
+  bool focus=selected==0;target(8,28,304,40,0);panel(8,28,304,40,focus?cardHi:card,7);if(focus){ring(8,28,304,40,7);focusCard(8,28,304,40,7);}
   text(18,42,fit(t("Choose recipient","Выберите получателя"),260,small),dim,small);
   text(18,59,fit(quickName(quickReplyTo?quickReplyTo:quickSend::state.to),260,bold),accent,bold);tri(299,49,1,4,accent);
   int first=max(1,selected-4);
@@ -955,6 +1025,7 @@ void drawEditor(){
   if(diff)g().fillCircle(17,y+10,2,accent);text(24,y+15,settingName(i),focus?ink:dim);
   if(focus&&!(page==Display&&i==0)&&!(page==Radio&&(i==RowFind||i==RowPrev||i==RowNet))){int w=measure(value,bold);tri(300,y+10,1,4,accent);text(292-w,y+15,value,accent,bold);tri(284-w,y+10,3,4,accent);}
   else textRight((page==Display&&i==0)||(page==Radio&&(i==RowFind||i==RowPrev||i==RowNet))?306:300,y+15,fit(value,150),diff?accent:ink,focus?bold:body);
+  if(page==Radio&&((i==RowFind&&regions::searching())||(i==RowNet&&netfind::running())))spinner(306-measure(fit(value,150),focus?bold:body)-11,y+10,5,accent,focus?cardHi:bg); // still listening
  }
  scrollbar(first,7,rows,25,160);text(10,207,fit(settingHint(selected),300,small),faint,small);
  if(page==Display&&selected==0)footer({{"OK",t("Edit name","Изменить имя")},{"^v",t("Select","Выбор")},{"BACK",t("Cancel","Отмена")}});
@@ -967,12 +1038,13 @@ void drawEditor(){
 void toggle(int x,int y,bool on){panel(x,y,30,16,on?accent:line,8);g().fillCircle(on?x+22:x+8,y+8,6,on?bg:dim);}
 void drawNetwork(){
  auto& d=g();bool wifi=portalActive(),ble=bleActive(),web=internet.enabled;int y=25;
- auto cardAt=[&](int i,int h,Icon ic,const String& name,const String& state,bool on){bool focus=selected==i;target(8,y,304,h,i);panel(8,y,304,h,focus?cardHi:card,8);if(focus)ring(8,y,304,h,8);d.fillRoundRect(16,y+7,24,24,6,bg);icon(ic,28,y+19,7,on?info:faint,bg);text(48,y+17,name,ink,bold);text(48,y+30,fit(state,220,small),dim,small);};
+ auto cardAt=[&](int i,int h,Icon ic,const String& name,const String& state,bool on){bool focus=selected==i;target(8,y,304,h,i);panel(8,y,304,h,focus?cardHi:card,8);if(focus){ring(8,y,304,h,8);focusCard(8,y,304,h,8);}d.fillRoundRect(16,y+7,24,24,6,bg);icon(ic,28,y+19,7,on?info:faint,bg);text(48,y+17,name,ink,bold);text(48,y+30,fit(state,MM_MOTION?204:220,small),dim,small);};
  int wh=wifi?56:38;cardAt(0,wh,IcWifi,t("Wi-Fi access point","Точка доступа Wi-Fi"),wifi?"192.168.4.1 · "+String(t("Web chat and map upload","Веб-чат и загрузка карт")):t("Off","Выключена"),wifi);toggle(274,y+11,wifi);
  // The network and its password, whole, as on the home network card below (the address is in the line above).
  if(wifi){text(48,y+48,"MM-"+meshRadio.idText(meshRadio.nodeId).substring(6),accent,bold);int pw=measure(portalPassword(),bold);textRight(302,y+48,portalPassword(),ink,bold);icon(IcKey,291-pw,y+44,6,dim,selected==0?cardHi:card);}
  // On the home network the device page answers at the client's address, with the same password.
  y+=wh+6;int ih=internet.online()?56:38;cardAt(1,ih,IcWifi,t("Internet over Wi-Fi","Интернет по Wi-Fi"),internet.stateText(),internet.online());toggle(274,y+11,web);
+ if(internet.state==Internet::Connecting||internet.state==Internet::Scanning)spinner(258,y+19,5,info,selected==1?cardHi:card);
  if(internet.online()){text(48,y+48,"http://"+internet.address(),accent,bold);int pw=measure(portalPassword(),bold);textRight(302,y+48,portalPassword(),ink,bold);icon(IcKey,291-pw,y+44,6,dim,selected==1?cardHi:card);} // the password, whole
  y+=ih+6;cardAt(2,38,IcBle,"Bluetooth LE",ble?bleName():t("Off","Выключен"),ble);toggle(274,y+11,ble);
  if(ble)textRight(266,y+17,"PIN "+String(blePin()),accent,bold);
@@ -1007,11 +1079,12 @@ void netListErase(){
  internet.rescan();notice(t("Searching...","Поиск сетей..."),dim);
 }
 void drawNetList(){
- auto& d=g();bool focus=selected==0;target(8,25,304,40,0);panel(8,25,304,40,focus?cardHi:card,8);if(focus)ring(8,25,304,40,8);
+ auto& d=g();bool focus=selected==0;target(8,25,304,40,0);panel(8,25,304,40,focus?cardHi:card,8);if(focus){ring(8,25,304,40,8);focusCard(8,25,304,40,8);}
  d.fillRoundRect(16,33,24,24,6,bg);icon(IcWifi,28,45,7,internet.online()?ok:internet.enabled?info:faint,bg);
  // The last failure (wrong password, no answer) stays visible until the next attempt starts.
  bool failed=internet.enabled&&!internet.online()&&internet.error.length()&&internet.state!=Internet::Connecting&&internet.state!=Internet::Scanning;
- text(48,42,t("Wi-Fi client","Wi-Fi-клиент"),ink,bold);text(48,56,fit(failed?netError():internet.stateText(),220,small),internet.online()?ok:failed?warn:dim,small);toggle(274,37,internet.enabled);
+ text(48,42,t("Wi-Fi client","Wi-Fi-клиент"),ink,bold);text(48,56,fit(failed?netError():internet.stateText(),MM_MOTION?200:220,small),internet.online()?ok:failed?warn:dim,small);toggle(274,37,internet.enabled);
+ if(internet.state==Internet::Connecting||internet.state==Internet::Scanning)spinner(258,45,5,info,focus?cardHi:card);
  NetRow rows[Internet::MaxSeen+Internet::MaxSaved];unsigned total=netRows(rows,Internet::MaxSeen+Internet::MaxSaved);
  if(!internet.enabled)textCenter(160,120,t("Turn the client on to find networks","Включите клиент, чтобы найти сети"),dim);
  else if(!total)textCenter(160,120,internet.state==Internet::Paused?internet.stateText():t("Searching for networks...","Поиск сетей..."),dim);
@@ -1085,6 +1158,9 @@ String editingTitle(){if(page==Map)return t("Name","Название");bool key=
 void drawEditing(){
  targetCount=hintCount=0; // the page under the dialog does not take taps
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef; // dim the page under the dialog
+#if MM_MOTION
+ mo::dialogAt(12,60,296,122,10);
+#endif
  bool key=page==Network,pass=page==NetList||page==ServerHome;panel(12,60,296,122,cardHi,10);g().drawRoundRect(12,60,296,122,10,line);
  text(26,82,editingTitle(),ink,bold);
  panel(24,92,272,52,bg,6);g().drawRoundRect(24,92,272,52,6,accent);String rows[10];unsigned n=wrap(edit,rows,10,258),first=n>3?n-3:0;int cx=32;for(unsigned i=first;i<n;i++)cx=text(32,108+(i-first)*15,rows[i],ink);g().fillRect(cx+1,98+max(0,int(n-first)-1)*15,2,12,accent); // a long text shows its end, where the cursor is
@@ -1128,7 +1204,10 @@ static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio|
 #include "UiT5.inc"
 #endif
 void draw(){
- auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;
+ auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
+#if MM_MOTION
+ mo::frameBegin();mo::final=farewell||powerOffPending();
+#endif
 #if defined(MM_BOARD_T5)
  touchCount=0;
  auto& v=t5screen::view;v.natW=0;v.grayFrame=false;
@@ -1136,7 +1215,13 @@ void draw(){
  v.shared=!paperui::direct();
  if(v.native&&!v.shared){t5View();hardware.flush();return;}
 #endif
- if(powerOffPending()){drawOff();t5View();hardware.flush();return;}
+ if(powerOffPending()){drawOff();t5View();
+#if MM_MOTION
+ motionPresent();
+#else
+ hardware.flush();
+#endif
+ return;}
  if(locked)drawLocked();
  else switch(page){
 #if defined(MM_BOARD_T5)
@@ -1151,7 +1236,12 @@ void draw(){
  case ChannelAdd:drawChannelAdd();break;case ChannelInfo:drawChannelInfo();break;case Remote:drawRemote();break;
  case Folder:drawFolder();break;case CheckersList:case SeaList:drawDuelList();break;case DuelPick:drawDuelPick();break;case CheckersBoard:case SeaBoard:drawDuelGame();break;
  }
- statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();t5View();hardware.flush();
+ statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();t5View();
+#if MM_MOTION
+ motionPresent();
+#else
+ hardware.flush();
+#endif
 }
 // Russian input for Latin keycaps: phonetic, as in WadaMesh (privet -> привет). The seven letters
 // without a Latin sound-alike are on 1-7 (ч щ ъ ь э ю ё). M9 Sym symbols such as @ # $ are separate
@@ -1179,6 +1269,9 @@ bool spaceSwitch(String& text,int key){
 }
 void drawLayoutHelp(){
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef;
+#if MM_MOTION
+ mo::dialogAt(6,24,308,192,10);
+#endif
  panel(6,24,308,192,cardHi,10);g().drawRoundRect(6,24,308,192,10,line);text(16,42,t("Russian input: phonetic","Русский ввод: фонетический"),ink,bold);
  const char* rows[]={"qwertyuiop","asdfghjkl","zxcvbnm","1234567"};
  for(int r=0;r<4;r++){int n=strlen(rows[r]),x0=160-n*29/2,y=50+r*36;for(int i=0;i<n;i++){char k=rows[r][i];int x=x0+i*29;panel(x,y,27,33,r==3?rgb(0x14524b):card,4);textCenter(x+13,y+11,String(k),dim,small);textCenter(x+13,y+28,k>='a'?ruLower[k-'a']:ruExtra[k-'1'],ink,bold);}}
@@ -1196,6 +1289,8 @@ void netAction(bool all){
 void alter(int dir){if(page==Radio){switch(selected){case 0:draft.frequency=constrain(roundf((draft.frequency+dir*.001f)*1000)/1000,863.f,870.f);break;case 1:{float bw[]={62.5,125,250,500};int i=0;while(i<3&&draft.bandwidth!=bw[i])i++;draft.bandwidth=bw[(i+dir+4)%4];break;}case 2:draft.sf=constrain(int(draft.sf)+dir,7,12);break;case 3:draft.cr=constrain(int(draft.cr)+dir,5,8);break;case 4:draft.power=constrain(int(draft.power)+dir,0,MM_MAX_POWER);break;case 5:draft.hops=constrain(int(draft.hops)+dir,0,7);break;case 6:draft.relay=!draft.relay;break;case 7:draft.pathHash=constrain(int(draft.pathHash)+dir,1,3);break;case RowRegion:strlcpy(draft.region,regions::cycle(draft.region,dir,false).c_str(),sizeof draft.region);break;case RowNet:netAction(true);break;}}else switch(selected){case 1:draft.lang=langStep(draft.lang,dir);break;case 2:draft.brightness=constrain(int(draft.brightness)+dir*15,10,255);break;case 3:draft.sound=!draft.sound;break;case 4:draft.autoLock=constrain(int(draft.autoLock)+dir*30,0,600);break;case 5:draft.dimAfter=constrain(int(draft.dimAfter)+dir*10,0,600);break;case 6:draft.gps=!draft.gps;break;case 7:draft.utcOffset=constrain(int(draft.utcOffset)+dir*15,-720,840);break;case 8:draft.batteryVolts=!draft.batteryVolts;break;case 9:draft.lockDetails=!draft.lockDetails;break;case 10:draft.notifyWake=(draft.notifyWake+dir+3)%3;break;case 11:draft.notifyPopup=(draft.notifyPopup+dir+3)%3;break;
 #if defined(MM_BOARD_T5)
  case 12:draft.rotate180=!draft.rotate180;break;
+#elif MM_MOTION
+ case 12:motionDraft=(motionDraft+dir+3)%3;break;
 #endif
  }dirty=true;}
 // Keep the settings JSON off uiKey's stack: the saved-map library also needs SD/JSON stack space.
@@ -1203,7 +1298,11 @@ void saveDraft(){DynamicJsonDocument d(4096);auto error=deserializeJson(d,config
 #if defined(MM_BOARD_T5)
  d["rotate180"]=draft.rotate180;
 #endif
- }String reply=applySettings(d.as<JsonObjectConst>());bool saved=reply.startsWith("OK");notice(saved?t("Settings saved","Настройки сохранены"):reply,saved?ok:bad);if(saved)change(Settings);}
+ }String reply=applySettings(d.as<JsonObjectConst>());bool saved=reply.startsWith("OK");
+#if MM_MOTION
+ if(saved&&page==Display&&motionDraft!=mo::mode){Preferences p;if(p.begin("meshmesh-ui",false)){p.putUChar("motion",motionDraft);p.end();}mo::mode=motionDraft;}
+#endif
+notice(saved?t("Settings saved","Настройки сохранены"):reply,saved?ok:bad);if(saved)change(Settings);}
 // Navigation, hold ADV and the screen settings turn the GPS on and off; an open settings draft follows.
 void gpsToggle(){config.gps=!config.gps;config.save();hardware.setGps(config.gps);draft.gps=config.gps;notice("GPS: "+flag(config.gps),config.gps?ok:dim);}
 void playChoose(){Peer* p=focusedPeer();playMenu=false;if(!p)return;if(playSel==0){openPick(ChessPick,p->id);return;}duelKind=playSel==2?Duel::Sea:Duel::Checkers;openPick(DuelPick,p->id);}
@@ -1227,8 +1326,14 @@ static bool realErase=false; // DEL tapped in the footer: a real delete, also on
 bool uiRadarPage(){return page==Scope||page==Homing||page==Motion;}
 bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
+#if MM_MOTION
+bool uiMotionBusy(){return motionBusy(millis());} // a page, focus, dialog or toast motion is still sending frames
+#endif
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
 void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
+#if MM_MOTION
+ mo::mode=min<uint8_t>(p.getUChar("motion",mo::Full),mo::Full);
+#endif
 #if defined(MM_BOARD_T5)
  alternative=p.getBool("alt_ui",false);
  uiPortrait=p.getBool("ui_portrait",false);
@@ -1236,6 +1341,10 @@ void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==L
 #endif
  p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
 String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(d);d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
+#if MM_MOTION
+ d["motion"]=mo::mode;
+#endif
+
 #if defined(MM_BOARD_T5)
 #if defined(MM_UI_PREVIEW)
  if(paperui::scan.mode==paperui::LinkScan::Ready){
@@ -1248,7 +1357,11 @@ String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(
  d["t5_alternative"]=alternative;d["t5_portrait"]=t5screen::view.portrait;d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
-void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
+void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
+#if MM_MOTION
+ if(!asleep)mo::inputFrame=true; // the next frame answers a key: it may move
+#endif
+lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
   static uint32_t firstOk=0;bool twice=key==Enter&&firstOk&&millis()-firstOk<1000;firstOk=key==Enter&&!twice?millis():0;
   if(key==KeyHold||twice){locked=false;int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}if(asleep)return;
 #if defined(MM_TOUCH_UI) && !defined(MM_BOARD_T5) // the T5 strip has BACK: its DEL is the M9 DEL
@@ -1432,6 +1545,9 @@ static void touchCanvas(char gesture,int x,int y){
 #else
 void uiTouch(char gesture,int x,int y){
 #endif
+#if MM_MOTION
+ if(!wakeOnly)mo::inputFrame=true;
+#endif
  if(locked||wakeOnly){uiKey(gesture=='h'?KeyHold:0);return;} // a tap only wakes; a hold unlocks
  if(gesture=='h'){uiKey(KeyHold);return;}
  if(page==PeopleView&&!editing&&(gesture=='l'||gesture=='r')){uiKey(gesture=='l'?KeyRight:KeyLeft);return;} // cards follow the finger
@@ -1509,7 +1625,20 @@ void uiTick(){uint32_t now=millis();
  bool changed=dirty||meshRadio.dirty||maps.dirty||internet.dirty;
  if(update&&(!paper::idle()||now-lastDraw<(changed?150u:1000u)))update=false;
 #endif
-if(update&&!wakeOnly&&now-lastDraw>=150){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}}
+#if MM_MOTION
+ // A key is answered at once (the row diff sends only what changed); background changes wait for a motion to end,
+ // so its frames keep their pace. A loading spinner steps eight times a second.
+ uint32_t gap=dirty&&mo::inputFrame?40:150;
+ if(!dirty&&motionBusy(now))update=false;
+ if(!update&&spinnerShown&&!locked&&now-lastDraw>=125)update=true,gap=125;
+#else
+ uint32_t gap=150;
+#endif
+if(update&&!wakeOnly&&now-lastDraw>=gap){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
+#if MM_MOTION
+ else if(!wakeOnly)motionTick(now); // the next frame of a motion under way: one frame per tick, the radio is served between them
+#endif
+}
 
 #if defined(MM_BOARD_T5) && defined(MM_UI_PREVIEW)
 void previewEdition(time_t stamp,bool portrait,bool activity){

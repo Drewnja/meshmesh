@@ -155,5 +155,8 @@ int Hardware::wakePin() const {return pins::ballClick;}
 void Hardware::beep() {}  // the T-Deck speaker is an I2S amplifier, not driven here
 void Hardware::ping(uint16_t,uint16_t) {}
 void Hardware::flush() {display.drawRGBBitmap(0,0,canvas->getBuffer(),320,240);}
+void Hardware::panelBegin(int x,int y,int w,int h) {display.startWrite();display.setAddrWindow(x,y,w,h);}
+void Hardware::panelRow(const uint16_t* px,int w) {display.writePixels(const_cast<uint16_t*>(px),w);} // byte order swapped while sent; px stays as it is
+void Hardware::panelEnd() {display.endWrite();}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}

@@ -121,5 +121,8 @@ int Hardware::wakePin() const {return -1;}
 void Hardware::beep() {if(config.sound) {tone(pins::buzzer,2200,60);}}
 void Hardware::ping(uint16_t hz,uint16_t ms) {if(config.sound) {tone(pins::buzzer,hz,ms);}}
 void Hardware::flush() {display.drawRGBBitmap(0,0,canvas->getBuffer(),320,240);}
+void Hardware::panelBegin(int x,int y,int w,int h) {display.startWrite();display.setAddrWindow(x,y,w,h);}
+void Hardware::panelRow(const uint16_t* px,int w) {display.writePixels(const_cast<uint16_t*>(px),w);} // byte order swapped while sent; px stays as it is
+void Hardware::panelEnd() {display.endWrite();}
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(12,y,value,color);}

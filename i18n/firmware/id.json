@@ -1159,6 +1159,191 @@
   "ru": "Батарея садится",
   "text": "Baterai lemah"
  },
+ "c7bed36b": {
+  "en": "choose",
+  "ru": "выбор",
+  "text": "pilih"
+ },
+ "f26a580c": {
+  "en": "select",
+  "ru": "выбрать",
+  "text": "tentukan"
+ },
+ "2c480101": {
+  "en": "send",
+  "ru": "слать",
+  "text": "kirim"
+ },
+ "997f20d4": {
+  "en": "exit",
+  "ru": "выход",
+  "text": "keluar"
+ },
+ "bf27012a": {
+  "en": "Save changes",
+  "ru": "Сохранить изменения",
+  "text": "Simpan perubahan"
+ },
+ "9817a867": {
+  "en": "No changes",
+  "ru": "Нет изменений",
+  "text": "Tak ada perubahan"
+ },
+ "8759568a": {
+  "en": "Edit name",
+  "ru": "Изменить имя",
+  "text": "Ubah nama"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "Batal"
+ },
+ "9cd3c842": {
+  "en": "Keep",
+  "ru": "Оставить",
+  "text": "Pertahankan"
+ },
+ "4c9c5885": {
+  "en": "Return",
+  "ru": "Вернуть",
+  "text": "Kembalikan"
+ },
+ "c2d572ce": {
+  "en": "Test",
+  "ru": "Тест",
+  "text": "Tes"
+ },
+ "a7cb76b8": {
+  "en": "Search",
+  "ru": "Искать",
+  "text": "Cari"
+ },
+ "3f7e1a1c": {
+  "en": "Found",
+  "ru": "Найденные",
+  "text": "Ditemukan"
+ },
+ "9deec0c8": {
+  "en": "Type",
+  "ru": "Ввести",
+  "text": "Ketik"
+ },
+ "9a8267a9": {
+  "en": "Change",
+  "ru": "Изменить",
+  "text": "Ubah"
+ },
+ "0b905bda": {
+  "en": "Save",
+  "ru": "Сохранить",
+  "text": "Simpan"
+ },
+ "ca4fcb20": {
+  "en": "Next value",
+  "ru": "Дальше",
+  "text": "Nilai lain"
+ },
+ "eccc8fe2": {
+  "en": "Wi-Fi access point",
+  "ru": "Точка доступа Wi-Fi",
+  "text": "Titik akses Wi-Fi"
+ },
+ "e4fe0cf0": {
+  "en": "Web chat and map upload",
+  "ru": "Веб-чат и загрузка карт",
+  "text": "Chat web dan unggah peta"
+ },
+ "bd132d01": {
+  "en": "Off",
+  "ru": "Выключена",
+  "text": "Mati"
+ },
+ "061557aa": {
+  "en": "MeshCore identity",
+  "ru": "Ключ MeshCore",
+  "text": "Identitas MeshCore"
+ },
+ "01f31114": {
+  "en": "Networks",
+  "ru": "Сети",
+  "text": "Jaringan"
+ },
+ "e6b593c8": {
+  "en": "Toggle",
+  "ru": "Переключить",
+  "text": "Alihkan"
+ },
+ "80266824": {
+  "en": "Wrong password or refused: ",
+  "ru": "Неверный пароль или отказ: ",
+  "text": "Sandi salah atau ditolak: "
+ },
+ "c2aec922": {
+  "en": "No answer from ",
+  "ru": "Нет ответа от ",
+  "text": "Tanpa respons dari "
+ },
+ "4aea721f": {
+  "en": "No saved network in range",
+  "ru": "Сохранённых сетей рядом нет",
+  "text": "Tak ada jaringan tersimpan"
+ },
+ "77943e26": {
+  "en": "Connection lost",
+  "ru": "Связь с сетью потеряна",
+  "text": "Koneksi terputus"
+ },
+ "3517d70a": {
+  "en": "Wi-Fi scan failed",
+  "ru": "Сбой поиска сетей",
+  "text": "Pindai Wi-Fi gagal"
+ },
+ "c0a8f4d6": {
+  "en": "Wi-Fi scan timed out",
+  "ru": "Поиск сетей не завершился",
+  "text": "Pindai Wi-Fi habis waktu"
+ },
+ "84fb5225": {
+  "en": "Clock not set",
+  "ru": "Часы не установлены",
+  "text": "Jam belum diatur"
+ },
+ "d85b75c4": {
+  "en": "SSID 1-32 bytes, password empty or 8-63",
+  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
+  "text": "SSID 1-32 bait, sandi kosong atau 8-63"
+ },
+ "32e3b1d4": {
+  "en": "Tile is not 256 or 512 px",
+  "ru": "Тайл не 256/512 пикселей",
+  "text": "Tile bukan 256 atau 512 px"
+ },
+ "a218bb10": {
+  "en": "Not a PNG image",
+  "ru": "Сервер вернул не PNG",
+  "text": "Bukan gambar PNG"
+ },
+ "9b52bbc9": {
+  "en": "No location",
+  "ru": "Положение по IP не найдено",
+  "text": "Lokasi tak ditemukan"
+ },
+ "fe92dca2": {
+  "en": "SD full: web tiles not cached",
+  "ru": "SD заполнена: тайлы не сохраняются",
+  "text": "SD penuh: tile web tak disimpan"
+ },
+ "45646152": {
+  "en": "Wi-Fi client on",
+  "ru": "Wi-Fi-клиент включён",
+  "text": "Klien Wi-Fi aktif"
+ },
+ "71a638af": {
+  "en": "Wi-Fi client off",
+  "ru": "Wi-Fi-клиент выключен",
+  "text": "Klien Wi-Fi mati"
+ },
  "674356ff": {
   "en": "Connecting to ",
   "ru": "Подключение к ",
@@ -1932,6 +2117,11 @@
   "en": "Off",
   "ru": "Выкл",
   "text": "Off"
+ },
+ "c7a51453": {
+  "en": "Reduced",
+  "ru": "Меньше движения",
+  "text": "Dikurangi"
  },
  "30b1f47d": {
   "en": "Channel",
@@ -3704,6 +3894,11 @@
   "ru": "Повернуть экран на 180°",
   "text": "Putar layar 180°"
  },
+ "326265cb": {
+  "en": "Animations",
+  "ru": "Анимации",
+  "text": "Animasi"
+ },
  "f53b39c9": {
   "en": " MHz",
   "ru": " МГц",
@@ -3893,6 +4088,11 @@
   "ru": "USB с другой стороны; касания поворачиваются вместе",
   "text": "USB di sisi lain; sentuhan ikut berputar"
  },
+ "72814cef": {
+  "en": "Page slides and focus glides; reduced: fades only",
+  "ru": "Сдвиги страниц и фокуса; меньше движения: только затухания",
+  "text": "Halaman dan fokus bergeser; dikurangi: memudar saja"
+ },
  "327bd270": {
   "en": "Stored in device memory",
   "ru": "Сохраняется в памяти устройства",
@@ -4016,191 +4216,6 @@
   "en": "Choose recipient",
   "ru": "Выберите получателя",
   "text": "Pilih penerima"
- },
- "c7bed36b": {
-  "en": "choose",
-  "ru": "выбор",
-  "text": "pilih"
- },
- "f26a580c": {
-  "en": "select",
-  "ru": "выбрать",
-  "text": "tentukan"
- },
- "2c480101": {
-  "en": "send",
-  "ru": "слать",
-  "text": "kirim"
- },
- "997f20d4": {
-  "en": "exit",
-  "ru": "выход",
-  "text": "keluar"
- },
- "bf27012a": {
-  "en": "Save changes",
-  "ru": "Сохранить изменения",
-  "text": "Simpan perubahan"
- },
- "9817a867": {
-  "en": "No changes",
-  "ru": "Нет изменений",
-  "text": "Tak ada perubahan"
- },
- "8759568a": {
-  "en": "Edit name",
-  "ru": "Изменить имя",
-  "text": "Ubah nama"
- },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "Batal"
- },
- "9cd3c842": {
-  "en": "Keep",
-  "ru": "Оставить",
-  "text": "Pertahankan"
- },
- "4c9c5885": {
-  "en": "Return",
-  "ru": "Вернуть",
-  "text": "Kembalikan"
- },
- "c2d572ce": {
-  "en": "Test",
-  "ru": "Тест",
-  "text": "Tes"
- },
- "a7cb76b8": {
-  "en": "Search",
-  "ru": "Искать",
-  "text": "Cari"
- },
- "3f7e1a1c": {
-  "en": "Found",
-  "ru": "Найденные",
-  "text": "Ditemukan"
- },
- "9deec0c8": {
-  "en": "Type",
-  "ru": "Ввести",
-  "text": "Ketik"
- },
- "9a8267a9": {
-  "en": "Change",
-  "ru": "Изменить",
-  "text": "Ubah"
- },
- "0b905bda": {
-  "en": "Save",
-  "ru": "Сохранить",
-  "text": "Simpan"
- },
- "ca4fcb20": {
-  "en": "Next value",
-  "ru": "Дальше",
-  "text": "Nilai lain"
- },
- "eccc8fe2": {
-  "en": "Wi-Fi access point",
-  "ru": "Точка доступа Wi-Fi",
-  "text": "Titik akses Wi-Fi"
- },
- "e4fe0cf0": {
-  "en": "Web chat and map upload",
-  "ru": "Веб-чат и загрузка карт",
-  "text": "Chat web dan unggah peta"
- },
- "bd132d01": {
-  "en": "Off",
-  "ru": "Выключена",
-  "text": "Mati"
- },
- "061557aa": {
-  "en": "MeshCore identity",
-  "ru": "Ключ MeshCore",
-  "text": "Identitas MeshCore"
- },
- "01f31114": {
-  "en": "Networks",
-  "ru": "Сети",
-  "text": "Jaringan"
- },
- "e6b593c8": {
-  "en": "Toggle",
-  "ru": "Переключить",
-  "text": "Alihkan"
- },
- "80266824": {
-  "en": "Wrong password or refused: ",
-  "ru": "Неверный пароль или отказ: ",
-  "text": "Sandi salah atau ditolak: "
- },
- "c2aec922": {
-  "en": "No answer from ",
-  "ru": "Нет ответа от ",
-  "text": "Tanpa respons dari "
- },
- "4aea721f": {
-  "en": "No saved network in range",
-  "ru": "Сохранённых сетей рядом нет",
-  "text": "Tak ada jaringan tersimpan"
- },
- "77943e26": {
-  "en": "Connection lost",
-  "ru": "Связь с сетью потеряна",
-  "text": "Koneksi terputus"
- },
- "3517d70a": {
-  "en": "Wi-Fi scan failed",
-  "ru": "Сбой поиска сетей",
-  "text": "Pindai Wi-Fi gagal"
- },
- "c0a8f4d6": {
-  "en": "Wi-Fi scan timed out",
-  "ru": "Поиск сетей не завершился",
-  "text": "Pindai Wi-Fi habis waktu"
- },
- "84fb5225": {
-  "en": "Clock not set",
-  "ru": "Часы не установлены",
-  "text": "Jam belum diatur"
- },
- "d85b75c4": {
-  "en": "SSID 1-32 bytes, password empty or 8-63",
-  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
-  "text": "SSID 1-32 bait, sandi kosong atau 8-63"
- },
- "32e3b1d4": {
-  "en": "Tile is not 256 or 512 px",
-  "ru": "Тайл не 256/512 пикселей",
-  "text": "Tile bukan 256 atau 512 px"
- },
- "a218bb10": {
-  "en": "Not a PNG image",
-  "ru": "Сервер вернул не PNG",
-  "text": "Bukan gambar PNG"
- },
- "9b52bbc9": {
-  "en": "No location",
-  "ru": "Положение по IP не найдено",
-  "text": "Lokasi tak ditemukan"
- },
- "fe92dca2": {
-  "en": "SD full: web tiles not cached",
-  "ru": "SD заполнена: тайлы не сохраняются",
-  "text": "SD penuh: tile web tak disimpan"
- },
- "45646152": {
-  "en": "Wi-Fi client on",
-  "ru": "Wi-Fi-клиент включён",
-  "text": "Klien Wi-Fi aktif"
- },
- "71a638af": {
-  "en": "Wi-Fi client off",
-  "ru": "Wi-Fi-клиент выключен",
-  "text": "Klien Wi-Fi mati"
  },
  "13c4173d": {
   "en": "None",

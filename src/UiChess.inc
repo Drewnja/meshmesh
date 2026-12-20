@@ -247,6 +247,9 @@ void drawPromotion(){
 }
 void drawChessHelp(){
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef;
+#if MM_MOTION
+ mo::dialogAt(6,24,308,194,10);
+#endif
  panel(6,24,308,194,cardHi,10);g().drawRoundRect(6,24,308,194,10,line);text(16,42,t("Chess keys","Клавиши шахмат"),ink,bold);
  Hint keys[]={{"<>",t("Move the cursor (also ^v)","Курсор по доске (и ^v)")},{"OK",t("Take a piece / put it","Взять фигуру / поставить")},{"BACK",t("Put back / to the games","Вернуть фигуру / к партиям")},
   {"D",t("Offer a draw / accept one","Предложить / принять ничью")},{"X",t("Resign (press twice)","Сдаться (дважды)")},{"R",t("Resend what was not delivered","Повторить недоставленное")},

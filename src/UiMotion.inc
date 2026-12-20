@@ -1,0 +1,377 @@
+// Interface motion on the 320x240 colour screens (M9, T-Deck): a compositor between the drawn frame and the panel.
+// Included by Ui.cpp (namespace of the UI); not built for the T5 e-paper.
+//
+// The pages draw as before into the canvas (B, the new frame). The compositor keeps a copy of the panel's pixels and,
+// when a motion starts, freezes what the panel shows as A (a motion that replaces another starts where it is).
+// From the two frames and a few marks the pages leave while drawing (the focused row or card, a list's row geometry,
+// an open dialog) it composes the frames between them row by row in internal RAM and sends only the rows that change.
+// No page is redrawn during a motion, and every motion runs on millis(): a slow frame skips ahead.
+//  - push / pop: the new page slides over the old one, which moves a third as far and darkens (iOS navigation);
+//  - the focus glides from row to row (a damped spring), a list scrolls by one row under it;
+//  - a dialog rises 14 px while it fades in, a toast slides up from the bottom;
+//  - unlock lifts the lock screen; "reduced" motion uses fades only.
+// The panel is written one frame per uiTick, so the radio and USB keep being served between frames. A full-screen
+// frame is bus bound (320x240 at 40 MHz SPI, about 34 ms); local motions (focus, scroll, toast) send a band and reach
+// the 60 fps cap. The same row diff makes ordinary redraws cheaper: unchanged rows are not sent at all.
+// A key during a page or dialog motion does not cut it: the motion goes on over the redrawn B.
+#include "Motion.h"
+#if !defined(MM_UI_PREVIEW)
+#include <esp_heap_caps.h>
+#endif
+namespace mo {
+using namespace motion;
+constexpr int W=320,H=240,Bar=21,Foot=220; // status bar rows 0..20, footer rows 220..239
+enum Mode:uint8_t{Off=0,Reduced=1,Full=2};
+uint8_t mode=Full;                 // NVS "meshmesh-ui"/"motion"
+uint16_t* panel=nullptr;           // the panel's pixels, exactly as sent
+uint16_t* shown=nullptr;           // A: the frame the motion leaves, frozen when it starts
+uint16_t* prev=nullptr;            // the last drawn frame on the rows where the panel shows a composed one (held)
+bool held[H],panelOk=false;        // panelOk: panel[] is known (the first frame goes out whole)
+bool failed=false,inputFrame=false,final=false; // final: the farewell / power-off frame, never animated
+int8_t intent=0;                   // change() during a key: +1 forward (push), -1 back (pop), 2 sideways fade
+uint32_t lastFrame=0,frames=0,frameMs=0,sentRows=0;
+uint16_t rowBuf[W];                // one composed row, on its way to the panel
+
+struct Rect{
+ int16_t x=0,y=0,w=0,h=0;
+ bool empty()const{return w<=0||h<=0;}
+ bool operator==(const Rect& o)const{return x==o.x&&y==o.y&&w==o.w&&h==o.h;}
+ bool operator!=(const Rect& o)const{return !(*this==o);}
+ int bottom()const{return y+h;}
+};
+enum Style:uint8_t{NoFocus,RowFocus,CardFocus};
+// What a frame showed, for the decision between two frames.
+struct Frame{
+ int8_t page=-1;bool locked=false;int selected=0;
+ Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
+ Rect rows;int16_t pitch=0;uint8_t rowCount=0;bool rowsOk=true; // equal rows: the first one, the step and how many
+ Rect dialog;uint8_t dialogR=10;
+};
+Frame cur,last;
+enum Kind:uint8_t{Idle,Push,Pop,Fade,Unlock,Glide,Scroll,DialogIn,DialogOut};
+struct Anim{
+ Kind kind=Idle;Tween tw;
+ Rect from,to,left;Style style=NoFocus;uint8_t radius=7; // glide: where it starts and ends; left: the card it leaves
+ int16_t top=0,pitch=0,slots=0;int8_t dir=0;         // scroll: the strip of rows
+ Rect dialog;uint8_t dialogR=10;                      // dialogs
+ int16_t y0=0,y1=H;                                   // the rows the motion composes
+ float v0=0;                                          // glide: the momentum it keeps when retargeted
+};
+Anim a;
+// The toast: the band under it is kept before drawToast paints it (TU rows from ToastTop).
+constexpr int ToastTop=181,ToastRows=37,ToastRise=10;
+// A toast that appears with a page or focus motion waits for it (toastShownAt ahead of now: toastHold).
+uint16_t* toastUnder=nullptr;Rect toastBox;uint32_t toastSeenAt=0,toastShownAt=0,toastEnd=0;bool toastHold=false;
+
+uint16_t* buffer(size_t bytes){
+#if defined(MM_UI_PREVIEW)
+ return (uint16_t*)malloc(bytes);
+#else
+ return (uint16_t*)heap_caps_malloc(bytes,MALLOC_CAP_SPIRAM);
+#endif
+}
+// About 480 KB of PSRAM; without it the canvas goes to the panel whole, as before.
+bool allocate(){
+ if(panel)return true;if(failed)return false;
+ panel=buffer(W*H*2);shown=buffer(W*H*2);prev=buffer(W*H*2);toastUnder=buffer(W*ToastRows*2);
+ if(!panel||!shown||!prev||!toastUnder){free(panel);free(shown);free(prev);free(toastUnder);panel=shown=prev=toastUnder=nullptr;failed=true;return false;}
+ for(auto& h:held)h=false;panelOk=false;
+ return true;
+}
+// Motion needs a lit screen at full clock; a dark screen is not drawn at all (uiTick).
+bool enabled(){
+#if !defined(MM_UI_PREVIEW)
+ if(getCpuFrequencyMhz()<160)return false;
+#endif
+ return mode!=Off&&panel;
+}
+#if defined(MM_UI_PREVIEW)
+inline uint32_t usNow(){return millis()*1000;}
+#else
+inline uint32_t usNow(){return micros();}
+#endif
+
+// --- Marks left by the pages while drawing -------------------------------------------------------------------
+void focusAt(int x,int y,int w,int h,Style s,int r){
+ if(++cur.focusCount==1){cur.focus={int16_t(x),int16_t(y),int16_t(w),int16_t(h)};cur.style=s;cur.radius=r;}
+}
+// A list row or a tile row: equal rows at a constant step (tiles of one row repeat their y).
+void rowAt(int x,int y,int w,int h){
+ auto& f=cur;if(f.rowCount&&f.rows.y+(f.rowCount-1)*f.pitch==y&&f.rows.h==h)return; // the same tile row again
+ if(!f.rowCount){f.rows={int16_t(x),int16_t(y),int16_t(w),int16_t(h)};f.rowCount=1;return;}
+ if(f.rowCount==1){f.pitch=y-f.rows.y;if(f.pitch<h){f.rowsOk=false;}}
+ else if(y!=f.rows.y+f.rowCount*f.pitch||h!=f.rows.h)f.rowsOk=false;
+ if(f.rowCount<255)f.rowCount++;
+}
+void dialogAt(int x,int y,int w,int h,int r){cur.dialog={int16_t(x),int16_t(y),int16_t(w),int16_t(h)};cur.dialogR=r;}
+void frameBegin(){cur=Frame();}
+
+// --- Geometry ------------------------------------------------------------------------------------------------
+// Inset of a rounded rectangle's row dy (0..h-1) at radius r: the corner circle, as fillRoundRect draws it closely.
+inline int inset(int dy,int h,int r){
+ int k=dy<r?r-1-dy:dy>=h-r?dy-(h-r):-1;if(k<0)return 0;
+ float d=float(r)-sqrtf(float(r*r)-(k+.5f)*(k+.5f));return int(d+.5f);
+}
+// The columns [x0,x1) of a rounded rectangle on row y (empty outside it).
+struct Span{int x0=0,x1=0;bool has(int x)const{return x>=x0&&x<x1;}};
+inline Span span(const Rect& b,int r,int y){
+ if(b.empty()||y<b.y||y>=b.bottom())return {};int i=inset(y-b.y,b.h,r);return {b.x+i,b.x+b.w-i};
+}
+Rect lerpRect(const Rect& p,const Rect& q,float e){return {int16_t(lerp(p.x,q.x,e)),int16_t(lerp(p.y,q.y,e)),int16_t(lerp(p.w,q.w,e)),int16_t(lerp(p.h,q.h,e))};}
+
+// The frame without its focus: the focused row's highlight (cardHi and the accent bar) or the focused card's fill and
+// ring (cardHi and accent) taken back to the plain look, by colour inside the focus rectangle.
+inline uint16_t plain(uint16_t c,int x,int y,const Rect& f,Style s,int r=8){
+ if(s==NoFocus||x<f.x||x>=f.x+f.w||y<f.y||y>=f.bottom())return c;
+ if(s==RowFocus){if(c==cardHi)return bg;if(c==accent&&x<f.x+3)return bg;return c;}
+ if(c==cardHi)return card;
+ if(c==accent){Rect in={int16_t(f.x+3),int16_t(f.y+3),int16_t(f.w-6),int16_t(f.h-6)};if(!span(in,max(1,r-3),y).has(x))return card;} // the 2 px ring, a pixel to spare
+ return c;
+}
+// The focus drawn at f over the plain row: rows light the background, cards light their own fill and wear the ring.
+// A card's fill lights up (k of 32) inside its own outline.
+void fill(uint16_t* row,int y,const Rect& f,int radius,uint32_t k){
+ if(!k)return;Span o=span(f,radius,y);uint16_t c=blend(card,cardHi,k);
+ for(int x=max(o.x0,0);x<min(o.x1,W);x++)if(row[x]==card)row[x]=c;
+}
+void lit(uint16_t* row,int y,const Rect& f,Style s,int radius){
+ Span o=span(f,radius,y);if(o.x1<=o.x0)return;o.x0=max(o.x0,0);o.x1=min(o.x1,W);
+ if(s==RowFocus){bool bar=y>=f.y+6&&y<f.bottom()-6;
+  for(int x=o.x0;x<o.x1;x++){if(bar&&x<f.x+3)row[x]=accent;else if(row[x]==bg)row[x]=cardHi;}return;}
+ Rect in={int16_t(f.x+2),int16_t(f.y+2),int16_t(f.w-4),int16_t(f.h-4)};Span i=span(in,max(1,radius-2),y);
+ for(int x=o.x0;x<o.x1;x++)if(!i.has(x))row[x]=accent; // a card's focus: its ring (the fills cross-fade, see composeGlide)
+}
+
+// --- Rows ----------------------------------------------------------------------------------------------------
+inline const uint16_t* rowA(int y){return shown+y*W;}
+inline const uint16_t* rowB(int y){return toastHold&&y>=ToastTop&&y<ToastTop+ToastRows?toastUnder+(y-ToastTop)*W:g().getBuffer()+y*W;}
+inline const uint16_t* rowPrev(int y){return held[y]?prev+y*W:panel+y*W;} // the last drawn frame (B of the last present)
+inline uint16_t darken(uint16_t c,uint32_t a){return a?blend(c,0,a):c;}
+
+void composePage(int y,float e,uint16_t* out){
+ const uint16_t *A=rowA(y),*B=rowB(y);
+ if(y<Bar||a.kind==Fade){
+  if(!memcmp(A,B,W*2)){memcpy(out,B,W*2);return;}
+  if(a.kind==Fade){uint32_t k=alpha(e);for(int x=0;x<W;x++)out[x]=blend(A[x],B[x],k);return;}
+  // The status bar: the old title fades into the bar, then the new one out of it (no double title); the parts both
+  // pages share (clock, battery, signal) stay.
+  bool first=e<.5f;uint32_t k=alpha(first?e*2:e*2-1);
+  for(int x=0;x<W;x++)out[x]=A[x]==B[x]?B[x]:first?blend(A[x],bar,k):blend(bar,B[x],k);
+  return;
+ }
+ bool push=a.kind==Push;
+ // push: B enters from the right over A, which drifts 30% to the left and darkens; pop: A leaves to the right
+ // and uncovers B, which comes back from 30% to the left.
+ const uint16_t *top=push?B:A,*under=push?A:B;
+ float m=push?e:1-e; // how far the top page has come in
+ int edge=lerp(W,0,m),shift=lerp(0,W*3/10,m);uint32_t dim=alpha(.22f*m); // under[x+shift] is at x (never past W)
+ if(edge<W)memcpy(out+edge,top,(W-edge)*2);
+ int soft=max(0,edge-8);
+ if(dim)for(int x=0;x<soft;x++)out[x]=blend(under[x+shift],0,dim);else memcpy(out,under+shift,soft*2);
+ for(int x=soft;x<edge;x++)out[x]=darken(under[x+shift],min<uint32_t>(32,dim+(edge<W?uint32_t(9-(edge-x)):0))); // a soft shadow along the edge
+}
+void composeUnlock(int y,float e,uint16_t* out){
+ const uint16_t *B=rowB(y);
+ if(y<Bar){const uint16_t* A=rowA(y);uint32_t k=alpha(e);for(int x=0;x<W;x++)out[x]=blend(A[x],B[x],k);return;}
+ int lift=lerp(0,H,e),sy=y+lift; // the lock screen rises off the top; the page under it brightens (by 70%)
+ if(sy<H){const uint16_t* A=rowA(sy);memcpy(out,A,W*2);if(sy>=H-6){uint32_t s=uint32_t(H-sy)*2;for(int x=0;x<W;x++)out[x]=blend(out[x],line,min<uint32_t>(s,12));}return;}
+ uint32_t dim=alpha(.4f*max(0.f,1-e/.7f));if(!dim){memcpy(out,B,W*2);return;}for(int x=0;x<W;x++)out[x]=darken(B[x],dim);
+}
+// Rows: the highlight slides. Cards: the ring slides while the old card's fill dims and the new one's lights up.
+void composeGlide(int y,float e,uint16_t* out){
+ const uint16_t* B=rowB(y);const Rect& f=a.to;
+ if(y>=f.y&&y<f.bottom())for(int x=0;x<W;x++)out[x]=plain(B[x],x,y,f,a.style,a.radius);else memcpy(out,B,W*2);
+ if(a.style==CardFocus){float k=min(1.f,max(0.f,e));fill(out,y,a.left,a.radius,alpha(1-k));fill(out,y,a.to,a.radius,alpha(k));}
+ lit(out,y,lerpRect(a.from,a.to,e),a.style,a.radius);
+}
+// The list as a strip of its rows: A's row that leaves, then B's rows (or B's rows, then A's row): the window slides
+// one row over it while the focus stays where it is.
+void composeScroll(int y,float e,uint16_t* out){
+ const uint16_t* B=rowB(y);int v=y-a.top+lerp(a.dir>0?0:a.pitch,a.dir>0?a.pitch:0,e);int span=a.slots*a.pitch;
+ const uint16_t* src;int sy;bool fromB=true;
+ if(a.dir>0){if(v<a.pitch){sy=a.top+v;src=rowA(sy);fromB=false;}else{sy=a.top+v-a.pitch;src=rowB(sy);}}
+ else{if(v<span){sy=a.top+v;src=rowB(sy);}else{sy=a.top+v-a.pitch;src=rowA(sy);fromB=false;}}
+ for(int x=0;x<314;x++)out[x]=fromB?plain(src[x],x,sy,a.to,a.style,a.radius):src[x];
+ memcpy(out+314,B+314,(W-314)*2); // the scroll bar is B's
+ if(a.style==CardFocus)fill(out,y,a.to,a.radius,32);
+ lit(out,y,a.to,a.style,a.radius);
+}
+void composeDialog(int y,float e,uint16_t* out){
+ const uint16_t *A=rowA(y),*B=rowB(y);bool in=a.kind==DialogIn;
+ // in: A is the page, B the dimmed page with the dialog, which rises 14 px (full motion) as it fades in;
+ // out: A has the dialog, B is the page again; the dialog just fades where it is (as iOS alerts do).
+ float m=in?e:1-e;uint32_t k=alpha(e);
+ int rise=in&&mode==Full?lerp(14,0,e):0;float show=in?min(1.f,e*1.6f):1-e;uint32_t ka=alpha(show);
+ const uint16_t* page=in?A:B;const uint16_t* box=nullptr;int sy=y-rise;if(sy>=0&&sy<H)box=in?rowB(sy):rowA(sy);
+ Span u=span(a.dialog,a.dialogR,y),d=box?span(a.dialog,a.dialogR,sy):Span();uint32_t km=alpha(in?max(m,show):m); // the dim under the box leads its text
+ for(int x=0;x<W;x++){
+  uint16_t base=u.has(x)?blend(page[x],half(page[x]),km):blend(A[x],B[x],k);
+  out[x]=d.has(x)?blend(base,box[x],ka):base;
+ }
+}
+// The toast slides up while it fades in, and fades out where it is.
+bool toastMoving(uint32_t now,float& show,int& rise){
+ if(!toastShownAt||toastBox.empty())return false;
+ if(now-toastShownAt<240){float e=EaseOut((now-toastShownAt)/240.f);show=min(1.f,e*1.4f);rise=mode==Full?lerp(ToastRise,0,e):0;return true;}
+ if(int32_t(toastEnd-now)>0&&toastEnd-now<200){show=Ease((toastEnd-now)/200.f);rise=0;return true;}
+ return false;
+}
+void composeToast(int y,float show,int rise,uint16_t* out){
+ const uint16_t* U=toastUnder+(y-ToastTop)*W;memcpy(out,U,W*2);int sy=y+rise;if(sy>=H)return;
+ const uint16_t* B=rowB(sy);uint32_t k=alpha(show);
+ Span s=span(toastBox,6,sy);for(int x=max(0,s.x0);x<min(W,s.x1);x++)out[x]=blend(U[x],B[x],k);
+}
+
+// --- Frames --------------------------------------------------------------------------------------------------
+float eased(uint32_t now){
+ float r=a.tw.raw(now);
+ switch(a.kind){
+  case Glide:case Scroll:{float s=spring(r*a.tw.ms/1000.f,.82f,a.kind==Scroll?.30f:.26f,a.v0);return r>=1?1:s;}
+  case Push:case Pop:case Unlock:return Ease(r); // of the curves that settle softly, the smallest step per frame at ~27 fps
+  case DialogIn:return Navigate(r);
+  case DialogOut:return EaseOut(r);
+  default:return EaseInOut(r);
+ }
+}
+bool toastWaits(uint32_t now){return toastShownAt&&int32_t(toastShownAt-now)>0;}
+// One frame: the motion's rows composed, the toast band composed, every other row is B; a row goes out only when it
+// differs from what the panel shows. Rows go out in windows of consecutive rows; a row that needs nothing closes it.
+void frame(uint32_t now){
+ uint32_t began=usNow();lastFrame=now;
+ if(a.kind!=Idle&&a.tw.done(now))a.kind=Idle; // the end: B as it is, through the row diff below
+ toastHold=toastWaits(now);
+ float e=a.kind!=Idle?eased(now):1;
+ float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
+ int open=-1,sent=0; // the first row of the open window, or -1
+ auto close=[&](){if(open>=0){hardware.panelEnd();open=-1;}};
+ for(int y=0;y<H;y++){
+  bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
+  const uint16_t* px=rowBuf;
+  if(!composed)px=rowB(y);
+  else if(a.kind==Push||a.kind==Pop||a.kind==Fade)composePage(y,e,rowBuf);
+  else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
+  else if(a.kind==Glide)composeGlide(y,e,rowBuf);
+  else if(a.kind==Scroll)composeScroll(y,e,rowBuf);
+  else if(a.kind==DialogIn||a.kind==DialogOut)composeDialog(y,e,rowBuf);
+  else composeToast(y,show,rise,rowBuf);
+  uint16_t* p=panel+y*W;
+  if(panelOk&&!memcmp(p,px,W*2)){close();continue;} // already there (unchanged, or a part at rest)
+  memcpy(p,px,W*2);
+  if(open<0){open=y;hardware.panelBegin(0,y,W,H-y);} // the window runs to the bottom; the rows stop where it closes
+  hardware.panelRow(px,W);sent++;
+ }
+ close();panelOk=true;sentRows+=sent;frames++;frameMs=(usNow()-began)/1000;
+}
+// After a present: the rows where the panel will show composed frames keep the drawn frame (the next decision
+// compares with it, and a list that scrolls again scrolls on from it).
+void hold(uint32_t now){
+ const uint16_t* B=g().getBuffer();float s;int r;
+ bool band=!toastBox.empty()&&(toastWaits(now)||toastMoving(now,s,r));
+ for(int y=0;y<H;y++){
+  bool h=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(band&&y>=ToastTop&&y<ToastTop+ToastRows);
+  if(h)memcpy(prev+y*W,B+y*W,W*2);held[y]=h;
+ }
+}
+
+// Rows of B and A in the list strip are the same once both lose their focus: shifted by dir slots.
+bool shiftedRows(const Frame& p,const Frame& q,int dir,int top,int slots,int pitch){
+ const uint16_t* bufB=g().getBuffer();
+ for(int j=0;j<slots-1;j++){int ja=dir>0?j+1:j,jb=dir>0?j:j+1;
+  for(int dy=0;dy<pitch;dy++){int ya=top+ja*pitch+dy,yb=top+jb*pitch+dy;if(ya>=Foot||yb>=Foot)return false;
+   // A focused list row may change its text too (colour, bold value, arrows): those rows are not compared.
+   if((p.style==RowFocus&&ya>=p.focus.y-2&&ya<p.focus.bottom()+2)||(q.style==RowFocus&&yb>=q.focus.y-2&&yb<q.focus.bottom()+2))continue;
+   const uint16_t *ra=rowPrev(ya),*rb=bufB+yb*W;
+   for(int x=0;x<314;x++){uint16_t u=ra[x],v=rb[x];if(u==v&&u!=cardHi&&u!=accent)continue; // plain() changes only these two
+    if(plain(u,x,ya,p.focus,p.style,p.radius)!=plain(v,x,yb,q.focus,q.style,q.radius))return false;}}
+ }
+ return true;
+}
+void start(Kind k,uint32_t now,uint16_t ms){a.kind=k;a.tw.begin(now-12,ms);a.y0=0;a.y1=H;a.v0=0;} // -12: the first frame already moves
+// Between the last frame and this one: which motion, if any, connects them.
+// A motion under way goes on over a redrawn B (new data on the same page) unless the frame no longer fits it.
+void keepOrStop(){
+ if(a.kind==Idle)return;
+ bool same=cur.page==last.page&&cur.locked==last.locked&&cur.dialog.empty()==last.dialog.empty();
+ bool fits=a.kind==Glide||a.kind==Scroll?cur.focusCount==1&&cur.focus==a.to&&cur.style==a.style&&(a.kind==Glide||(cur.rows==last.rows&&cur.selected==last.selected)):true;
+ if(!same||!fits)a.kind=Idle;
+}
+void decideMotion(uint32_t now);
+// A new motion freezes its A: what the panel shows (a page motion that replaces another starts where that one is),
+// or for a list scroll the last drawn frame (a list that scrolls again scrolls on from where it was going).
+void decide(uint32_t now){
+ Kind before=a.kind;uint32_t at=a.tw.start;decideMotion(now);
+ if(a.kind==before&&a.tw.start==at){keepOrStop();return;}
+ if(a.kind!=Idle&&a.kind!=Glide)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll?rowPrev(y):panel+y*W,W*2);
+}
+void decideMotion(uint32_t now){
+ bool input=inputFrame;inputFrame=false;int8_t dir=intent;intent=0;
+ if(!enabled()||final){a.kind=Idle;return;}
+ bool full=mode==Full;
+ if(last.page<0)return;
+ if(cur.locked!=last.locked){
+  if(!input)return;
+  if(cur.locked)start(Fade,now,200);else if(full)start(Unlock,now,380);else start(Fade,now,220);
+  return;
+ }
+ if(cur.locked)return;
+ if(cur.page!=last.page){
+  if(!input)return; // a page the device opened by itself (a timeout, a game invitation) just appears
+  if(!full||dir==2||!dir)start(Fade,now,180);else start(dir>0?Push:Pop,now,dir>0?340:300);
+  return;
+ }
+ if(cur.dialog.empty()!=last.dialog.empty()){
+  bool in=!cur.dialog.empty();a.dialog=in?cur.dialog:last.dialog;a.dialogR=in?cur.dialogR:last.dialogR;
+  start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
+ }
+ if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Scroll&&!a.tw.done(now))return; // a key during a page or dialog motion: it goes on over the new B
+ if(!input||!full||!cur.dialog.empty())return;
+ if(cur.focusCount!=1||last.focusCount!=1||cur.style!=last.style)return;
+ if(cur.focus!=last.focus){
+  Rect from=last.focus;float v0=0;
+  if(a.kind==Glide&&a.style==cur.style&&!a.tw.done(now)&&now-a.tw.start>=10){
+   // Retarget from where it is now, keeping its momentum (a held key glides on instead of stopping at each row).
+   float e1=eased(now),e0=eased(now-10);from=lerpRect(a.from,a.to,e1);
+   float vx=(a.to.x-a.from.x)*(e1-e0)*100,vy=(a.to.y-a.from.y)*(e1-e0)*100; // px per second
+   float dx=cur.focus.x-from.x,dy=cur.focus.y-from.y,d2=dx*dx+dy*dy;
+   if(d2>1)v0=max(-4.f,min(12.f,(vx*dx+vy*dy)/d2));
+  }
+  a.from=from;a.left=last.focus;a.to=cur.focus;a.style=cur.style;a.radius=cur.radius;
+  start(Glide,now,cur.style==CardFocus?300:260);a.v0=v0;
+  a.y0=max<int>(Bar,min(min(from.y,a.to.y),a.left.y)-2);a.y1=min<int>(Foot,max(max(from.bottom(),a.to.bottom()),a.left.bottom())+2);
+  return;
+ }
+ // Same focus, another item: the list scrolled one row under it.
+ if(cur.selected==last.selected||!cur.rowsOk||!last.rowsOk||cur.rowCount<2||cur.rowCount!=last.rowCount||cur.pitch!=last.pitch||!(cur.rows==last.rows))return;
+ int pad=min(4,cur.pitch-cur.rows.h),top=cur.rows.y-pad,slots=cur.rowCount,pitch=cur.pitch;
+ if(top<Bar||top+slots*pitch>Foot)return;
+ for(int dir2:{1,-1})if(shiftedRows(last,cur,dir2,top,slots,pitch)){
+  a.top=top;a.pitch=pitch;a.slots=slots;a.dir=dir2;a.to=cur.focus;a.style=cur.style;a.radius=cur.radius;
+  start(Scroll,now,300);a.y0=top;a.y1=top+slots*pitch;return;
+ }
+}
+} // namespace mo
+
+// --- Hooks for Ui.cpp ------------------------------------------------------------------------------------------
+// After a page and its overlays are drawn: decide and send the first frame (the panel shows the rest from uiTick).
+void motionPresent(){
+ if(!mo::allocate()){hardware.flush();return;}
+ mo::cur.page=int8_t(page);mo::cur.locked=locked;mo::cur.selected=selected;
+ uint32_t now=millis();mo::decide(now);mo::last=mo::cur;
+ // A toast new with a motion (or waiting for one) shows when the motion ends; nothing to wait for: at once.
+ if(mo::toastShownAt){int32_t ahead=int32_t(mo::toastShownAt-now);
+  if(mo::a.kind!=mo::Idle&&ahead>-20)mo::toastShownAt=mo::a.tw.start+mo::a.tw.ms;
+  else if(mo::a.kind==mo::Idle&&ahead>0)mo::toastShownAt=now;}
+ mo::hold(now);mo::frame(now);
+}
+// The toast: the band under it is kept, so it can slide and fade over the page (drawToast).
+void motionToast(int x,int w){
+ if(!mo::toastUnder)return;
+ memcpy(mo::toastUnder,g().getBuffer()+mo::ToastTop*mo::W,mo::W*mo::ToastRows*2);
+ mo::toastBox={int16_t(x),193,int16_t(w),23};mo::toastEnd=toastAt+3500;
+ if(mo::toastSeenAt!=toastAt){mo::toastSeenAt=toastAt;mo::toastShownAt=mo::enabled()?millis():0;}
+}
+void motionNoToast(){mo::toastShownAt=0;mo::toastBox=mo::Rect();}
+bool motionBusy(uint32_t now){float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)));}
+// The next frame of a motion under way, when uiTick drew nothing this time (one frame per tick: the radio and USB
+// are served between frames).
+void motionTick(uint32_t now){if(motionBusy(now)&&now-mo::lastFrame>=15)mo::frame(now);}

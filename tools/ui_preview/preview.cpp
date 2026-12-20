@@ -52,7 +52,13 @@ void Hardware::flush(){t5screen::compose(canvas->getBuffer());} // the panel fra
 // The panel driver as Ui.cpp sees it: idle unless a check holds it busy (paper::idle gates composing on the T5).
 namespace paper{bool previewBusy=false;bool idle(){return !previewBusy;}}
 #else
-void Hardware::flush(){}
+// The panel as UiMotion.inc writes it: windows filled row by row. The motion checks compare it with the canvas and
+// save the frames between two pages (MOTION=DIR).
+uint16_t previewPanel[320*240];static int panelX,panelY,panelW,panelH,panelRowAt;uint32_t panelPixels=0;
+void Hardware::flush(){memcpy(previewPanel,canvas->getBuffer(),sizeof previewPanel);panelPixels+=320*240;}
+void Hardware::panelBegin(int x,int y,int w,int h){panelX=x;panelY=y;panelW=w;panelH=h;panelRowAt=0;}
+void Hardware::panelRow(const uint16_t* px,int w){if(panelRowAt<panelH)memcpy(previewPanel+(panelY+panelRowAt)*320+panelX,px,min(w,panelW)*2);panelRowAt++;panelPixels+=w;}
+void Hardware::panelEnd(){}
 #endif
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}
 void Hardware::line(int y,const String& v,uint16_t color){text(

@@ -13,6 +13,9 @@ static void tile(const char* id){
 #include "scenario_chat_ux.inc"
 #include "scenario_map_path.inc"
 #endif
+#if !defined(MM_HELTEC_V4) && !defined(MM_BOARD_T5)
+#include "scenario_motion.inc"
+#endif
 #if defined(MM_BOARD_T5)
 #include "scenario_t5.inc"
 #include "scenario_gazette.inc"
@@ -674,6 +677,9 @@ static void scenario(){
 #endif
 #if !defined(MM_HELTEC_V4)
  chatUxScenario();mapPathScenario();
+#endif
+#if !defined(MM_HELTEC_V4) && !defined(MM_BOARD_T5)
+ motionScenario();
 #endif
 // Power off last: the screens stop taking keys once it is requested.
 #if defined(MM_HELTEC_V4)

@@ -1,5 +1,16 @@
 # MeshMesh verification
 
+> **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
+> `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast
+> transitions, unlock, a loading spinner; setting "Display → Animations" (on / reduced / off, NVS `meshmesh-ui`/`motion`).
+> Frames are composed row by row, only changed rows are sent, one frame per `uiTick` pass. **Checked:** the M9
+> `tools/ui_preview` scenario — the panel equals the frame after every motion, a key or BACK during a page or dialog
+> motion does not cut it short, reduced and off modes; frames reviewed (`tools/ui_preview/motion_gif.py`); estimated from
+> 40 MHz SPI time: focus 40–44 fps, full-screen page motion ~27 fps (bus bound). Built m9, tdeck, heltec_v4, heltec_t114,
+> t5; T-Deck and T5 scenarios pass; the Chinese T114 image is unchanged (706968 bytes). **Not checked:** nothing on
+> hardware (no M9 on USB) — real frame rate including row composition in PSRAM, tearing, effect on LoRa reception
+> during motions.
+
 > **T5 / QEMU experiment** (12 December 2026). Espressif QEMU 9.2.2 (`esp_develop_9.2.2_20260417`),
 > macOS arm64: 8 MiB OPI PSRAM works; normal hardware initialization waits inside FastEPD.
 > The `t5_qemu` target with UART0 and peripheral initialization skipped passed the self-test and answered

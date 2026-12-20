@@ -87,6 +87,13 @@ class Hardware {
   void beep();
   void ping(uint16_t hz,uint16_t ms);
   void flush();
+#if !defined(MM_COMPACT) && !defined(MM_BOARD_T5)
+  // A window of the ST7789 written row by row (UiMotion.inc sends composed and changed rows): x, y, w, h, then h rows
+  // of w pixels. The SPI transaction stays open until panelEnd, as in flush.
+  void panelBegin(int x,int y,int w,int h);
+  void panelRow(const uint16_t* px,int w);
+  void panelEnd();
+#endif
   // Power off (Power.cpp): the screen, GPS and peripheral supplies off; the levels are held through
   // deep sleep (ESP32) or System OFF (nRF52). started: begin() ran; false on a wake that goes back to
   // sleep, when only the pin levels are set again. A board with a PMU (T-Beam) is switched off by it here.

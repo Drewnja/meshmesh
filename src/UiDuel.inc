@@ -210,7 +210,11 @@ void drawSeaSide(){
  else if(deliver.length()&&y<=214)text(x,214,fit(deliver,w,small),failed?bad:faint,small);
 }
 void drawDuelHelp(){
- uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef;bool sea=duelOpen&&duelOpen->kind==Duel::Sea;
+ uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef;
+#if MM_MOTION
+ mo::dialogAt(6,24,308,194,10);
+#endif
+ bool sea=duelOpen&&duelOpen->kind==Duel::Sea;
  panel(6,24,308,194,cardHi,10);g().drawRoundRect(6,24,308,194,10,line);text(16,42,sea?t("Sea battle keys","Клавиши морского боя"):t("Checkers keys","Клавиши шашек"),ink,bold);
  Hint keys[]={{"<>",sea?t("Aim at their field (also ^v)","Прицел по полю соперника (и ^v)"):t("Move the cursor (also ^v)","Курсор по доске (и ^v)")},{"OK",sea?t("Fire; a hit shoots again","Выстрел; попал - стреляйте ещё"):t("Take a man / put it","Взять шашку / поставить")},
   {"BACK",sea?t("To the games","К играм"):t("Put back / to the games","Вернуть шашку / к играм")},{sea?"S":"D",sea?t("Reshuffle the fleet before the first shot","Перемешать флот до первого выстрела"):t("Offer a draw / accept one","Предложить / принять ничью")},

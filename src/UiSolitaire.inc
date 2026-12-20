@@ -178,6 +178,9 @@ void gameStatus(JsonDocument& d){
 }
 void drawGameHelp(){
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef;
+#if MM_MOTION
+ mo::dialogAt(6,24,308,194,10);
+#endif
  panel(6,24,308,194,cardHi,10);g().drawRoundRect(6,24,308,194,10,line);text(16,42,t("Solitaire keys","Клавиши «Косынки»"),ink,bold);
  Hint keys[]={{"<>",t("Choose a pile","Выбор стопки")},{"^v",t("In a column: how many cards","В столбце: сколько карт взять")},{"OK",t("Take / put; on the stock: turn","Взять / положить; на колоде: сдать")},
   {"SPC",t("Move automatically (or hold OK)","Переложить само (или удерж. OK)")},{"DEL",t("Undo (also U)","Отменить ход (или U)")},{"P",t("Hint","Подсказка")},{"A",t("Collect to foundations","Собрать в дома")},
