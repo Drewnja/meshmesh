@@ -1,5 +1,9 @@
 # MeshMesh verification
 
+> **ThinkNode M9 V1.1.** On the board running the standard `m9` build of 0.33.0 with full animations, verified
+> the I²C keyboard at `0x6d`, screen lock via ▼ (`0x88`), RTC, LittleFS, and SD. The GPS emitted NMEA after
+> the power and wake fix. The hints use the physical key legends. DMA and 80 MHz have yet to be tested on this board.
+
 ## M9 display DMA and SPI clock experiment
 
 The separate `m9_panel_lab` target boots with the display clock at 40 MHz and DMA disabled. With DMA enabled,

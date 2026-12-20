@@ -49,7 +49,7 @@ class Hardware {
   uint16_t batteryNow(); // a reading now (batteryMv: once a second in tick); also before begin()
 #endif
   uint32_t gpsBytes=0, lastKey=0, keyCount=0, utc=0;
-  uint8_t keyboardHw=0, keyboardFw=0;
+  uint8_t keyboardHw=0, keyboardFw=0, keyboardAt=0;
 #if defined(MM_HELTEC_V4)
   Hardware():display(128,64,&Wire,pins::oledReset) {}
 #elif defined(MM_COMPACT) || defined(MM_BOARD_T5)
@@ -117,6 +117,7 @@ class Hardware {
   uint32_t gpsWokeAt=0,gpsFixAt=0,gpsRestAt=0,gpsHeldUntil=0,gpsRest=300000;
   void gpsPower(bool on);void gpsSave();
 #endif
+  void probeKeyboard();
   bool read(TwoWire& bus,uint8_t addr,uint8_t reg,uint8_t* bytes,uint8_t size,bool stop=false);
   bool write(uint8_t addr,uint8_t reg,uint8_t value);
 };

@@ -229,6 +229,9 @@ int hintKey(const char* k){
  for(auto& v:keys)if(!strcmp(k,v.name))return v.key;
  return k[0]>='A'&&k[0]<='Z'&&!k[1]?k[0]+32:0; // letter keys (chess, solitaire, map)
 }
+#if !defined(MM_TOUCH_UI)
+#include "UiM9Keys.inc"
+#endif
 // Softkey footer: [KEY] action pairs; "<>" and "^v" draw arrow pairs.
 struct Hint{const char* key;String action;};
 void footer(std::initializer_list<Hint> hints){
@@ -240,9 +243,19 @@ void footer(std::initializer_list<Hint> hints){
  auto& d=g();d.fillRect(0,221,320,19,bar);d.drawFastHLine(0,220,320,line);int x=6;
  for(auto& h:hints){
   bool arrows=!strcmp(h.key,"<>")||!strcmp(h.key,"^v")||!strcmp(h.key,"<");int kw=arrows?17:measure(h.key,small)+8,aw=measure(h.action,body);
+#if !defined(MM_TOUCH_UI)
+  bool legend=m9Legend(h.key,0,0,false);
+  if(legend)kw=19;
+#endif
   if(x+kw+4+aw>316)break;
   if(int key=hintKey(h.key))if(hintCount<6)hintSpots[hintCount++]={int16_t(x-3),int16_t(x+kw+4+aw+5),key};
+#if !defined(MM_TOUCH_UI)
+  d.fillRoundRect(x,223,kw,15,4,line);
+  if(legend)m9Legend(h.key,x+kw/2,230,true);
+  else
+#else
   d.fillRoundRect(x,224,kw,13,3,line);
+#endif
   if(!strcmp(h.key,"<>")){tri(x+5,230,3,3,ink);tri(x+12,230,1,3,ink);}else if(!strcmp(h.key,"<"))tri(x+8,230,3,3,ink);else if(!strcmp(h.key,"^v")){tri(x+5,231,0,3,ink);tri(x+12,229,2,3,ink);}else text(x+4,234,h.key,ink,small);
   text(x+kw+4,235,h.action,dim);x+=kw+4+aw+10;
  }
@@ -1101,7 +1114,7 @@ void drawNetList(){
  footer({{"OK",selected==0?t("On/off","Вкл/выкл"):t("Connect","Подключить")},{"DEL",saved?t("Forget","Забыть"):t("Rescan","Обновить")},{"BACK",t("Back","Назад")}});
 }
 String keyName(uint32_t k){
- switch(k){case 0:return "-";case KeyMsg:return "MSG";case KeyHome:return "HOME";case KeyAt:return t("@ (input language)","@ (язык ввода)");case KeyAdv:return "ADV";case 0x87:return t("hold ADV (GPS)","удерж. ADV (GPS)");case KeyMap:return "MAP";case KeyBack:return "BACK";case KeyMic:return "MIC";case KeySet:return "CTRL";case KeyHold:return t("hold OK","удерж. OK");case KeyLeft:return t("Left","Влево");case KeyUp:return t("Up","Вверх");case KeyDown:return t("Down","Вниз");case KeyRight:return t("Right","Вправо");case Enter:return "OK";case Erase:return "DEL";case ' ':return t("space","пробел");}
+ switch(k){case 0:return "-";case KeyMsg:return "MSG";case KeyHome:return "HOME";case KeyAt:return t("@ (input language)","@ (язык ввода)");case KeyAdv:return "ADV";case 0x87:return t("hold ADV (GPS)","удерж. ADV (GPS)");case KeyMap:return "MAP";case KeyBack:return "BACK";case KeyMic:return hardware.keyboardAt==0x6d?t("Lock","Блок"):"MIC";case KeySet:return "CTRL";case KeyHold:return t("hold OK","удерж. OK");case KeyLeft:return t("Left","Влево");case KeyUp:return t("Up","Вверх");case KeyDown:return t("Down","Вниз");case KeyRight:return t("Right","Вправо");case Enter:return "OK";case Erase:return "DEL";case ' ':return t("space","пробел");}
  char b[16];if(k>32&&k<127)snprintf(b,sizeof b,"'%c'",char(k));else snprintf(b,sizeof b,"0x%02X",unsigned(k));return b;
 }
 void drawDiagnostics(){
@@ -1129,7 +1142,16 @@ void drawHelp(){
   {"ADV",t("Announce this node; hold: GPS on/off","Объявить узел; удерж.: GPS вкл/выкл")},{"@",t("function key, not Sym+@: RU/EN in chat","функц. клавиша (не Sym+@): RU/EN в чате")},{"MIC",t("Lock screen (there is no microphone)","Блокировка (микрофона нет)")},
   {"OK",t("Open / send; twice or hold: unlock","Открыть / отправить; дважды или удерж.: вход")},{tr("2x space","2×пробел"),t("in text: switch RU/EN; Right: capital","в тексте: RU/EN; -> : заглавная")}};
 #endif
- for(int i=0;i<int(sizeof keys/sizeof *keys);i++){int y=24+i*19;int kw=max(30,measure(keys[i].key,small)+10);g().fillRoundRect(10,y,kw,15,3,line);textCenter(10+kw/2,y+11,keys[i].key,ink,small);text(max(50,kw+16),y+12,fit(keys[i].action,258),i%2?dim:ink);}
+#if !defined(MM_TOUCH_UI)
+ keys[6].action=t("Module health","Состояние модулей")+" / RU/EN";
+ if(hardware.keyboardAt==0x6d)keys[7].action=t("Lock the screen","Заблокировать экран");
+#endif
+ for(int i=0;i<int(sizeof keys/sizeof *keys);i++){int y=24+i*19;int kw=max(30,measure(keys[i].key,small)+10);g().fillRoundRect(10,y,kw,15,3,line);
+#if !defined(MM_TOUCH_UI)
+  if(!m9Legend(keys[i].key,10+kw/2,y+7,true))
+#endif
+   textCenter(10+kw/2,y+11,keys[i].key,ink,small);
+  int left=max(50,kw+16);text(left,y+12,fit(keys[i].action,316-left),i%2?dim:ink);}
 #if defined(MM_BOARD_T5)
  footer({{"BACK",t("Settings","Настройки")}});
 #else
@@ -1149,7 +1171,12 @@ void drawLocked(){
   if(!config.lockDetails)text(80,y+32,t("Unlock to read","Разблокируйте, чтобы прочитать"),dim,small);else if(last)text(80,y+32,fit(t("Last from ","Последнее от ")+String(last->name),190,small),dim,small);}
  else if(!chess&&creature.alive()&&creature.s.stage!=pet::Egg)drawLockPet(140);
  else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t("The repeater keeps relaying","Репитер продолжает пересылку"):config.role==RoleRoom?t("The room keeps serving members","Комната продолжает работать"):t("Radio and GPS keep working","Радио и GPS продолжают работать")):t("Radio error","Ошибка радио"),meshRadio.ready?faint:bad,small);
- icon(IcLock,160,chess&&n?210:200,chess&&n?6:7,dim);footer({{"OK",chess?t("Twice or hold: the game","Дважды или удерж.: партия"):t("Twice or hold: unlock","Дважды или удерж.: вход")},{LockKey,t("Lock","Блок")}});
+ icon(IcLock,160,chess&&n?210:200,chess&&n?6:7,dim);
+#if !defined(MM_TOUCH_UI)
+ footer({{"OK",chess?t("Twice or hold: the game","Дважды или удерж.: партия"):t("Twice or hold: unlock","Дважды или удерж.: вход")}});
+#else
+ footer({{"OK",chess?t("Twice or hold: the game","Дважды или удерж.: партия"):t("Twice or hold: unlock","Дважды или удерж.: вход")},{LockKey,t("Lock","Блок")}});
+#endif
 }
 #include "UiServer.inc"
 #include "UiChannels.inc"

@@ -51,6 +51,15 @@ static void motionInterrupt(const char* name,int k1,int framesBefore,int k2){
 static void motionScenario(){
  auto at=[](const char* p){if(uiStatus().indexOf(String("\"page\":\"")+p+"\"")<0){printf("FAIL motion: not on %s: %s\n",p,uiStatus().c_str());exit(1);}};
  key(0x82);at("home");
+#if !defined(MM_TOUCH_UI)
+ if(hardware.keyboardAt==0x6d){
+  key(0x88);
+  if(uiStatus().indexOf("\"locked\":true")<0){puts("FAIL M9 triangle to lock");exit(1);}
+  key(0xa3);
+  if(uiStatus().indexOf("\"locked\":false")<0){puts("FAIL M9 hold to unlock");exit(1);}
+  key(0x82);
+ }
+#endif
  motionRun("tile-right",0xb7,4);motionRun("tile-down",0xb6,4);
  motionRun("grid-scroll",0xb6,4); // the third row: the grid scrolls one row under the focus
  key(0x82);

@@ -32,9 +32,21 @@ void Hardware::brightness(uint8_t level) {
   ledcWrite(7,255-level);
 }
 void Hardware::gpsPower(bool enabled) {
+  // M9 V1.1 uses an AG3335. Its enable is active high and the receiver
+  // can remain in backup mode across an ESP reset.
+  const bool v11=keyboardAt==0x6d;
+  if(v11&&!enabled&&gpsPowered){
+    Serial1.print("$PAIR650,0*25\r\n");Serial1.flush();delay(40);
+  }
   gpsPowered=enabled;
-  digitalWrite(pins::gpsEnable,enabled?LOW:HIGH);
+  digitalWrite(pins::gpsEnable,enabled==v11?HIGH:LOW);
   digitalWrite(pins::gpsReset,LOW);
+  if(v11&&enabled){
+    pinMode(pins::gpsWake,OUTPUT);digitalWrite(pins::gpsWake,LOW);
+    delay(50);digitalWrite(pins::gpsReset,HIGH);delay(20);digitalWrite(pins::gpsReset,LOW);
+    digitalWrite(pins::gpsWake,HIGH);delay(5);digitalWrite(pins::gpsWake,LOW);
+    gpsFallback=false;
+  }
   // 115200 baud: the default 256-byte buffer holds 22 ms, less than a map frame; lost sentences fail their checksums.
   if(enabled) {Serial1.setRxBufferSize(2048);Serial1.begin(gpsFallback?9600:115200,SERIAL_8N1,pins::gpsRx,pins::gpsTx);lastGpsBaud=millis();}
   else Serial1.end();
@@ -48,7 +60,7 @@ void Hardware::begin() {
   for(int pin:{pins::backlight,pins::peripheralPower}) {rtc_gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,LOW);}
   for(int pin:{pins::radioCs,pins::lcdCs,pins::sdCs}) {gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,HIGH);}
   pinMode(pins::gpsEnable,OUTPUT);pinMode(pins::gpsReset,OUTPUT);pinMode(pins::buzzer,OUTPUT);
-  digitalWrite(pins::buzzer,LOW);setGps(config.gps);
+  digitalWrite(pins::buzzer,LOW);
   SPI.begin(pins::spiClock,pins::spiMiso,pins::spiMosi);
   display.init(240,320,SPI_MODE0);display.setSPISpeed(40000000);display.setRotation(1);display.fillScreen(0x0862);
   ledcSetup(7,5000,8);ledcAttachPin(pins::backlight,7);brightness(config.brightness);
@@ -58,8 +70,8 @@ void Hardware::begin() {
   canvas->fillScreen(0x0862);text(14,38,MESHMM_FIRMWARE,0x07ff);text(14,65,"Starting ThinkNode M9...");flush();
   Wire.begin(pins::sda,pins::scl,100000);Wire.setTimeOut(20);
   Wire1.begin(pins::keyboardSda,pins::keyboardScl,100000);Wire1.setTimeOut(20);
-  keyboardOk=read(Wire1,pins::keyboardAddress,0,&keyboardHw,1,true);
-  if(keyboardOk) read(Wire1,pins::keyboardAddress,0xfe,&keyboardFw,1,true);
+  probeKeyboard();
+  setGps(config.gps);
   rtcOk=rtc.begin(&Wire);
   if(rtcOk && !rtc.lostPower()) {
     rtc.start();DateTime date=rtc.now();rtcValid=date.year()>=2025 && date.year()<2100;
@@ -103,11 +115,21 @@ void Hardware::tick() {
     bool moved=false;for(int i=0;i<3;i++){float g=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/16384.0f;moved=moved||fabsf(g-accel[i])>.04f;accel[i]=g;}
     if(moved&&accelPrimed){movedAt=millis();movedSinceRest=true;}accelPrimed=true;imuSample=true;
   }
-  if(!keyboardOk && millis()-lastProbe>2000) {lastProbe=millis();keyboardOk=read(Wire1,pins::keyboardAddress,0,&keyboardHw,1,true);}
+  if(!keyboardOk && millis()-lastProbe>2000) {lastProbe=millis();probeKeyboard();if(keyboardAt==0x6d&&gpsPowered)gpsPower(true);}
+}
+void Hardware::probeKeyboard() {
+  // ThinkNode M9 V1.0 uses 0x6c, V1.1 uses 0x6d on the dedicated bus.
+  for(uint8_t address : {uint8_t(pins::keyboardAddress),uint8_t(0x6d)}) {
+    if(!read(Wire1,address,0,&keyboardHw,1,true)) continue;
+    keyboardAt=address;
+    keyboardOk=true;
+    read(Wire1,address,0xfe,&keyboardFw,1,true);
+    return;
+  }
 }
 int Hardware::readKey() {
   static uint32_t poll=0;if(millis()-poll<15 || !keyboardOk) return 0;poll=millis();
-  uint8_t key=0;if(!read(Wire1,pins::keyboardAddress,1,&key,1,true)) return 0;
+  uint8_t key=0;if(!read(Wire1,keyboardAt,1,&key,1,true)) return 0;
   if(key==0 || key==255) return 0;lastKey=key;keyCount++;brightness(config.brightness);return key;
 }
 // Off: the backlight and the screen, GPS and sensor supply off (both active LOW), the LR1110 deselected.
