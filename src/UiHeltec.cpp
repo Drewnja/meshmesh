@@ -21,6 +21,9 @@
 #include "Wardrive.h"
 #include "Duel.h"
 #include "Emoji.h"
+#if defined(MM_CARDKB)
+#include "CardKb.h"
+#endif
 #include <algorithm>
 #include <math.h>
 #include <time.h>
@@ -38,10 +41,23 @@
 // Joystick boards (MM_JOYSTICK, GAT562): left/right change the screen, up/down scroll the screen or
 // the menu, the centre runs the action or opens the menu, Back closes and goes home; messages are
 // written on an on-screen keyboard (UiCompose.inc).
+// Heltec V4 with the plug-in keyboard (CardKB / SlideKB, Board.h MM_CARDKB): the joystick's interface while it is in
+// (joy(), kbSync), arrows, Enter as OK, Esc as Back, Tab as the OK hold; PRG gives the next screen (click) and OK
+// (hold); letters write to the chat or contact shown (UiCardKb.inc). Pulled out: the one-button interface again.
 // Folders (App.h): a folder is a screen of the cycle with its apps listed; a hold (joystick: OK on the chosen
 // app) enters it, then clicks go through its apps and after the last one back to the folder screen; Back (or a
 // double click) returns to it. Folders are made on the web page and in the app.
 namespace {
+// The joystick's keys (up/down/left/right, OK, Back): always on the GAT562; on the Heltec V4 while the keyboard is
+// plugged in (Board.h MM_CARDKB), so its hints and screens change with it; the one-button interface otherwise.
+#if defined(MM_JOYSTICK)
+constexpr bool joy(){return true;}
+#elif defined(MM_CARDKB)
+bool kbMode=false; // the keyboard as last seen (kbSync): it changes only between keys and frames
+inline bool joy(){return kbMode;}
+#else
+constexpr bool joy(){return false;}
+#endif
 enum Page {Home,Messages,Nodes,Chess,PetPage,DicePage,Signals,Gps,Wifi,Ble,Settings,Modules,NotifyPage,QuickPage,PeoplePage,WardrivePage,CheckersPage,SeaPage,FolderPage,PageCount};
 const char* pageNames[]={"home","messages","nodes","chess","pet","dice","radar","gps","wifi","ble","settings","modules","notifications","quick","people","wardrive","checkers","sea","folder"};
 unsigned quickIndex=0,quickTargetIndex=0;bool quickTargets=false,quickReply=false;uint64_t quickReplyTo=0;
@@ -49,11 +65,7 @@ int page=Home,menuIndex=0,messageOffset=0,nodeIndex=0;bool menuOpen=false,dirty=
 // One button: pages whose click counts, rolls or picks are entered with a hold, so clicking through the pages passes them.
 bool appOpen=false;uint32_t tallyArmed=0; // tallyArmed: the quick counter asks to hold again before deleting a card
 bool appPage(){
-#if defined(MM_JOYSTICK)
- return false;
-#else
- return page==QuickPage||page==PeoplePage||page==DicePage;
-#endif
+ return !joy()&&(page==QuickPage||page==PeoplePage||page==DicePage);
 }
 bool appClosed(){return appPage()&&!appOpen;}
 uint32_t drawAt=0,lastInput=0,menuAt=0,actionAt=0,popupAt=0,ledAt=0,pingAt=0,pingedSamples=0;String action;
@@ -310,8 +322,18 @@ bool screenPresent(){
 #endif
 }
 void openRolePick(bool atBoot){if(atBoot&&!screenPresent())return;rolePick=true;rolePickBoot=atBoot;rolePickAt=millis();roleSel=config.role;dirty=true;}
-#if defined(MM_JOYSTICK)
+#if defined(MM_CARDKB)
+String fitted(const String& value,int px,const uint8_t* f);
+void joinedNotice(MeshRadio::ChannelResult r,const String& name);
+#endif
+#if defined(MM_KEYS)
 #include "UiCompose.inc"
+#endif
+// The game menu of the joystick boards: a hold of OK; Tab on the keyboard, which has no hold.
+#if defined(MM_CARDKB)
+String joyMenuHint(){return kbMenuHint();}
+#elif defined(MM_JOYSTICK)
+String joyMenuHint(){return t("hold OK: menu","держ.OK: меню");}
 #endif
 #if MM_CHESS
 #include "UiChessCompact.inc"
@@ -395,7 +417,7 @@ void radioButton(bool click,bool hold){
  if(!hold)return;
  if(radioRow==RowSave)radioSave();else if(radioRow==RowCancel)radioEdit=false;else if(radioRow==RowRelay||radioRow==RowFind||radioRow==RowPrev||radioRow==RowNet)radioStep(1);else{radioEditing=true;radioDigit=0;}
 }
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 void radioJoystick(bool up,bool down,bool left,bool right,bool ok,bool back){
  if(radioEditing){if(up||down)radioStep(up?1:-1);else if(left||right)radioDigit=constrain(radioDigit+(right?1:-1),0,3);else if(ok||back)radioEditing=false;return;}
  if(up||down){radioRow=(radioRow+(up?RadioRows-1:1))%RadioRows;return;}
@@ -406,13 +428,12 @@ void radioJoystick(bool up,bool down,bool left,bool right,bool ok,bool back){
 #endif
 // The key hints of the radio screen: what a click and a hold (or the joystick) do now.
 String radioHint(){
-#if defined(MM_JOYSTICK)
- if(radioEditing)return t("<> digit, up/down value","<> цифра, вверх/вниз");
- return radioRow>=RowSave?t("up/down, OK","вверх/вниз, OK"):t("up/down, <> change","вверх/вниз, <> изменить");
-#else
+#if defined(MM_KEYS)
+ if(joy()){if(radioEditing)return t("<> digit, up/down value","<> цифра, вверх/вниз");
+ return radioRow>=RowSave?t("up/down, OK","вверх/вниз, OK"):t("up/down, <> change","вверх/вниз, <> изменить");}
+#endif
  if(radioEditing)return radioRow==RowFreq?t("click-digit+ hold-next","клик-цифра+ держ-далее"):t("click-change hold-done","клик-изм. держ-готово");
  return radioRow==RowSave?t("click-next hold-save","клик-далее держ-сохр."):radioRow==RowCancel?t("click-next hold-leave","клик-далее держ-выйти"):t("click-next hold-change","клик-далее держ-изм.");
-#endif
 }
 
 #if MM_WARDRIVE
@@ -430,7 +451,7 @@ unsigned wdOrder(unsigned* order,const wardrive::Repeater*& list){unsigned n=war
 // Actions: a screen with one action runs it on hold; several open a menu.
 enum Act {ActFormat,ActJoin,ActJoinHeard,ActWrite,ActChess,ActChessOpen,ActChessNext,ActCheckers,ActSea,ActDuelOpen,ActDuelNext,ActSound,ActRole,ActForward,ActAdvert,ActReplyOk,ActReplyAck,ActOlder,ActNewer,ActNextNode,ActNodeOk,ActResetPath,ActGps,ActPosition,ActWifi,ActBle,ActLanguage,ActBattery,ActScreen,ActContrast,ActSelfTest,ActHoming,ActNextSignal,ActStopHoming,ActResetPeak,ActCsiBeacon,ActCsiSensor,ActCalibrate,ActPetCuddle,ActPetFeed,ActPetHeal,ActPetEgg,ActPetDeath,ActPetAdopt,ActPetRelease,
   ActPeopleMinus,ActPeopleNext,ActPeopleAdd,ActPeopleDelete,ActPeopleReset,ActPeopleBle,ActPeopleWifi,ActPeopleWindow,ActPeopleRssi,ActPeoplePersonal,ActPeopleClear,ActPeopleExit,ActQuick,ActNotify,ActNotifyLed,ActNotifyWake,ActNotifyPopup,ActNotifyFailed,ActPowerOff,ActRadio,ActDiceRoll,ActDiceSaved,ActDiceNextSaved,ActDiceCount,ActDiceType,ActDiceMod,ActDiceHero,ActDiceMode,ActDiceGridMore,ActDiceGridFive,ActDiceGridRow,ActDiceGridType,ActDiceThreshold,
-  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActClose};
+  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActFind,ActFindNode,ActJoinTag,ActName,ActClose};
 constexpr unsigned MenuMax=14;
 #if MM_DICE
 #include "UiDiceCompact.inc"
@@ -446,22 +467,30 @@ unsigned actions(Act* out){
   // Storage left by another firmware: on the nRF52 the settings live there (nothing is saved or sent
   // without it); on the ESP32 the key, settings and contacts are in NVS, the history and games are not kept.
   if(!hardware.fsOk)out[n++]=ActFormat;
-#if defined(MM_JOYSTICK)
-  if(config.role==RoleNormal)out[n++]=ActWrite;
+#if defined(MM_KEYS)
+  if(joy()&&config.role==RoleNormal)out[n++]=ActWrite;
+#endif
+#if defined(MM_CARDKB)
+  if(kbMode&&config.role==RoleNormal){out[n++]=ActFind;out[n++]=ActJoinTag;}
 #endif
   out[n++]=ActAdvert;if(config.role!=RoleNormal){out[n++]=ActForward;out[n++]=ActRole;}break;
  case Messages:
   {String name;uint8_t key[16];const ChatMessage* m=shownMessage();if(m&&channels::parseLink(m->text,name,key)&&!meshRadio.channel(channels::idOf(key)))out[n++]=ActJoin;}
   if(heardTag())out[n++]=ActJoinHeard;
-#if defined(MM_JOYSTICK)
-  out[n++]=ActWrite;
+#if defined(MM_KEYS)
+  if(joy())out[n++]=ActWrite;
+#endif
+#if defined(MM_CARDKB)
+  if(kbMode)out[n++]=ActFind;
 #endif
   if(meshRadio.historyCount){out[n++]=ActReplyOk;out[n++]=ActReplyAck;out[n++]=ActOlder;out[n++]=ActNewer;out[n++]=ActQuick;}break;
  case Nodes:if(Peer* p=shownNode()){
-#if defined(MM_JOYSTICK)
-  if(p->type==1)out[n++]=ActWrite;
-#else
+#if defined(MM_KEYS)
+  if(joy()){if(p->type==1)out[n++]=ActWrite;}else
+#endif
   out[n++]=ActNextNode;
+#if defined(MM_CARDKB)
+  if(kbMode)out[n++]=ActFindNode;
 #endif
   if(p->type==1){if(MM_CHESS)out[n++]=ActChess;if(MM_CHECKERS)out[n++]=ActCheckers;if(MM_SEA)out[n++]=ActSea;} // games with a chat contact
   if(p->type==1)out[n++]=ActNodeOk;
@@ -469,15 +498,13 @@ unsigned actions(Act* out){
   if(remote::traceable(p->id))out[n++]=ActTrace;
   if(p->pathLength!=255)out[n++]=ActResetPath;}out[n++]=ActAdvert;break;
  case Chess:
-#if !defined(MM_JOYSTICK)
 #if MM_CHESS
-  {ChessMatch* games[ChessNet::MaxMatches];unsigned g=chessGames(games);if(g){out[n++]=ActChessOpen;if(g>1)out[n++]=ActChessNext;}} // the joystick opens with OK
-#endif
+  if(!joy()){ChessMatch* games[ChessNet::MaxMatches];unsigned g=chessGames(games);if(g){out[n++]=ActChessOpen;if(g>1)out[n++]=ActChessNext;}} // the joystick opens with OK
 #endif
   break;
  case CheckersPage:case SeaPage:
-#if MM_DUEL&&!defined(MM_JOYSTICK)
-  {Duel* games[DuelNet::Max];unsigned g=duelGames(duelKind(),games);if(g){out[n++]=ActDuelOpen;if(g>1)out[n++]=ActDuelNext;}} // the joystick opens with OK
+#if MM_DUEL
+  if(!joy()){Duel* games[DuelNet::Max];unsigned g=duelGames(duelKind(),games);if(g){out[n++]=ActDuelOpen;if(g>1)out[n++]=ActDuelNext;}} // the joystick opens with OK
 #endif
   break;
  case Signals:
@@ -504,7 +531,10 @@ unsigned actions(Act* out){
 #endif
   out[n++]=ActRadio;out[n++]=ActLanguage;out[n++]=ActBattery;out[n++]=ActScreen;out[n++]=ActContrast;
 #if defined(MM_ONE_BUTTON)
-  out[n++]=ActDoubleBack;
+  if(!joy())out[n++]=ActDoubleBack;
+#endif
+#if defined(MM_CARDKB)
+  if(kbMode)out[n++]=ActName;
 #endif
   out[n++]=ActRole;out[n++]=ActPowerOff;out[n++]=ActNotify;break;
  case PeoplePage:out[n++]=ActPeopleMinus;if(people::tally.count>1)out[n++]=ActPeopleNext;if(people::tally.count<people::Counters)out[n++]=ActPeopleAdd;out[n++]=ActPeopleReset;if(people::tally.count>1)out[n++]=ActPeopleDelete;out[n++]=ActPeopleBle;
@@ -551,6 +581,10 @@ String actName(Act a){
  case ActWrite:return page==Nodes?t("Write message...","Написать...")
   :page==Messages&&m&&!publicChat?t("Write reply...","Ответить текстом..."):t("Write to channel...","Написать в канал...");
  case ActFormat:return t("Create storage...","Создать хранилище...");
+#if defined(MM_CARDKB)
+ case ActFind:return kbFieldItem(FieldChat);case ActFindNode:return kbFieldItem(FieldNode);
+ case ActJoinTag:return kbFieldItem(FieldJoin);case ActName:return kbFieldItem(FieldName);
+#endif
  case ActJoin:{String name;uint8_t key[16];channels::parseLink(m?m->text:"",name,key);return t("Join ","Вступить: ")+name;}
  case ActJoinHeard:{const HeardChannel* h=heardTag();return t("Join heard ","Вступить: ")+(h?h->name:"");}
  case ActChess:return t("Chess: invite","Шахматы: вызвать");
@@ -583,6 +617,15 @@ String actName(Act a){
  }return "";
 }
 void reply(const String& text){const ChatMessage* m=shownMessage();if(!m)return;uint64_t to=channels::isChannel(m->destination)?m->destination:m->outgoing?m->destination:m->source;bool sent=to!=meshRadio.nodeId&&meshRadio.sendMessage(text,to);notice(sent?t("Reply ","Ответ ")+text+t(" queued"," в очереди"):t("Reply not queued","Ответ не отправлен"));}
+#if defined(MM_KEYS)
+// Write to what the screen shows: the node, the chat of the message (its channel or its contact), else the public channel.
+void writeHere(){
+  if(page==Nodes){if(Peer* p=shownNode())openCompose(p->id,p->name);}
+  else if(page==Messages&&shownMessage()&&channels::isChannel(shownMessage()->destination)){const ChatMessage* m=shownMessage();const channels::Channel* c=meshRadio.channel(m->destination);if(c)openCompose(c->id,c->name);else openCompose(meshmesh::Broadcast,t("Public channel","Общий канал"));}
+  else if(page==Messages&&shownMessage()){const ChatMessage* m=shownMessage();uint64_t to=m->outgoing?m->destination:m->source;String name=m->name;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==to)name=meshRadio.peers[i].name;openCompose(to,name);}
+  else openCompose(meshmesh::Broadcast,t("Public channel","Общий канал"));
+}
+#endif
 void run(Act a){
  if(a!=ActPeopleDelete)tallyArmed=0;
  if(a>=ActPeopleMinus&&a<=ActPeopleExit){if(a==ActPeopleMinus){people::change(-1);return;}
@@ -607,22 +650,25 @@ void run(Act a){
  case ActNotifyPopup:notice(applyOne("notify_popup",(config.notifyPopup+1)%3));break;
  case ActNotifyFailed:notice(applyOne("notify_failed",!config.notifyFailed));break;
  case ActFormat:{static uint32_t armed=0;
-#if defined(MM_JOYSTICK)
-  if(!armed||millis()-armed>5000){armed=millis();notice(t("OK again: erase old data","Ещё раз OK: стереть"));break;}
-#else
-  if(!armed||millis()-armed>5000){armed=millis();notice(t("Hold again: erase","Удерж. ещё: стереть"));break;}
+  if(!armed||millis()-armed>5000){armed=millis();notice(
+#if defined(MM_KEYS)
+   joy()?t("OK again: erase old data","Ещё раз OK: стереть"):
 #endif
+   t("Hold again: erase","Удерж. ещё: стереть"));break;}
   armed=0;String r=executeCommand("fsformat");if(r.startsWith("OK"))executeCommand("restart");notice(r.startsWith("OK")?t("Storage created, restart","Создано, перезапуск"):r);break;}
  case ActJoin:{const ChatMessage* m=shownMessage();String name;uint8_t key[16];if(m&&channels::parseLink(m->text,name,key))joinedNotice(meshRadio.joinLink(m->text),name);break;}
  case ActJoinHeard:{const HeardChannel* h=heardTag();if(h){String name=h->name;joinedNotice(meshRadio.joinHashtag(name),name);}break;}
  case ActWrite:
-#if defined(MM_JOYSTICK)
-  if(page==Nodes){if(Peer* p=shownNode())openCompose(p->id,p->name);}
-  else if(page==Messages&&shownMessage()&&channels::isChannel(shownMessage()->destination)){const ChatMessage* m=shownMessage();const channels::Channel* c=meshRadio.channel(m->destination);if(c)openCompose(c->id,c->name);else openCompose(meshmesh::Broadcast,t("Public channel","Общий канал"));}
-  else if(page==Messages&&shownMessage()){const ChatMessage* m=shownMessage();uint64_t to=m->outgoing?m->destination:m->source;String name=m->name;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==to)name=meshRadio.peers[i].name;openCompose(to,name);}
-  else openCompose(meshmesh::Broadcast,t("Public channel","Общий канал"));
+#if defined(MM_KEYS)
+  writeHere();
 #endif
   break;
+#if defined(MM_CARDKB)
+ case ActFind:kbOpenField(FieldChat);break;
+ case ActFindNode:kbOpenField(FieldNode);break;
+ case ActJoinTag:kbOpenField(FieldJoin);break;
+ case ActName:kbOpenField(FieldName);break;
+#endif
 #if MM_CHESS
  case ActChess:
   if(Peer* p=shownNode()){ // the board shows the invitation; no news popup for it
@@ -667,19 +713,19 @@ void run(Act a){
  case ActPetDeath:notice(creature.setMortal(!creature.s.mortal));break;
  case ActPetAdopt:creature.newEgg();menuOpen=false;break;
  case ActPetRelease:{static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();
-#if defined(MM_JOYSTICK)
-  notice(t("OK again: let it go","Ещё раз OK: отпустить"));
-#else
-  notice(t("Hold again: let it go","Удерж. ещё: отпустить"));
+  notice(
+#if defined(MM_KEYS)
+   joy()?t("OK again: let it go","Ещё раз OK: отпустить"):
 #endif
+   t("Hold again: let it go","Удерж. ещё: отпустить"));
   break;}armed=0;notice(creature.release());menuOpen=false;break;}
 #endif
  case ActPowerOff:{static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();
-#if defined(MM_JOYSTICK)
-  notice(t("OK again: turn off","Ещё раз OK: выключить"));
-#else
-  notice(t("Hold again: turn off","Удерж. ещё: выключить"));
+  notice(
+#if defined(MM_KEYS)
+   joy()?t("OK again: turn off","Ещё раз OK: выключить"):
 #endif
+   t("Hold again: turn off","Удерж. ещё: выключить"));
   break;}armed=0;powerOff();menuOpen=false;break;}
  case ActClose:default:break;
  case ActSelfTest:{bool valid=meshRadio.selfTest();meshRadio.event=valid?"Encryption test OK":"Encryption test FAILED";notice(valid?t("Encryption: OK","Шифрование: OK"):t("Encryption: ERROR","Шифрование: ошибка"));break;}
@@ -714,22 +760,21 @@ void footer(const String& hint){
  for(unsigned i=0;i<n;i++){if(cycle[i]==h)c.fillRect(x,58,2,4,1);else c.drawPixel(x,61,1);x+=3;}
  if(hint.length())sayRight(128,63,fitted(clipped(hint,20),128-x,small));
 }
-#if defined(MM_JOYSTICK)
-String hint(){Act acts[MenuMax];unsigned n=actions(acts);if(!n)return "<  >";return n==1?t("OK: ","OK: ")+actName(acts[0]):t("OK: menu  < >","OK: меню  < >");}
-#else
 String hint(){
+#if defined(MM_KEYS)
+ if(joy()){Act acts[MenuMax];unsigned n=actions(acts);if(!n)return "<  >";return n==1?t("OK: ","OK: ")+actName(acts[0]):t("OK: menu  < >","OK: меню  < >");}
+#endif
 #if MM_DICE
  if(diceTapOn())return t("click+ hold- 5s:exit","клик+ держ- 5с:выход");
 #endif
  Act acts[MenuMax];unsigned n=actions(acts);if(!n)return "";return n==1?t("hold: ","держ: ")+actName(acts[0]):t("hold: menu","держ: меню");}
-#endif
 unsigned quickTargetCount(){return quickSend::targetCount();}
 uint64_t quickTarget(unsigned i){return quickSend::target(i);}
 String quickName(uint64_t id){const auto* ch=meshRadio.channel(id);const Peer* p=meshRadio.findContact(id);return ch?String(ch->name):p?String(p->name):t("Choose recipient","Выберите получателя");}
 String quickLabel(unsigned i){if(!i)return t("Choose recipient","Выберите получателя");if(i<=quickSend::Count)return quickSend::state.text[i-1][0]?String(quickSend::state.text[i-1]):String("--");return "< "+t("Exit","Выход");}
 bool quickKey(int key){if(page!=QuickPage)return false;if(key==0x86){if(quickTargets){quickTargets=false;quickIndex=0;}else{quickReply=false;showPage(Home);}return true;}bool click=key==13||key==0x82||key==0xb6,hold=key==0xa3;
-#if defined(MM_JOYSTICK)
- click=key==0xb6;hold=key==13;if(key==0xb5){if(quickTargets){unsigned n=quickTargetCount();if(n)quickTargetIndex=(quickTargetIndex+n-1)%n;}else quickIndex=(quickIndex+quickSend::Count+1)%(quickSend::Count+2);return true;}if(key==0xb4||key==0xb7){quickReply=quickTargets=false;showPage(key==0xb4?previousPage():nextPage());return true;}
+#if defined(MM_KEYS)
+ if(joy()){click=key==0xb6;hold=key==13;}if(joy()&&key==0xb5){if(quickTargets){unsigned n=quickTargetCount();if(n)quickTargetIndex=(quickTargetIndex+n-1)%n;}else quickIndex=(quickIndex+quickSend::Count+1)%(quickSend::Count+2);return true;}if(joy()&&(key==0xb4||key==0xb7)){quickReply=quickTargets=false;showPage(key==0xb4?previousPage():nextPage());return true;}
 #endif
  if(click){if(quickTargets){unsigned n=quickTargetCount();if(n)quickTargetIndex=(quickTargetIndex+1)%n;}else quickIndex=(quickIndex+1)%(quickSend::Count+2);}
  if(hold){if(quickTargets){if(!quickTargetCount()){notice(t("No recipients","Нет получателей"));quickTargets=false;quickIndex=0;return true;}quickTargetIndex%=quickTargetCount();StaticJsonDocument<128>d;d["action"]="target";d["to"]=meshRadio.idText(quickTarget(quickTargetIndex));String r=quickSend::command(d.as<JsonObjectConst>());notice(r);if(r.startsWith("OK")){quickReply=quickTargets=false;quickIndex=1;}}
@@ -739,24 +784,23 @@ bool quickKey(int key){if(page!=QuickPage)return false;if(key==0x86){if(quickTar
 void drawQuickMono(){auto& c=*hardware.canvas;
  if(quickTargets){say(0,20,fitted(t("Choose recipient","Выберите получателя"),128,small),small);unsigned n=quickTargetCount();int first=max(0,min(int(quickTargetIndex)-1,int(n)-3));
   for(unsigned i=first;i<n&&i<unsigned(first+3);i++){int y=23+(i-first)*11;bool focus=i==quickTargetIndex;if(focus)c.fillRect(0,y,128,11,1);say(2,y+9,fitted(quickName(quickTarget(i)),124,small),small,focus?0:1);}return;}
- bool focus=!quickIndex&&appOpen;c.drawRoundRect(0,12,128,17,3,1);if(focus)c.fillRoundRect(0,12,128,17,3,1);
+ bool focus=!quickIndex&&(appOpen||joy());c.drawRoundRect(0,12,128,17,3,1);if(focus)c.fillRoundRect(0,12,128,17,3,1);
  say(3,25,fitted(quickName(quickReply?quickReplyTo:quickSend::state.to),112,body),body,focus?0:1);c.fillTriangle(119,17,119,23,123,20,focus?0:1);
- int first=max(1,min(int(quickIndex)-1,int(quickSend::Count)));for(unsigned i=first;i<=quickSend::Count+1&&i<unsigned(first+2);i++){int y=31+(i-first)*13;bool selected=i==quickIndex&&appOpen;if(selected)c.fillRect(0,y,128,13,1);say(2,y+10,fitted(quickLabel(i),124,small),small,selected?0:1);}}
+ int first=max(1,min(int(quickIndex)-1,int(quickSend::Count)));for(unsigned i=first;i<=quickSend::Count+1&&i<unsigned(first+2);i++){int y=31+(i-first)*13;bool selected=i==quickIndex&&(appOpen||joy());if(selected)c.fillRect(0,y,128,13,1);say(2,y+10,fitted(quickLabel(i),124,small),small,selected?0:1);}}
 
 void drawMenu(){
  auto& c=*hardware.canvas;Act acts[MenuMax];unsigned n=actions(acts);if(!n){menuOpen=false;return;}menuIndex%=n;int first=max(0,min(menuIndex-1,int(n)-3));
  c.fillRect(0,12,128,45,0);c.drawRect(0,12,128,45,1);
  for(unsigned i=first;i<n&&i<unsigned(first+3);i++){int y=14+(i-first)*14;bool focus=int(i)==menuIndex;if(focus)c.fillRect(2,y,124,13,1);say(5,y+10,clipped(actName(acts[i]),20),body,focus?0:1);}
  c.fillRect(0,57,128,7,0);
-#if defined(MM_JOYSTICK)
- footer(t("up/down, OK, back","выбор, OK, назад"));
-#else
- footer(t("click-next hold-run","клик-далее держ-ОК"));
+#if defined(MM_KEYS)
+ if(joy()){footer(t("up/down, OK, back","выбор, OK, назад"));return;}
 #endif
+ footer(t("click-next hold-run","клик-далее держ-ОК"));
 }
 void drawPopup(const ChatMessage& m){
  auto& c=*hardware.canvas;c.fillScreen(0);c.drawRect(3,3,11,8,1);c.drawLine(3,3,8,7,1);c.drawLine(13,3,8,7,1);
- say(18,11,clipped(String(m.name)+(channels::isChannel(m.destination)?channelTag(m.destination):String()),18),bold);textLines(messageText(m),25,3);sayRight(126,62,t("click: close","клик: закрыть"));
+ say(18,11,clipped(String(m.name)+(channels::isChannel(m.destination)?channelTag(m.destination):String()),18),bold);textLines(messageText(m),25,3);if(!joy())sayRight(126,62,t("click: close","клик: закрыть"));
 }
 String newsTitle(){return newsKind==1?t("Checkers","Шашки"):newsKind==2?t("Sea battle","Морской бой"):newsKind?t("Games","Игры"):t("Chess","Шахматы");}
 void drawChessPopup(){
@@ -765,11 +809,10 @@ void drawChessPopup(){
  else if(newsKind==1){c.fillCircle(8,7,4,1);c.drawCircle(8,7,2,0);} // a draughts man
  else{c.fillCircle(8,5,2,1);c.fillTriangle(8,5,5,10,11,10,1);c.fillRect(4,10,9,2,1);} // a pawn
  say(18,11,newsTitle(),bold);textLines(chessPopupText,25,3);
-#if defined(MM_JOYSTICK)
- if(config.role==RoleNormal)sayRight(126,62,t("OK: open the game","OK: открыть партию"),small);
-#else
- if(config.role==RoleNormal)sayRight(126,62,t("hold: open the game","держ: открыть партию"),small);
+#if defined(MM_KEYS)
+ if(joy()){if(config.role==RoleNormal)sayRight(126,62,t("OK: open the game","OK: открыть партию"),small);return;}
 #endif
+ if(config.role==RoleNormal)sayRight(126,62,t("hold: open the game","держ: открыть партию"),small);
 }
 // Hold (OK) on news: the game it is about, or its game's list.
 void openNews(){
@@ -787,11 +830,10 @@ void drawRolePick(){
  uint32_t gone=millis()-rolePickAt;unsigned left=gone>=5000?0:(5000-gone+999)/1000;
  header(t("Device mode","Режим работы"));
  sayRight(128,63,rolePickBoot?t("as now in ","как сейчас через ")+String(left)+t("s","с"):
-#if defined(MM_JOYSTICK)
- t("up/down, OK","вверх/вниз, OK")
-#else
- t("click-next hold-choose","клик-далее держ-выбор")
+#if defined(MM_KEYS)
+ joy()?t("up/down, OK","вверх/вниз, OK"):
 #endif
+ t("click-next hold-choose","клик-далее держ-выбор")
  ,small);
  if(action.length()&&millis()-actionAt<3500){c.fillRect(0,36,128,20,0);c.drawRect(0,36,128,20,1);say(3,50,clipped(action,20));}
  hardware.flush();
@@ -852,10 +894,10 @@ unsigned appNews(int p){
 // A folder: its apps in one column, two when more than four; the one a hold (OK) opens lit.
 void drawFolderMono(){
  auto& c=*hardware.canvas;uint8_t p[AppsMax];unsigned n=folderPages(folderAt,p),rows=n>4?(n+1)/2:n;if(rows>4)rows=4;int w=n>4?64:128;
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
  folderSel=n?folderSel%n:0;
 #endif
- for(unsigned i=0;i<n&&i<rows*2;i++){int x=i/rows*64,y=13+i%rows*11;bool focus=int(i)==folderSel;unsigned k=appNews(p[i]);String badge=k?String(k):String();
+ for(unsigned i=0;i<n&&i<rows*2;i++){int x=i/rows*64,y=13+i%rows*11;bool focus=joy()&&int(i)==folderSel;unsigned k=appNews(p[i]);String badge=k?String(k):String();
   if(focus)c.fillRect(x,y,w-1,11,1);say(x+2,y+9,fitted(appName(p[i]),w-6-(k?width(badge,small)+3:0),small),small,!focus);if(k)sayRight(x+w-3,y+9,badge,small,!focus);}
 }
 #if defined(MM_HIRES)
@@ -866,8 +908,11 @@ void draw(){
  hi::draw();return; // T114: its own drawing at 240x135
 #endif
  auto& c=*hardware.canvas;if(powerOffPending()){drawOff();return;}if(rolePick){drawRolePick();return;}if(radioEdit){drawRadioEdit();return;}
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
  if(composing){drawCompose();return;}
+#endif
+#if defined(MM_CARDKB)
+ if(kbField){drawField();return;}
 #endif
  c.fillScreen(0);const ChatMessage* last=&incomingPopup;
  if(popupAt&&millis()-popupAt<8000&&last&&!last->outgoing){drawPopup(*last);hardware.flush();return;}
@@ -883,7 +928,7 @@ void draw(){
    for(unsigned i=0;i<n&&i<4;i++){auto& e=l[order[i]];say(0,20+i*9,clipped(wdHash(e.hash,e.size)+" "+wdSnr(e.snr)+t("dB echo ","дБ эхо ")+String(e.echoes)+" rx "+String(e.rx),25),small);}}
   else{say(0,21,clipped(wdMode(),21),bold);say(0,32,clipped(wdPosition(),25),small);say(0,41,clipped(wdCounts(),25),small);say(0,50,clipped(wdLast(),25),small);}break;
 #endif
- case NotifyPage:title=t("Notifications","Уведомления");say(0,28,t("LED / screen / popup","LED / экран / окно"),small);say(0,42,t("hold: menu","держ: меню"),small);break;
+ case NotifyPage:title=t("Notifications","Уведомления");say(0,28,t("LED / screen / popup","LED / экран / окно"),small);if(!joy())say(0,42,t("hold: menu","держ: меню"),small);break;
  case Home:{title=config.name;if(config.role!=RoleNormal){drawServerHome();break;}say(0,31,clockText(time(nullptr)),u8g2_font_10x20_t_cyrillic);
   if(meshRadio.ready){sayRight(128,20,String(config.frequency,3)+t(" MHz"," МГц"));sayRight(128,30,"SF"+String(config.sf)+" BW"+String(config.bandwidth,1));}else sayRight(128,24,t("Radio error ","Ошибка радио ")+String(meshRadio.radioError));
   unsigned near=0;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].heard&&millis()-meshRadio.peers[i].seen<1800000)near++;
@@ -900,7 +945,7 @@ void draw(){
    say(0,42,p->heard?String(int(p->rssi))+" dBm SNR "+String(p->snr,1)+", "+ago(millis()-p->seen):t("saved, not heard","сохранён, не слышен"),small);
    float metres,bearing;if(distanceTo(*p,metres,bearing)){const char* dirs[]={tr("N","С"),tr("NE","СВ"),tr("E","В"),tr("SE","ЮВ"),tr("S","Ю"),tr("SW","ЮЗ"),tr("W","З"),tr("NW","СЗ")};int k=int((bearing+22.5f)/45)%8;say(0,51,(metres<1000?String(int(metres))+t(" m "," м "):String(metres/1000,1)+t(" km "," км "))+dirs[k],small);}
    else if(p->position)say(0,51,t("has GPS position","есть GPS-позиция"),small);}
-  else{say(0,30,t("No nodes heard","Узлы пока не найдены"));say(0,44,t("hold: announce","держите: объявить"),small);}break;}
+  else{say(0,30,t("No nodes heard","Узлы пока не найдены"));if(!joy())say(0,44,t("hold: announce","держите: объявить"),small);}break;}
  case Signals:{
   if(radar.csi==Radar::CsiSensor){title=t("Motion CSI","Движение CSI");bool heard=radar.beaconHeard();
    String state=radar.wifi!=Radar::WifiReady?t("no Wi-Fi: AP on?","нет Wi-Fi: точка?"):!heard?t("no beacon","нет маяка"):radar.csiStale?t("CSI frozen","CSI стоит"):radar.calibrateUntil?t("calibrating","калибровка"):radar.moving?t("MOTION","ДВИЖЕНИЕ"):t("still","тихо");
@@ -967,32 +1012,31 @@ void draw(){
  }
  header(title);
  if(menuOpen)drawMenu();else footer(page==FolderPage?
-#if defined(MM_JOYSTICK)
- t("OK: open  < >","OK: открыть  < >"):
-#else
- t("hold: open","держ: открыть"):
+(
+#if defined(MM_KEYS)
+ joy()?t("OK: open  < >","OK: открыть  < >"):
 #endif
- appClosed()?t("hold: open","держ: открыть"):page==PeoplePage?
-#if defined(MM_JOYSTICK)
- t("OK: menu  < >","OK: меню  < >"):
-#else
- t("click +1 hold-menu","клик +1 держ-меню"):
+ t("hold: open","держ: открыть")):
+ appClosed()?t("hold: open","держ: открыть"):page==PeoplePage?(
+#if defined(MM_KEYS)
+ joy()?t("OK: menu  < >","OK: меню  < >"):
 #endif
+ t("click +1 hold-menu","клик +1 держ-меню")):
 #if MM_DICE
- page==DicePage?(dicer.s.mode==dice::Sheet?t("click-next hold-menu","клик-далее держ-меню"):t("click-roll hold-menu","клик-бросок держ-меню")):
+ page==DicePage?(joy()?t("OK: menu  < >","OK: меню  < >"):dicer.s.mode==dice::Sheet?t("click-next hold-menu","клик-далее держ-меню"):t("click-roll hold-menu","клик-бросок держ-меню")):
 #endif
  page==QuickPage?
-#if defined(MM_JOYSTICK)
- String("^v ")+t("choose","выбор")+" OK "+(quickTargets||!quickIndex?t("select","выбрать"):quickIndex>quickSend::Count?t("exit","выход"):t("send","слать")):
-#else
- (quickTargets||!quickIndex||quickIndex>quickSend::Count?t("click-next hold-run","клик-далее держ-ОК"):t("click-next hold-send","клик-выбор держ-слать")):
+(
+#if defined(MM_KEYS)
+ joy()?String("^v ")+t("choose","выбор")+" OK "+(quickTargets||!quickIndex?t("select","выбрать"):quickIndex>quickSend::Count?t("exit","выход"):t("send","слать")):
 #endif
+ String(quickTargets||!quickIndex||quickIndex>quickSend::Count?t("click-next hold-run","клик-далее держ-ОК"):t("click-next hold-send","клик-выбор держ-слать"))):
  hint());
  if(action.length()&&millis()-actionAt<3500){c.fillRect(0,36,128,20,0);c.drawRect(0,36,128,20,1);say(3,50,clipped(action,20));}
  hardware.flush();
 }
 }
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 // Up/down inside a screen: older/newer message, previous/next node or signal.
 void scroll(int step){
  if(page==Messages){messageOffset=max(0,messageOffset-step);shownMessage();}
@@ -1058,12 +1102,55 @@ static void stepBack(){
  int f=folderBack();showPage(f>=0?f:previousPage()); // an app of a folder: back to the folder screen
 }
 #endif
+#if defined(MM_CARDKB)
+// The keyboard plugged in or pulled out (Hardware::keyboardOk, looked at before each key and frame): the joystick's
+// keys and hints, or the button's. What means something else in the other mode is left: an open menu, a waiting click,
+// an open counting page, the picked piece and the cursor of a game (reopened at its start), the radio digit. A pulled-out
+// keyboard closes the editor and keeps the draft. The screen wakes to tell.
+void kbSync(){
+ if(kbMode==hardware.keyboardOk)return;
+ kbMode=hardware.keyboardOk;
+ bool draftLeft=!kbMode&&composing&&draft.length();
+ if(!kbMode){composing=false;kbField=FieldNone;}
+ clickAt=0;menuOpen=false;menuIndex=0;appOpen=false;folderSel=0;radioEditing=false;radioDigit=0;
+#if MM_DICE
+ diceTapping=false;
+#endif
+#if MM_CHESS
+ chessMenu=false;if(chessOpen)openChess(chessOpen);
+#endif
+#if MM_DUEL
+ duelMenu=false;if(duelOpen)openDuel(duelOpen);
+#endif
+ notice(draftLeft?kbDraftKept():kbPlugText(kbMode)); // 20 columns: the draft says the rest
+ if(screenOff){screenOff=false;hardware.brightness(config.brightness);}
+ lastInput=millis();dirty=true;
+}
+// Keys only the keyboard has, outside the editor: Tab - the menu (the joystick's OK hold), Del - back, a letter on
+// Messages or Nodes - a message to that chat or contact, the letter its first. Fn keys do nothing here.
+bool kbKey(int key){
+ if(key==cardkb::Tab){joystickKey(0xa3);return true;}
+ if(key==8){joystickKey(0x86);return true;}
+ if(cardkb::fn(key))return true;
+ if(key>32&&key<127){
+  bool chat=config.role==RoleNormal&&!menuOpen&&!rolePick&&!popupAt&&!chessPopupAt&&!radioEdit;
+  Peer* p=page==Nodes?shownNode():nullptr;
+  if(chat&&(page==Messages||(p&&p->type==1))){writeHere();if(composing)composeKey(key);}
+  return true;}
+ return false;
+}
+#endif
 static void uiKeyNow(int key);
 void uiKey(int key){
+#if defined(MM_CARDKB)
+ kbSync();
+#endif
 #if defined(MM_ONE_BUTTON)
  if(powerOffPending())return;
+ if(!joy()){
  if(clickAt){bool second=key==13;clickAt=0;if(second){lastInput=millis();dirty=true;stepBack();return;}uiKeyNow(13);} // another key: the waiting click first
  if(key==13&&config.doubleBack&&!screenOff&&!fastClicks()){clickAt=millis();if(!clickAt)clickAt=1;lastInput=millis();return;}
+ }
 #endif
  uiKeyNow(key);
 }
@@ -1072,12 +1159,19 @@ static void uiKeyNow(int key){
  lastInput=millis();dirty=true;
  if(screenOff){screenOff=false;hardware.brightness(config.brightness); // the first press only wakes the panel
 #if !defined(MM_JOYSTICK)
-  if(!appOpen||(page!=DicePage&&page!=PeoplePage)) // an open dice/count page also acts on the waking press
+  if(joy()||!appOpen||(page!=DicePage&&page!=PeoplePage)) // an open dice/count page also acts on the waking press
 #endif
   return;}
-#if defined(MM_JOYSTICK)
- if(radioEdit){radioJoystick(key==0xb5,key==0xb6,key==0xb4,key==0xb7,key==13||key==0xa3,key==0x86||key==0x82);return;}
- joystickKey(key);return;
+#if defined(MM_KEYS)
+ if(joy()){
+#if defined(MM_CARDKB)
+  if(radioEdit&&key==8)key=0x86; // Del leaves the radio editor as Esc does; Tab and letters do nothing there
+  if(radioEdit&&(key==cardkb::Tab||cardkb::fn(key)||(key>=32&&key<127)))return;
+  if(kbField&&!composing){kbFieldKey(key);return;}
+  if(!composing&&!radioEdit&&kbKey(key))return;
+#endif
+  if(radioEdit){radioJoystick(key==0xb5,key==0xb6,key==0xb4,key==0xb7,key==13||key==0xa3,key==0x86||key==0x82);return;}
+  joystickKey(key);return;}
 #endif
  if(radioEdit){radioButton(key==13||key==0x82,key==0xa3);return;}
  if(rolePick){if(key==0x86){rolePick=false;return;}if(key==13||key==0x82){roleSel=(roleSel+1)%RoleCount;rolePickBoot=false;return;}
@@ -1112,7 +1206,18 @@ void uiBegin(){openRolePick(true);chessSeen=chessNet.events;
  duelSeen=duels.events;
 #endif
  if(pins::led>=0)pinMode(pins::led,OUTPUT);led(false);lastInput=millis();if(meshRadio.historyCount){auto& m=meshRadio.history[meshRadio.historyCount-1];newest={m.source,m.session,m.id};}draw();}
-String uiStatus(){StaticJsonDocument<1024>d;if(page==QuickPage){d["quick_row"]=quickIndex;if(!quickTargets&&quickIndex&&quickIndex<=quickSend::Count)d["quick_index"]=quickIndex-1;d["quick_targets"]=quickTargets;if(quickTargets)d["quick_target_index"]=quickTargetIndex;d["quick_to"]=meshRadio.idText(quickReply?quickReplyTo:quickSend::state.to);}d["action"]=millis()-actionAt<3500?action:String();d["page"]=rolePick?"role":pageNames[page];d["role"]=roleName(config.role);if(rolePick){d["role_selected"]=roleSel;d["boot_pick"]=rolePickBoot;}if(radioEdit){d["page"]="radio";d["radio_row"]=radioRow;d["radio_editing"]=radioEditing;d["radio_digit"]=radioDigit;d["radio_draft"]=radioValue(radioDraft,radioRow);}d["locked"]=false;d["app_open"]=appOpen;d["menu"]=menuOpen;d["menu_index"]=menuIndex;if(menuOpen){Act choices[MenuMax];d["menu_count"]=actions(choices);}d["screen_off"]=screenOff;d["popup"]=popupAt!=0;
+#if defined(MM_CARDKB)
+constexpr size_t UiStatusSize=1536; // the keyboard's field, its matches and the menu item
+#else
+constexpr size_t UiStatusSize=1024;
+#endif
+String uiStatus(){StaticJsonDocument<UiStatusSize>d;if(page==QuickPage){d["quick_row"]=quickIndex;if(!quickTargets&&quickIndex&&quickIndex<=quickSend::Count)d["quick_index"]=quickIndex-1;d["quick_targets"]=quickTargets;if(quickTargets)d["quick_target_index"]=quickTargetIndex;d["quick_to"]=meshRadio.idText(quickReply?quickReplyTo:quickSend::state.to);}d["action"]=millis()-actionAt<3500?action:String();d["page"]=rolePick?"role":pageNames[page];d["role"]=roleName(config.role);if(rolePick){d["role_selected"]=roleSel;d["boot_pick"]=rolePickBoot;}if(radioEdit){d["page"]="radio";d["radio_row"]=radioRow;d["radio_editing"]=radioEditing;d["radio_digit"]=radioDigit;d["radio_draft"]=radioValue(radioDraft,radioRow);}d["locked"]=false;d["app_open"]=appOpen;d["menu"]=menuOpen;d["menu_index"]=menuIndex;if(menuOpen){Act choices[MenuMax];
+#if defined(MM_CARDKB)
+ unsigned n=actions(choices);d["menu_count"]=n;if(n)d["menu_item"]=actName(choices[menuIndex%n]);
+#else
+ d["menu_count"]=actions(choices);
+#endif
+ }d["screen_off"]=screenOff;d["popup"]=popupAt!=0;
 #if defined(MM_ONE_BUTTON)
  d["click_wait"]=clickAt!=0; // a click waiting for a second one (double click = back)
 #endif
@@ -1127,6 +1232,12 @@ d["chess_popup"]=chessPopupAt!=0;d["unread"]=unreadCount;{int f=pageFolder();if(
 #endif
 #if defined(MM_JOYSTICK)
  if(composing){d["compose"]=true;d["draft"]=draft;d["keyboard"]=layoutNames[kbLayout];d["key_row"]=kbRow;d["key_col"]=kbCol;}
+#elif defined(MM_CARDKB)
+ d["keyboard_mode"]=kbMode; // the plug-in keyboard was seen and the interface takes its keys
+ if(composing){d["compose"]=true;d["draft"]=draft;d["draft_bytes"]=draft.length();d["compose_to"]=meshRadio.idText(composeTo);d["cursor"]=kbCursor;}
+ if(page==Nodes)if(Peer* p=shownNode())d["node"]=meshRadio.idText(p->id);
+ if(kbField){static const char* const fields[]={"","chat","node","join","name"};d["field"]=fields[kbField];d["line"]=kbLine;
+  if(kbField==FieldChat||kbField==FieldNode){uint64_t ids[channels::Max+MAX_CONTACTS];unsigned n=kbFound(ids);d["matches"]=n;if(n)d["match"]=meshRadio.idText(ids[kbSel%n]);}}
 #endif
 if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
 #if MM_DICE
@@ -1141,6 +1252,9 @@ void uiFarewell(){farewell=true;screenOff=false;hardware.brightness(config.brigh
 void uiTick(){
  uint32_t now=millis();
  if(powerOffPending()){static bool shown=false;if(!shown){shown=true;screenOff=false;hardware.brightness(config.brightness);draw();}return;} // drawn once: the board turns off
+#if defined(MM_CARDKB)
+ kbSync();
+#endif
 #if defined(MM_ONE_BUTTON)
  if(clickAt&&now-clickAt>=DoubleMs){clickAt=0;uiKeyNow(13);} // no second click came
 #endif
@@ -1192,8 +1306,11 @@ void uiTick(){
  if(menuOpen&&now-menuAt>10000){menuOpen=false;dirty=true;}
  if(config.dimAfter&&!screenOff&&now-lastInput>=config.dimAfter*1000UL){screenOff=true;hardware.brightness(0);}
  if(screenOff)return;
- #if defined(MM_JOYSTICK)
+ #if defined(MM_KEYS)
  if(composing)dirty=true; // blinking cursor
+#if defined(MM_CARDKB)
+ if(kbField)dirty=true;
+#endif
  #endif
  if(page==PetPage)dirty=true; // it moves
 #if MM_DICE

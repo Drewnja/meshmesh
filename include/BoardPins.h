@@ -7,6 +7,7 @@ constexpr int spiClock=9, spiMiso=11, spiMosi=10;
 constexpr int radioCs=8, radioIrq=14, radioReset=12, radioBusy=13;
 constexpr float radioTcxo=1.8f;
 constexpr int sda=17, scl=18, oledReset=21, battery=1, button=0;
+constexpr unsigned keyboardAddress=0x5f; // CardKB / SlideKB on the OLED bus (pogo pins 2 SCL, 3 SDA of MeshSlide)
 constexpr float batteryScale=4.9f*1.045f; // 390k/100k divider; Meshtastic's ADC_MULTIPLIER (4.9 read low on a V3)
 constexpr int femPower=7,femEnable=2;
 #if defined(MM_HELTEC_R8)

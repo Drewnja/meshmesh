@@ -13,7 +13,7 @@
 #define MM_BOARD_ID "heltec_v4"
 #define MM_BOARD_NAME "Heltec V4"
 #define MM_NODE_NAME "Heltec V4"
-#define MM_ABSENT 1,2,4,6,7,
+#define MM_ABSENT 2,4,6,7, // the keyboard (1) is a plug-in: App.cpp lists it while it is out
 #elif defined(MM_BOARD_HELTEC_V3)
 #define MM_BOARD_ID "heltec_v3"
 #define MM_BOARD_NAME "Heltec V3"
@@ -166,6 +166,16 @@
 // One button (click, hold): the compact boards without the joystick.
 #if defined(MM_COMPACT) && !defined(MM_JOYSTICK)
 #define MM_ONE_BUTTON 1
+#endif
+// An optional I2C keyboard on the OLED bus (M5Stack CardKB v1.1, the SlideKB module of the MeshSlide case), plugged
+// in and out at any time (include/CardKb.h, docs/slidekb.md). While it is in, the 128x64 interface takes the joystick's
+// keys (UiHeltec.cpp joy()); the PRG button stays and the one-button interface returns when it is pulled out.
+#if defined(MM_HELTEC_V4) && !defined(MM_JOYSTICK) && !defined(MM_HIRES) // the host preview builds GAT562 and T114 as a V4
+#define MM_CARDKB 1
+#endif
+// More keys than one button: the joystick, or the keyboard while it is plugged in.
+#if defined(MM_JOYSTICK) || defined(MM_CARDKB)
+#define MM_KEYS 1
 #endif
 // Colour TFT at its own resolution under the 128x64 compact layout (HiresCanvas.h, Palette.h).
 #if defined(MM_BOARD_T114)

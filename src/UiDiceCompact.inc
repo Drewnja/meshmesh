@@ -25,11 +25,10 @@ unsigned diceActions(Act* out){
  default:{int i=diceBlock();
   if(i>=0&&dicer.actName(i).length())out[n++]=ActDiceAct;
   if(diceChangeable(i)){
-#if defined(MM_JOYSTICK)
-   out[n++]=ActDicePlus1;out[n++]=ActDiceMinus1;
-#else
-   out[n++]=ActDiceTap;
+#if defined(MM_KEYS)
+   if(joy()){out[n++]=ActDicePlus1;out[n++]=ActDiceMinus1;}else
 #endif
+   out[n++]=ActDiceTap;
    if(dicer.sheet.block[i].kind!=dice::Pips){out[n++]=ActDicePlus5;out[n++]=ActDiceMinus5;}}
   if(dicer.sheet.count>1){out[n++]=ActDiceNextCounter;out[n++]=ActDicePrevBlock;}
   if(dicer.sheet.count<dice::Blocks)out[n++]=ActDiceAddCounter;break;}
@@ -165,7 +164,7 @@ void drawDiceMono(){
   else if(b.formula[0]&&b.kind==dice::Stat)say(0,55,clipped("= "+String(b.formula),21),small);
   return;}
  const dice::Result* r=dicer.last();
- if(!r){say(0,30,t("No rolls yet","Бросков ещё нет"));say(0,44,appOpen?t("Click to roll","Клик - бросить"):t("hold: open","держ: открыть"),small);return;}
+ if(!r){say(0,30,t("No rolls yet","Бросков ещё нет"));if(!joy())say(0,44,appOpen?t("Click to roll","Клик - бросить"):t("hold: open","держ: открыть"),small);return;}
  say(0,20,clipped(r->label[0]?String(r->label)+" "+dice::readable(r->formula):dice::readable(r->formula),21),small);
  int x=0;if(!r->special){String total=String(r->total);say(0,44,total,u8g2_font_10x20_t_cyrillic);x=width(total,u8g2_font_10x20_t_cyrillic)+6;}
  if(r->successes||r->fail){say(x,36,clipped(diceRetText(*r),(128-x)/5),small);}

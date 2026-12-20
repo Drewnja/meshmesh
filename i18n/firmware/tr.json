@@ -4219,6 +4219,111 @@
   "ru": "Wi-Fi-клиент выключен",
   "text": "Wi-Fi istemcisi kapalı"
  },
+ "c0be22c0": {
+  "en": "Enter: choose  Esc: back",
+  "ru": "Enter: выбор  Esc: назад",
+  "text": "Enter: seç  Esc: geri"
+ },
+ "00d8d6c6": {
+  "en": "Join a #channel",
+  "ru": "Вступить в #канал",
+  "text": "#kanala katıl"
+ },
+ "62eefc2b": {
+  "en": "Node name",
+  "ru": "Имя узла",
+  "text": "Düğüm adı"
+ },
+ "f2089237": {
+  "en": "Anyone can read it",
+  "ru": "Его читают все",
+  "text": "Herkes okuyabilir"
+ },
+ "632b9cbf": {
+  "en": "Enter: OK  Esc: back",
+  "ru": "Enter: OK  Esc: назад",
+  "text": "Enter: OK  Esc: geri"
+ },
+ "935b8f1c": {
+  "en": "Tab: menu",
+  "ru": "Tab: меню",
+  "text": "Tab: menü"
+ },
+ "2c7352dd": {
+  "en": "Keyboard connected",
+  "ru": "Клавиатура подкл.",
+  "text": "Klavye bağlandı"
+ },
+ "f5f85cae": {
+  "en": "Keyboard unplugged",
+  "ru": "Клавиатура отключена",
+  "text": "Klavye çıkarıldı"
+ },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "Taslak saklandı"
+ },
+ "c12390ab": {
+  "en": "Find chat...",
+  "ru": "Найти чат...",
+  "text": "Sohbet bul..."
+ },
+ "dd6d3e0d": {
+  "en": "Find node...",
+  "ru": "Найти узел...",
+  "text": "Düğüm bul..."
+ },
+ "1702b0af": {
+  "en": "Join #channel...",
+  "ru": "Вступить в #канал...",
+  "text": "#kanala katıl..."
+ },
+ "d0816a21": {
+  "en": "Node name...",
+  "ru": "Имя узла...",
+  "text": "Düğüm adı..."
+ },
+ "98e4b492": {
+  "en": "Enter: send  Esc: back",
+  "ru": "Enter: отпр.  Esc: назад",
+  "text": "Enter: gönder Esc: geri"
+ },
+ "f82c53ec": {
+  "en": "Tab: find  ^v: next",
+  "ru": "Tab: поиск  ^v: далее",
+  "text": "Tab: ara  ^v: sonraki"
+ },
+ "91c52b1a": {
+  "en": "No matches",
+  "ru": "Не найдено",
+  "text": "Sonuç yok"
+ },
+ "26b9fa6e": {
+  "en": "Type a channel name",
+  "ru": "Введите название",
+  "text": "Bir ad yazın"
+ },
+ "22e9bb06": {
+  "en": "Not a channel name",
+  "ru": "Не название канала",
+  "text": "Geçersiz kanal adı"
+ },
+ "8ef912eb": {
+  "en": "Name: ",
+  "ru": "Имя: ",
+  "text": "Ad: "
+ },
+ "ebec45ad": {
+  "en": "To: ",
+  "ru": "Кому: ",
+  "text": "Kime: "
+ },
+ "dbe4cfec": {
+  "en": "Find: ",
+  "ru": "Найти: ",
+  "text": "Ara: "
+ },
  "13c4173d": {
   "en": "None",
   "ru": "Без региона",
@@ -5269,11 +5374,6 @@
   "ru": "чёрные",
   "text": "siyah"
  },
- "1761fab5": {
-  "en": "hold OK: menu",
-  "ru": "держ.OK: меню",
-  "text": "OK basılı: menü"
- },
  "49748af7": {
   "en": "click: next",
   "ru": "клик: далее",
@@ -6069,11 +6169,6 @@
   "ru": "A: +5 костей   R: сброс   D: кость   T, +/-: порог",
   "text": "A: +5 zar   R: sıfırla   D: zar   T, +/-: eşik"
  },
- "22423572": {
-  "en": "Counter ",
-  "ru": "Счётчик ",
-  "text": "Sayaç "
- },
  "07a7234e": {
   "en": "Dice ",
   "ru": "Кости ",
@@ -6203,6 +6298,11 @@
   "en": "Choose dice: Dice +1",
   "ru": "Выберите: Кости +1",
   "text": "Seç: Zar +1"
+ },
+ "22423572": {
+  "en": "Counter ",
+  "ru": "Счётчик ",
+  "text": "Sayaç "
  },
  "a22c4db7": {
   "en": "A game with them is on · ",
@@ -6674,11 +6774,6 @@
   "ru": "зовёт играть",
   "text": "davet ediyor"
  },
- "9c182680": {
-  "en": "Nodes: OK - invite",
-  "ru": "Узлы: OK - вызвать",
-  "text": "Düğümler: OK - davet"
- },
  "2a151dd6": {
   "en": "waiting for the answer",
   "ru": "ждём ответа",
@@ -6693,6 +6788,11 @@
   "en": "their shot",
   "ru": "стреляет соперник",
   "text": "atış rakipte"
+ },
+ "9c182680": {
+  "en": "Nodes: OK - invite",
+  "ru": "Узлы: OK - вызвать",
+  "text": "Düğümler: OK - davet"
  },
  "9ffee113": {
   "en": "declined",
@@ -6738,6 +6838,56 @@
   "en": "Fleet placed again",
   "ru": "Флот расставлен заново",
   "text": "Filo yeniden dizildi"
+ },
+ "15bd3514": {
+  "en": "relayed ",
+  "ru": "переслано ",
+  "text": "aktarılan "
+ },
+ "85f563da": {
+  "en": "  rejected ",
+  "ru": "  откл. ",
+  "text": "  reddedilen "
+ },
+ "1e3e470a": {
+  "en": "up ",
+  "ru": "работа ",
+  "text": "çalışma "
+ },
+ "df641ccb": {
+  "en": "  boot ",
+  "ru": "  загр. ",
+  "text": "  açılış "
+ },
+ "dbc2db80": {
+  "en": "OK: open  < >",
+  "ru": "OK: открыть  < >",
+  "text": "OK: aç  < >"
+ },
+ "bde1b411": {
+  "en": "hold: open",
+  "ru": "держ: открыть",
+  "text": "basılı: aç"
+ },
+ "d4fa9ef2": {
+  "en": "click +1 hold-menu",
+  "ru": "клик +1 держ-меню",
+  "text": "tık +1 basılı-menü"
+ },
+ "2a4aaf5e": {
+  "en": "click-next hold-menu",
+  "ru": "клик-далее держ-меню",
+  "text": "tık-ileri basılı-menü"
+ },
+ "a8a8a9c7": {
+  "en": "click-roll hold-menu",
+  "ru": "клик-бросок держ-меню",
+  "text": "tık-at basılı-menü"
+ },
+ "c48efc8e": {
+  "en": "click-next hold-send",
+  "ru": "клик-выбор держ-слать",
+  "text": "tık-seç basılı-gönder"
  },
  "dde5c0b7": {
   "en": "Radio TX error",
@@ -6933,6 +7083,11 @@
   "en": "Normal",
   "ru": "Обычный",
   "text": "Normal"
+ },
+ "1761fab5": {
+  "en": "hold OK: menu",
+  "ru": "держ.OK: меню",
+  "text": "OK basılı: menü"
  },
  "86199342": {
   "en": "Power",
@@ -7469,6 +7624,11 @@
   "ru": "Ответ не отправлен",
   "text": "Yanıt gönderilmedi"
  },
+ "3d4328cc": {
+  "en": "Public channel",
+  "ru": "Общий канал",
+  "text": "Genel kanal"
+ },
  "03a42f46": {
   "en": "Deleted: ",
   "ru": "Удалён: ",
@@ -7488,11 +7648,6 @@
   "en": "Hold again: erase",
   "ru": "Удерж. ещё: стереть",
   "text": "Basılı tut: sil"
- },
- "3d4328cc": {
-  "en": "Public channel",
-  "ru": "Общий канал",
-  "text": "Genel kanal"
  },
  "d5ea5328": {
   "en": "Forwarding on",
@@ -7963,56 +8118,6 @@
   "en": "Screen off: ",
   "ru": "Гасить экран: ",
   "text": "Karartma: "
- },
- "15bd3514": {
-  "en": "relayed ",
-  "ru": "переслано ",
-  "text": "aktarılan "
- },
- "85f563da": {
-  "en": "  rejected ",
-  "ru": "  откл. ",
-  "text": "  reddedilen "
- },
- "1e3e470a": {
-  "en": "up ",
-  "ru": "работа ",
-  "text": "çalışma "
- },
- "df641ccb": {
-  "en": "  boot ",
-  "ru": "  загр. ",
-  "text": "  açılış "
- },
- "dbc2db80": {
-  "en": "OK: open  < >",
-  "ru": "OK: открыть  < >",
-  "text": "OK: aç  < >"
- },
- "bde1b411": {
-  "en": "hold: open",
-  "ru": "держ: открыть",
-  "text": "basılı: aç"
- },
- "d4fa9ef2": {
-  "en": "click +1 hold-menu",
-  "ru": "клик +1 держ-меню",
-  "text": "tık +1 basılı-menü"
- },
- "2a4aaf5e": {
-  "en": "click-next hold-menu",
-  "ru": "клик-далее держ-меню",
-  "text": "tık-ileri basılı-menü"
- },
- "a8a8a9c7": {
-  "en": "click-roll hold-menu",
-  "ru": "клик-бросок держ-меню",
-  "text": "tık-at basılı-menü"
- },
- "c48efc8e": {
-  "en": "click-next hold-send",
-  "ru": "клик-выбор держ-слать",
-  "text": "tık-seç basılı-gönder"
  },
  "a6f65ca6": {
   "en": "No storage: menu",

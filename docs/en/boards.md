@@ -14,6 +14,10 @@ The shared nRF52 layer (`src/nrf52/`: storage, `Preferences`, BLE, BLE/LoRa rada
 other boards with a RAK4631-like layout (RAK4631, ThinkNode M1, etc.),
 but their targets have not been added.
 
+A Heltec V4 in the MeshSlide case can take the SlideKB keyboard (CardKB): [slidekb.md](slidekb.md).
+The `heltec_v4` and `heltec_v4_r8` targets support up to 100 contacts.
+On upgrade, MeshMesh migrates the existing 24-contact list to the new LittleFS format.
+
 ## Boards
 
 | PlatformIO target | Board | Chip, flash / PSRAM | LoRa | Screen, input | Interface |

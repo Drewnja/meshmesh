@@ -1,5 +1,5 @@
 // Included by UiHeltec.cpp: chess with contacts on the 128x64 screen.
-// Joystick (GAT562): the list shows the games (up/down, OK opens). On the board the joystick moves a
+// Joystick (GAT562, and the Heltec V4 while its keyboard is in: joy()): the list shows the games (up/down, OK opens). On the board the joystick moves a
 // cursor; OK picks a piece and OK on a highlighted square plays the move (a pawn promotes to a queen);
 // Back drops the piece or returns to the list; holding OK opens the game menu.
 // One button (Heltec and the other compact boards): the list opens a game from its menu. On your move
@@ -52,7 +52,7 @@ unsigned chessActions(const ChessMatch& m,ChessAct* out){unsigned n=0;
  if(m.active()&&m.link()==ChatMessage::Failed)out[n++]=CaResend;
  if(!m.active())out[n++]=CaDelete;
 #if !defined(MM_JOYSTICK)
- out[n++]=CaList; // the joystick has Back
+ if(!joy())out[n++]=CaList; // the joystick has Back
 #endif
  out[n++]=CaClose;return n;}
 String chessActName(ChessAct a){switch(a){
@@ -123,11 +123,10 @@ void drawHiresBoard(const ChessMatch& m,bool cursor,const chess::Move* list,unsi
 #endif
 void drawChessBoard(const ChessMatch& m){
  auto& c=*hardware.canvas;c.fillScreen(0);
-#if defined(MM_JOYSTICK)
  bool picking=false,cursor=true;
-#else
+#if !defined(MM_JOYSTICK)
  // No cursor off the own move; on a piece it blinks so the piece shows.
- chessSettle(m);bool picking=chessPicking(m),cursor=picking&&chessCursor>=0&&(chessHeld>=0||(millis()/400)%3);
+ if(!joy()){chessSettle(m);picking=chessPicking(m);cursor=picking&&chessCursor>=0&&(chessHeld>=0||(millis()/400)%3);}
 #endif
  chess::Move list[chess::MaxMoves];unsigned n=chessHeld>=0&&m.myTurn()?m.game.pos.legal(list):0;
  for(int sq=0;sq<64;sq++){int x,y;squareXY(m,sq,x,y);bool dark=(chess::fileOf(sq)+chess::rankOf(sq))%2==0;
@@ -148,11 +147,12 @@ void drawChessBoard(const ChessMatch& m){
  textLinesAt(chessStateText(m),68,27,picking?1:2,11);
  if(m.game.plies){chess::Position before=m.game.at(m.game.plies-1);char san[16];before.san(m.game.moves[m.game.plies-1],san,sizeof san);
   say(68,46,String((m.game.plies+1)/2)+(m.game.plies%2?". ":"... ")+chessLocalSan(san),small);}
-#if defined(MM_JOYSTICK)
- say(68,55,clipped(chessLink(m),11),small);
- say(68,63,t("hold OK: menu","держ.OK: меню"),u8g2_font_4x6_t_cyrillic);
-#else
- if(picking){
+#if defined(MM_KEYS)
+ if(joy()){say(68,55,clipped(chessLink(m),11),small);
+ say(68,63,joyMenuHint(),u8g2_font_4x6_t_cyrillic);}
+#endif
+#if !defined(MM_JOYSTICK)
+ if(joy()){}else if(picking){
   // The current choice, lit when it is "Game menu" or "Cancel"; the move sent last is acknowledged by the reply.
   if(chessCursor<0)c.fillRect(67,29,61,9,1);say(68,36,clipped(chessChoiceText(m),11),small,chessCursor>=0);
   say(68,55,t("click: next","клик: далее"),u8g2_font_4x6_t_cyrillic);
@@ -168,18 +168,18 @@ void drawChessBoard(const ChessMatch& m){
 void drawChessList(String& title){
  auto& c=*hardware.canvas;ChessMatch* games[ChessNet::MaxMatches];unsigned n=chessGames(games);title=t("Chess","Шахматы")+(n?" "+String(chessSel%n+1)+"/"+String(n):"");
  if(!n){say(0,28,t("No games yet","Партий пока нет"));
-#if defined(MM_JOYSTICK)
-  say(0,40,t("Nodes: OK - Chess invite","Узлы: OK - вызвать"),small);
-#else
-  say(0,40,t("Node menu: Chess invite","Меню узла: вызвать"),small);
+  say(0,40,
+#if defined(MM_KEYS)
+   joy()?t("Nodes: OK - Chess invite","Узлы: OK - вызвать"):
 #endif
+   t("Node menu: Chess invite","Меню узла: вызвать"),small);
   say(0,49,t("or accept a challenge","или примите вызов"),small);return;}
  chessSel%=n;int first=max(0,min(chessSel-1,int(n)-3));
  for(unsigned i=first;i<n&&i<unsigned(first+3);i++){const ChessMatch& m=*games[i];int y=13+(i-first)*15;bool focus=int(i)==chessSel;
   if(focus)c.fillRect(0,y,128,15,1);say(2,y+7,clipped(String(m.unseen?"* ":"")+m.name,14),small,!focus);sayRight(126,y+7,m.game.plies?String((m.game.plies+1)/2)+t(" mv"," ход"):String(""),small,!focus);
   say(2,y+14,clipped(chessStateText(m),24),small,!focus);}
 }
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 // Keys while the Chess page is shown; false lets the page switch handle them (list view only).
 bool chessKey(int key){
  bool up=key==0xb5,down=key==0xb6,left=key==0xb4,right=key==0xb7,ok=key==13,hold=key==0xa3,back=key==0x86||key==0x82;
@@ -209,7 +209,8 @@ bool chessKey(int key){
   return true;}
  return true;
 }
-#else
+#endif
+#if !defined(MM_JOYSTICK)
 // The button while the Chess page is shown; false lets the page switch handle it (the next screen).
 bool chessButton(int key){
  bool click=key==13||key==0x82,hold=key==0xa3;

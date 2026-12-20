@@ -83,20 +83,24 @@ class AppCallbacks:public NimBLECharacteristicCallbacks {
  }
 };
 AppCallbacks appCallbacks;
-// The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
-// by the name. The MeshMesh app finds it by the "MM" mark in the manufacturer data (company ID 0xFFFF: no company);
-// our own service still answers.
+// The advert of stock ESP32 MeshCore: the Nordic UART service and connection intervals in the packet, the name
+// "MeshCore-<name> XXXX" and the TX power in the scan response, 20-40 ms. Nothing else: with manufacturer data
+// (the former "MM" mark, company 0xFFFF) the iOS accessory picker that MeshCore One uses never listed the board,
+// while this exact advert was found and connected. The MeshMesh app finds the board by the service and the name
+// and tells MeshMesh from stock MeshCore by our own service 7a9e0001 after connecting.
 void advertise(){
   String name=bleName();NimBLEDevice::setDeviceName(name.c_str());
   NimBLEAdvertisementData adv,scan;adv.setFlags(BLE_HS_ADV_F_DISC_GEN|BLE_HS_ADV_F_BREDR_UNSUP);
-  adv.setCompleteServices(NimBLEUUID(NusService));adv.setManufacturerData(std::string("\xff\xffMM",4));scan.setName(name.c_str());
-  auto* a=NimBLEDevice::getAdvertising();a->setAdvertisementData(adv);a->setScanResponseData(scan);
+  adv.setCompleteServices(NimBLEUUID(NusService));adv.setPreferredParams(0x20,0x40);
+  scan.setName(name.c_str());scan.addTxPower();
+  auto* a=NimBLEDevice::getAdvertising();a->setMinInterval(0x20);a->setMaxInterval(0x40);
+  a->setAdvertisementData(adv);a->setScanResponseData(scan);
 }
 }
 String bleName(){
-  // The scan response holds 29 bytes: the name cut to 15, then 4 hex digits of the node key, so boards
-  // with the same name differ in the list of devices.
-  String name=config.name;while(name.length()>15){unsigned cut=name.length()-1;while(cut&&(uint8_t(name[cut])&0xc0)==0x80)cut--;name.remove(cut);}
+  // The scan response holds 31 bytes: TX power takes 3, the name header 2, "MeshCore-" with the space and 4 hex
+  // digits of the node key 14, leaving 12 for the node name; boards with the same name differ by the digits.
+  String name=config.name;while(name.length()>12){unsigned cut=name.length()-1;while(cut&&(uint8_t(name[cut])&0xc0)==0x80)cut--;name.remove(cut);}
   return "MeshCore-"+name+" "+meshRadio.idText(meshRadio.nodeId).substring(0,4);
 }
 bool webRadarActive() {return webRadar;}
@@ -114,7 +118,7 @@ String connectionCredentials() {
   StaticJsonDocument<512> d;d["wifi"]=wifiOn;d["ssid"]="MM-"+meshRadio.idText(meshRadio.nodeId).substring(6);
   d["password"]=password;d["ip"]="192.168.4.1";if(internet.online())d["lan_ip"]=internet.address();d["ble"]=bluetoothOn;
   d["ble_name"]=bleName();d["pin"]=pinCode;
-  if(bluetoothOn)d["ble_address"]=NimBLEDevice::getAddress().toString().c_str();
+  if(bluetoothOn)d["ble_address"]=NimBLEDevice::getAddress().toString();
   String result;serializeJson(d,result);return result;
 }
 void portalBegin() {

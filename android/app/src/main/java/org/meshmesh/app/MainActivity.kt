@@ -339,6 +339,11 @@ class MainActivity : ComponentActivity() {
         val callback = object : ScanCallback() {
             override fun onScanResult(type: Int, r: ScanResult) {
                 val name = r.scanRecord?.deviceName ?: r.device.name ?: "MeshMesh"
+                // By the Nordic UART service come stock MeshCore nodes too: list the "MeshCore-" ones, the
+                // connection then checks for the MeshMesh service.
+                if (r.scanRecord?.manufacturerSpecificData?.get(BleLink.MARK_COMPANY) == null &&
+                    r.scanRecord?.serviceUuids?.contains(ParcelUuid(BleLink.SERVICE)) != true &&
+                    !name.startsWith("MeshCore-")) return
                 bleFound[r.device.address] = JSONObject().put("id", r.device.address).put("name", name).put("rssi", r.rssi)
                     .put("bonded", r.device.bondState == android.bluetooth.BluetoothDevice.BOND_BONDED)
                 pushBle(false)
@@ -346,9 +351,10 @@ class MainActivity : ComponentActivity() {
             override fun onScanFailed(errorCode: Int) { toast(I18n.t("Поиск Bluetooth не запустился (код {0})", errorCode), "bad"); pushBle(true) }
         }
         bleScan = callback
-        // Since firmware 0.9.0 the board advertises like stock MeshCore ("MeshCore-<name>") with the "MM" mark
-        // in its manufacturer data; older firmware advertises the MeshMesh service.
-        scanner.startScan(listOf(ScanFilter.Builder().setManufacturerData(BleLink.MARK_COMPANY, BleLink.MARK).build(),
+        // The board advertises exactly like stock MeshCore (Nordic UART, "MeshCore-<name>"); firmware 0.9.0-0.33
+        // added the "MM" mark in the manufacturer data, older firmware advertises the MeshMesh service.
+        scanner.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(BleLink.NUS)).build(),
+            ScanFilter.Builder().setManufacturerData(BleLink.MARK_COMPANY, BleLink.MARK).build(),
             ScanFilter.Builder().setServiceUuid(ParcelUuid(BleLink.SERVICE)).build()),
             ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback)
         pushBle(false)

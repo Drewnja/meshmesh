@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heltec V4 со SlideKB</title>
+<meta name="claude:search" content="Иллюстрированная инструкция к прошивке MeshMesh на плате Heltec V4 с клавиатурой SlideKB. Показывает, как выбрать канал или контакт и отправить сообщение с клавиатуры, что значат значки верхней строки, точки и подсказки внизу, и что показывает каждый экран. Снимки монохромного OLED-экрана 128×64 с подписями, таблицы клавиш и статусов доставки — как руководство пользователя к устройству.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e9ecf5);--soft:light-dark(#5b6170,#9aa3b8);--pale:light-dark(#eef2ff,#141a30);--line:light-dark(#d7dcea,#263052);--blue:light-dark(#1240e0,#7d9bff);--strip:#1240e0;--bez:#16181d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.top{background:var(--strip);color:#fff;padding-block:10px;font-weight:700;font-size:14px}
+.top .in{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--pale)}
+nav a:hover,nav a:focus-visible{background:var(--blue);color:#fff;outline:none}
+@media(max-width:900px){nav.scroll{position:static}}
+.oled{display:block;width:100%;image-rendering:pixelated;background:#000;border:10px solid var(--bez);border-radius:12px;box-shadow:0 1px 0 #fff2 inset,0 10px 24px -14px #000a}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px;counter-reset:s}
+.step{position:relative}
+.step b.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin:14px 0 6px}
+.step p{font-size:15px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+kbd{font:600 13px/1 Onest,sans-serif;display:inline-block;padding:4px 7px;border-radius:6px;background:var(--pale);border:1px solid var(--line);border-bottom-width:3px;color:var(--ink);white-space:nowrap}
+code{font-size:14px;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.tip div{background:var(--pale);border-radius:12px;padding:16px}
+.tip h3{font-size:16px}
+.tip p{font-size:15px;margin:0}
+@media(max-width:800px){.tip{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--pale)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500}
+td:first-child{white-space:nowrap}
+.bar{position:relative;margin:36px 0 10px}
+.bar img{display:block;width:100%;image-rendering:pixelated;background:#000;border-radius:8px}
+.bar i{position:absolute;top:-30px;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font:800 14px/26px Onest,sans-serif;text-align:center;font-style:normal}
+ol.key{padding-left:0;list-style:none;margin:18px 0 0}
+ol.key li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;margin-bottom:10px;font-size:15px}
+ol.key li>span{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;text-align:center;line-height:26px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:26px;margin-top:24px}
+.card h3{margin-top:12px}
+.card p{font-size:15px;margin:0 0 6px}
+.card .k{color:var(--soft);font-size:14px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.flow span{padding:8px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-weight:700}
+.flow span.ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+.flow em{font-style:normal;color:var(--soft)}
+.warn{border-left:4px solid #e4002b;padding:12px 16px;background:light-dark(#fff1f3,#2a0f16);border-radius:0 10px 10px 0;margin:14px 0}
+.emo{display:flex;flex-wrap:wrap;gap:6px}.emo span{background:var(--pale);border-radius:8px;padding:4px 8px;font-size:15px}
+.small{font-size:13px;color:var(--soft)}
+.fig{max-width:520px}
+.fig figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure{margin:0}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}
+footer{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="in"><span>MeshMesh · Heltec V4 · SlideKB</span><span>Интерфейс на английском, как на устройстве</span></div></div>
+
+<header class="band">
+ <div class="in">
+  <h1>Сообщение с клавиатуры: найти чат по имени и написать</h1>
+  <p class="lead">Главная → <kbd>Tab</kbd> → <b>Find chat…</b> → начало имени → <kbd>Enter</kbd> → текст → <kbd>Enter</kbd>. Ниже — остальные клавиатурные функции, значки и все экраны.</p>
+  <div class="steps">
+   <div class="step"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB70lEQVR42oWTPWsUURiFn3tnjLtxs4xBYf1AJ5IiKOIuNin8GCRITKPYaBUXzQ+wCttILpgiWolVEETxH/gL9roSSJew1ZaTQgwGdIolxmRmr8XM7OxslJxqOJxz7nvmvReG8aaiGHcBhIbqiiQAPODYHRfOtOQzcbeCB1g+sL0vPy2tFXgAnHgOVEakUBPsV4E/mwB7Mjr1bg+A3xfq8P2W6B8nl5qzNHITKP4FYTgChxVDScK+nZf0ZKjjL510lBAo/Mwuwcl5bH5svKew2t4+d38eQJpo4on3aDPqbtzsAkiKRAqEe6mwHhNgacD43EiJQIcYfEITBkhLd2p6rGqJOqX5xQ40TYbewa9I5os4yOGy8ovIwT6sOK5x8AaIaCYdJyEIhyyUHvvlyrf+n7StxpZrla78zDKUj/H9AQuAcPOEwJ1xvJQYNX5kPsxNfcwvyk4UIp0oDPRgaG6wIwmhAQFYCWG0wyhAr28JhnZbrl1rnr18vfXqYqKw/OpO6erXsWp2ijodvmykhSXADkKl10TacZLCietI82KK3a5Rpv06LpxdS9vxBtr2Cx9d7r+vYRlYUAUcWc/ImupnjG+trgcIRqZbSejn4tMOhoOTc7I4+fbeJA8BTQl2Y0F5+fzarFpYKU+3s3WJ+F38BdvAnMFl/ofYAAAAAElFTkSuQmCC" alt="Меню главного экрана"><b class="n">1</b><p>На главном экране <kbd>Tab</kbd> — меню. <kbd>↓</kbd> до <b>Find chat…</b>, <kbd>Enter</kbd>. В уже открытом редакторе то же делает <kbd>Tab</kbd>.</p></div>
+   <div class="step"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA4UlEQVR42mNgQAcFDIzIXBbmFxxfkQW4mJgZ2ILiEAI/mBgzmCSeISlhYpBguMGCrElZgt3xHoLLx0A6YPxPsgomBgICN5heoKv4gMpfw/Tf/NgvJIEQJoYF8jUoKhhYBF1QVLxJvr4HxZRbv/+jAMJ+GQWjgDTwQYCBgaGBgYFBjoGBg0GAgWkCA4MBAwMDA8MnBgkGBgYGhucWpwzYHkukMcgYzuCzuMTA0DIxl4FjypLTDAJJDJyeMgxMDCzSBgwMDIkMDBskGBi+MTAVfHZg+Pe/ZBYDn38D6/sDmLYCAJjQPfuwdVUHAAAAAElFTkSuQmCC" alt="Поиск: To: druz, найден канал Друзья"><b class="n">2</b><p>Наберите несколько букв имени канала или контакта. Латиница находит и русские имена: <code>druz</code> → «Друзья». <kbd>↑</kbd> <kbd>↓</kbd> — выбрать в списке.</p></div>
+   <div class="step"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA50lEQVR42u2Sv0sCYRjHP++jiScSFy4HLjfeeNFkSLyr/Q0Nbq5OIbjcH+AQ/QW3tDZEuy8IIU6NTXGiQ22BIEHF63Aqcic01Ohnez58nx/DAzvYb5AuZitGiTvAV3orXq9Ob6XAces5TMWbmSIq+rJVPxVepJoCJNfJpunnUWx09365Tsx1UAEV+Ltryd6RQ1n+js7UkjO5hGcyohplRJIb+ruIOXDgP/lwAYr0wEeD3EAIMKadPl0nmFDqeIRPeLMyFE7OzIPTb947RwMnPh8jFOvh0gVr2vAC0l1oKvEnjQtqw31bVwDgNsC3IxtSAAAAAElFTkSuQmCC" alt="Редактор: To Друзья, текст hi"><b class="n">3</b><p><kbd>Enter</kbd> — откроется редактор для этого чата. Печатайте. Сменить адресата можно в любой момент: <kbd>Tab</kbd> — поиск, <kbd>↑</kbd> <kbd>↓</kbd> — соседний.</p></div>
+   <div class="step"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB40lEQVR42q2TP2gTYRjGf997SXrFEK4Y5VJUDg0UJMMVsYtor9IIGYR2cwwidBFsioNDlS9SYlAHdRZNC+IiuEeHo4sURTs4inTRy1CCBcHU1pzDJa2NFZT6TO/38P553j8f9OIegLKPuigf3KoUASQZs+NnHcgsipGcGq60vx5qGCtA47ss3L2YOUfSs/dNA3ZC1OXi2ghKs74M0JIf6Udvb8vVeOPbkSIEZwBcAKTsVas7FWh2gwrZO96A8etbgGs7iGc7AySmVt+Prl54+anW1XGif+5FPlGYnwAO9x/LCzD3KjGtAcy4GhdgNp+cAKCllCcomLctAIJ6c5bhz74xEl5xAWL8R5hdw++o7RLK6SUAZoZyxutcyc/NDFECxFaV9lglU0zYSg/6IPQ12WyW/CY3dNsDCTMauOXARneEGgfTgT4NIMGoDmsENYLHurHr5no2rKTX4S+IVGd03fGJ0fGr/SnEKGwuftjfuFNfSJ98mvJR3M+nJ8dlgCfKPOhFOlZSgJpMmR87Oaw1IHwuA050D6ZVBo/wphMR68G7663wNMX6qahyube58N+b28PxL0V3YJLshB53AayYbGcfnMpitbeI9vLGeQ3IWPZBIRv9TQu+bMtYcg9ceohp/lbtJ7Fne7xjcwLYAAAAAElFTkSuQmCC" alt="Сообщения: Queued to #kazan"><b class="n">4</b><p><kbd>Enter</kbd> — отправить: появится <b>Queued to …</b>, а сообщение — в ленте Messages со статусом. <kbd>Esc</kbd> — выйти, черновик сохранится.</p></div>
+  </div>
+  <div class="tip">
+   <div><h3>Ответить в чат</h3><p>На экране <b>Messages</b> просто начните печатать: первая буква откроет редактор для чата показанного сообщения — канала или контакта — и станет первой буквой текста.</p></div>
+   <div><h3>Написать контакту</h3><p>На экране <b>Nodes</b> выберите узел <kbd>↑</kbd> <kbd>↓</kbd> и начните печатать. Работает для чат-контактов (тип <b>chat</b>); репитерам и комнатам — нет.</p></div>
+   <div><h3>Без набора</h3><p>Меню Messages: <b>Reply: OK</b>, <b>Reply: Got it</b> и <b>Quick send</b> — готовые шаблоны. На Nodes — <b>Send: OK</b>.</p></div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Разделы">
+ <a href="#keys">Клавиши</a><a href="#top-bar">Верхняя строка</a><a href="#bottom">Нижняя строка</a><a href="#screens">Экраны</a><a href="#status">Статусы</a><a href="#editor">Редактор</a><a href="#extras">Функции клавиатуры</a><a href="#plug">Подключение</a><a href="#popups">Уведомления</a><a href="#power">Питание</a><a href="#phone">Телефон</a><a href="#limits">Ограничения</a>
+</nav>
+
+<section class="band" id="keys">
+ <div class="in two">
+  <div>
+   <h2>Клавиши</h2>
+   <p>Пока клавиатура пристёгнута, интерфейс работает «как с джойстиком»: стрелки, OK и назад.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Клавиша</th><th>Что делает</th></tr></thead>
+    <tbody>
+     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Предыдущий / следующий экран. Внутри папки Games — игры этой папки, потом снова экран папки. В редакторе — курсор по тексту.</td></tr>
+     <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Внутри экрана: сообщения старше/новее, следующий узел, сигнал радара, ±1 у счётчика, пункты меню. В редакторе — выбор адресата.</td></tr>
+     <tr><td><kbd>Enter</kbd></td><td>OK: единственное действие экрана или его меню; в меню — выполнить пункт; в редакторе — отправить.</td></tr>
+     <tr><td><kbd>Tab</kbd></td><td>Меню (как удержание OK у джойстика). На доске игры — меню партии. В редакторе — поиск адресата, а после <code>@имя</code> — упоминание.</td></tr>
+     <tr><td><kbd>Esc</kbd></td><td>Назад: закрыть меню; из игры папки — к папке; иначе — на главную.</td></tr>
+     <tr><td><kbd>Del</kbd></td><td>То же, что Esc. В редакторе стирает символ.</td></tr>
+     <tr><td>буква, цифра</td><td>На Messages и Nodes — начать сообщение (см. выше). На других экранах, в меню и во всплывающем окне — ничего.</td></tr>
+     <tr><td><kbd>Fn</kbd> + клавиша</td><td>Пока ничего (оставлено под русскую раскладку).</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div>
+   <h2>Кнопка PRG</h2>
+   <p>Меняет смысл, когда клавиатуру пристёгивают или снимают.</p>
+   <div class="scroll"><table>
+    <thead><tr><th>Нажатие</th><th>Клавиатура подключена</th><th>Без клавиатуры</th></tr></thead>
+    <tbody>
+     <tr><td>Клик</td><td>Как <kbd>→</kbd>: следующий экран; на доске игры — курсор вправо</td><td>Следующий экран или пункт меню</td></tr>
+     <tr><td>Удержание 0,8 с</td><td>Как <kbd>Enter</kbd></td><td>Действие экрана или меню</td></tr>
+     <tr><td>Двойной клик</td><td>—</td><td>Назад, если включено в Settings</td></tr>
+     <tr><td>Удержание 5 с</td><td>Ничего</td><td>Ничего (кроме конца «счёта кнопкой» в Dice)</td></tr>
+    </tbody>
+   </table></div>
+   <p class="small">Выключение — только через меню: Settings → Turn off… (раздел «Питание»). Если экран погашен, первое нажатие любой клавиши только будит его.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="top-bar">
+ <div class="in two">
+  <div>
+   <h2>Верхняя строка</h2>
+   <p>Слева — название экрана. Справа, от края к центру, — значки состояния. Значок появляется, только если функция включена.</p>
+   <div class="bar">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAAALAQAAAADqk8abAAAAY0lEQVR42lXGoQ3CUBQAwPuPJn0JtliCxrFAg2IAVugCHaGjMAQTMAkBBBrTQALFYDh1JPSESo3TKiwXOdSly/CYD0yHe5G7shlfx1lorls4F+vbGP1z31YuH2iRwr8y/fL+Al0OFAo1YGWYAAAAAElFTkSuQmCC" alt="Верхняя строка крупно: Bluetooth, Wi-Fi, GPS, уровень сигнала, 80%">
+    <i style="left:18.6%">1</i><i style="left:30%">2</i><i style="left:43%">3</i><i style="left:63%">4</i><i style="left:88%">5</i>
+   </div>
+   <p class="small">Пример: включены Bluetooth, точка доступа и GPS (позиции ещё нет), сигнал 3 из 4, батарея 80%.</p>
+  </div>
+  <ol class="key">
+   <li><span>1</span><div><b>Руна Bluetooth</b> — Bluetooth включён, к плате можно подключиться с телефона.</div></li>
+   <li><span>2</span><div><b>Веер из дуг</b> — включена точка доступа Wi-Fi (веб-страница платы).</div></li>
+   <li><span>3</span><div><b>Метка GPS</b> — контур: GPS включён, позиции ещё нет; залитая: позиция есть.</div></li>
+   <li><span>4</span><div><b>Четыре столбика</b> — качество приёма последнего пакета LoRa по SNR: 4 — от 5 дБ, 3 — от 0, 2 — от −5, 1 — хуже. <b>Четыре точки</b> вместо столбиков — за 10 минут ничего не принято. <b>Перечёркнуты</b> — радио не работает.</div></li>
+   <li><span>5</span><div><b>Батарея</b> — процент, или вольты, если так выбрано в Settings. Значок батареи с молнией — питание от USB; пустой контур — напряжение не измерено.</div></li>
+   <li><span>✉</span><div><b>Конверт с числом</b> — непрочитанные сообщения. Сбрасывается, когда открываете Messages; заглушённые чаты не считаются.</div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="bottom">
+ <div class="in two">
+  <div>
+   <h2>Нижняя строка</h2>
+   <figure class="bar" style="margin-top:12px"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAAIAQAAAAAZpsrTAAAAUklEQVR42mNgwAVOMjAwMDBwcDAkQPiMWgYMDAwMAixMMBVMDFLpKgwC/+AC/y789m1gYGBg4lSZ5KnCwMDAYMAgwMDwgQlhqIFoyhwGDg4M2wCHjQt2N2OZZwAAAABJRU5ErkJggg==" alt="Нижняя строка: ряд точек с высокой чертой слева, справа OK: menu и стрелки"></figure>
+   <p><b>Точки слева</b> — экраны по кругу: главная, каждое приложение и каждая папка (папка — одна точка). <b>Высокая черта</b> — где вы сейчас. Внутри папки Games горит точка папки.</p>
+  </div>
+  <div>
+   <p style="margin-top:6px"><b>Подсказка справа</b> говорит, что сделает <kbd>Enter</kbd>:</p>
+   <div class="scroll"><table>
+    <tbody>
+     <tr><td><b>OK: menu &lt; &gt;</b></td><td>Enter откроет меню, ←/→ сменят экран</td></tr>
+     <tr><td><b>OK: Turn Wi-Fi on</b></td><td>у экрана одно действие — Enter выполнит его сразу</td></tr>
+     <tr><td><b>OK: open &lt; &gt;</b></td><td>на экране папки: открыть выбранную игру</td></tr>
+     <tr><td><b>&lt; &gt;</b></td><td>делать на экране нечего, только листать</td></tr>
+     <tr><td><b>up/down, OK, back</b></td><td>открыто меню: ↑/↓ выбрать, Enter выполнить, Esc закрыть</td></tr>
+     <tr><td><b>Tab: menu</b></td><td>на доске игры: меню партии</td></tr>
+     <tr><td><b>hold: …</b>, <b>click…</b></td><td>подсказки для кнопки — клавиатура не подключена</td></tr>
+    </tbody>
+   </table></div>
+   <p class="small">Меню показывает три строки, выбранная инвертирована. Последний пункт — <b>&lt; Close menu</b>. Через 10 с без нажатий меню закрывается само.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="screens">
+ <div class="in">
+  <h2>Экраны по порядку</h2>
+  <p>Так их перебирает <kbd>→</kbd>, начиная с главной. Порядок и папки можно поменять на веб-странице или в приложении; Settings всегда остаётся. Notifications открывается из меню Settings.</p>
+  <div class="grid">
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB6UlEQVR42rWSP2gTYRjGf997yfWshx4l6qlVrxiXDHKayaJyOhQtFOLucFjB1aFDxSEnOjg4BLuJYiiIbkY3J8+CQ0AhuIiDkqrQE6tErbWNNOeQcFf/gOCfZ/k+Hr7vfZ734YEfUbEDBhwAFYJ7UWgBHpA97MDmGRlXIzYeoDWBqC3T5YcGJWDtacDWRQVDtF1guQGwJCu5K0sAfNnuw9xBlchJ+f4RJr9zEPArqJi/hpbc9kw8uPeysDUl9t5cKBz//Cp9W7ykbO/si9TpqHFb29/fFnNHE7dLDzmQkYHZAE+AueHSQpWNFPFp9QHgAAj4KjQAaAJkdo8RB+aHNAVU2MRO1TMAuI9BXZt59q7/vSCB0w3irjsv9kcBYDCA+FEjp4cmRR1cDaBS2fXGFUnHh4BVkbd6V5/Ya+QO7BvGNJntaL9J/p9De71O1kcTI/pzQGKQGhdsapxPVp9i1GWnOsTg+C0BpETWBm6weMwEkDvBJ1DlE2DN90KuRkAfXCf7h85adn11S1BONvN0dfXEi6vk/G1OsZeV1JZ99JLBprBHnItWWLTiMPnyZKoK02e8KJnaPcL/Em4dAMPA74kVXAArI2nZtpzKY3USotP4OhYAsiZ/+WgewMWCVlqgurvh5FUM4ye1b7N6fobtObwmAAAAAElFTkSuQmCC" alt="Home"><h3>Home — главная</h3><p>Заголовок — имя узла. Часы (--:-- если время не задано), частота и профиль радио (SF, BW). <b>RX/TX</b> — принято и отправлено пакетов, <b>near</b> — узлов слышно за 30 минут. Ниже напряжение или <b>USB power</b>, <b>relay on</b> — плата пересылает чужие пакеты.</p><p class="k">Меню: Write to channel…, Announce node (разослать объявление о себе). Буквы здесь ничего не делают.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB50lEQVR42sWTv2sTYRzGP+83yeuVZjih4kWiHJpJMlwRipOJYoQKQt0cryJ0KXhSB4cOr1BqUIfq4iKSFsSli6s6HF1CQaSDf0ARbG8oIYJifnnnkJo21UkLPsvL94GX53m+P+AglgCUc9pDheBVxQeQbNrJXHIhtyap7Mz4Yvw1H6U2gagjK49v5q6QLTujAeBoUbP+lwmUob0B0JIfYy8+PJS7mej7KR+2LwB4AMj9crU67MDwJ6iEf8d7SO2vBbg3RKwOf5C02vlY2rnx7nPtl49zIwtvK3pyeQo4OXKmIsBCXQcGwMqoywLMV7JTALSUKgsKlh0bgO03jXnGt8LURHLbA0hzSKhqhxSQ9zGP1kDoNVEGdGiI/X5aMBBjsABRIQHFuTLqQd4G5I6PM6qP+71EabcG8iSEbw3YgvymD5K4A8FPTUDYJVyQVgySvByLIDKd66WOrPxdFlcDqMEqiNcDSGRAnO+/8b5R5l/Xi+hiYK3O1UFA56YX6WkH/WzaIAGERxrQDKQRxAZZAtoGqILd7TcoCQ1gwdFXhjSZTlJqq0ot6pqrs+2+krtvewBUeID4n1gHwLLI7po76wHY6b3WcWKmgB0PiHije80AcrHwdLLQv00bmntx1r1jt55jWb+p/QTGlIY5EfE5qAAAAABJRU5ErkJggg==" alt="Messages"><h3>Messages — сообщения</h3><p><b>18/18</b> — номер сообщения, последнее самое новое. Первая строка: отправитель (<b>You</b> — вы) и канал: <b>#</b> — Public, <b>#kazan</b> — другой канал; без решётки — личное. Справа у входящих — как дошло (<b>direct</b> — напрямую, <b>2 rpt</b> — через 2 репитера, <b>flood</b> — неизвестно) и время; у ваших — статус доставки.</p><p class="k">↑/↓ листать, буква — ответить. Меню: Write reply…, Reply: OK, Reply: Got it, Quick send, Join … для приглашений в канал.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABWklEQVR42q2RvS9DURjGf+e9h9xUJYYKlqakvrbrKzFxY6pFjEbiHzDadDR0MtktNgOTSDSNGJqm8QcYrhhKulQilOIafLTnVHITPOPzvu9zfnkO2Fp1XSALqDx42+LVPycdCykYKIjeXaN0DTgBcPOs/aNhVXwDujaAfiUBjbAA8HQBUJeDRKCmQ+AxuQqVOdVT+wyVrdMMmwZBlp+kQqI0Hxp60UoZcxHfPAjFjhCsFYmZFNgnWel1K+WVpuFL1R0/jDcNT/f2XCVnmkZNqneDrTmBUB9qNXx5aOwdt4CiORm3SC05BOaCDs3KXiMLbC/5h4IijUpgGfe2QT6q9bbQeOrPpP8jP2phtuyZ/+JexC8NsAQ18yR161rofWO/gtMowEmDoLJADAXofZCPPh6W4+deCdeZyn0VpNcHitSd0TPJpHcW0wBhARrfTKnukYmck+6cXGp78B1V0l5YSmzTbAAAAABJRU5ErkJggg==" alt="Quick send"><h3>Quick send — быстрая отправка</h3><p>Плашка со стрелкой — адресат: <kbd>Enter</kbd> на ней открывает список каналов и контактов. Ниже — 10 шаблонов (<b>--</b> — пустой) и <b>&lt; Exit</b>.</p><p class="k">↑/↓ выбрать строку, Enter — отправить шаблон. Шаблоны пишутся на веб-странице или в приложении.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABsklEQVR42sWTwUsUURzHP+83Tx2IhQFNprJtwyWyLkMGQQcZoiAPQceOgwhdOiwkmCcHTxZ7EE8ehAT/Ab1El3C0LoG0e2sv1RyCEkRWXNDW3Z0O4s5b61Ak9L083pfv9/f9vfd+D05iTsNMAKAi8Ga1D4oc0DWSg3MbMui+TSQArBj4Xtfrz5fRK8CZAuAqgQvYAD/KAAfyZfKe8svAfjaAbyOqHSfTa/d51tFByO+gEv4dmz3AsJum03A7BHK05FJCxVemYvxUkgy7JS/7KCVKe25CtmLUcHgHebOohbczkBKtr09frXDK0ITcNa5PABqm4tbFSG0uZ6LjvTU08WHj09ilSpRaBmE1bJ9fqgcvkxfNxlJHzl+iZ0EVGH8tjsaNAGkWqXBjW+e6yQSAWLXu6/4qjRjiDCBbRfkYfO4D6H0TgvQBFLYh9GwfkGSidZUSXUO3qwNLnfPj/2ljl13UvPn6d2xUZBBWrX+3vrVvKORJc7poWuohYlrkYY3kJv8N7wGwbfCO/s01D8DRks7F+cd5nFabaJUPH4SAjOr50TyAhwNVSYt6Z8cXse1f0n4Cav1v9G4+3Y4AAAAASUVORK5CYII=" alt="Nodes"><h3>Nodes — узлы</h3><p><b>1/6</b> — номер, свежие сверху. Имя; тип (<b>chat</b>, <b>repeater</b>, <b>room</b>, <b>sensor</b>) и путь (<b>direct</b>, <b>N hops</b>, <b>path ?</b>); сигнал (dBm, SNR) и сколько назад слышали; расстояние и направление, если GPS есть у обоих. <b>saved, not heard</b> — контакт сохранён, но в эфире его пока не было.</p><p class="k">Меню чат-контакта: Write message…, приглашения в игры, Send: OK. У репитера и комнаты: Log in, Server status, Trace route — тогда ниже появятся logged in, напряжение и аптайм, путь вида SNR 10&gt;8&gt;5.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB7UlEQVR42r2TMWgTURjHf+/lEk8b5dFaSVXKIRWtoJzNIA0iRwexQxAzOUlqhK4dHDrpEzpk6CBSByFoB0XBQUTt4uAhlRpIaSyCOAiRgnEQDXjQ2tPE4S4Xqg6i4n9678fjff/3/b8HP2o81V4JF+yiPDgd7uMjFvQ9NRpfQxCrAe97jPSpEHRNACkh3+wOwZcqwJqseiFY7c9D/ZiIysmLT04wucGB5lcSLf5eayRxYSWq/hLyIKoRAA8HFiMg6qVrC3NsSreJf7SSr/ixlf72iee+A2vN2Y/RHesbnyDpcpIA3W3QvLu8uMvFuMo/VF4l7CK4MveZ40rDZSWVibBiZ6Z0edDBeHBny8mZZ9YNdKI0CRhvX79ofchla3u8R8QBY0JYyK3agW9IgEJxYXi+gCtznv6k9B8ZW730Lj2P6arpsWBuNl+Y6zYf9z7s84aPuIAsYB0GRW09SEIO6uYrlx6XhB2AKTMjsSsjUU+XZuL1TINb+zJLoSsTcALXv6kCJteFiQAFIA+BuHlWdZJrpMaQTbVtSKf3B1Em98Lsdn+HHjoNYCh8jPxtgXP/HoBcPl9rOVJTd7Ie/1/loBcmJIJ/c8AGUIbsjOPO8QFUMwLNqp/VgBy1rowOANgoaHRaWbZ7z5UwzZ+qfQeyaIcBH5sPtQAAAABJRU5ErkJggg==" alt="GPS"><h3>GPS</h3><p><b>Position fix</b> — позиция есть; <b>Searching sky</b> — ищет; <b>Old GPS date</b> — приёмник выдаёт дату старше прошивки, позиция не используется. <b>Satellites</b> — спутников, <b>NMEA</b> — сколько строк пришло от модуля. <b>Clock</b> — время и откуда оно.</p><p class="k">Меню: Turn GPS on/off, Share position.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB6UlEQVR42s2SPWhTURiGn3vOaRNrxdMQMS0SErhoKIJ3M0KwJaKkUAeLc6mk4OKQwYp26R0zuOggGToIzmotgm5es1UdCl1iEbm1Q7VUCCWapE1yHW5MSREy6OCzfe/393LOB4dxFWIykApqDAesvFgCVHOWWF86BsNFIQvbDMoCrnSBr3vi2pFLxp3mJBzNAZF+scQ+EIP6KkBNeFXHm5e3A4lqdAa2LhqddWLhTYa7XQ5s/oThHRIEvQSZDN07F20uX/FDr86rjePrrR9PPZ/GlgAYq+l2Q0vLsxe23z6rfT7tC4M1BYGHrXKjXfGzLizYiXnLv5fs9DbWG5lbr8b1rndmruECRopMlLgruB5xAKQSCW4U+odtOWQDCKVKlalb/SedcPhxDNh9IOCYbZTg/QzAQF4keGLvJViz+YfksDEIKj8KFESpK928T+7UZrJ4+dP5doWS2h0ZeyGe9007AN+jggEwO+8UDopExVsYX5svtz9qEfTfO82EQGniqXHfKZkwKMgqB0CZApVNvrOctLIBZEVZH6bSjzamP26+Bvj2UsCQHefLaN53CplQ1iwmnbh2AWSE/40VAIJBwAEwRi0ArcTBfY7cNNGtjtBa3b9qA2LCDE2YABYaygeHvGKdmF30h3bzC49SkWMICuaPAAAAAElFTkSuQmCC" alt="Radar"><h3>Radar — радар сигналов</h3><p>Заголовок <b>W6 B5 L1</b> — найдено Wi-Fi, Bluetooth и LoRa. Строки: буква вида, имя (phone/watch, hidden network, ID узла), уровень в dBm.</p><p class="k">Меню: Home in — поиск источника по уровню (stronger / weaker, светодиод мигает чаще ближе к цели); CSI — датчик движения по Wi-Fi между двумя платами.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABx0lEQVR42r2Sz0sUYRjHP+8z4zq4CIMQaEjMxoYWFLMo4Wmb6JBGHYL+gDEFLx2KOmwQ9NIhOijsQchD4NyK6NClrg0dJCtpDt1C2E0lDaGNhNzM3Q6TOmPRj4vf0/t+eb/P832f5wu7Ucax45MKwb1jAjUAWooOdD0X48HLwlkAowIsf5Ph9lOVNoDsZaAzI6xuIAD1CGBdppthTz/A1wM+fCiq7XZy89kgpZQDze+gmvwNpYW0VM2ttHlJQohS99hkCm8+7Wo/d5s/S34lHrEHMMaWjCvvL2QPfi5VrafTIEfH6y8WC6/9XHhyYgSQ2mrGFcPGIfwSAGbf+foU85foOX2x3QfM+e6lE954+fvdV3FRM1rbXPHeXetVZxauPiwmF2L+s7MRsK3kPAr6Z4K2iBtqpm/STUrU4Y5BP/EiR4A8Tvz2ScvwMTkeJbf73yOrgtLYXNet2ouznhEPmw4vRwCIMRA2uN+Ls7XV6iFH6bdlsuG6DgAzaM5069YJ/6NeHAUQ0Z4KN9cqyzQng1gUgokGLPYeswBYFtAJoI64ALYpO4HdP5bHbmwTjWjjnAZkKH9rKA/gYkNtJ9mz7r7Re3HRNH4ARjt5a0Tp2QEAAAAASUVORK5CYII=" alt="Wardrive"><h3>Wardrive — карта покрытия</h3><p>Режим (<b>Off</b> или что записывается), позиция (GPS или телефон), сколько точек записано, последний пинг: <b>2 rpt</b> — его повторили 2 репитера, <b>3A +3.0</b> — ID репитера и его SNR.</p><p class="k">Меню: Start / Stop wardrive, Ping now, Repeaters heard.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABJ0lEQVR42uWTvUvDQByGn7umErFDBgU/QBwiiFNWFwkOYgdBwcUtgiA4OepkRkc3Hdz8A9wdNLpVHPInZKodKgQqmqY2dWi+sVMXwWe7997f/T7uDspYqgpogHDAuJBGEO9UN5Zg7lkq1we8Xq28UPGAVihNf1ls9vdvmToBZiekRw9QFui6AIG8m/YG917H5GvRgrd1ofnxofL8cYvTQgU2vyEGjM8wkZGu5R5YYGbCR7mEp/Zn993Ohcid6vFuFoECAQ9KzkE8wFSoCWqFOs6anbU23/xVhJ3vBZBJw5XkMfTdoiMlcUyGrRGOMYTQGOVI0zslR+Twn2gAoKrJTYhVA0BTZDbL+SMdLUqFyO1t24Cs65d1ffhDNPCzGTeMmcOb4aFFfgCcvkPADLidvQAAAABJRU5ErkJggg==" alt="Quick counter"><h3>Quick counter — счётчик</h3><p>Кликер: <kbd>↑</kbd> +1, <kbd>↓</kbd> −1. Строка BLE / Wi-Fi — примерно сколько устройств рядом (<b>+</b> — упёрлось в максимум).</p><p class="k">Меню: новая карточка, Reset to 0, удаление (подтвердить повторным OK за 5 с), настройки подсчёта устройств.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABbklEQVR42uWTv0vDQBTHP0nOEjVDkBYqFmmhi4IQJ4vQEgRBwcX/wD/AQXBxM+Di5ODg4iAu4ijibrBgqQhmc+lQUGhBh4pCq9bG4ZJYfwwqOPld3r3PvXvvHe8OPmohWikuWOvCCv2eQhoGT9T7o6IEWhWoP4nx5qEE/UtAUlGrDEnw6AG01At/WoLm8ALUCkpURF09nmHlXQcOX0nx+anCI74aFvsY8RnUpK3mRAAepHVvwwgxWbcBm7Mwx3bNBkhsSSDa/sgdQH0uiDBily5w4Oe/29hvNBikydlBH0awcVsJqrRPk3O7DlCUQ1Uyfa3l/Bhk0/F9AC0hnts3tsuAOeDJ6z+1HjQH4jsef6ckKlPJrjEYAI2uCLOkbdR0N/I1RTnv27tuR12JVBpMp9mVtKRtZFIu/0tlAHQ9/MvKqAVgCvXt0RtXOcxOBDpe7HARUGezm71ZAIt5h8bbqyxbxloWXRchmICXCi1eAUxcXIk2b8SfAAAAAElFTkSuQmCC" alt="Games folder"><h3>Games — папка игр</h3><p>↑/↓ выбрать, <kbd>Enter</kbd> открыть. Цифра справа — сколько партий ждут вашего хода.</p><p class="k">Внутри: ←/→ — соседняя игра, Esc — обратно к папке.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB1klEQVR42r2TMWgTUQBA3321/EAIQQ4txwfTs0oIRKzDQZYm59CSgovY4iAZ1EkyFRE3b3DoIoh0kKNSOUQkEBEEcRB616UgRRwsOIXEQQlmKkVCCT2Hu4uhWKRQ/G/53H/w3/H/h+c4eDgV4lFIy4KU6ULyQehPsnf0xyeXU4DKAMrSp6VuqSogUyC4LmvW0ldHlFYcAJSSSkmlrphX26kuCNOzPPOd6Q3gTZjLOslmVCdW2jJT8mnEVMgCI8awY0lGJAuaiieTPuQmPyDqvQhIgz9iFLvG+7sLNz8Lz4xgfEfr3ctz/DIRs8fSoElIQqpTm+LFt4vDDGaSjsTYZd+o7Dc4vFG9dG3s6UsQQ2F8LNw8AWKBiD1+gTZiiB8OOy5/KU2Mg0sPyjiSfzlS49+l/8egQSMcVZRSKlRK2drD6FwM13D7ruESDqJ7agJBGc51b2xsrZYQ+nKEyPfFIw9EsVls9prFJhKtngPswA7CwA5mpz6dzW2A9gBwHAj8uMNZLbP2rDzM0OZb2kRnLzR/Jkb9wuKp+vbrXiZ+Mdqt753T1tszRif/5fZ5C0Q5f9+c679aY9qfaQMi2N7Cm1+0gXUAUWvNtWofay3WK7sD4g740/Ebt0W7kBkJvdgAAAAASUVORK5CYII=" alt="Chess board"><h3>Chess — шахматы</h3><p>Список партий: соперник, ходы, состояние (<b>your move</b>, <b>their move</b>, <b>challenges you</b>…). На доске ваши фигуры снизу, белые — контуром, чёрные — залиты; рамка — курсор; уголки — последний ход. Справа — доставка вашего хода: sending, delivered, will resend.</p><p class="k">Стрелки — курсор, Enter — взять и сходить, Esc — отменить выбор, Tab — меню партии (принять, ничья, сдаться). Пригласить: Nodes → меню → Chess: invite.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABg0lEQVR42s2SvS8EURTFf/NmWB9bjG7FRDaLrIRiaXyFTEGw4V+QldCIgpDQGQpBtYWoRIRIRCmhNT4iGsnEP2BRUIhsSFhr7Sh2hzWro3Ca9+59J/ec++4FN4Yoyt4kE0ILSsh5KejwQ/mRePINNs4DyDHgLqm8L18/ngKUjgE+SajKm2cf4NUCSAjrLmaVALxURuC2Q/qUEzMHPUx/c2DwEySbf4oFd+Ise6pOj26CuDK1iW5NBOudzI4/ULK9IWqjDiMOY55nPOTUUF9HaTG+GCmVNVufcyiLphgJagS9X0IBQPhzlLXsXP8QUQW8UQSKnjGmQ6hQJU0q67TKdwx+Csf7NgGQ29p394qb7q/U5O6AmWmuIgQnQJkBIC6nukjGKbDD579zp4PujbjGkMj8gBjmpnx1XZMbTLn5FGBltjpwoVcr4c6arTpApA2ksAogzRwCwrIPniethG0v9dOKa9Dmf1lJiSIBRHISqe9bKEjnraXcixGPPzihLecVzRP6AGVcYnL3bZDqAAAAAElFTkSuQmCC" alt="Checkers"><h3>Checkers и Sea battle</h3><p>Шашки и морской бой с контактами, управление как в шахматах. В шашках <b>must take</b> — бить обязательно. В морском бое стрелки целятся, Enter — выстрел: точка — мимо, крест — попадание, залитая клетка — потоплен.</p><p class="k">Пригласить: Nodes → меню → Checkers: invite / Sea battle: invite.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABYElEQVR42rWRvU4CQRSFv52BFaMBCk3EEEOxjVZro4UGaUy00GegMLGxoLSDWBgTrawteAMTfQCJsZAKSiuzxgI7JdGI/K3FjLvsaqDB08zdL3fuOXsHwnrC1JVRAfskcklXfUezGUjdCmlVFJAO8NIWux9lBaYKwJwpymQU+KoDtIQ43VTgcyEPjazh2YnizRaHgQQl/pLh8m9KeJXUZl0vHxRbYC6XfADQTlWCgFe/QxoJmKiFrjQXcxpE9FmrecZpcAYSiXBEDWIGJVUPdvQHZsTXjp+nzYLf0YkfXZ11HwDBHawDOeMgGD3bm4mq0oH0b1u58bMZDSLNcDDoBcB7XDZWAi49pqMBcA+toX+L7SMH0iQe5eo1w5KOAyRcrb7eacxrGD0DpOsGZ0jXHXFljKqq54gB5AFjyQZIRoTvP79vkex7oF/v7JQAsW2dT1pq70l484NW7dm9Cz00oG8vqF38ny1WUAAAAABJRU5ErkJggg==" alt="Pet"><h3>Pet — питомец сети</h3><p>Кормится эфиром и растёт. Сначала яйцо (<b>hatches in</b>), потом существо со шкалами еды, радости и здоровья.</p><p class="k">Меню: Pet, Feed a snack, Heal, Death: on/off.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABG0lEQVR42uWRO0vEQBhFz0wmEjFCQIQoqCnSaDWFpUhKBQUffyCFYKsIYiOmtLCy2sLCX6CtnVm7hS1SWa8iqGAhuKBrIGsjiRm2s9PTzeXO/V5gcgd6BQCRgj5Wl+ArAHsxgIkbablp8wTA6gBPn6qwz2f3AUZ2AF9ICDwAehnAh9rI53ubF8D7dAyPa6IsJ4+ulziodZAwCNHn98SN+ltqx3CMXRmO9RdDCMzQtwZ/BtcypvVUYoxvR8YKjQjr1u1mNYdZZKCwgJXWhAfZj34I3dhHVL0ooD26W32xhvKp++fmTKd07KlDn36U8q9oAeA4ADEg5jSAp2S1y8ntEK8ohSLLVxNALoenwyGAxoPX6k4tPb519h1a4wvs+zxpWATXIAAAAABJRU5ErkJggg==" alt="Dice"><h3>Dice — кости</h3><p>Заголовок — формула (<b>2d6</b>), крупно — сумма, рядом — каждый кубик. Режимы: RPG, сетка Warhammer, лист персонажа.</p><p class="k">↑/↓ — число кубиков или значение блока, Enter → меню → Roll.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABqUlEQVR42s2TPUhbURTHf+/e5xd9oMVaFSU8TIYspS91ENpHeE61nQQpOIV0y9g6uZkWB0EHLcVJHAKlDt3d9NbY2K2ObWkg2CEditAqrR9prsP7iIq4iND/dO/vnnv+53DuhfNaMHaClaHAmTE1MX/flLahd0NISj6QFeDHkci4rg9uPAN6mgWbQYrDbYADUcg3+eBvLAvVtBHZian1ESbPVJDnIhmaq+uTE9O6PllM1wJ36HqfKj9JlDsC4ChIKTGOFUWYgLdPjw9M2ld65biFHNkOk0pV7Bvc62tcwSjieFGPIIEsqAjcdom71vd3XK/sy49/bw08/Zj/tdUfgtlkYSC5NpMsBHtTVzE2FtvW7kW9HE5oG+PBzxDkyGOTe7gc5njZ0vr8Ay/e9p8daGOs4jo6lfGWP06uclCLXIbnzJvK64giTGXX7rbbK4069C2+qNFGDvGv1cNMnQJjS2+qj8Xr00YepsF/KmueSvCFBWDR3EkWNDH/GQM2bWN3JKX74RjK0K0yrgviUeLVcAIJn2ETpuW33dWvu9Jdjdf18VCpPnfeb/oEYkhuO6u4CVEAAAAASUVORK5CYII=" alt="Wi-Fi"><h3>Wi-Fi — точка доступа</h3><p>Когда включена: имя сети, пароль и адрес <b>192.168.4.1</b> — по нему открывается веб-страница платы (чат, настройки, карта).</p><p class="k">Enter — включить / выключить.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABVElEQVR42u2Tv0tCURzFP/d500c+6AUNTyopeIVDwwsacgnH2uwHtAoRNBYtQcsbGhxFosmhsUHCloamR0NSSw4NjWJQBoIJYaaQDfryR/0BDp3tnu+553u+X+6FfjwhUW0A4YAVl+duZWhpCgLXStS8mz+OAZ48UKzLjDgJpN8B/y5gCAWmUQA+cwA1ueafTa8DfARj8BKVk8A9QBPiHOS6E9j8BdFkMFCxWyE1q3VWNiGCDl6jTbjKr5pLqKmL7JzlcwsyhHf1eccQ6QW9pXhkAnB4iP54FHq6KghF7VgDlZvUfFaL+/QIg4UYgKATK9En8DRK5rjcLl/dFtvDFY48oWpQOzTcaffshjpMiTf3zpZWtPT901e120gHLP7RtVqTRQiPtP+MjTxzdJhRO89SRdnIj3lFyiVqEbyZUl1cKitmctkEHKq9ps5oLhEui+Svft89Wk7hL7OFqQAAAABJRU5ErkJggg==" alt="Bluetooth"><h3>Bluetooth</h3><p>Когда включён: имя для телефона <b>MeshCore-&lt;имя&gt; XXXX</b> и PIN для сопряжения.</p><p class="k">Enter — включить / выключить.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB6ElEQVR42s2SzWsTQRjGfzO7bhc/MLSXbQiy0B5UEFJFjPg14iWxgmK9eelBqAdBi4K5OYUcKvZQIqIXQelfUPAodAiI9BITQTwFVkNtg0FXDRiVzXpIE1SKh4Lg7zTzzszzPvPywJ/M2876ShhIzxLasrvfciqA3GlpDftpA2AFwNp3+XiWPQZg2zXAcyQwYAC+VQDaMr75rKoAvu6ahNXjot9O3lrKkv/NgWYjRMw/QGfYrwYeOFmmPCcLkiaeiuYsl31zlgvSIhDaapIgbJIAKe6pWEdtQg7kCbtPgBRQSwHYV8fMeUMralNpRe3NGRs55k8XOVoaVPXMMmBNHPzwOayulnaO10/kGyCXCgqwEbrTndjobXX9Je7KXv3mcAOQuLzWuAoWrihAntUBwMM1E+tNj8wDNQIoiZ8GSQic1GC6hyy4jTHj663pM4e8wAXx6smjsXf12o7xTvP9l0QFuag7LoIfrqRAAmQ0VHqhJzTV1scpkwHA+VsYNk7IW9DoRC9ZxJd6hrvcp3SZ+rDZ3bsR6ckmi3dMP4zWDAB+X/MGzy9Q91RPFJv/me3zIgDpAhIg7QzhA+1eAXzKyeKKV+5/pcaRpOHTRZC50WLOxoL46TkNhXXRu6KRHJxJLYvyr600UPgJ1H+VccESQ3MAAAAASUVORK5CYII=" alt="Modules"><h3>Modules — самопроверка</h3><p><b>LoRa / FS / GPS</b>: OK, ERR, <b>?</b> — нет данных, <b>-</b> — выключен. Свободная память RAM и PSRAM. <b>relayed</b> — переслано чужих пакетов, <b>rejected</b> — отброшено. <b>up</b> — время работы, <b>boot</b> — номер загрузки.</p><p class="k">Меню: Encryption test.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAACIklEQVR42rWSXUhTcRjGf+d/juNEK46asFXQJC+cJZ1BRIuQZWFoHzdddnNAISyoBdJFN51EYhcLpKuEPnYTeNGFIEFQhA2yDMZGX2p+MKPQoto0s1q508U5bjMqhOi5ev8P78fzPv8XfoWhdTqRNAB6ROjk7XdZow+8caXf3zRbdRaQ08BMpfLqxN3RMYDVYcAjidNdPusMwLcUwFfZk5jj4Utg8XB3Gvd+AMkEEOdDkchyBSa/g2Tx77Bb70Y37UjYK78m7QwV8u2hYBTvoHTBsAnpg1H+ODbTarn6nBJrwOo0yLPglJyiIdPBxpy/pTBnQDLB9Wcdac2Zpzo9+gB3SYJyxL/mSe5ORV22vQ0AefO79I83U9e3ZhLjjg6lejgqdxmqvQRyT+Km9WDM+oxrsuiaqfzNDwOguvgWOkDgcpHZ0zsYdjd61gYOxmxhUxd3TLhueFfVLup2Sfh9NRz1oArHoOS5XeSA5PYV/4uBiYoaX67DKG8tEJ+CLTufkYktEfLephfTC9Gyex+XMjQ2WHGjxMLk/ZrZA+OVVxtWLENqvfWlXZ0OnDxeMdkb3NaNCLjneqiPyqP4NGMExNN5aRP985YkjKxrSwhRH2WECTf+fX2IYQMBjSHCSM8fOcKSHbG3odT8IqTWXasFIMR/w5B9V/ZhuUCq0wE0RRS8ZP2xGrR8gcinvh8yAdFcc6nZB6CjQVYUm+pVbVeWmpbiJ4/YoBNSwOD0AAAAAElFTkSuQmCC" alt="Settings"><h3>Settings — настройки</h3><p>Язык, батарея в процентах или вольтах, через сколько гаснет экран, контраст, профиль радио.</p><p class="k">Меню: Radio… (↑/↓ строка, ←/→ значение, Save или Esc), Language, Battery, Screen off, Contrast, Device mode…, Turn off…, Notifications.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="status">
+ <div class="in two">
+  <div>
+   <h2>Статусы ваших сообщений</h2>
+   <p>Показываются справа в первой строке на экране Messages.</p>
+   <div class="flow"><span>queued</span><em>→</em><span>sent</span><em>→</em><span class="ok">delivered</span></div>
+   <div class="scroll"><table>
+    <tbody>
+     <tr><td><b>queued</b></td><td>ждёт отправки</td></tr>
+     <tr><td><b>sent</b></td><td>передано в эфир. Сообщения в каналы на этом и останавливаются: в каналах нет подтверждений</td></tr>
+     <tr><td><b>delivered</b></td><td>пришло подтверждение (ACK) от получателя</td></tr>
+     <tr><td><b>no ACK</b></td><td>три попытки без подтверждения. Это не значит, что не дошло</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div>
+   <h2>Что после статуса</h2>
+   <div class="scroll"><table>
+    <tbody>
+     <tr><td><b>direct</b></td><td>напрямую, без репитеров</td></tr>
+     <tr><td><b>2 rpt</b></td><td>через 2 репитера</td></tr>
+     <tr><td><b>routed</b></td><td>по известному пути</td></tr>
+     <tr><td><b>flood</b></td><td>разослано через все репитеры</td></tr>
+     <tr><td><b>2/3</b></td><td>идёт вторая попытка из трёх</td></tr>
+     <tr><td><b>#2</b></td><td>доставлено со второй попытки</td></tr>
+    </tbody>
+   </table></div>
+   <p class="small">Если в Settings → Notifications включено TX alert, плата сообщит о проблеме: Radio TX error, Delivery not confirmed, No repeat heard (сообщение в канал не повторил ни один репитер).</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="editor">
+ <div class="in two">
+  <figure class="fig"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA7UlEQVR42u2TsWrCYBRGz3+1YpwSAiWgQ6ARhS6pdqlI+REnn6GDm6tjoUu7FgcfoINP0KEv0IAi0ifoJELFqYMgiIgQhywaCy5CF8/2neH7uMOFHcINSFu5N+BpgP7EHuAq1wIvABg/lDJcqZnd8fMaYJizX/Ferq1LnZ8AjN/MhoCixqIZ1QoSPq8Lt/MoTnWhwsEsx1Ah/0I9lhOp35jYrPbFwS3ixEWOM2dOytwESPIILhqkCz7AiOgPpVX8ItVy8Ic4P2lIWOXgw3iqvhsXHaNXGSEks/7ShDBowjdIe6HJ9Fbc3WN//rW6BUBbM0yGhcd0AAAAAElFTkSuQmCC" alt="Редактор: To Heltec V4, EN, 150"><figcaption>To — кому, EN — язык ввода, 150 — сколько байт ещё влезет.</figcaption></figure>
+  <div>
+   <h2>Редактор</h2>
+   <ul>
+    <li>Вверху: <b>To &lt;имя&gt;</b>, плашка <b>EN</b> и сколько байт осталось. В личном сообщении — 151 байт; в канале меньше, потому что ваше имя и «: » уходят в тексте. Кириллица и эмодзи занимают больше одного байта.</li>
+    <li>Число может уйти в минус, если вы сменили адресата на канал с длинным текстом. Тогда Enter скажет <b>Message is full</b> — сотрите лишнее.</li>
+    <li>Текст переносится по словам, видны три строки вокруг курсора; <b>▲</b> / <b>▼</b> справа — текст есть выше или ниже.</li>
+    <li>Внизу: <b>Tab: find  ^v: next</b>, пока текста нет, затем <b>Enter: send  Esc: back</b>.</li>
+    <li>Черновик один и привязан к адресату. Откроете тот же чат — он вернётся; другой чат — начнётся с пустого, а старый черновик пропадёт. Смена адресата в самом редакторе (<kbd>Tab</kbd>, <kbd>↑</kbd> <kbd>↓</kbd>) переносит текст с собой.</li>
+    <li><kbd>←</kbd> <kbd>→</kbd> двигают курсор, буквы вставляются у курсора, <kbd>Del</kbd> стирает символ перед ним. <kbd>Fn</kbd> пока ничего не делает.</li>
+   </ul>
+   <p class="small">Подсказки редактора: Nothing to send — пустой текст; Not sent: radio busy? — радио занято, попробуйте ещё раз.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="extras">
+ <div class="in">
+  <h2>Функции клавиатуры</h2>
+  <p>Появляются только с подключённой клавиатурой.</p>
+  <div class="grid">
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA4UlEQVR42mNgQAcFDIzIXBbmFxxfkQW4mJgZ2ILiEAI/mBgzmCSeISlhYpBguMGCrElZgt3xHoLLx0A6YPxPsgomBgICN5heoKv4gMpfw/Tf/NgvJIEQJoYF8jUoKhhYBF1QVLxJvr4HxZRbv/+jAMJ+GQWjgDTwQYCBgaGBgYFBjoGBg0GAgWkCA4MBAwMDA8MnBgkGBgYGhucWpwzYHkukMcgYzuCzuMTA0DIxl4FjypLTDAJJDJyeMgxMDCzSBgwMDIkMDBskGBi+MTAVfHZg+Pe/ZBYDn38D6/sDmLYCAJjQPfuwdVUHAAAAAElFTkSuQmCC" alt="Поиск чата"><h3>Find chat… — поиск чата</h3><p>Главная или Messages → меню → <b>Find chat…</b>, либо <kbd>Tab</kbd> в редакторе. Список каналов (<b>#</b> справа) и чат-контактов сужается с каждой буквой: сначала имена, которые начинаются с набранного, потом — где с него начинается слово, потом остальные. Регистр и <b>#</b> не важны.</p><p class="k">↑/↓ выбрать, Enter — открыть редактор, Del — стереть букву, Esc — назад. Цифра справа вверху — сколько найдено.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA/klEQVR42u2Pr0tDYRSGn53dXa6G8dk+2RT/hGsQblw1GQZ2DTbBYHfBrsKCOKNgFXRpwVVnEYPJH4MNjeqUccFxj0F3r8wwbt/T3ve8h3NeGOWdBSjF0pE93L9zj07wLMftJJE1V7Ve9jR2RMDVlkl2RHaafN7EehoAQxoymjohjDXugdluNNRtGQDl6iBpF85cNMD5UXr+yN1D/dL251RVVaPVJyGCcmZYvxZKbskAX7+Ga0ceC73xXSZMSMebASrAPHgYZB98AHpYAF6Clu927AbFxcN8cAu7B5t41ZNrzDpTy0UEp+ADa3BmoY9sfZSIdPuI/Eol99r8f/Ub3O1H5aagXXEAAAAASUVORK5CYII=" alt="Поиск узла"><h3>Find node… — поиск узла</h3><p>Nodes → меню → <b>Find node…</b>. Ищет по всем узлам, включая репитеры (<b>rpt</b>), комнаты (<b>room</b>) и датчики. Enter показывает узел на экране Nodes — дальше его меню: Log in, Trace route, приглашения.</p><p class="k">Удобно, когда контактов десятки: не нужно листать список.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABcUlEQVR42u2RMUvDQBiGn7uL0kpaTlwCCuqmW8ClikpcHcTRsejgKrgIDgZ0kiKuLlr/gIh/oAcFLS6Ciw6CATt0rCiSoW0c0tSggoPg5Dsdz3f3fu/3HaQUtUBuCLOwhwCKVAN9LM8pRi0ADCP+eF0qsq7t2lebJWiYRymFX74PtbV6dw2ODxK82FECYMnI70wuNlsdXpepe5MeX9ryk0TEL+THcTxlA5gkgKQTxmXbSwUGUN0bTkDBWlpRvtMFORcbZQt/JRODIADBA6C7HjoxGfsETBiD6Hb/tT3Hif8l6GiQ7g6EORMf4gL5JF8h7OgGQm9WusFsCNKGySyiBzLkxdpBGqjd6LQaHX48aR+gdj7WIC2eaXuo3sYaCPQCRyYBLdoTN3PpGT4l/ddfqKkBLLZgDA/kIbgANYrxR61PXNO/7uBe4jxlQA1OmYvs9uxZtq+ULc/UkFjD7puGyBThHuTGi8dAOWR6nqHKd13fAYawZWDIbkk8AAAAAElFTkSuQmCC" alt="Упоминание"><h3>@упоминания</h3><p>Наберите <code>@</code> и начало имени, нажмите <kbd>Tab</kbd> — получится <b>@[Heltec V4]</b> в формате MeshCore. Ещё раз <kbd>Tab</kbd> — следующий подходящий контакт.</p><p class="k">Ищется так же, по латинице и транслиту.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABFUlEQVR42u2SLUsEURiFn7l3FEdGGNkyoMI2tV2w6KIyVoMYjYNl64JFsEwwyQb/gfMLRAxWLyi6LJssbjBc0WBccJEN41zD+jG4gkHjPuENB95zTjhQwGYgao5e28cBYi5MqSVOiG0GgGY6mbkUEk/5yr/eqcOTvveFk6TtXuBu3zYhTOyZgKjvKPpH2CSfX+9kOd1NHqPZCgOx/IZj+TuR9AH0ez1k2eQ5YDCFwkVEaFh0N7Zk8iFMKHyk73wKxoDD3dcLwTePAcHeHHRfVzhKGDLkX+gEAC67UCYCcQgKoEHcH111rsloNURdET6MgZxc0Kfe3vKxN1L30koDgTulXgKwOoY2iNpzxHjaY2mV0vlPqW9+IEvhZ/tfmwAAAABJRU5ErkJggg==" alt="Курсор"><h3>Курсор и правка</h3><p><kbd>←</kbd> <kbd>→</kbd> ходят по тексту, новые буквы вставляются у курсора, <kbd>Del</kbd> стирает символ перед ним. Длинный текст прокручивается за курсором.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABT0lEQVR42uWTvUtCURTAf/e9h0oYvkUwInhEg7X0IIiCAiNodWiKFiOiocWtoIY7OERI+A+UQmuD/gdBW+BHLUFDaB8QSPRAKTHThvdRQVNLRGf83XPu5fzOPQD08RFKMgBoIKQD8i0IAz03Qx04mapPDJVMF4hkQg/37y5HXSCBOhBwgJa9Ui2sFucJfhqix/8OFU3TPw0q2tUAJIYDoPO1YqcWnLk7FLf7W47C0YfGXKWzESiWq3bJYh5qpNRt99LjBITgbdKbrQUhiR7XHHB5sfdSKVKebf45g97niw3bvZjekePDP1IyfZtiYVqu2caahdR4Pv04ln2+uQZQci0CwAogbev+XKVbpf0k487GRH6lOUuHYEZUQQoAJQOmT8fwFnk9egYGpxFW0wagHCwdVagy75cFLQcoaIMm8CqkLUtJNmK0Le5bxDvfvvoOTUNaOHpvIjgAAAAASUVORK5CYII=" alt="Вступить в канал"><h3>Join #channel… — вступить в канал</h3><p>Главная → меню → <b>Join #channel…</b>. Решётка уже стоит — допишите имя хештег-канала MeshCore и нажмите Enter. Ключ выводится из имени, как в приложениях MeshCore, поэтому такой канал читают все, кто знает его имя.</p><p class="k">Каналов не больше 8.</p></div>
+   <div class="card"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAA9ElEQVR42u2RMUvDUBRGz32+WsRQslWwwxsd65alEnBy0lFxCTi41h/Q8txFAs6C6C8Q3BwM6CSCXVycAtLFKaUdiq3WxWc0dHMR9Gz38F0u3A+KxLogOkXRryV7j1E+y0Xv8nl+e+NTKDDgf1k5qiVrDxE/QSb8aYJEpGohdE/29mGU5AE95vvTFTOVwLD5dOgSwznlrbx2lxtO3DUIrt5KVPLmuEmBnhMh6AwQJwan7UEpnNy3+Oc3kfngxZKCFQAVQ33Wx4j9aG536RYM1wvsHBhAHW+ddUhZLdtzfQIo9GIdGImFCFDNfshLRnfI+njq1XfDjTqq8YPLDwAAAABJRU5ErkJggg==" alt="Имя узла"><h3>Node name… — имя узла</h3><p>Settings → меню → <b>Node name…</b>. Текущее имя уже в строке: сотрите Del и введите новое (до 24 байт), Enter — сохранить. Другим узлам новое имя придёт со следующим объявлением: Home → Announce node.</p></div>
+  </div>
+  <h3 style="margin-top:32px">Эмодзи по коду</h3>
+  <p>Наберите <code>:код:</code> — после второго двоеточия код превратится в эмодзи, как в Slack и Discord. Неизвестный код остаётся текстом. На OLED эмодзи видны силуэтом, у получателя — в цвете.</p>
+  <div class="emo"><span><code>:smile:</code> 🙂</span><span><code>:grin:</code> 😀</span><span><code>:joy:</code> 😂</span><span><code>:rofl:</code> 🤣</span><span><code>:wink:</code> 😉</span><span><code>:blush:</code> 😊</span><span><code>:heart_eyes:</code> 😍</span><span><code>:kiss:</code> 😘</span><span><code>:yum:</code> 😋</span><span><code>:tongue:</code> 😛</span><span><code>:thinking:</code> 🤔</span><span><code>:neutral:</code> 😐</span><span><code>:smirk:</code> 😏</span><span><code>:unamused:</code> 😒</span><span><code>:eyeroll:</code> 🙄</span><span><code>:sleep:</code> 😴</span><span><code>:mask:</code> 😷</span><span><code>:cool:</code> 😎</span><span><code>:nerd:</code> 🤓</span><span><code>:sad:</code> 🙁</span><span><code>:cry:</code> 😢</span><span><code>:sob:</code> 😭</span><span><code>:scream:</code> 😱</span><span><code>:angry:</code> 😠</span><span><code>:rage:</code> 😡</span><span><code>:skull:</code> 💀</span><span><code>:poop:</code> 💩</span><span><code>:ghost:</code> 👻</span><span><code>:alien:</code> 👽</span><span><code>:robot:</code> 🤖</span><span><code>:broken_heart:</code> 💔</span><span><code>:100:</code> 💯</span><span><code>:boom:</code> 💥</span><span><code>:zzz:</code> 💤</span><span><code>:wave:</code> 👋</span><span><code>:ok:</code> 👌</span><span><code>:+1:</code> 👍</span><span><code>:-1:</code> 👎</span><span><code>:clap:</code> 👏</span><span><code>:pray:</code> 🙏</span><span><code>:muscle:</code> 💪</span><span><code>:eyes:</code> 👀</span><span><code>:shrug:</code> 🤷</span><span><code>:facepalm:</code> 🤦</span><span><code>:moon:</code> 🌙</span><span><code>:fire:</code> 🔥</span><span><code>:rainbow:</code> 🌈</span><span><code>:ocean:</code> 🌊</span><span><code>:tree:</code> 🌳</span><span><code>:dog:</code> 🐶</span><span><code>:cat:</code> 🐱</span><span><code>:fox:</code> 🦊</span><span><code>:bear:</code> 🐻</span><span><code>:beer:</code> 🍺</span><span><code>:wine:</code> 🍷</span><span><code>:pizza:</code> 🍕</span><span><code>:cake:</code> 🍰</span><span><code>:tada:</code> 🎉</span><span><code>:gift:</code> 🎁</span><span><code>:trophy:</code> 🏆</span><span><code>:dice:</code> 🎲</span><span><code>:game:</code> 🎮</span><span><code>:music:</code> 🎵</span><span><code>:camera:</code> 📷</span><span><code>:phone:</code> 📱</span><span><code>:antenna:</code> 📡</span><span><code>:signal:</code> 📶</span><span><code>:battery:</code> 🔋</span><span><code>:bulb:</code> 💡</span><span><code>:pin:</code> 📍</span><span><code>:compass:</code> 🧭</span><span><code>:bell:</code> 🔔</span><span><code>:key:</code> 🔑</span><span><code>:lock:</code> 🔒</span><span><code>:car:</code> 🚗</span><span><code>:bike:</code> 🚲</span><span><code>:rocket:</code> 🚀</span><span><code>:house:</code> 🏠</span><span><code>:sos:</code> 🆘</span><span><code>:red:</code> 🔴</span><span><code>:green:</code> 🟢</span><span><code>:flag:</code> 🚩</span><span><code>:finish:</code> 🏁</span></div>
+ </div>
+</section>
+
+<section class="band alt" id="plug">
+ <div class="in two">
+  <div>
+   <h2>Подключение и отключение клавиатуры</h2>
+   <p>Пристёгивать и снимать можно на ходу. Плата ищет клавиатуру каждые 2 секунды; снятой считает после трёх неудачных чтений подряд.</p>
+   <ul>
+    <li>Экран просыпается и пишет <b>Keyboard connected</b> или <b>Keyboard unplugged</b>.</li>
+    <li>Если вы печатали, редактор закроется с надписью <b>Draft kept</b>. Пристегнёте снова — тот же чат откроется с текстом.</li>
+    <li>Открытое меню закрывается. Партия в игре остаётся открытой, но выбор фигуры и курсор сбрасываются.</li>
+    <li>Без клавиатуры подсказки снова становятся кнопочными: <b>hold: menu</b>, <b>click…</b>.</li>
+   </ul>
+  </div>
+  <figure class="fig"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAAB1klEQVR42q2SvWtTYRTGf+fc5JLSK2So9RZiudqODqnFjjZ+RKggrVvGi4sgohEdHDq8QtGgHbR/QEkLooNbNz/g0kEdRDq46RAE2wuWGqFiDEmuQ9PmowUt+mznxznnfR7OC916CCDu0TQSQLqgPoA6MTd+2oOBZbWcyyN3G5up0CoBYVUXZy8NnMPJuL15wLVVrvrfxxDDrxWAitb75t/f11vx8OegD2snAdIA6J1ModDpwLCXJOLf9Q6s9lqB2x3gWeeAxmT9w/h67uWX4raP0Z6ZF1l7YmEKONwzlFVg5o2dNwCJuJxVYDrrTAFQEckoAgtuEoC15xvTjKwG1lh0PQ0Q4z+pYLtYQMrHPFgGpVZGDNiBoeFvpQUDDQwJQCUgz7GbGeReKgnoDR+31z7k1yKxvSLoowB+bMAqpEo+aOTtPPi5DChN4IFWGqDR474QQlO9OF7Vxb0u13Vh0e6GvwCDiJF28BV5u2WjNRJ07siV+hmaz7WAc+IKR5aeboMYnz72c+b8ZKtDPHiVaffhCaULO0fTg1Gxzrfjm13hkn8MV95H2v18fsU3gDotFLgdS2XW4sDoXAtEryWsPwn01PDcxHCTuSSILXGtWVYnYaW267HftVN8CO9xIWEAAAAASUVORK5CYII=" alt="Draft kept после снятия клавиатуры"><figcaption>Клавиатуру сняли посреди набора: текст сохранён, внизу уже подсказка для кнопки.</figcaption></figure>
+ </div>
+</section>
+
+<section class="band" id="popups">
+ <div class="in two">
+  <figure class="fig"><img class="oled" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABAAQAAAAD6rULSAAABy0lEQVR42r2SsWtTQRzHP3eNyUt54BMUElHy6GImDShIsSS3SBcHh/wBrYqu6pTxdBCbqYtLKVIyizjW7axaHBz8D0ynpiDyCsG+NOGdw+UlL3Woi/6mu8/v7n6/3/d78BdxXRjwd8c7WRlh85m0HARu4aUgqdIqvm4RpGAY+M2jV83hdgqs6tfw+4QpQPOJQyhOAIDxR8spOBvz/vLbN/ybqGhX5aXbFgjVBYDcOC+0db3KdEoerQOQO/dlO2rtfL9pYFA+ipCVVV1WiFUNvwJA7n0mzvNYUNbzAPLwFgxZhw+qQAgybmgPSMiD3QJpFQdnztsOGzWaKtvpouF2cLL17inj1QHmMkBEE5GzVq6Z+tPqpryy9MT4zqiVHyXxAvGwvOI8H3S99tW6vNaJjbveDr21g1D0FnQonXMK23hu1ca8s1daRY9j7IP9reOZcuGM2X+Emco/PtGImAXKu3fyjVIK2tVOLOoIk4K78C4vkGasp/y2TAtMjDOfHIuJUye9sqf7YLs/MenHpQdEWb0XKCQFbafgEnMJLPFfYkdOR3aSSB8vo4efLymhP9YmIDcq3hDP7lczqtuvMJx8bPz9i3fE5m7t9Oq/AYGLf8O72+GVAAAAAElFTkSuQmCC" alt="Всплывающее окно нового сообщения"><figcaption>Новое сообщение: отправитель и канал, три строки текста. (Снимок сделан без клавиатуры — с ней подсказки «click: close» нет.)</figcaption></figure>
+  <div>
+   <h2>Уведомления и экран</h2>
+   <ul>
+    <li><b>Новое сообщение</b> показывается 8 секунд. <kbd>Enter</kbd> или <kbd>Tab</kbd> — открыть Messages; стрелки, Esc, Del — закрыть. Буквы игнорируются. Окно не появляется на Quick counter и Dice и для заглушённых чатов.</li>
+    <li><b>Светодиод</b> мигает 1,5 с: медленно — сообщение, быстро — упоминание вас, очень быстро — проблема с отправкой.</li>
+    <li><b>Ход в игре</b> — окно с фигуркой и <b>OK: open the game</b>.</li>
+    <li><b>Короткие надписи в рамке</b> (3,5 с): Node announced, Joined …, Ping queued, Network nearby — поиск сети нашёл местную сеть, и другие.</li>
+    <li><b>Экран гаснет</b> через время из Settings → Screen off. Первое нажатие только будит его. Будят также новое сообщение (если разрешено в Notifications), ход в игре и подключение клавиатуры.</li>
+    <li>В <b>Notifications</b>: LED, Wake, Popup — all / off / <b>@</b> (только упоминания), TX alert.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="power">
+ <div class="in two">
+  <div>
+   <h2>Питание</h2>
+   <ul>
+    <li><b>Выключить:</b> Settings → <kbd>Tab</kbd> → <b>Turn off…</b> → <kbd>Enter</kbd> ещё раз в течение 5 секунд (<b>OK again: turn off</b>). На экране: <b>Device is off · To turn on: hold PRG</b>.</li>
+    <li><b>Включить:</b> удерживать PRG около секунды. Клавиши клавиатуры плату не включают.</li>
+    <li>Долгое удержание PRG плату <b>не</b> выключает.</li>
+   </ul>
+  </div>
+  <div class="warn">
+   <h3>Снимайте клавиатуру перед хранением</h3>
+   <p style="margin:0">Контакт 8 разъёма MeshSlide — постоянные 3,3 В, и выключенная плата продолжает питать клавиатуру. По оценке (ток не измерялся) аккумулятор 1000 мА·ч сядет за 8–14 дней. Клавиатура на магните — снять её быстро.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="phone">
+ <div class="in two">
+  <div>
+   <h2>Телефон и компьютер</h2>
+   <ul>
+    <li><b>MeshCore One, официальное приложение MeshCore</b> — по Bluetooth. Включите Bluetooth на плате; в приложении она называется <b>MeshCore-&lt;имя&gt; XXXX</b>, PIN — на экране Bluetooth.</li>
+    <li><b>Приложение MeshMesh для Android</b> — по Bluetooth, USB или Wi-Fi.</li>
+    <li><b>Веб-страница</b> — включите Wi-Fi на плате, подключитесь к сети с экрана Wi-Fi и откройте 192.168.4.1. Там же шаблоны Quick send, порядок экранов и резервная копия.</li>
+   </ul>
+  </div>
+  <div id="limits">
+   <h2>Пока не умеет</h2>
+   <ul>
+    <li>Печатать по-русски: ввод только латиницей. Входящие на русском показываются как обычно. Русская раскладка — следующий этап, по надписям на клавишах.</li>
+    <li>Сочетания с <kbd>Fn</kbd>.</li>
+    <li>Выключаться удержанием PRG — только через меню.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="in"><p class="small">Снимки — из симулятора экранов MeshMesh (<code>tools/ui_preview</code>) с примерными данными: имена узлов, каналы и числа условные.</p></div></footer>
+
+</body>
+</html>

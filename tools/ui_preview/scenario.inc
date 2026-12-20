@@ -675,6 +675,9 @@ static void scenario(){
 #if !defined(MM_HELTEC_V4)
  chatUxScenario();mapPathScenario();
 #endif
+#if defined(MM_CARDKB)
+#include "scenario_slidekb.inc"
+#endif
 // Power off last: the screens stop taking keys once it is requested.
 #if defined(MM_HELTEC_V4)
  powerOff();shot("heltec-poweroff");uiFarewell();shot("heltec-poweroff-done");

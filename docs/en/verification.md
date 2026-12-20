@@ -1,5 +1,52 @@
 # MeshMesh verification
 
+> **ESP32: stock BLE advert for MeshCore One** (20 December 2026, branch `heltec-v4-slidekb`). On the user's iPhone MeshCore
+> One (App Store) never listed the Heltec V4 with MeshMesh in Add Device, while the official MeshCore app found and connected it;
+> Apple's standard picker and a separate CoreBluetooth scan did not show it by name either. A new BLE address did not help. An
+> image advertising like stock ESP32 MeshCore (Nordic UART service and connection intervals in the packet, name and TX power
+> in the scan response, no `MM` 0xFFFF manufacturer data) was found and connected by the regular MeshCore One. This advert is
+> now the default (`src/Portal.cpp`); the Android app also scans for the Nordic UART service (`MainActivity.kt`, `BleLink.kt`).
+> Which element of the former advert was at fault was not isolated: the `MM` mark is common to both failed variants.
+> **Checked:** MeshCore One connecting to the test image with the same advert (key, settings, channels, history and 100
+> contacts kept); builds of `heltec_v4`, `heltec_v4_r8`, `m9`, `tdeck`, `t5`, `t5_qemu`, `heltec_v3`, `tbeam`;
+> `./gradlew testDebugUnitTest assembleDebug`. **Not checked:** the final image on the board (not on USB), discovery by the
+> MeshMesh app on Android, nRF52 (the mark stays there) with MeshCore One.
+
+> **Heltec V4 BLE discovery** (20 December 2026, `heltec-v4-slidekb` branch). ESP32 includes the short name
+> in the primary packet with the Nordic UART UUID and sends the full name and MeshMesh marker in the scan response.
+> V4 and V4 r8 built. The image was installed on the V4 and verified by hash. A CoreBluetooth scan on Mac confirmed
+> that the V4 is connectable and advertises Nordic UART, the full name and the MeshMesh marker. The official MeshCore
+> app connected to the V4 on the same iPhone. The Add Device picker in MeshCore One 1.9.0 on iOS 27.4 still omits the V4.
+> The app log shows no AccessorySetupKit discovery events during the 88-second scan. The standard Apple picker
+> without MeshCore One's additional filtering found two other radios and omitted the V4. A separate MC1 BLE Test
+> build discovered and connected to the V4 by scanning in CoreBluetooth without an OS-level UUID filter and
+> checking for Nordic UART or the MeshMesh marker in the app.
+
+> **Heltec V4 contact limit** (20 December 2026, `heltec-v4-slidekb` branch, 0.33.0). Built `heltec_v4`
+> and `heltec_v4_r8`. The V4 package was installed over USB; the running image hash matched the package manifest.
+> The node identity, settings, channels and history were checked after the update. The list was expanded to
+> 100 contacts using the previous MeshCore backup and checked after restart. A full USB companion sync returns
+> all 100 current contacts, including entries without a last advert timestamp. MeshCore One on iPhone
+> and the physical SlideKB still need testing. For the shared companion code, T114 (including the Chinese
+> image at 706968 bytes) and `t5_qemu` built successfully, and `mesh_check.py` and `screen_smoke.py` passed.
+
+> **Heltec V4 + SlideKB (CardKB), stage 1** (20 December 2026, branch `heltec-v4-slidekb`, no new version). CardKB keyboard
+> on I2C 0x5F in the MeshSlide case: hot-plug detection, joystick-style interface while it is attached, 128×64 message
+> editor, cursor in games ([slidekb.md](slidekb.md)). **Checked:** scenario `tools/ui_preview/scenario_slidekb.inc`
+> (heltec, en/ru/zh) and all existing heltec, gat562 and t114 scenarios; builds of `heltec_v4`, `heltec_v4_r8`,
+> `heltec_t114`, `gat562_30s`, `m9`, `tdeck`, `t5`, `t5_qemu`. T114 and GAT562 images are the same size as before (701664 /
+> Chinese 706968, 668204 / 684532 bytes); `heltec_v4` is 2798301 (+16 KB). **Not checked:** nothing on hardware — the
+> firmware was not flashed; a real CardKB sharing the bus with the OLED, hot plugging and keyboard current are untested;
+> `tools/qemu` for T5 was not run (T5 code unchanged).
+
+> **SlideKB: keyboard features** (20 December 2026, same branch). Recipient with ↑/↓ and search by name (Tab in the editor,
+> “Find chat…”, “Find node…”; Latin finds Cyrillic by transliteration), cursor ←/→, `@` mentions with Tab, `:emoji:`,
+> “Join #channel…”, “Node name…”; fixed Del/Tab in the radio editor, the selection in “Quick send” and button hints in
+> keyboard mode. Keyboard strings are left out of the nRF52 CJK fonts (`i18n_fonts.generate`). **Checked:**
+> `scenario_slidekb.inc` (heltec en/ru/zh), existing heltec, gat562, t114 scenarios; builds of `heltec_v4` (2815413 bytes),
+> `heltec_v4_r8`, `m9`, Chinese `heltec_t114` (707000, +32 bytes over 706968) and `gat562_30s` (684196); the `heltec_v4`
+> package. **Not checked:** nothing on hardware — the new firmware was not flashed.
+
 > **T5 / QEMU experiment** (12 December 2026). Espressif QEMU 9.2.2 (`esp_develop_9.2.2_20260417`),
 > macOS arm64: 8 MiB OPI PSRAM works; normal hardware initialization waits inside FastEPD.
 > The `t5_qemu` target with UART0 and peripheral initialization skipped passed the self-test and answered

@@ -1,5 +1,5 @@
 // Included by UiHeltec.cpp on joystick boards (GAT562): an on-screen keyboard for writing a
-// message. Arrows move over the grid, the centre types the key, a centre hold sends, Back erases
+// message; on the Heltec V4 the plugged-in keyboard types it instead (UiCardKb.inc). Arrows move over the grid, the centre types the key, a centre hold sends, Back erases
 // the last character (on an empty draft it closes), a Back hold closes. The input language is
 // switched on the keyboard and is independent of the interface language.
 namespace {
@@ -10,16 +10,33 @@ const char* const layouts[3][2][3]={
 const char* const layoutNames[3]={"EN","RU","#"};
 enum Special {KeyShift,KeyLayout,KeySpace,KeyErase,KeySend,SpecialCount};
 bool composing=false,kbShift=true;int kbRow=0,kbCol=0,kbLayout=0;String draft;uint64_t composeTo=meshmesh::Broadcast;String composeName;
+#if defined(MM_CARDKB)
+unsigned kbCursor=0; // the plug-in keyboard's cursor in the draft, a byte offset at a character (UiCardKb.inc)
+#endif
 // The n-th UTF-8 character of a row.
 String cell(const char* row,int n){int i=0;while(row[i]&&n>0){uint8_t c=row[i];i+=c<128?1:(c&0xe0)==0xc0?2:3;n--;}if(!row[i])return "";uint8_t c=row[i];int len=c<128?1:(c&0xe0)==0xc0?2:3;return String(row).substring(i,i+len);}
 void eraseLast(){int i=draft.length();if(!i)return;do i--;while(i>0&&(uint8_t(draft[i])&0xc0)==0x80);draft.remove(i);}
-void openCompose(uint64_t to,const String& name){composing=true;draft="";composeTo=to;composeName=name;kbRow=kbCol=0;kbShift=true;kbLayout=config.lang==LangRu||config.lang==LangUk?1:0;menuOpen=false;dirty=true;}
+void openCompose(uint64_t to,const String& name){composing=true;
+#if defined(MM_CARDKB)
+ if(to!=composeTo)draft=""; // Esc keeps the draft for the same chat
+ kbCursor=draft.length();
+#else
+ draft="";
+#endif
+ composeTo=to;composeName=name;kbRow=kbCol=0;kbShift=true;kbLayout=config.lang==LangRu||config.lang==LangUk?1:0;menuOpen=false;dirty=true;}
 void sendDraft(){
  String text=draft;text.trim();if(!text.length()){notice(t("Nothing to send","Пустое сообщение"));return;}
  bool sent=composeTo!=meshRadio.nodeId&&meshRadio.sendMessage(text,composeTo);
- if(sent){composing=false;notice(t("Queued to ","В очереди: ")+composeName);if(channels::isChannel(composeTo)||page==Messages)showPage(Messages);}
+ if(sent){composing=false;
+#if defined(MM_CARDKB)
+  draft="";
+#endif
+  notice(t("Queued to ","В очереди: ")+composeName);if(channels::isChannel(composeTo)||page==Messages)showPage(Messages);}
  else notice(t("Not sent: radio busy?","Не отправлено"));
 }
+#if defined(MM_CARDKB)
+#include "UiCardKb.inc"
+#endif
 void typeKey(){
  if(kbRow<3){String c=cell(layouts[kbLayout][kbShift][kbRow],kbCol);if(!c.length())return;
   if(draft.length()+c.length()>meshRadio.messageLimit(composeTo)){notice(t("Message is full","Сообщение заполнено"));return;}
@@ -33,6 +50,9 @@ void typeKey(){
  }
 }
 void composeKey(int key){
+#if defined(MM_CARDKB)
+ typedKey(key);return;
+#endif
  int cols=kbRow<3?13:SpecialCount;
  switch(key){
  case 0xb5:kbRow=(kbRow+3)%4;break;
@@ -48,6 +68,9 @@ void composeKey(int key){
  if(key==0xb5||key==0xb6){if(kbRow==3&&kbCol>=SpecialCount)kbCol=kbCol*SpecialCount/13;}
 }
 void drawCompose(){
+#if defined(MM_CARDKB)
+ drawTyped();return;
+#endif
  auto& c=*hardware.canvas;c.fillScreen(0);
  // Draft: the tail that fits, a cursor, and the bytes left.
  unsigned left=meshRadio.messageLimit(composeTo)-min(unsigned(draft.length()),meshRadio.messageLimit(composeTo));

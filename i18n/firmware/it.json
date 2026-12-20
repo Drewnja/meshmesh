@@ -4219,6 +4219,111 @@
   "ru": "Wi-Fi-клиент выключен",
   "text": "Client Wi-Fi spento"
  },
+ "c0be22c0": {
+  "en": "Enter: choose  Esc: back",
+  "ru": "Enter: выбор  Esc: назад",
+  "text": "Enter: scegli  Esc: indietro"
+ },
+ "00d8d6c6": {
+  "en": "Join a #channel",
+  "ru": "Вступить в #канал",
+  "text": "Entra in #canale"
+ },
+ "62eefc2b": {
+  "en": "Node name",
+  "ru": "Имя узла",
+  "text": "Nome del nodo"
+ },
+ "f2089237": {
+  "en": "Anyone can read it",
+  "ru": "Его читают все",
+  "text": "Leggibile da tutti"
+ },
+ "632b9cbf": {
+  "en": "Enter: OK  Esc: back",
+  "ru": "Enter: OK  Esc: назад",
+  "text": "Enter: OK  Esc: indietro"
+ },
+ "935b8f1c": {
+  "en": "Tab: menu",
+  "ru": "Tab: меню",
+  "text": "Tab: menu"
+ },
+ "2c7352dd": {
+  "en": "Keyboard connected",
+  "ru": "Клавиатура подкл.",
+  "text": "Tastiera collegata"
+ },
+ "f5f85cae": {
+  "en": "Keyboard unplugged",
+  "ru": "Клавиатура отключена",
+  "text": "Tastiera scollegata"
+ },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "Bozza salvata"
+ },
+ "c12390ab": {
+  "en": "Find chat...",
+  "ru": "Найти чат...",
+  "text": "Cerca chat..."
+ },
+ "dd6d3e0d": {
+  "en": "Find node...",
+  "ru": "Найти узел...",
+  "text": "Cerca nodo..."
+ },
+ "1702b0af": {
+  "en": "Join #channel...",
+  "ru": "Вступить в #канал...",
+  "text": "Entra in #canale..."
+ },
+ "d0816a21": {
+  "en": "Node name...",
+  "ru": "Имя узла...",
+  "text": "Nome del nodo..."
+ },
+ "98e4b492": {
+  "en": "Enter: send  Esc: back",
+  "ru": "Enter: отпр.  Esc: назад",
+  "text": "Invio: invia Esc: indietro"
+ },
+ "f82c53ec": {
+  "en": "Tab: find  ^v: next",
+  "ru": "Tab: поиск  ^v: далее",
+  "text": "Tab: cerca  ^v: succ."
+ },
+ "91c52b1a": {
+  "en": "No matches",
+  "ru": "Не найдено",
+  "text": "Nessun risultato"
+ },
+ "26b9fa6e": {
+  "en": "Type a channel name",
+  "ru": "Введите название",
+  "text": "Scrivi un nome"
+ },
+ "22e9bb06": {
+  "en": "Not a channel name",
+  "ru": "Не название канала",
+  "text": "Nome non valido"
+ },
+ "8ef912eb": {
+  "en": "Name: ",
+  "ru": "Имя: ",
+  "text": "Nome: "
+ },
+ "ebec45ad": {
+  "en": "To: ",
+  "ru": "Кому: ",
+  "text": "A: "
+ },
+ "dbe4cfec": {
+  "en": "Find: ",
+  "ru": "Найти: ",
+  "text": "Cerca: "
+ },
  "13c4173d": {
   "en": "None",
   "ru": "Без региона",
@@ -5269,11 +5374,6 @@
   "ru": "чёрные",
   "text": "nero"
  },
- "1761fab5": {
-  "en": "hold OK: menu",
-  "ru": "держ.OK: меню",
-  "text": "tieni OK: menu"
- },
  "49748af7": {
   "en": "click: next",
   "ru": "клик: далее",
@@ -6069,11 +6169,6 @@
   "ru": "A: +5 костей   R: сброс   D: кость   T, +/-: порог",
   "text": "A: +5 dadi   R: azzera   D: dado   T, +/-: soglia"
  },
- "22423572": {
-  "en": "Counter ",
-  "ru": "Счётчик ",
-  "text": "Contatore "
- },
  "07a7234e": {
   "en": "Dice ",
   "ru": "Кости ",
@@ -6203,6 +6298,11 @@
   "en": "Choose dice: Dice +1",
   "ru": "Выберите: Кости +1",
   "text": "Scegli: Dadi +1"
+ },
+ "22423572": {
+  "en": "Counter ",
+  "ru": "Счётчик ",
+  "text": "Contatore "
  },
  "a22c4db7": {
   "en": "A game with them is on · ",
@@ -6674,11 +6774,6 @@
   "ru": "зовёт играть",
   "text": "ti invita"
  },
- "9c182680": {
-  "en": "Nodes: OK - invite",
-  "ru": "Узлы: OK - вызвать",
-  "text": "Nodi: OK - invita"
- },
  "2a151dd6": {
   "en": "waiting for the answer",
   "ru": "ждём ответа",
@@ -6693,6 +6788,11 @@
   "en": "their shot",
   "ru": "стреляет соперник",
   "text": "tira l'avversario"
+ },
+ "9c182680": {
+  "en": "Nodes: OK - invite",
+  "ru": "Узлы: OK - вызвать",
+  "text": "Nodi: OK - invita"
  },
  "9ffee113": {
   "en": "declined",
@@ -6738,6 +6838,56 @@
   "en": "Fleet placed again",
   "ru": "Флот расставлен заново",
   "text": "Flotta ridisposta"
+ },
+ "15bd3514": {
+  "en": "relayed ",
+  "ru": "переслано ",
+  "text": "inoltrati "
+ },
+ "85f563da": {
+  "en": "  rejected ",
+  "ru": "  откл. ",
+  "text": "  rifiut. "
+ },
+ "1e3e470a": {
+  "en": "up ",
+  "ru": "работа ",
+  "text": "acceso "
+ },
+ "df641ccb": {
+  "en": "  boot ",
+  "ru": "  загр. ",
+  "text": "  avvio "
+ },
+ "dbc2db80": {
+  "en": "OK: open  < >",
+  "ru": "OK: открыть  < >",
+  "text": "OK: apri  < >"
+ },
+ "bde1b411": {
+  "en": "hold: open",
+  "ru": "держ: открыть",
+  "text": "tieni: apri"
+ },
+ "d4fa9ef2": {
+  "en": "click +1 hold-menu",
+  "ru": "клик +1 держ-меню",
+  "text": "clic +1 tieni-menu"
+ },
+ "2a4aaf5e": {
+  "en": "click-next hold-menu",
+  "ru": "клик-далее держ-меню",
+  "text": "clic-avanti tieni-menu"
+ },
+ "a8a8a9c7": {
+  "en": "click-roll hold-menu",
+  "ru": "клик-бросок держ-меню",
+  "text": "clic-lancio tieni-menu"
+ },
+ "c48efc8e": {
+  "en": "click-next hold-send",
+  "ru": "клик-выбор держ-слать",
+  "text": "clic-scelta tieni-invio"
  },
  "dde5c0b7": {
   "en": "Radio TX error",
@@ -6933,6 +7083,11 @@
   "en": "Normal",
   "ru": "Обычный",
   "text": "Normale"
+ },
+ "1761fab5": {
+  "en": "hold OK: menu",
+  "ru": "держ.OK: меню",
+  "text": "tieni OK: menu"
  },
  "86199342": {
   "en": "Power",
@@ -7469,6 +7624,11 @@
   "ru": "Ответ не отправлен",
   "text": "Risposta non inviata"
  },
+ "3d4328cc": {
+  "en": "Public channel",
+  "ru": "Общий канал",
+  "text": "Canale pubblico"
+ },
  "03a42f46": {
   "en": "Deleted: ",
   "ru": "Удалён: ",
@@ -7488,11 +7648,6 @@
   "en": "Hold again: erase",
   "ru": "Удерж. ещё: стереть",
   "text": "Tieni: cancella"
- },
- "3d4328cc": {
-  "en": "Public channel",
-  "ru": "Общий канал",
-  "text": "Canale pubblico"
  },
  "d5ea5328": {
   "en": "Forwarding on",
@@ -7963,56 +8118,6 @@
   "en": "Screen off: ",
   "ru": "Гасить экран: ",
   "text": "Schermo off: "
- },
- "15bd3514": {
-  "en": "relayed ",
-  "ru": "переслано ",
-  "text": "inoltrati "
- },
- "85f563da": {
-  "en": "  rejected ",
-  "ru": "  откл. ",
-  "text": "  rifiut. "
- },
- "1e3e470a": {
-  "en": "up ",
-  "ru": "работа ",
-  "text": "acceso "
- },
- "df641ccb": {
-  "en": "  boot ",
-  "ru": "  загр. ",
-  "text": "  avvio "
- },
- "dbc2db80": {
-  "en": "OK: open  < >",
-  "ru": "OK: открыть  < >",
-  "text": "OK: apri  < >"
- },
- "bde1b411": {
-  "en": "hold: open",
-  "ru": "держ: открыть",
-  "text": "tieni: apri"
- },
- "d4fa9ef2": {
-  "en": "click +1 hold-menu",
-  "ru": "клик +1 держ-меню",
-  "text": "clic +1 tieni-menu"
- },
- "2a4aaf5e": {
-  "en": "click-next hold-menu",
-  "ru": "клик-далее держ-меню",
-  "text": "clic-avanti tieni-menu"
- },
- "a8a8a9c7": {
-  "en": "click-roll hold-menu",
-  "ru": "клик-бросок держ-меню",
-  "text": "clic-lancio tieni-menu"
- },
- "c48efc8e": {
-  "en": "click-next hold-send",
-  "ru": "клик-выбор держ-слать",
-  "text": "clic-scelta tieni-invio"
  },
  "a6f65ca6": {
   "en": "No storage: menu",

@@ -41,7 +41,7 @@ PLURALS = {
 }
 # Interface families: the 320x240 keyboard interface and the 128x64 one; shared files go to both.
 FULL = ['src/UiPackets.inc', 'src/UiSpectrum.inc', 'src/Ui.cpp', 'src/UiServer.inc', 'src/UiSolitaire.inc', 'src/UiChess.inc', 'src/UiTour.inc', 'src/UiChannels.inc', 'src/UiPet.inc', 'src/UiDice.inc', 'src/UiTally.inc', 'src/UiRemote.inc', 'src/UiDuel.inc', 'src/UiT5.inc', 'src/UiT5Map.inc', 'src/UiT5Atlas.inc', 'src/UiT5Connections.inc', 'src/UiT5Gazette.inc', 'src/UiT5Group.inc']
-COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
+COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiCardKb.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
 SHARED = ['src/ChessNet.cpp', 'src/ChessTour.cpp', 'src/ChessSync.cpp', 'src/MeshRadio.cpp', 'src/Internet.cpp', 'src/MeshServer.cpp', 'src/App.cpp', 'src/Pet.cpp', 'src/Dice.cpp', 'src/QuickSend.cpp', 'src/People.cpp', 'src/Duel.cpp', 'src/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'
@@ -272,11 +272,14 @@ def c_literal(s):
 
 # Strings used only by checkers and sea battle (Duel.h): an image without them (nRF52, Modules.h) leaves them out.
 GAMES = {'src/UiDuel.inc', 'src/UiDuelCompact.inc', 'src/Duel.cpp'}
+# Strings of the plug-in keyboard of the Heltec V4 (Board.h MM_CARDKB): the nRF52 images (the table without the games)
+# leave them out too.
+CARDKB = {'src/UiCardKb.inc'}
 
 
 def table(entries, family, games=True):
     """C++ for one interface family: sorted keys and, per language, offsets into one string blob."""
-    keys = sorted(k for k, e in entries.items() if (family in e['families'] or 'shared' in e['families']) and (games or not set(e['files']) <= GAMES))
+    keys = sorted(k for k, e in entries.items() if (family in e['families'] or 'shared' in e['families']) and (games or not set(e['files']) <= GAMES | CARDKB))
     out = [f'constexpr unsigned count={len(keys)};', 'const uint32_t keys[count]={' + ','.join(f'0x{k}' for k in keys) + '};']
     for code in TRANSLATED:
         data = load(code)
@@ -326,7 +329,8 @@ if __name__ == '__main__':
     elif cmd == 'generate':
         generate_table()
         import i18n_fonts  # noqa: E402
-        i18n_fonts.generate()
+        # The keyboard's strings stay out of the CJK subsets of the boards without it (nRF52: every byte counts).
+        i18n_fonts.generate({k for k, e in extract().items() if set(e['files']) <= CARDKB})
     elif cmd == 'todo':
         code = sys.argv[2]
         source = json.loads((DIR/'source.json').read_text())

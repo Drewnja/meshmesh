@@ -7,16 +7,31 @@ the radar stay in the MeshMesh app, on the web page and on the screen.
 
 ## Connecting
 
-There is nothing to switch. The board's Bluetooth advertises as stock firmware does: the Nordic UART
-service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the name `MeshCore-<node name> XXXX` (the name is cut to 15 bytes, XXXX are the first 4 hex digits of the
-node key: boards with the same name differ in the list of devices; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The MeshMesh app finds it by the `MM` mark in the
-manufacturer data (company ID 0xFFFF, "no company") and connects to its own service `7a9e0001-…`, which
-answers as before. The MeshMesh app before 0.9.0 looks for the `7a9e0001-…` service in the advert and does
-not find a board with the new firmware: it has to be updated. One phone connects at a time.
+There is nothing to switch. On ESP32 the board advertises exactly like stock MeshCore: the packet holds the
+Nordic UART service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the connection intervals, the scan response
+the name `MeshCore-<node name> XXXX` and the TX power (the name is cut to 12 bytes, XXXX are the first 4 hex
+digits of the node key: boards with the same name differ in the list of devices; on the mesh the node keeps its
+plain name). Nothing else is advertised. Firmware 0.9.0–0.33.0 added the `MM` mark in the manufacturer data
+(company 0xFFFF); with it the iPhone's system accessory picker used by MeshCore One (AccessorySetupKit) never
+listed the board, though the official MeshCore app found it. Without the mark MeshCore One on the same iPhone
+found and connected the board.
+
+MeshCore apps find the board by the service and the name. The MeshMesh app scans for the Nordic UART service,
+the `MM` mark (firmware 0.9.0–0.33.0) and its own service `7a9e0001-…` (firmware before 0.9.0); of the devices
+found by the Nordic UART service it lists the `MeshCore-…` ones and tells MeshMesh from stock MeshCore after
+connecting, by the `7a9e0001-…` service ("not MeshMesh: no MeshMesh BLE service"). A board with the new
+firmware is found by the MeshMesh app with this change; earlier app versions look only for the mark and the old
+service. On nRF52 (`src/nrf52/PortalNrf.cpp`) the `MM` mark stays for now and the name is cut to 15 bytes;
+MeshCore One on iPhone has not been tried with them. One phone connects at a time.
 
 Pairing is protected by the same PIN shown on the screen. The `MeshCore-…` name is shown in "Connections"
 on the screen and on the web page. The radar counts Bluetooth devices named `MeshCore-` and `MeshMesh ` as
 mesh nodes.
+
+If the board is missing from **Add Device** in MeshCore One on iPhone, disconnect it from other clients.
+If the board is already paired, open **Previously Paired → Set Up** in MeshCore One or forget the board
+in the iPhone's Bluetooth settings and scan again. A board with firmware 0.9.0–0.33.0 (the `MM` mark in
+the advert) does not show up in Add Device: it needs the firmware with the stock advert.
 
 The same protocol works over USB, as on the stock firmware: the byte `<`, a 2-byte length (low byte
 first), then the frame; replies come as `>`, the length, the frame. Text USB commands keep working.

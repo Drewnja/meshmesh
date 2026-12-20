@@ -297,7 +297,8 @@ struct CompanionCore {
  // The contact list goes out one frame at a time, as the link takes them.
  void list(){
   auto* d=core();if(!d){listing=false;return;}
-  while(listNext<unsigned(d->getNumContacts())){ContactInfo c;if(!d->getContactByIdx(listNext++,c)||c.lastmod<=listSince)continue;
+  while(listNext<unsigned(d->getNumContacts())){ContactInfo c;
+   if(!d->getContactByIdx(listNext++,c)||(listSince&&c.lastmod<=listSince))continue;
    if(c.lastmod>listNewest)listNewest=c.lastmod;contactFrame(RespContact,c);send();return;}
   start(RespContactsEnd);u32(listNewest);send();listing=false;
  }

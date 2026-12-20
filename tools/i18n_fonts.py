@@ -50,8 +50,8 @@ def script(cp):
     return 'ext'
 
 
-def used(compact_only=False):
-    """Characters of every translation, per language."""
+def used(compact_only=False, skip=frozenset()):
+    """Characters of every translation, per language (without the keys in skip)."""
     source = json.loads((ROOT/'i18n'/'firmware'/'source.json').read_text()) if compact_only else None
     out = {}
     for path in sorted((ROOT/'i18n'/'firmware').glob('*.json')):
@@ -60,6 +60,8 @@ def used(compact_only=False):
         text = ''
         for k, item in json.loads(path.read_text()).items():
             if compact_only and k in source and not ({'compact', 'shared'} & set(source[k]['families'])):
+                continue
+            if k in skip:
                 continue
             text += item.get('text', '') + ''.join(item.get('forms', {}).values())
         out[path.stem] = set(ord(c) for c in text)
@@ -104,11 +106,13 @@ def decode(literal):
     return bytes(out)
 
 
-def generate():
+def generate(keyboard=frozenset()):
+    """keyboard: keys only the plug-in keyboard (Board.h MM_CARDKB) uses; compact boards without it get subsets without them."""
     if not BDFCONV.exists():
         raise SystemExit(f'{BDFCONV}: build u8g2 tools/font/bdfconv there (see this file)')
     chars = used(False)
     chars_compact = used(True)
+    chars_lean = used(True, keyboard)
     parts, drawable, report = [], set(), []
     tmp = ROOT/'.pio'/'i18n-fonts'
     tmp.mkdir(parents=True, exist_ok=True)
@@ -140,12 +144,15 @@ def generate():
         drawable |= set(take)
         if kind in ('zh', 'ja', 'ko'):
             c_take, c_size, c_lines = build_subset(name, bdf, kind, chars_compact, '-compact')
-            parts.append('#if defined(MM_COMPACT)')
+            l_take, l_size, l_lines = build_subset(name, bdf, kind, chars_lean, '-compact-nokb')
+            parts.append('#if defined(MM_COMPACT) && defined(MM_CARDKB)')
             parts.extend(c_lines)
+            parts.append('#elif defined(MM_COMPACT)')
+            parts.extend(l_lines)
             parts.append('#else')
             parts.extend(full_lines)
             parts.append('#endif')
-            print(f'{name}: {len(take)} glyphs ({size} B), compact: {len(c_take)} glyphs ({c_size} B)')
+            print(f'{name}: {len(take)} glyphs ({size} B), compact: {len(c_take)} glyphs ({c_size} B), without the keyboard: {len(l_take)} ({l_size} B)')
         else:
             parts.extend(full_lines)
             print(f'{name}: {len(take)} glyphs, {size} bytes')

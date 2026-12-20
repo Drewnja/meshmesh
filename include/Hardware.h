@@ -102,6 +102,10 @@ class Hardware {
   uint32_t gpsWokeAt=0,gpsFixAt=0,gpsRestAt=0,gpsHeldUntil=0,gpsRest=300000;
   void gpsPower(bool on);void gpsSave();
 #endif
+#if defined(MM_CARDKB)
+  uint32_t kbPoll=0;uint8_t kbMisses=0;
+  bool kbByte(uint8_t& key); // one read of the keyboard; false: it did not answer
+#endif
   bool read(TwoWire& bus,uint8_t addr,uint8_t reg,uint8_t* bytes,uint8_t size,bool stop=false);
   bool write(uint8_t addr,uint8_t reg,uint8_t value);
 };

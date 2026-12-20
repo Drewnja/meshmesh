@@ -6,7 +6,7 @@
 // ("finish it"), then the columns with cells left, then "Game menu"; hold on a cell fires, hold on a column fixes it,
 // then a click steps through its cells ("Cancel" last). Off your move a click goes to the next screen and hold opens
 // the game menu (accept, decline, draw, shuffle the fleet, my fleet, resign, send again, delete, list).
-// Joystick (GAT562): the list shows the games (up/down, OK opens). On a game the joystick moves a cursor: checkers -
+// Joystick (GAT562, and the Heltec V4 while its keyboard is in: joy()): the list shows the games (up/down, OK opens). On a game the joystick moves a cursor: checkers -
 // OK picks a piece and OK on a square plays the move (several paths to it: up/down choose, OK plays); sea battle -
 // OK fires at the cell. Back drops the piece or returns to the list; holding OK opens the game menu.
 // Games start from the node card ("Checkers: invite", "Sea battle: invite") or by accepting a challenge.
@@ -36,10 +36,11 @@ String duelState(const Duel& g){
 }
 void openDuel(Duel* g){duelOpen=g;duelHeld=-1;duelMenu=duelPaths=false;duelColumn=duelPly=-1;dirty=true;if(!g)return;duels.viewed(*g);
  duelFleet=g->kind==Duel::Sea&&(g->state==Duel::Invited||g->state==Duel::Inviting); // before the first shot: the own fleet, to shuffle it
-#if defined(MM_JOYSTICK)
- duelCursor=g->kind==Duel::Sea?44:7*8+2; // the field's middle; the own bottom row
-#else
+#if !defined(MM_JOYSTICK)
  duelCursor=-2;
+#endif
+#if defined(MM_KEYS)
+ if(joy())duelCursor=g->kind==Duel::Sea?44:7*8+2; // the field's middle; the own bottom row
 #endif
 }
 enum DuelAct {DaAccept,DaDecline,DaDraw,DaAcceptDraw,DaShuffle,DaFleet,DaResign,DaResend,DaDelete,DaList,DaClose};
@@ -52,7 +53,7 @@ unsigned duelActions(const Duel& g,DuelAct* out){unsigned n=0;
  if(g.active()&&g.link()==ChatMessage::Failed)out[n++]=DaResend;
  if(!g.active())out[n++]=DaDelete;
 #if !defined(MM_JOYSTICK)
- out[n++]=DaList; // the joystick has Back
+ if(!joy())out[n++]=DaList; // the joystick has Back
 #endif
  out[n++]=DaClose;return n;}
 String duelActName(DuelAct a){switch(a){
@@ -85,21 +86,21 @@ void ckSettle(const Duel& g){
  if(!ckPicking(g)){duelHeld=-1;duelPaths=false;return;}
  if(duelPly!=int(g.game.plies)){duelPly=g.game.plies;duelHeld=-1;duelPaths=false;duelChoice=0;
 #if !defined(MM_JOYSTICK)
-  duelCursor=-2;
+  if(!joy())duelCursor=-2;
 #endif
  }
 #if !defined(MM_JOYSTICK)
- if(duelHeld>=0||duelCursor==-1)return;int p[32];unsigned k=ckPieces(g,p);for(unsigned i=0;i<k;i++)if(p[i]==duelCursor)return;duelCursor=k?p[0]:-1;
+ if(joy()||duelHeld>=0||duelCursor==-1)return;int p[32];unsigned k=ckPieces(g,p);for(unsigned i=0;i<k;i++)if(p[i]==duelCursor)return;duelCursor=k?p[0]:-1;
 #endif
 }
 // The move offered now: the chosen move of the picked piece (one button) or the chosen path to the cursor (joystick).
 bool ckShown(const Duel& g,checkers::Move& m){
  if(duelHeld<0||duelChoice<0||!ckPicking(g))return false;checkers::Move l[checkers::MaxMoves];int idx[checkers::MaxMoves];
-#if defined(MM_JOYSTICK)
- int to=ckSquare(g,duelCursor%8,duelCursor/8);if(!duelPaths||to<0)return false;unsigned k=ckMoves(g,l,idx,to);
-#else
- unsigned k=ckMoves(g,l,idx);
+ unsigned k;
+#if defined(MM_KEYS)
+ if(joy()){int to=ckSquare(g,duelCursor%8,duelCursor/8);if(!duelPaths||to<0)return false;k=ckMoves(g,l,idx,to);}else
 #endif
+ k=ckMoves(g,l,idx);
  if(!k)return false;m=l[idx[duelChoice%k]];return true;}
 // The squares a move takes pieces from (the Turkish strike: each once).
 unsigned ckTaken(const Duel& g,const checkers::Move& m,int* out){unsigned k=0;if(!m.capture)return 0;
@@ -112,7 +113,7 @@ String ckChoiceText(const Duel& g){
  checkers::Move m;if(ckShown(g,m))return ckMoveText(m);
  if(duelHeld>=0)return t("Cancel","Отмена");if(duelCursor<0)return t("Game menu","Меню партии");char b[3];checkers::squareName(duelCursor,b);return b;}
 void ckPlay(Duel& g,const checkers::Move& m){bool sent=duels.move(g,m);if(sent)duelHeld=-1;duelPaths=false;duelSent(g,sent);}
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 bool ckJoy(Duel& g,bool up,bool down,bool left,bool right,bool ok,bool back){
  ckSettle(g);int x=duelCursor%8,y=duelCursor/8,s=ckSquare(g,x,y);checkers::Move l[checkers::MaxMoves];int idx[checkers::MaxMoves];
  if(duelPaths){unsigned k=s>=0?ckMoves(g,l,idx,s):0;if(!k){duelPaths=false;return true;}
@@ -132,7 +133,8 @@ bool ckJoy(Duel& g,bool up,bool down,bool left,bool right,bool ok,bool back){
  if(k==1)ckPlay(g,l[idx[0]]);else{duelPaths=true;duelChoice=0;} // several paths to the square: up/down choose
  return true;
 }
-#else
+#endif
+#if !defined(MM_JOYSTICK)
 bool ckButton(Duel& g,bool click,bool hold){
  ckSettle(g);
  if(duelHeld<0){int p[32];unsigned k=ckPieces(g,p);
@@ -164,21 +166,24 @@ void ckBoard(const Duel& g){
  if(offer){for(unsigned i=1;i+1<shown.n;i++){int x,y;ckXY(g,shown.path[i],x,y);c.fillRect(x*8+3,y*8+3,2,2,1);c.drawRect(x*8+2,y*8+2,4,4,1);}
   int x,y;ckXY(g,shown.to(),x,y);c.drawRect(x*8,y*8,8,8,1);c.drawRect(x*8+1,y*8+1,6,6,1);c.fillRect(x*8+3,y*8+3,2,2,1);}
  if(duelHeld>=0&&blink){int x,y;ckXY(g,duelHeld,x,y);c.drawRect(x*8,y*8,8,8,1);}
-#if defined(MM_JOYSTICK)
- {int x=duelCursor%8,y=duelCursor/8;c.drawRect(x*8,y*8,8,8,1);c.drawRect(x*8+1,y*8+1,6,6,1);}
-#else
- if(picking&&duelHeld<0&&duelCursor>=0&&(millis()/400)%3){int x,y;ckXY(g,duelCursor,x,y);c.drawRect(x*8,y*8,8,8,1);c.drawRect(x*8+1,y*8+1,6,6,0);}
+#if defined(MM_KEYS)
+ if(joy()){int x=duelCursor%8,y=duelCursor/8;c.drawRect(x*8,y*8,8,8,1);c.drawRect(x*8+1,y*8+1,6,6,1);}
+#endif
+#if !defined(MM_JOYSTICK)
+ if(!joy()&&picking&&duelHeld<0&&duelCursor>=0&&(millis()/400)%3){int x,y;ckXY(g,duelCursor,x,y);c.drawRect(x*8,y*8,8,8,1);c.drawRect(x*8+1,y*8+1,6,6,0);}
 #endif
  c.drawFastVLine(65,0,64,1);bool white=g.mine==checkers::White;
  say(68,8,clipped(g.name,11),small);say(68,17,t("you: ","вы: ")+(white?t("white","белые"):t("black","чёрные")),small);
  String st=duelState(g);if(picking){unsigned k=g.game.pos.legal(l);if(k&&l[0].capture)st=t("must take","надо бить");}
  textLinesAt(st,68,27,picking?1:2,11);
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
+ if(joy()){
  if(offer){checkers::Move l2[checkers::MaxMoves];int idx[checkers::MaxMoves];unsigned k=ckMoves(g,l2,idx,shown.to());textLinesAt(String(duelChoice%k+1)+"/"+String(k)+" "+ckMoveText(shown),68,36,2,11);}
  else if(g.game.plies)say(68,46,clipped(String((g.game.plies+1)/2)+(g.game.plies%2?". ":"... ")+ckMoveText(g.game.last),11),small);
  say(68,55,clipped(offer?t("^v path, OK","^v путь, OK"):linkText(g.link(),g.autoStopped),11),small);
- say(68,63,t("hold OK: menu","держ.OK: меню"),u8g2_font_4x6_t_cyrillic);
-#else
+ say(68,63,joyMenuHint(),u8g2_font_4x6_t_cyrillic);return;}
+#endif
+#if !defined(MM_JOYSTICK)
  if(picking){
   // The current choice, lit when it is "Game menu" or "Cancel"; a long path takes two rows.
   bool word=duelHeld>=0?!offer:duelCursor<0;if(word)c.fillRect(67,29,61,9,1);
@@ -210,13 +215,15 @@ bool seaHunting(const Duel& g,int c){if(duelColumn>=0||c<0||c>=100)return false;
 void seaSettle(const Duel& g){
  if(!seaPicking(g)){duelColumn=-1;return;}
  if(duelPly!=int(g.shots)){duelPly=g.shots;duelColumn=-1;
-#if defined(MM_JOYSTICK)
-  int l[112];if(seaChoices(g,l)&&l[0]>=0&&l[0]<100)duelCursor=l[0]; // finish the ship: the cursor next to it
-#else
-  duelCursor=-2;
+#if defined(MM_KEYS)
+  if(joy()){int l[112];if(seaChoices(g,l)&&l[0]>=0&&l[0]<100)duelCursor=l[0];} // finish the ship: the cursor next to it
+#endif
+#if !defined(MM_JOYSTICK)
+  if(!joy())duelCursor=-2;
 #endif
  }
 #if !defined(MM_JOYSTICK)
+ if(joy())return;
  int l[112];unsigned k=seaChoices(g,l);for(unsigned i=0;i<k;i++)if(l[i]==duelCursor)return;duelCursor=l[0];
 #endif
 }
@@ -227,7 +234,7 @@ String seaChoiceText(const Duel& g){
  return seaCell(duelCursor)+(seaHunting(g,duelCursor)?t(": finish",": добить"):String());}
 String seaMark(uint8_t m){return m==sea::Miss?t("miss","мимо"):m==sea::Hit?t("hit","попал"):m==sea::Sunk?t("sunk","потоплен"):String("?");}
 void seaFire(Duel& g,int cell){bool sent=duels.shoot(g,cell);if(sent)duelColumn=-1;duelSent(g,sent);}
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 bool seaJoy(Duel& g,bool up,bool down,bool left,bool right,bool ok,bool back){
  seaSettle(g);if(back){duelOpen=nullptr;return true;}
  int x=duelCursor%10,y=duelCursor/10;if(up)y=(y+9)%10;if(down)y=(y+1)%10;if(left)x=(x+9)%10;if(right)x=(x+1)%10;
@@ -239,7 +246,8 @@ bool seaJoy(Duel& g,bool up,bool down,bool left,bool right,bool ok,bool back){
  else seaFire(g,duelCursor);
  return true;
 }
-#else
+#endif
+#if !defined(MM_JOYSTICK)
 bool seaButton(Duel& g,bool click,bool hold){
  seaSettle(g);int l[112];unsigned k=seaChoices(g,l);
  if(click){unsigned i=0;while(i<k&&l[i]!=duelCursor)i++;duelCursor=l[(i+1)%k];return true;}
@@ -270,10 +278,11 @@ void seaBoard(const Duel& g){
  auto& c=*hardware.canvas;c.fillScreen(0);seaSettle(g);bool picking=seaPicking(g)&&!duelFleet,blink=(millis()/400)%3;
  seaField(g,duelFleet,0,0);
  // The choice: a cell or a column framed (blinking), the column also marked under the field.
-#if defined(MM_JOYSTICK)
- if(!duelFleet&&g.state==Duel::Playing){int x=duelCursor%10*6,y=duelCursor/10*6;c.drawRect(x,y,7,7,1);if(blink)c.drawRect(x+1,y+1,5,5,0);c.fillRect(x+1,62,5,2,1);}
-#else
- if(picking){int col=duelColumn>=0?duelColumn:duelCursor>=100?duelCursor-100:-1;
+#if defined(MM_KEYS)
+ if(joy()&&!duelFleet&&g.state==Duel::Playing){int x=duelCursor%10*6,y=duelCursor/10*6;c.drawRect(x,y,7,7,1);if(blink)c.drawRect(x+1,y+1,5,5,0);c.fillRect(x+1,62,5,2,1);}
+#endif
+#if !defined(MM_JOYSTICK)
+ if(!joy()&&picking){int col=duelColumn>=0?duelColumn:duelCursor>=100?duelCursor-100:-1;
   if(col>=0){c.fillRect(col*6+1,62,5,2,1);if(duelColumn<0&&blink)c.drawRect(col*6,0,7,61,1);}
   if(duelCursor>=0&&duelCursor<100&&blink){int x=duelCursor%10*6,y=duelCursor/10*6;c.drawRect(x,y,7,7,1);c.drawRect(x+1,y+1,5,5,0);}}
 #endif
@@ -284,21 +293,19 @@ void seaBoard(const Duel& g){
  else{bool one=picking||g.state==Duel::Over;textLinesAt(duelState(g),64,17,one?1:2,12);
   int y=one?25:34;say(64,y,t("sunk ","потоплено ")+String(g.target.sunkShips())+"/10",tiny);say(64,y+7,t("mine ","моих ")+String(g.home.shipsLeft())+"/10",tiny);}
  if(picking){bool word=duelCursor<0;if(word)c.fillRect(63,35,65,10,1);say(64,43,clipped(seaChoiceText(g),12),small,!word);
-#if defined(MM_JOYSTICK)
-  say(64,55,t("OK: fire","OK: огонь"),tiny);say(64,63,t("hold OK: menu","держ.OK: меню"),tiny);return;}
-#else
+#if defined(MM_KEYS)
+  if(joy()){say(64,55,t("OK: fire","OK: огонь"),tiny);say(64,63,joyMenuHint(),tiny);return;}
+#endif
   say(64,55,t("click: next","клик: далее"),tiny);
   say(64,63,duelCursor<0?(duelColumn>=0?t("hold: cancel","держ: отмена"):t("hold: menu","держ: меню")):duelCursor>=100?t("hold: fix","держ: выбрать"):t("hold: fire","держ: огонь"),tiny);return;}
-#endif
  bool unfair=g.state==Duel::Over&&g.revealed&&!g.fair; // their fleet shown at the end: some answer was false
  if(unfair)textLinesAt(t("answers do not match!","ответы не сходятся!"),64,44,2,12);
  else if(!duelFleet&&g.lastOut>=0)say(64,48,t("you ","вы ")+seaCell(g.lastOut)+" "+seaMark(g.target.mark[g.lastOut]),tiny);
  if(!unfair)say(64,55,g.lastIn>=0&&g.state==Duel::Playing?t("they ","они ")+seaCell(g.lastIn)+" "+seaMark(g.lastAnswer==sea::AnswerWin?sea::Sunk:g.lastAnswer):clipped(linkText(g.link(),g.autoStopped),15),tiny);
-#if defined(MM_JOYSTICK)
- say(64,63,t("hold OK: menu","держ.OK: меню"),tiny);
-#else
- say(64,63,duelFleet&&g.state==Duel::Playing?t("click: back","клик: назад"):t("hold: menu","держ: меню"),tiny);
+#if defined(MM_KEYS)
+ if(joy()){say(64,63,joyMenuHint(),tiny);return;}
 #endif
+ say(64,63,duelFleet&&g.state==Duel::Playing?t("click: back","клик: назад"):t("hold: menu","держ: меню"),tiny);
 }
 #endif
 
@@ -320,11 +327,11 @@ String duelListSide(const Duel& g){return g.kind==Duel::Sea?String(g.target.sunk
 void drawDuelList(String& title){
  auto& c=*hardware.canvas;Duel::Kind k=duelKind();Duel* games[DuelNet::Max];unsigned n=duelGames(k,games);title=duelName(k)+(n?" "+String(duelSel%n+1)+"/"+String(n):"");
  if(!n){say(0,28,t("No games yet","Игр пока нет"));
-#if defined(MM_JOYSTICK)
-  say(0,40,t("Nodes: OK - invite","Узлы: OK - вызвать"),small);
-#else
-  say(0,40,t("Node menu: invite","Меню узла: вызвать"),small);
+  say(0,40,
+#if defined(MM_KEYS)
+   joy()?t("Nodes: OK - invite","Узлы: OK - вызвать"):
 #endif
+   t("Node menu: invite","Меню узла: вызвать"),small);
   say(0,49,t("or accept a challenge","или примите вызов"),small);return;}
  duelSel%=n;int first=max(0,min(duelSel-1,int(n)-3));
  for(unsigned i=first;i<n&&i<unsigned(first+3);i++){const Duel& g=*games[i];int y=13+(i-first)*15;bool focus=int(i)==duelSel;
@@ -343,7 +350,7 @@ bool duelMenuKey(Duel& g,bool next,bool prev,bool run){
  if(next||prev){duelMenuIndex=(duelMenuIndex+(prev?k-1:1))%k;return true;}
  duelMenu=false;if(run)duelRun(g,acts[duelMenuIndex%k]);return true;
 }
-#if defined(MM_JOYSTICK)
+#if defined(MM_KEYS)
 // Keys while a game page is shown; false lets the page switch handle them (list view only).
 bool duelKey(int key){
  bool up=key==0xb5,down=key==0xb6,left=key==0xb4,right=key==0xb7,ok=key==13,hold=key==0xa3,back=key==0x86||key==0x82;
@@ -363,7 +370,8 @@ bool duelKey(int key){
 #endif
  return true;
 }
-#else
+#endif
+#if !defined(MM_JOYSTICK)
 // The button while a game page is shown; false lets the page switch handle it (the next screen).
 bool duelButton(int key){
  bool click=key==13||key==0x82,hold=key==0xa3;
