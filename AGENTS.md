@@ -37,7 +37,7 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
 ## Устройства
 
 - M9: ESP32-S3, 16 МБ flash, 8 МБ PSRAM, LR1110, экран 320×240,
-  клавиатура, SD, RTC, GPS, IMU, магнитометр. Цель PlatformIO `m9`.
+  клавиатура, SD, RTC, GPS, IMU, магнитометр. Цель PlatformIO `m9`. Чаты, поиск, местные правила уведомлений, газета и карта — `docs/m9-messenger.md`.
 - Подключённый Heltec V4: ESP32-S3, 16 МБ flash, 2 МБ PSRAM, SX1262,
   OLED 128×64 и кнопка PRG. Цель `heltec_v4`.
 - Цель `heltec_v4_r8` предназначена для другой ревизии с 8 МБ PSRAM;
@@ -61,7 +61,7 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
   ED047TC1 960×540 B/W через FastEPD, GT911 touch, SX1262. Цель `t5`, признаки `MM_BOARD_T5`/`MM_TOUCH_UI`;
   `src/HardwareT5.cpp`, `src/PaperT5.cpp`, `src/T5Screen.cpp`, `src/T5Touch.cpp`, `src/TouchKeyboard.cpp`.
   Симулятор — `tools/ui_preview/build.sh t5`. Интерактивный (браузер: касания, текст, кнопки) — `tools/ui_preview/live.py`. Платы пока нет: только сборка и симулятор, без аппаратной проверки.
-  Радиоатлас A–B только на T5 — `src/UiT5Atlas.inc`, `include/RadioAtlas.h`. Слой высот 19 из веб-интерфейса
+  Радиоатлас A–B на M9 и T5 — `src/UiM9Field.inc`, `src/UiLinkScan.inc`, `src/UiT5Atlas.inc`, `include/RadioAtlas.h`. Слой высот 19 из веб-интерфейса
   и Android хранится на SD в MMT1 (`docs/maps-format.md`). Прогноз по профилю и фактические приёмы Wardrive
   подписаны отдельно. Проверки — `tests/atlas_host/main.cpp`, `tests/map_host/run.sh`, `node tools/check_web_codec.cjs`,
   `tools/ui_preview/scenario_atlas.inc`. В QEMU нет высот SD, профиль проверять в симуляторе.
@@ -95,8 +95,7 @@ MeshMesh начиная с 0.3.0 использует MeshCore (`docs/meshcore-m
 `lib/MeshCore`). Архивная 0.2.0 использует MM/1 (`docs/protocol.md`,
 `lib/MeshProtocol/Mm1Packet.h`). Meshtastic не поддерживается.
 Совместимость 0.3.0 относится к радио. С 0.9.0 плата сама реализует протокол MeshCore companion
-(`src/Companion.inc`, `docs/companion.md`): BLE Nordic UART и имя `MeshCore-<имя> XXXX` (4 знака ключа) всегда (приложение MeshMesh ищет метку `MM`
-компании 0xFFFF в рекламе, свой сервис по-прежнему отвечает), USB-кадры `<`/`>`;
+(`src/Companion.inc`, `docs/companion.md`): BLE Nordic UART и имя `MeshCore-<имя> XXXX` (4 знака ключа) всегда (на M9 приложение MeshMesh ищет Nordic UART и имя, поддерживает и прежнюю метку `MM`, свой сервис по-прежнему отвечает), USB-кадры `<`/`>`;
 с 0.10.0 — вход на репитеры и в комнаты, CLI, статус, телеметрия,
 посты комнат, трассировка и поиск пути; с 0.13.0 вход, статус, CLI, трассировка и посты комнат есть и на экране,
 веб-странице и по USB (`remote`, `include/Remote.h`, `src/Remote.inc`, M9 — `src/UiRemote.inc`); без TCP. Запросы к серверу требуют часов новее

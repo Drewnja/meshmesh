@@ -51,6 +51,8 @@ void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps
 void Hardware::flush(){t5screen::compose(canvas->getBuffer());} // the panel frame, as HardwareT5.cpp hands it to paper::show
 // The panel driver as Ui.cpp sees it: idle unless a check holds it busy (paper::idle gates composing on the T5).
 namespace paper{bool previewBusy=false;bool idle(){return !previewBusy;}}
+#elif defined(MM_COMPACT)
+void Hardware::flush(){} // shots read the compact canvas directly
 #else
 // The panel as UiMotion.inc writes it: windows filled row by row. The motion checks compare it with the canvas and
 // save the frames between two pages (MOTION=DIR).
@@ -93,7 +95,7 @@ void Maps::changeZoom(int d){zoom=constrain(int(zoom)+d,10,17);dirty=true;}
 String Maps::areas(){return "[{\"id\":\"kazan\",\"name\":\"Казань\",\"tiles\":1022},{\"id\":\"center\",\"name\":\"Центр 4×4 км\",\"tiles\":218}]";}
 bool Maps::selectArea(const String&){title="Казань";return true;}
 String Maps::info(){return "{}";}
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 void Maps::resetHeights(){}
 bool Maps::heightAt(double lat,double lon,float& height){
  if(!available){height=NAN;return true;}
@@ -106,6 +108,8 @@ bool Maps::heightAt(double lat,double lon,float& height){
 }
 bool Maps::canSavePaperView() const{return available&&viewTiles&&viewTiles==sdTiles;}
 bool Maps::savePaperView(const String&){return canSavePaperView();}
+#endif
+#if defined(MM_BOARD_T5)
 void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
  visibleTiles=viewTiles=sdTiles=fetching=0;waiting=false;
  if(!haveCenter||!available)return;

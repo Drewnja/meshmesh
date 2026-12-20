@@ -141,6 +141,13 @@ String use(uint8_t){return "OK radio test";}
 }
 int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // MeshMesh storage files: none in the preview (read marks fall back to the Preferences shim).
-bool readStored(const char*,const char*,void*,size_t){return false;}
-bool writeStored(const char*,const char*,const void*,size_t){return false;}
+static std::string alertStore;
+bool readStored(const char* path,const char*,void* dst,size_t len){
+ if(strcmp(path,"/meshmesh/alerts.bin")||alertStore.size()!=len)return false;
+ memcpy(dst,alertStore.data(),len);return true;
+}
+bool writeStored(const char* path,const char*,const void* src,size_t len){
+ if(strcmp(path,"/meshmesh/alerts.bin"))return false;
+ alertStore.assign((const char*)src,len);return true;
+}
 bool MeshRadio::clockSet(){return time(nullptr)>=1735689600;}

@@ -88,7 +88,7 @@ The 200 MB cache of tiles read from a device SD (`TileStore`) is separate and ma
 Viewing (page and app): zoom 3–18; a missing zoom shows the nearest loaded parent tile enlarged
 (up to 6 levels). Nodes are drawn without any base map too.
 
-## Radio Atlas on T5
+## Radio Atlas on M9 and T5
 
 Build an area with relief on the device page or in Android. Save it to the board SD
 directly, via a package file or by copying a phone area. Rebuild old shaded maps to
@@ -124,7 +124,7 @@ only visual layers. SD path is /meshmesh/maps/19/X_Y.mmt. A 128×128 grid stores
 rounded 2×2 Terrarium block means in metres, about 76 m × cos(latitude) apart,
 row-major from the northwest. Each little-endian pair holds a uint16 run in
 quarter-cell units (multiples of four totalling 65536) and an int16 elevation.
-Maximum 64 KiB per tile with CRC32 over encoded bytes. The T5 reads up to 1024
+Maximum 64 KiB per tile with CRC32 over encoded bytes. M9 and T5 read up to 1024
 bytes per turn, caches up to 16 grids in PSRAM and interpolates bilinearly.
 Newer uploads replace shared tiles. Missing or corrupt data disqualifies a path.
 Automatic street tile caching does not fetch elevations.

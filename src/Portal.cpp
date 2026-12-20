@@ -83,20 +83,33 @@ class AppCallbacks:public NimBLECharacteristicCallbacks {
  }
 };
 AppCallbacks appCallbacks;
-// The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
-// by the name. The MeshMesh app finds it by the "MM" mark in the manufacturer data (company ID 0xFFFF: no company);
-// our own service still answers.
+// M9 uses the same Nordic UART advert as stock ESP32 MeshCore for the
+// MeshCore One picker. MeshMesh checks its own service after connecting.
+// Other boards keep the MM marker for previously installed Android apps.
 void advertise(){
   String name=bleName();NimBLEDevice::setDeviceName(name.c_str());
   NimBLEAdvertisementData adv,scan;adv.setFlags(BLE_HS_ADV_F_DISC_GEN|BLE_HS_ADV_F_BREDR_UNSUP);
-  adv.setCompleteServices(NimBLEUUID(NusService));adv.setManufacturerData(std::string("\xff\xffMM",4));scan.setName(name.c_str());
-  auto* a=NimBLEDevice::getAdvertising();a->setAdvertisementData(adv);a->setScanResponseData(scan);
+  adv.setCompleteServices(NimBLEUUID(NusService));
+  auto* a=NimBLEDevice::getAdvertising();
+#if defined(MM_BOARD_M9)
+  adv.setPreferredParams(0x20,0x40);
+  scan.setName(name.c_str());scan.addTxPower();
+  a->setMinInterval(0x20);a->setMaxInterval(0x40);
+#else
+  adv.setManufacturerData(std::string("\xff\xffMM",4));scan.setName(name.c_str());
+#endif
+  a->setAdvertisementData(adv);a->setScanResponseData(scan);
 }
 }
 String bleName(){
-  // The scan response holds 29 bytes: the name cut to 15, then 4 hex digits of the node key, so boards
-  // with the same name differ in the list of devices.
-  String name=config.name;while(name.length()>15){unsigned cut=name.length()-1;while(cut&&(uint8_t(name[cut])&0xc0)==0x80)cut--;name.remove(cut);}
+  // The scan response holds 31 bytes: TX power takes 3, the name header 2, "MeshCore-" with the space and 4 hex
+  // digits of the node key 14, leaving 12 for the node name; boards with the same name differ by the digits.
+#if defined(MM_BOARD_M9)
+  constexpr unsigned maxName=12;
+#else
+  constexpr unsigned maxName=15;
+#endif
+  String name=config.name;while(name.length()>maxName){unsigned cut=name.length()-1;while(cut&&(uint8_t(name[cut])&0xc0)==0x80)cut--;name.remove(cut);}
   return "MeshCore-"+name+" "+meshRadio.idText(meshRadio.nodeId).substring(0,4);
 }
 bool webRadarActive() {return webRadar;}

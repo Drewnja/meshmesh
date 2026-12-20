@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "Board.h"
 #include <ArduinoJson.h>
 #if defined(MM_NRF52)
 // nRF52 boards: no SD card for offline maps (src/nrf52/Stubs.cpp answers the map commands).
@@ -22,11 +23,13 @@ class Maps {
   unsigned visibleTiles=0,fetching=0;bool waiting=false,located=false;
   static const int MinZoom=3,MaxZoom=18;
   void begin();void tick();void draw(int x,int y,int w,int h);
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   unsigned viewTiles=0,sdTiles=0;
   bool heightAt(double lat,double lon,float& height);void resetHeights();
   bool canSavePaperView() const;
   bool savePaperView(const String& name);
+#endif
+#if defined(MM_BOARD_T5)
   void drawPaper(GFXcanvas8& d,int x,int y,int w,int h);
 #endif
   void center(double lat,double lon);void pan(int dx,int dy);void changeZoom(int delta);
@@ -41,10 +44,12 @@ class Maps {
  private:
   bool applyManifest(const String& value,bool persist);
   // fetch: absent on SD, waiting for the internet worker.
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   // 960x540 straddles at most 5x4 tiles. Cache luminance only, keep RGB565 on SD.
   double viewLat=0,viewLon=0;
   int viewZoom=-1,viewWidth=0,viewHeight=0;
+#endif
+#if defined(MM_BOARD_T5)
   using Pixel=uint8_t;
   static constexpr int TileSlots=20;
 #else

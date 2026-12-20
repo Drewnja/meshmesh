@@ -1,5 +1,7 @@
 # MeshCore group map
 
+On M9, open the map and press **G**. Left and Right cycle channels, **N** pages through objects and **S** requests a sync. Press **+**, choose a type, pan and place points with **OK**. **DEL** undoes a point. Press **D** to finish a line or zone. In review, **N** edits the label and **OK** publishes. On an existing object, **E** opens the editor and **DEL** asks for confirmation.
+
 On T5, open **Map → Group map**. Tap Channel to cycle through joined channels. The initial selection is **Public**. For a closed group, choose a channel with a secret key. Anyone who knows a hashtag can derive its key.
 
 1. Tap Add. Choose Camp, Water, Danger, Meet, Car, Flag, Route or Zone. If there is no map center, first load an area or obtain a position.
@@ -7,7 +9,7 @@ On T5, open **Map → Group map**. Tap Channel to cycle through joined channels.
 3. Tap Done and optionally enter a name of up to 16 UTF-8 bytes. Check the first coordinates and the destination channel. Only Send queues the object. This feature never broadcasts background GPS fixes.
 4. Tap a map icon or list row. The card shows the last editor’s key prefix and time. Edit opens the geometry and then the name. Remove requires confirmation. Retry after a pause if the radio is busy. Check both device clocks.
 
-The device page and app display objects from all channels with their channel names on the next map refresh. M9 and T-Deck mark the first point. nRF52 and stock MeshCore clients show readable chat text. Chat history can retain coordinates after map deletion. Any member can forward them, change or remove an object. **Authors are unauthenticated**. Independently verify information used in safety-critical navigation.
+The device page and app display objects from all channels with their channel names on the next map refresh. M9 draws the selected channel’s geometry. T-Deck marks the first point. nRF52 and stock MeshCore clients show readable chat text. Chat history can retain coordinates after map deletion. Any member can forward them, change or remove an object. **Authors are unauthenticated**. Independently verify information used in safety-critical navigation.
 
 ## mm1 format
 

@@ -33,7 +33,7 @@ The tile GET API returns the exact binary `.mmt` file.
 M9 caches six RGB565 tiles in PSRAM. T5 caches up to 20 luminance tiles
 (1.25 MiB), enough for the worst-case 5×4 or 4×5 grid. Its SD files remain
 RGB565. The renderer protects visible tiles before fetching a newly exposed edge.
-On T5, `map info` reports `view_tiles` and `sd_tiles` for the native viewport.
+On M9 and T5, `map info` reports `view_tiles` and `sd_tiles` for the native viewport.
 **Save view** adds a catalog entry with `paper_view: true`, center, bounds and
 one zoom level when every visible tile has been read from or committed to SD.
 It does not fetch other zoom levels or duplicate files. The catalog holds 24
@@ -95,7 +95,7 @@ The 200 MB cache of tiles read from a device SD (`TileStore`) is separate and ma
 Viewing (page and app): zoom 3–18; a missing zoom shows the nearest loaded parent tile enlarged
 (up to 6 levels). Nodes are drawn without any base map too.
 
-## Радиоатлас T5
+## Радиоатлас M9 и T5
 
 В веб-интерфейсе или Android подготовьте область с рельефом и сохраните на SD платы.
 Можно перенести её через файл или скопировать из памяти телефона. Прежние области

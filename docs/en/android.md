@@ -102,9 +102,11 @@ the phone is already connected to.
 
 ### Bluetooth LE
 
-Finding the board: since firmware 0.9.0 it is named `MeshCore-<name> XXXX` (XXXX: 4 hex digits of the node key) and advertises the stock MeshCore
-service; the app finds it by the `MM` mark in the manufacturer data (company 0xFFFF), and boards with
-firmware before 0.9.0 by the `7a9e0001-…` service ([companion.md](companion.md)).
+The app scans for Nordic UART and the name `MeshCore-<name> XXXX`. It also accepts
+the `MM` marker and the legacy MeshMesh service. Stock MeshCore nodes may appear
+in the list. The app checks for its own service after connecting
+([companion.md](companion.md)).
+
 Service `7a9e0001-…`: a command is written to RX with acknowledgement (up to 255 bytes), the response arrives
 as TX notifications and ends with a newline. Both characteristics require
 authenticated pairing: on the first connection Android asks for the PIN from the device

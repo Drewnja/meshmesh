@@ -7,6 +7,7 @@ from pathlib import Path
 from bleak import BleakClient, BleakScanner
 from bleak.exc import BleakError
 
+NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
 SERVICE = '7a9e0001-98bd-4d56-89a8-c4eab4179010'
 RX = '7a9e0002-98bd-4d56-89a8-c4eab4179010'
 TX = '7a9e0003-98bd-4d56-89a8-c4eab4179010'
@@ -14,9 +15,11 @@ TX = '7a9e0003-98bd-4d56-89a8-c4eab4179010'
 async def run(args):
     # macOS may cache the name of the previous firmware; match advertisement data.
     def match(device, advertisement):
-        # 0.9.0+: "MeshCore-<name>" with the "MM" mark (company 0xFFFF); older firmware: the service and "MeshMesh XXXX".
-        ours = advertisement.manufacturer_data.get(0xFFFF, b'').startswith(b'MM') or SERVICE in advertisement.service_uuids
-        return ours and args.node.upper() in (advertisement.local_name or '').upper()
+        name = advertisement.local_name or ''
+        candidate = (advertisement.manufacturer_data.get(0xFFFF, b'').startswith(b'MM')
+                     or SERVICE in advertisement.service_uuids
+                     or (NUS in advertisement.service_uuids and name.startswith('MeshCore-')))
+        return candidate and args.node.upper() in name.upper()
     device = await BleakScanner.find_device_by_filter(match, timeout=15)
     if device is None:
         raise RuntimeError('MeshMesh BLE advertisement not found; enable BLE on the device')
@@ -27,6 +30,8 @@ async def run(args):
         if b'\n' in data and not response.done():
             response.set_result(bytes(data).split(b'\n', 1)[0].decode('utf-8'))
     async with BleakClient(device, timeout=30) as client:
+        if client.services.get_service(SERVICE) is None:
+            raise RuntimeError('This MeshCore node does not expose the MeshMesh service')
         print('Connected; enter the device PIN if macOS asks to pair.', flush=True)
         # CoreBluetooth initiates pairing on a protected read. A write can fail
         # immediately while the security procedure from subscription is pending.

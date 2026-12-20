@@ -53,10 +53,12 @@ struct Frame{
  int8_t page=-1;bool locked=false;int selected=0;
  Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
  Rect rows;int16_t pitch=0;uint8_t rowCount=0;bool rowsOk=true; // equal rows: the first one, the step and how many
+ Rect bubble;bool ring=false;
  Rect dialog;uint8_t dialogR=10;
 };
 Frame cur,last;
-enum Kind:uint8_t{Idle,Push,Pop,Fade,Unlock,Glide,Scroll,DialogIn,DialogOut};
+int chatStep=0;
+enum Kind:uint8_t{Idle,Push,Pop,Fade,Bubble,Unlock,Glide,Scroll,DialogIn,DialogOut};
 struct Anim{
  Kind kind=Idle;Tween tw;
  Rect from,to,left;Style style=NoFocus;uint8_t radius=7; // glide: where it starts and ends; left: the card it leaves
@@ -263,6 +265,28 @@ void frame(uint32_t now){
   const uint16_t* px=rowBuf;
   if(!composed)px=rowB(y);
   else if(a.kind==Push||a.kind==Pop||a.kind==Fade)composePage(y,e,rowBuf);
+  else if(a.kind==Bubble){
+   if(a.dir==2){
+    // Slide the new bubble in from the composer edge. Keep both text layers sharp.
+    int dy=lerp(a.to.h+1,0,e),sy=y-dy;
+    if(sy>=a.y0)px=rowB(sy);
+    else{
+     int old=y+a.to.h+1-dy;
+     if(old<a.y1)px=rowA(old);
+     else for(auto& c:rowBuf)c=bg;
+    }
+   }else if(a.dir==0){
+    // Only the outline moves when both bubbles are already visible.
+    memcpy(rowBuf,rowB(y),W*2);
+    auto inner=span({int16_t(a.to.x+3),int16_t(a.to.y+3),int16_t(a.to.w-6),int16_t(a.to.h-6)},7,y);
+    if(y>=a.to.y&&y<a.to.bottom())for(int x=a.to.x;x<a.to.x+a.to.w;x++)
+     if(!inner.has(x)&&rowBuf[x]==accent)rowBuf[x]=bg;
+    lit(rowBuf,y,lerpRect(a.from,a.to,e),CardFocus,10);
+   }else{
+    const auto* old=rowA(y);const auto* next=rowB(y);uint32_t k=alpha(e);
+    for(int x=0;x<W;x++)rowBuf[x]=blend(old[x],next[x],k);
+   }
+  }
   else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
   else if(a.kind==Glide)composeGlide(y,e,rowBuf);
   else if(a.kind==Scroll)composeScroll(y,e,rowBuf);
@@ -336,6 +360,7 @@ void decide(uint32_t now){
  if(a.kind!=Idle&&a.kind!=Glide)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll?rowPrev(y):panel+y*W,W*2);
 }
 void decideMotion(uint32_t now){
+ int step=chatStep;chatStep=0;
  bool input=inputFrame;inputFrame=false;int8_t dir=intent;intent=0;
  if(!enabled()||final){a.kind=Idle;return;}
  bool full=mode==Full;
@@ -354,6 +379,13 @@ void decideMotion(uint32_t now){
  if(cur.dialog.empty()!=last.dialog.empty()){
   bool in=!cur.dialog.empty();a.dialog=in?cur.dialog:last.dialog;a.dialogR=in?cur.dialogR:last.dialogR;
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
+ }
+ if(step&&cur.page==Chat&&cur.dialog.empty()&&!cur.bubble.empty()){
+  start(full?Bubble:Fade,now,full?(abs(step)==2?230:160):110);
+  a.from=last.bubble;a.to=cur.bubble;
+  a.y0=39;a.y1=max(a.from.bottom(),a.to.bottom());
+  a.dir=step==2?2:last.ring&&cur.ring&&a.from.y!=a.to.y?0:1;
+  return;
  }
  if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Scroll&&!a.tw.done(now))return; // a key during a page or dialog motion: it goes on over the new B
  if(!input||!full||!cur.dialog.empty())return;

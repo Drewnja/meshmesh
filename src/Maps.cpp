@@ -56,7 +56,7 @@ void Maps::markView(){viewChanged=true;viewChangedAt=millis();}
 void Maps::saveView(){viewChanged=false;Preferences p;if(p.begin("mm-map",false)){p.putDouble("lat",latitude);p.putDouble("lon",longitude);p.putUChar("z",zoom);p.end();}}
 bool Maps::recentlyFailed(int z,int x,int y){for(auto& f:failed)if(f.z==z&&f.x==x&&f.y==y&&millis()-f.at<60000)return true;return false;}
 void Maps::invalidate() {
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   viewTiles=sdTiles=0;resetHeights();
 #endif
   if(input)input.close();loading=-1;for(auto& t:tiles) {t.z=-1;t.ready=t.missing=t.fetch=false;}dirty=true;}
@@ -112,10 +112,17 @@ void Maps::tick() {
 }
 void Maps::draw(int x,int y,int w,int h) {
   visibleTiles=fetching=0;waiting=false;
+#if defined(MM_BOARD_M9)
+  viewTiles=sdTiles=0;
+  viewLat=latitude;viewLon=longitude;viewZoom=zoom;viewWidth=w;viewHeight=h;
+#endif
   if(!haveCenter || (!available&&!internet.online()))return;
   int left=floor(px(longitude,zoom)-w/2),top=floor(py(latitude,zoom)-h/2);
   for(int ty=int(floor(double(top)/256));ty<=int(floor(double(top+h-1)/256));ty++)for(int tx=int(floor(double(left)/256));tx<=int(floor(double(left+w-1)/256));tx++) {
     Tile* t=request(zoom,tx,ty);int sx=max(left,tx*256),sy=max(top,ty*256),ex=min(left+w,(tx+1)*256),ey=min(top+h,(ty+1)*256);
+#if defined(MM_BOARD_M9)
+    ++viewTiles;if(t&&t->ready&&t->saved)++sdTiles;
+#endif
     if(t&&t->ready){
       visibleTiles++;
       for(int row=sy;row<ey;row++){
@@ -176,7 +183,7 @@ void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
 #endif
 String Maps::info() {
   StaticJsonDocument<1024> d;d["available"]=available;d["tiles"]=tileCount;d["name"]=title;d["latitude"]=latitude;d["longitude"]=longitude;d["center"]=haveCenter;d["zoom"]=zoom;d["follow"]=follow;d["uploading"]=bool(output);d["received"]=writeSize;d["expected"]=uploadSize;d["error"]=error;d["compressed_upload"]=true;d["online"]=internet.online();d["fetching"]=fetching;d["located"]=located;d["min_zoom"]=MinZoom;d["max_zoom"]=MaxZoom;
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   d["view_tiles"]=viewTiles;d["sd_tiles"]=sdTiles;
 #endif
   unsigned ready=0;for(auto& t:tiles)if(t.ready)ready++;d["cached"]=ready;
@@ -186,7 +193,7 @@ File Maps::openTile(unsigned z,uint32_t x,uint32_t y){if(!available||(z==19?x>=4
 bool Maps::uploadBegin(unsigned z,uint32_t x,uint32_t y,uint32_t size,uint32_t crc) {
   if(!available||(z==19?(x>=4096||y>=4096||size>65536):(z<10||z>17))||x>=(1UL<<z)||y>=(1UL<<z)||!size||size>Pixels*4||size%4) {error="Invalid map tile or SD unavailable";return false;}
   if(output){error="Map upload already active";return false;}
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   resetHeights();
 #endif
   // Explicit uploads own their .part file. Never let a delayed network response
@@ -259,7 +266,7 @@ bool storeCatalog(const String& target,const String& value){
   SD.remove(old);return true;
 }
 }
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 bool Maps::canSavePaperView() const{
   return available&&haveCenter&&viewTiles&&viewTiles==sdTiles&&viewZoom==zoom&&
          viewLat==latitude&&viewLon==longitude&&!output;
@@ -399,7 +406,7 @@ void Maps::cacheTick(){
   for(auto& t:tiles)if(t.z==cacheZ&&t.x==cacheX&&t.y==cacheY&&t.ready){t.saved=true;dirty=true;}
 }
 
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 // A pending lookup must be retried on the next loop. One SD transaction per miss,
 // including a separate turn for opening the file. Cache negative answers for this scan.
 namespace {

@@ -104,5 +104,44 @@ static void motionScenario(){
   if(steps<6||steps>9||panelPixels-before>steps*320*16){printf("FAIL motion: the spinner should step about 8 times a second and send only its rows\n");exit(1);}
   regions::search.state=regions::Search::Done;}
  key(0x86);key(0x82);
+#if defined(MM_BOARD_M9)
+ // Exercise the real event queue. A visible arrival is read, an arrival behind
+ // a selected message must neither move the selection nor be marked as read.
+ auto expect=[](const char* field){if(uiStatus().indexOf(field)<0){printf("FAIL messenger %s: %s\n",field,uiStatus().c_str());exit(1);}};
+ meshRadio.historyCount=0;meshRadio.channelList[0].policy.muted=false;
+ key(0x81);key(13);at("chat");
+ auto receive=[](const char* body){
+  auto& m=meshRadio.history[meshRadio.historyCount++];m={};
+  m.source=peerId(0);m.destination=meshmesh::Broadcast;m.id=meshRadio.historyCount;
+  m.timestamp=time(nullptr)+100+m.id;m.signal=true;m.rssi=-87;m.snr=19;
+  strcpy(m.name,"North");strcpy(m.text,body);notifications::incoming(m);tick();
+ };
+ receive("Base camp");receive("Meet at the bridge in 10 minutes");
+ key(0x86);expect("\"unread\":0");key(13);
+ motionRun("chat-profile",13,4);expect("\"sheet\":1");shot("chat-profile");
+ key(0xb6);key(0xb6);key(13);expect("\"alerts\":2");
+ key(13);key(0xb6);key(0xb6);key(13);expect("\"alerts\":3");
+ key(13);for(int i=0;i<5;i++)key(0xb6);key(13);expect("\"alerts\":0");
+ motionRun("chat-focus",0xb5,3);motionRun("chat-up",0xb5,3);shot("chat-focus");
+ receive("OK");expect("\"new_messages\":1");expect("\"unread\":1");expect("\"chat_offset\":2");
+ motionRun("chat-info",13,4);shot("chat-info");key(0xb7);key(13);
+ expect("Base camp");expect("\"unread\":0");
+ motionRun("chat-send",13,4);shot("chat-sent");
+ key('a');key('b');key(0xb4);key(8);key(0xb7);key(8);expect("\"composer_bytes\":0");
+ if(uiStatus().indexOf("\"keyboard_language\":\"RU\"")>=0)key(0x83);
+ for(char c:std::string(":fire:"))key(c);
+ expect("🔥");key(8);expect("\"composer_bytes\":0");
+ key(0x86);key('/');for(char c:std::string("bridge"))key(c);
+ shot("chat-search");key(13);expect("\"browsing\":true");expect("\"chat_offset\":2");
+ key(0x82);tile("gazette");key(13);at("gazette");shot("m9-gazette");key('c');shot("m9-feeds");key(0x86);
+ key(0x85);at("map");maps.center(0,-.005);maps.available=true;maps.zoom=15;
+ key('m');shot("m9-tools");key(13);key('a');key(13);
+ maps.center(0,.005);key(13);
+ for(int i=0;i<330;i++){fakeMillis+=16;uiTick();}
+ expect("\"atlas_ready\":true");expect("\"atlas_steps\":3");shot("m9-atlas");key(0x86);
+ static groupmap::Store store;groupmap::data=&store;
+ key('g');key('+');shot("m9-group");key(13);key(13);expect("\"group_mode\":4");shot("m9-object");
+ key(0x82);
+#endif
  printf("motion checks passed\n");
 }

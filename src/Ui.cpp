@@ -7,7 +7,7 @@
 #include "GroupMap.h"
 #include "Remote.h"
 #include "Maps.h"
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 #include "RadioAtlas.h"
 #endif
 #include "Navigation.h"
@@ -37,10 +37,12 @@
 #include <initializer_list>
 #include "Emoji.h"
 #include "Motion.h"
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 #if !defined(MM_UI_PREVIEW)
 #include <LittleFS.h>
 #endif
+#endif
+#if defined(MM_BOARD_T5)
 #include "T5Screen.h"
 #include "Paper.h" // paper::idle: no composing while the panel is busy
 #endif
@@ -57,19 +59,19 @@ int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2,uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
 const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectrum","packets","wardrive","people","chess","checkers","sea","pet","dice","solitaire","connect","health","settings"
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,"gazette"
 #endif
  };
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
 namespace {
 enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Diagnostics,Help,Library,Node,Scope,Homing,Motion,Game,NetList,ChessList,ChessPick,ChessBoard,RolePick,ServerHome,ChannelAdd,ChannelInfo,ChessTour,ChessTourNew,PetView,DiceView,Remote,QuickView,PeopleView,WardriveView,Folder,CheckersList,SeaList,DuelPick,CheckersBoard,SeaBoard,SpectrumView,PacketsView
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,Gazette
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,"gazette"
 #endif
  };
@@ -288,8 +290,31 @@ uint32_t readAt(uint64_t id){
  uint32_t v=0;Preferences p;if(p.begin("meshmesh-ui",true)){v=p.getUInt(readKey(id).c_str(),0);p.end();}
  if(markCount<65)marks[markCount++]={id,v};return v; // cached: status bar needs unread totals every frame
 }
-unsigned unread(uint64_t id){uint32_t at=readAt(id);unsigned n=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,id)&&!m.outgoing&&!m.seen&&(m.timestamp>at||(!m.timestamp&&m.uptime)))n++;}return n;}
-unsigned unreadTotal(){threads();unsigned n=0;for(unsigned i=0;i<conversationCount;i++)if(conversations[i]){const auto* c=meshRadio.channel(conversations[i]);if(!c||!c->policy.muted)n+=unread(conversations[i]);}return n;}
+#if !defined(MM_TOUCH_UI)
+namespace inbox {bool counts(uint64_t id,const ChatMessage* m);}
+#endif
+unsigned unread(uint64_t id,bool aggregate=false){
+ uint32_t at=readAt(id);unsigned n=0;
+ for(unsigned i=0;i<meshRadio.historyCount;i++){
+  const auto& m=meshRadio.history[i];
+  if(!belongs(m,id)||m.outgoing||m.seen||!(m.timestamp>at||(!m.timestamp&&m.uptime)))continue;
+#if !defined(MM_TOUCH_UI)
+  if(aggregate&&!inbox::counts(id,&m))continue;
+#endif
+  ++n;
+ }
+ return n;
+}
+unsigned unreadTotal(){
+ threads();unsigned n=0;
+ for(unsigned i=0;i<conversationCount;i++)if(auto id=conversations[i]){
+#if defined(MM_TOUCH_UI)
+  auto* c=meshRadio.channel(id);if(c&&c->policy.muted)continue;
+#endif
+  n+=unread(id,true);
+ }
+ return n;
+}
 bool markReadFor(uint64_t id,bool persist=true){
  uint32_t at=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,id)&&!m.outgoing){at=max(at,m.timestamp);m.seen=true;}}
  if(at<=readAt(id))return false;
@@ -342,9 +367,12 @@ int homeSelected=0,settingsSelected=0,folderSelected=0;
 // Ui.cpp is excluded from all MM_NRF52 and compact builds in platformio.ini.
 bool mapPathShown=false;
 int mapChatOffset=0;
+#if !defined(MM_TOUCH_UI)
+namespace inbox {void reset();}
+#endif
 Page homePage();
 void change(Page next,bool back=false){
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  // A detour through the library or network settings must preserve the route
  // and its chat offset. Choosing a different area explicitly ends the route.
  static bool resumeRoute=false;
@@ -371,7 +399,10 @@ void change(Page next,bool back=false){
 #if MM_MOTION
  motionDraft=mo::mode;
 #endif
-if(next==Threads)threads();if(next==Chat){composer=restoredComposer();markRead();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
+#if !defined(MM_TOUCH_UI)
+ inbox::reset();
+#endif
+ if(next==Threads)threads();if(next==Chat){composer=restoredComposer();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
 
 // Time, distances and short labels.
 bool localTime(time_t at,tm& out){if(at<1700000000)return false;at+=config.utcOffset*60;out=*gmtime(&at);return true;}
@@ -402,7 +433,7 @@ String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("
 String title(){
  if(locked)return config.name;
  switch(page){
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  case Gazette:return "MeshGazette";
 #endif
  case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");case Node:{Peer* p=focusedPeer();return p?String(p->name):t("Node","Узел");}
@@ -483,7 +514,7 @@ void appTiles(AppTile* out){
   {IcWifi,info,t("Connect","Связь"),links,0},
   {IcPulse,faults?bad:ok,t("Module health","Модули"),faults?count(faults,"fault","faults","ошибка","ошибки","ошибок"):t("All OK","Всё в норме"),0},
   {IcGear,dim,t("Settings","Настройки"),t("Radio, screen","Радио, экран"),0}
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,{IcMail,ink,"MeshGazette",t("Daily paper","Газета дня"),0}
 #endif
  };
@@ -535,7 +566,7 @@ void drawFolder(){
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app,int folder){
  Page pages[]={Threads,QuickView,Nodes,Sensors,Map,Scope,SpectrumView,PacketsView,WardriveView,PeopleView,ChessList,CheckersList,SeaList,PetView,DiceView,Game,Network,Diagnostics,Settings
-#if defined(MM_BOARD_T5)
+#if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,Gazette
 #endif
  }; // as uiApps
@@ -544,7 +575,13 @@ void openApp(uint8_t app,int folder){
 }
 bool isRoom(uint64_t id){Peer* p=id&&!channels::isChannel(id)?peerOf(id):nullptr;return p&&p->type==3;} // a MeshCore room server
 String bubbleText(const ChatMessage& m);String chatLeftAction();
+#if !defined(MM_TOUCH_UI)
+#include "UiM9Chat.inc"
+#endif
 void drawThreads(){
+#if defined(MM_BOARD_M9)
+ if(inbox::searching){threads();inbox::drawSearch();return;}
+#endif
  threads();if(selected>=int(conversationCount))selected=conversationCount-1;int first=max(0,selected-3);
  for(int i=first;i<int(conversationCount)&&i<first+4;i++){
   uint64_t id=conversations[i];int y=24+(i-first)*48;bool focus=selected==i;listRow(y,45,focus);target(8,y,304,45,i);
@@ -556,12 +593,20 @@ void drawThreads(){
   text(56,y+18,fit(nameOf(id),240-measure(when,small),bold),ink,bold);
   String preview=last?(last->outgoing?t("You: ","Вы: "):c||isRoom(id)?String(last->name)+": ":String())+bubbleText(*last):!c?t("No messages yet","Сообщений ещё нет"):channels::isPublic(c->secret)?t("Open MeshCore channel","Открытый канал MeshCore"):channels::isHashtag(*c)?t("Open channel · no messages yet","Открытый канал · сообщений нет"):t("Private channel · no messages yet","Закрытый канал · сообщений нет");
   preview.replace("\n"," ");unsigned n=unread(id);int pillW=0;
-  if(n){String b=String(n);pillW=max(18,measure(b,small)+10);g().fillRoundRect(306-pillW,y+26,pillW,14,7,accent);textCenter(306-pillW/2,y+36,b,bg,small);}
+  uint16_t pillColor=accent;
+#if !defined(MM_TOUCH_UI)
+  if(!inbox::counts(id,nullptr))pillColor=dim;
+#endif
+  if(n){String b=String(n);pillW=max(18,measure(b,small)+10);g().fillRoundRect(306-pillW,y+26,pillW,14,7,pillColor);textCenter(306-pillW/2,y+36,b,bg,small);}
   text(56,y+36,fit(preview,244-pillW),n?ink:dim);
  }
  scrollbar(first,4,conversationCount,24,190);
+#if defined(MM_BOARD_M9)
+ footer({{"OK",t("Open","Открыть")},{"/",t("Search","Искать")},{"ADV",t("Read all","Прочитать всё")}});
+#else
  if(channels::isChannel(conversations[selected]))footer({{"OK",t("Open","Открыть")},{"<>",t("Channel","Канал")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
  else footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
+#endif
 }
 void statusMark(int x,int y,const ChatMessage& m){
  auto& d=g();switch(m.status){
@@ -578,34 +623,80 @@ void drawChat(){
  const channels::Channel* ch=meshRadio.channel(recipient);
  String sub=channels::isChannel(recipient)?(ch&&!channels::isPublic(ch->secret)&&!channels::isHashtag(*ch)?t("Private channel · senders unverified · no ACK","Закрытый канал · без подтверждений"):t("Open channel · senders unverified · no ACK","Открытый канал · без подтверждений")):p&&p->type==3?typeText(p->type)+" · "+(remote::find(p->id)&&remote::find(p->id)->login==remote::Done?t("logged in","вход выполнен"):t("log in: node card > Server","войдите: карточка узла > Сервер")):p?typeText(p->type)+" · "+pathText(*p)+(p->heard?" · "+ago(millis()-p->seen):String()):t("Not in contacts","Нет в контактах");
  text(8,33,fit(sub,270,small),dim,small);String lang=keyboardRussian?"RU":"EN";d.fillRoundRect(292,24,22,13,3,keyboardRussian?rgb(0x14524b):line);textCenter(303,34,lang,ink,small);
- String rows[6];unsigned inputRows=max(1u,wrap(composer,rows,6,276));unsigned shown=min(inputRows,3u);int boxH=shown*13+11,boxY=216-boxH;
+#if !defined(MM_TOUCH_UI)
+ String rows[12];unsigned inputRows=max(1u,wrap(composer,rows,12,240));
+#else
+ String rows[6];unsigned inputRows=max(1u,wrap(composer,rows,6,276));
+#endif
+ unsigned shown=min(inputRows,3u);int boxH=shown*13+11,boxY=216-boxH;
 #if defined(MM_BOARD_T5)
  t5Composer=boxY;
 #endif
 
  int indices[64],total=0;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))indices[total++]=i;
+ chatOffset=min(chatOffset,max(0,total-1));
  int end=max(0,total-chatOffset),bottom=boxY-5;const int top=41;
+#if !defined(MM_TOUCH_UI)
+ // Keep still while focus moves inside the viewport. Only scroll when it would leave.
+ int focus=end-1;
+ if(inbox::browsing){
+  inbox::window=min(inbox::window,chatOffset);
+  int space=bottom-top;
+  for(int j=focus;j>=0&&j<total-inbox::window;j++){
+   const auto& m=meshRadio.history[indices[j]];
+   String lines[7];int n=wrap(bubbleText(m),lines,7,214);
+   space-=17+(!m.outgoing&&(channels::isChannel(recipient)||isRoom(recipient))?11:0)+13*n;
+   if(space<0){inbox::window=total-1-max(focus,j-1);break;}
+   space-=5;
+  }
+  end=total-inbox::window;
+ }else inbox::window=chatOffset;
+#endif
  for(int j=end-1;j>=0&&bottom>top+20;j--){
   auto& m=meshRadio.history[indices[j]];String lines[7];unsigned n=wrap(bubbleText(m),lines,7,214);bool named=!m.outgoing&&(channels::isChannel(recipient)||isRoom(recipient)); // a room post names its author
   String when=timeText(m.timestamp),state=m.status==ChatMessage::Failed?t("not confirmed","не подтверждено"):meshRadio.routeText(m);if(m.protocol==1)state="MM/1 "+state;
   int metaW=measure(when,small)+(state.length()?measure(state,small)+4:0)+(m.outgoing?12:0),w=metaW;
-  for(unsigned k=0;k<n;k++)w=max(w,measure(lines[k]));if(named)w=max(w,measure(m.name,small));w=max(44,w+16);
+  for(unsigned k=0;k<n;k++)w=max(w,measure(lines[k]));if(named)w=max(w,measure(m.name,small));w=constrain(w+16,44,296);
   int h=7+(named?11:0)+n*13+10;if(bottom-h<top){if(j!=end-1)break;n=max(1,(bottom-top-7-(named?11:0)-10)/13);h=7+(named?11:0)+n*13+10;}
   int x=m.outgoing?312-w:8,y=bottom-h,ty=y+14;panel(x,y,w,h,m.outgoing?outBubble:inBubble,8);
   target(x,y,w,h,total-1-j);
+ #if !defined(MM_TOUCH_UI)
+  if(j==focus)mo::cur.bubble={int16_t(x-2),int16_t(y-2),int16_t(w+4),int16_t(h+4)};
+  if(inbox::browsing&&j==focus){
+   mo::cur.ring=true;
+   for(int row=y-2;row<y+h+2;row++)mo::lit(d.getBuffer()+row*320,row,mo::cur.bubble,mo::CardFocus,10);
+  }
+#else
   if(j==end-1&&mapPathBuild(m,recipient)){
    int pinX=m.outgoing?x-10:x+w+10;
    if(pinX>=6&&pinX<314){icon(IcPin,pinX,y+h/2,5,accent);target(pinX-8,y,16,h,total-1-j);}
   }
+#endif
   if(named){text(x+8,y+10,fit(m.name,w-16,small),avatarHues[(m.source^m.source>>17^m.source>>41)%8]|0x4208,small);ty+=11;}
   for(unsigned k=0;k<n;k++)text(x+8,ty+k*13,lines[k]);
   int mx=x+w-7-(m.outgoing?11:0),my=y+h-4;textRight(mx,my,when,dim,small);if(state.length())textRight(mx-measure(when,small)-4,my,state,m.status==ChatMessage::Failed?bad:faint,small);if(m.outgoing)statusMark(x+w-15,my,m);
   bottom=y-5;
  }
  if(!total){icon(ch&&!channels::isPublic(ch->secret)&&!channels::isHashtag(*ch)?IcLock:channels::isChannel(recipient)?IcHash:IcChat,160,86,14,faint);textCenter(160,124,t("No messages yet","Сообщений пока нет"),dim);textCenter(160,142,t("Type and press OK to send","Наберите текст и нажмите OK"),faint,small);}
- if(chatOffset){String c=String(chatOffset);int w=measure(c,small)+18;d.fillRoundRect(304-w,boxY-19,w,14,7,accent);tri(304-w+7,boxY-12,2,3,bg);text(304-w+12,boxY-8,c,bg,small);}
+#if !defined(MM_TOUCH_UI)
+ if(!chatOffset&&!inbox::browsing)inbox::pending=0;
+ if(inbox::pending){String c="+"+String(inbox::pending);
+#else
+ if(chatOffset){String c=String(chatOffset);
+#endif
+ int w=measure(c,small)+18;d.fillRoundRect(304-w,boxY-19,w,14,7,accent);tri(304-w+7,boxY-12,2,3,bg);text(304-w+12,boxY-8,c,bg,small);}
  panel(8,boxY,304,boxH,card,7);d.drawRoundRect(8,boxY,304,boxH,7,composer.length()?accent:line);
+#if !defined(MM_TOUCH_UI)
+ if(composer.length()){
+  unsigned pos=composer.length()-min(inbox::tail,unsigned(composer.length())),row=0;
+  while(row+1<inputRows&&pos>rows[row].length()){pos-=rows[row].length();row++;}
+  unsigned first=min(row,inputRows-shown);
+  for(unsigned i=0;i<shown;i++)text(14,boxY+14+i*13,rows[first+i],ink);
+  d.fillRect(15+measure(rows[row].substring(0,pos)),boxY+4+(row-first)*13,2,12,accent);
+ }
+#else
  if(composer.length()){unsigned firstRow=inputRows>3?inputRows-3:0;int cx=14;for(unsigned i=firstRow;i<inputRows;i++)cx=text(14,boxY+14+(i-firstRow)*13,rows[i],ink);d.fillRect(cx+1,boxY+4+(shown-1)*13,2,12,accent);}
+#endif
  else{d.fillRect(14,boxY+5,2,12,accent);text(20,boxY+15,t("Message...","Сообщение..."),faint);
 #if defined(MM_BOARD_T5)
  }  // no hint: the on-screen keyboard has its own language key
@@ -613,7 +704,16 @@ void drawChat(){
  textRight(306,boxY+15,t("2x space: RU/EN","2×пробел: RU/EN"),faint,small);}
 #endif
  unsigned used=composer.length(),limit=meshRadio.messageLimit(recipient);String counter=String(used)+"/"+String(limit);
- textRight(306,boxY+boxH-3,counter,used*10>=limit*9?(used>=limit?bad:warn):faint,small);
+#if !defined(MM_TOUCH_UI)
+ if(used)
+#endif
+ textRight(306,boxY+boxH-6,counter,used*10>=limit*9?(used>=limit?bad:warn):faint,small);
+#if !defined(MM_TOUCH_UI)
+ if(inbox::browsing&&!channels::isChannel(recipient))footer({{"OK",t("Details","Карточка")},{"^v",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
+ else if(inbox::browsing)footer({{"OK",t("Details","Карточка")},{">",t("Reply","Ответить")},{"BACK",t("Back","Назад")}});
+ else footer({{"OK",composer.length()?t("Send","Отпр."):t("Details","Карточка")},{"^v",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
+ inbox::draw();
+#else
  String left=chatLeftAction();
  // T5: language is the RU/EN key of the on-screen keyboard; no phonetic layout, so no layout help either.
 #if defined(MM_BOARD_T5)
@@ -624,6 +724,7 @@ void drawChat(){
  if(channels::isChannel(recipient))footer({{"OK",t("Send","Отпр.")},{"<",left},{"ADV",t("Reply","Ответить")},{"BACK",t("Back","Назад")}});
  else if(left.length())footer({{"OK",t("Send","Отпр.")},{"<",left},{t("hold OK","удерж. OK").c_str(),t("Layout","Раскладка")},{"BACK",t("Back","Назад")}});
  else footer({{"OK",t("Send","Отпр.")},{tr("2x space","2×пробел"),"RU/EN"},{t("hold OK","удерж. OK").c_str(),t("Layout","Раскладка")},{"BACK",t("Back","Назад")}});
+#endif
 #endif
 }
 // Map: north-up tiles with HUD chips, own position, node markers and a scale bar.
@@ -643,12 +744,14 @@ void drawMap(){
   auto yy=[&](double l){double r=l*M_PI/180;return (1-log(tan(r)+1/cos(r))/M_PI)/2*scale;};
   auto point=[&](double lat,double lon,int& x,int& y){if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878)return false;x=160+int((lon-maps.longitude)/360*scale);y=120+int(yy(lat)-yy(maps.latitude));return x>=6&&x<314&&y>=26&&y<216;};
   if(mapPathShown)drawMapPathLines();
+#if !defined(MM_BOARD_M9)
   if(!mapPathShown&&groupmap::data)for(unsigned i=0;i<groupmap::data->size;i++){
    auto& o=groupmap::data->items[i];int x,y;
    if(o.count&&point(o.p[0].lat/1e5,o.p[0].lon/1e5,x,y)){
     icon(IcPin,x,y,8,accent,card);if(o.label[0])text(x+9,y+4,fit(o.label,72,small),ink,small);
    }
   }
+#endif
   if(!mapPathShown){const wardrive::Recent* pts;unsigned n=wardrive::recent(pts);for(unsigned i=0;i<n;i++){int x,y;if(!point(pts[i].lat/1e6,pts[i].lon/1e6,x,y))continue; // the wardrive log: pings larger
     if(pts[i].kind==wardrive::Ping){d.fillCircle(x,y,5,bar);d.fillCircle(x,y,3,snrColor(pts[i].snr));}else d.fillCircle(x,y,2,snrColor(pts[i].snr));}}
   for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];int x,y;if(!p.position||!point(p.latitude,p.longitude,x,y))continue;
@@ -674,7 +777,11 @@ void drawMap(){
   d.fillTriangle(cx+roundf(11*sinf(a)),cy-roundf(11*cosf(a)),cx+roundf(4*cosf(a)),cy+roundf(4*sinf(a)),cx-roundf(4*cosf(a)),cy-roundf(4*sinf(a)),bad);
   d.fillTriangle(cx-roundf(11*sinf(a)),cy+roundf(11*cosf(a)),cx+roundf(4*cosf(a)),cy+roundf(4*sinf(a)),cx-roundf(4*cosf(a)),cy-roundf(4*sinf(a)),dim);
   String deg=String(int(navigation.heading+.5f)%360)+"°";d.fillRoundRect(cx-15,60,30,12,3,bar);textCenter(cx,69,deg,ink,small);}
+#if defined(MM_BOARD_M9)
+ if(mapPathShown){footer({{"OK",t("Route","Маршрут")},{"W","Wi-Fi"},{"L",t("Maps","Карты")},{"BACK",t("Back","Назад")}});return;}
+#else
  footer({{"<>",t("Pan","Сдвиг")},{"+/-",t("Zoom","Масштаб")},{"OK",maps.follow?t("Following","Следую"):t("To GPS","К GPS")},{"L",t("Maps","Карты")}});
+#endif
 }
 void drawLibrary(){
  unsigned total=library.size();if(!total){icon(IcPin,160,90,14,faint);textCenter(160,128,t("No saved maps","Сохранённых карт нет"),ink);textCenter(160,146,t("Upload a map via Wi-Fi or USB","Загрузите карту по Wi-Fi или USB"),dim,small);}
@@ -1229,6 +1336,8 @@ static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio|
 #include "UiPackets.inc"
 #if defined(MM_BOARD_T5)
 #include "UiT5.inc"
+#elif defined(MM_BOARD_M9)
+#include "UiM9Field.inc"
 #endif
 void draw(){
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
@@ -1240,7 +1349,7 @@ void draw(){
  auto& v=t5screen::view;v.natW=0;v.grayFrame=false;
  v.native=(alternative&&page!=Gazette)||powerOffPending()?nullptr:paperui::render;
  v.shared=!paperui::direct();
- if(v.native&&!v.shared){t5View();hardware.flush();return;}
+ if(v.native&&!v.shared){t5View();hardware.flush();if(page==Chat&&!locked&&!wakeOnly&&!chatOffset)markRead();return;}
 #endif
  if(powerOffPending()){drawOff();t5View();
 #if MM_MOTION
@@ -1253,8 +1362,16 @@ void draw(){
  else switch(page){
 #if defined(MM_BOARD_T5)
  case Gazette:break; // rendered natively above, including from the alternative launcher
+#elif defined(MM_BOARD_M9)
+ case Gazette:field::paperDraw();break;
 #endif
- case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:drawMap();break;case Library:drawLibrary();break;
+ case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:
+#if defined(MM_BOARD_M9)
+ field::mapDraw();
+#else
+ drawMap();
+#endif
+ break;case Library:drawLibrary();break;
  case Nodes:drawNodes();break;case Node:drawNode();break;case Sensors:drawSensors();break;case Settings:drawSettings();break;
  case Radio:case Display:drawEditor();break;case Network:drawNetwork();break;case NetList:drawNetList();break;case Diagnostics:drawDiagnostics();break;case Help:drawHelp();break;
  case PacketsView:drawPackets();break;case SpectrumView:drawSpectrum();break;case Scope:drawScope();break;case Homing:drawHoming();break;case Game:drawGame();break;case Motion:drawMotion();break;
@@ -1263,6 +1380,11 @@ void draw(){
  case ChannelAdd:drawChannelAdd();break;case ChannelInfo:drawChannelInfo();break;case Remote:drawRemote();break;
  case Folder:drawFolder();break;case CheckersList:case SeaList:drawDuelList();break;case DuelPick:drawDuelPick();break;case CheckersBoard:case SeaBoard:drawDuelGame();break;
  }
+ if(page==Chat&&!locked&&!wakeOnly&&!layoutHelp&&!chatOffset
+#if !defined(MM_TOUCH_UI)
+    &&!inbox::browsing&&inbox::sheet==inbox::Closed
+#endif
+ )markRead();
  statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();t5View();
 #if MM_MOTION
  motionPresent();
@@ -1367,9 +1489,19 @@ void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==L
  kbPortrait=p.getBool("kb_portrait",true);
 #endif
  p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
-String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(d);d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
+String uiStatus(){
+#if defined(MM_BOARD_M9)
+ StaticJsonDocument<1408>d;
+#else
+ StaticJsonDocument<1024>d;
+#endif
+ d["page"]=pageNames[page];mapStatus(d);d["unread"]=unreadTotal();if(page==PacketsView){d["packets_paused"]=packetFrozen!=nullptr;d["packet_details"]=packetInfo;}d["role"]=roleName(config.role);if(page==RolePick)d["boot_pick"]=bootPick;d["locked"]=locked;d["selected"]=selected;if(page==PeopleView){d["tally_current"]=people::tally.current;d["tally_new"]=tallyAdding();d["tally_value"]=people::value();}if(page==QuickView){d["quick_targets"]=quickTargets;d["quick_to"]=meshRadio.idText(quickReplyTo?quickReplyTo:quickSend::state.to);if(!quickTargets&&selected>0)d["quick_index"]=selected-1;}d["recipient"]=recipient==meshmesh::Broadcast?"ALL":meshRadio.idText(recipient);d["composer"]=composer;d["composer_bytes"]=composer.length();d["keyboard_language"]=keyboardRussian?"RU":"EN";d["editing"]=editing;d["chat_offset"]=chatOffset;d["idle_seconds"]=(millis()-lastInput)/1000;d["layout_help"]=layoutHelp;
 #if MM_MOTION
  d["motion"]=mo::mode;
+#if !defined(MM_TOUCH_UI)
+ if(page==Map){d["atlas_steps"]=field::scan.count;d["atlas_ready"]=field::scan.mode==field::LinkModel::Ready;d["group_mode"]=int(field::gm::mode);}
+ if(page==Chat){d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
+#endif
 #endif
 
 #if defined(MM_BOARD_T5)
@@ -1430,10 +1562,50 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
 #endif
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
+#if !defined(MM_TOUCH_UI)
+ if(page==Threads&&inbox::searchKey(key))return;
+ if(page==Chat){
+  if(inbox::handle(key))return;
+  if(!inbox::browsing&&(key==9||key==KeyAdv)&&inbox::completeMention())return;
+  if(!inbox::browsing&&!inbox::tail&&key==':'){inbox::shortcode();return;}
+  if(inbox::browsing&&key==KeyRight&&channels::isChannel(recipient))key=KeyAdv;
+  if(inbox::browsing&&key==KeyAdv&&!channels::isChannel(recipient)){inbox::browsing=false;chatOffset=0;return;}
+  if(!inbox::browsing&&composer.length()){
+   unsigned pos=composer.length()-min(unsigned(composer.length()),inbox::tail);
+   if(key==KeyLeft){if(pos)inbox::tail=composer.length()-meshmesh::previousCharacter(composer.c_str(),pos);return;}
+   if(inbox::tail){
+    if(key==KeyRight){nextCp(composer,pos);inbox::tail=composer.length()-pos;return;}
+    if(key==Erase){if(pos){unsigned start=meshmesh::previousCharacter(composer.c_str(),pos);composer.remove(start,pos-start);}return;}
+    if(key>=32&&key<127){
+     String prefix=composer.substring(0,pos),ch=keyboard(key);
+     if(!spaceSwitch(prefix,key)){
+      if(composer.length()+ch.length()>meshRadio.messageLimit(recipient)){notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);return;}
+      prefix+=ch;
+     }
+     composer=prefix+composer.substring(pos);return;
+    }
+   }
+  }
+  if(inbox::browsing){
+   if(key==Enter){inbox::details();return;}
+   if(key==KeyBack||(key==KeyDown&&!chatOffset)){
+    inbox::browsing=false;chatOffset=0;mo::chatStep=1;return;
+   }
+   if(key!=KeyUp&&key!=KeyDown&&key!=KeyMap)inbox::browsing=false;
+  }
+  if(key==KeyUp||key==KeyDown){
+   if(!inbox::browsing&&key==KeyUp){bool any=false;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient)){any=true;break;}if(!any)return;inbox::browsing=true;mo::chatStep=-1;return;}
+   mo::chatStep=key==KeyUp?-1:1;
+  }
+  if(key==Enter&&!composer.length()){inbox::profile();return;}
+ }
+#endif
  if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
  if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){
 #if defined(MM_BOARD_T5)
  if(page==Map){strlcpy(paperui::gm::draft.label,edit.c_str(),sizeof paperui::gm::draft.label);editing=false;return;}
+#elif defined(MM_BOARD_M9)
+ if(page==Map){strlcpy(field::gm::draft.label,edit.c_str(),sizeof field::gm::draft.label);editing=false;return;}
 #endif
  if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=rawField();if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
  if(page==Node&&playMenu){ // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
@@ -1446,6 +1618,9 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
 #if defined(MM_BOARD_T5)
  if(page==Gazette&&paperui::gazette::key(key))return;
+#elif defined(MM_BOARD_M9)
+ if(page==Gazette&&field::paperKey(key))return;
+ if(page==Map&&field::mapKey(key))return;
 #endif
  if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply(chatOffset);return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
@@ -1465,7 +1640,13 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(key==KeyAt){change(Diagnostics);return;}
  if(page==ChannelInfo){channelInfoKey(key);return;}
  if(page==Threads&&(key==KeyLeft||key==KeyRight)){threads();if(selected<int(conversationCount)&&channels::isChannel(conversations[selected]))openChannelInfo(conversations[selected],Threads);return;}
- if(page==Chat){if(key==Enter){if(meshRadio.sendMessage(composer,recipient)){composer="";chatOffset=0;notice(t("Message queued","Сообщение в очереди"));}else notice(t("Cannot send: empty, full queue or radio","Не отправлено: текст, очередь или радио"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if(key==KeyUp){unsigned total=0;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))total++;chatOffset=min(chatOffset+1,max(0,int(total)-1));return;}if(key==KeyDown){chatOffset=max(0,chatOffset-1);return;}
+ if(page==Chat){if(key==Enter){if(meshRadio.sendMessage(composer,recipient)){composer="";chatOffset=0;
+#if !defined(MM_TOUCH_UI)
+ inbox::tail=0;mo::chatStep=2;toast="";
+#else
+ notice(t("Message queued","Сообщение в очереди"));
+#endif
+ }else notice(t("Cannot send: empty, full queue or radio","Не отправлено: текст, очередь или радио"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if(key==KeyUp){unsigned total=0;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))total++;chatOffset=min(chatOffset+1,max(0,int(total)-1));return;}if(key==KeyDown){chatOffset=max(0,chatOffset-1);return;}
 #if !defined(MM_BOARD_T5) // the T5 has no phonetic layout to explain
  if(key==KeyHold){layoutHelp=true;return;}
 #endif
@@ -1633,10 +1814,28 @@ void uiTick(){uint32_t now=millis();
  if(page==Map)paperui::scan.tick();
  else if(paperui::scan.mode!=paperui::LinkScan::Off)paperui::scan.close();
  paperui::gazette::tick(now);
+#elif defined(MM_BOARD_M9)
+ field::tick(now);
 #endif
  notifications::Event notification;
- while(notifications::take(notification)){if(notification.kind==notifications::Incoming){if(!notifications::muted(notification.message))hardware.beep();if(notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
-  if(notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention)&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
+ while(notifications::take(notification)){if(notification.kind==notifications::Incoming){
+#if !defined(MM_TOUCH_UI)
+  const auto& msg=notification.message;
+  uint64_t id=channels::isChannel(msg.destination)?msg.destination:msg.source;
+  if(page==Chat&&id==recipient){
+   if(inbox::browsing||chatOffset||inbox::sheet!=inbox::Closed){
+    ++chatOffset;++inbox::window;++inbox::pending;
+    if(!locked&&!wakeOnly&&!layoutHelp){dirty=true;continue;}
+   }else if(!locked&&!wakeOnly&&!layoutHelp){mo::chatStep=2;dirty=true;continue;}
+  }
+  auto rule=inbox::mode(id);
+  if(rule==inbox::Silent||(rule==inbox::Tagged&&!notification.mention)){dirty=true;continue;}
+  bool force=rule!=inbox::Default;
+#else
+  bool force=false;
+#endif
+  if(force||!notifications::muted(notification.message))hardware.beep();if(force||notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
+  if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
 
  if(powerOffPending()){static bool shown=false;if(!shown){shown=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}return;} // drawn once: the board turns off
  if(bootPick&&page==RolePick&&now-bootPickAt>=bootPickMs){bootPick=false;change(homePage());}
@@ -1662,7 +1861,11 @@ void uiTick(){uint32_t now=millis();
   if(!radarFresh()){if(radar.samples&&now-pingAt>=2000){pingAt=now;hardware.ping(300,30);}}
   else if(radar.focus.kind==RadarTarget::Lora){if(radar.samples!=pingedSamples){pingedSamples=radar.samples;hardware.ping(600+1000*x,60);}}
   else if(now-pingAt>=uint32_t(1200-1140*x*x)){pingAt=now;hardware.ping(600+1000*x,40);}}
- if(meshRadio.event!=eventSeen){eventSeen=meshRadio.event;bool incoming=eventSeen.startsWith("New message from ");if(page==Chat&&!incoming){markRead();notice(eventLabel(eventSeen),eventSeen.startsWith("Delivered")?ok:eventSeen.startsWith("No delivery")||eventSeen.startsWith("Radio TX")?bad:accent);}}
+ if(meshRadio.event!=eventSeen){eventSeen=meshRadio.event;bool incoming=eventSeen.startsWith("New message from ");if(page==Chat&&!incoming
+#if !defined(MM_TOUCH_UI)
+ &&(eventSeen.startsWith("No delivery")||eventSeen.startsWith("Radio TX")||eventSeen.startsWith("TX failed"))
+#endif
+ ){notice(eventLabel(eventSeen),eventSeen.startsWith("Delivered")?ok:eventSeen.startsWith("No delivery")||eventSeen.startsWith("Radio TX")?bad:accent);}}
  if(toast.length()&&now-toastAt>=3500){toast="";dirty=true;}
  // The HUD clock, signal and battery change on every page.
  bool animate=!locked&&((page==Game&&gameAnimating())||page==Scope||page==Homing||page==Motion||page==PetView||(page==DiceView&&now-diceRollAt<DiceSpin+150)); // the sweep beam moves every frame
