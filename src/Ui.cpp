@@ -1357,6 +1357,38 @@ String uiStatus(){StaticJsonDocument<1024>d;d["page"]=pageNames[page];mapStatus(
  d["t5_alternative"]=alternative;d["t5_portrait"]=t5screen::view.portrait;d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
+#if defined(MM_M9_PANEL_LAB)
+String uiPanelCommand(const String& command) {
+ if(command=="panel dma on" || command=="panel dma off"){
+  if(!hardware.panelDma(command=="panel dma on"))return "ERR panel DMA setup "+String(hardware.panelDmaError());
+  mo::panelOk=false;dirty=true;
+ }else if(command=="panel spi 40" || command=="panel spi 80"){
+  if(!hardware.panelClock(command=="panel spi 80"?80000000:40000000))
+   return "ERR panel SPI setup "+String(hardware.panelDmaError());
+  mo::panelOk=false;dirty=true;
+ }else if(command=="panel reset"){
+  mo::panelStats={};
+  mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
+ }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | reset]";
+
+ const auto& stats=mo::panelStats;
+ StaticJsonDocument<512>d;
+ d["spi_hz"]=hardware.panelHz();
+ d["dma"]=hardware.panelDmaOn();
+ d["dma_error"]=hardware.panelDmaError();
+ d["dma_chunks"]=hardware.panelDmaChunks()-stats.firstDmaChunk;
+ d["frames"]=stats.frames;
+ d["rows"]=stats.rows;
+ d["last_rows"]=stats.lastRows;
+ d["last_frame_us"]=stats.lastUs;
+ d["max_frame_us"]=stats.maxUs;
+ d["frame_us"]=stats.frameUs;
+ d["panel_us"]=stats.panelUs;
+ d["compose_us"]=stats.frameUs-stats.panelUs;
+ d["frame_span_us"]=stats.lastAt-stats.firstAt;
+ String reply;serializeJson(d,reply);return reply;
+}
+#endif
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
 #if MM_MOTION
  if(!asleep)mo::inputFrame=true; // the next frame answers a key: it may move

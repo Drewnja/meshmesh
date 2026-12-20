@@ -31,6 +31,14 @@ bool failed=false,inputFrame=false,final=false; // final: the farewell / power-o
 int8_t intent=0;                   // change() during a key: +1 forward (push), -1 back (pop), 2 sideways fade
 uint32_t lastFrame=0,frames=0,frameMs=0,sentRows=0;
 uint16_t rowBuf[W];                // one composed row, on its way to the panel
+#if defined(MM_M9_PANEL_LAB)
+struct PanelStats {
+ uint32_t frames=0, rows=0, lastRows=0, lastUs=0, maxUs=0, firstAt=0, lastAt=0;
+ uint64_t frameUs=0, panelUs=0;
+ uint32_t firstDmaChunk=0;
+};
+PanelStats panelStats;
+#endif
 
 struct Rect{
  int16_t x=0,y=0,w=0,h=0;
@@ -243,7 +251,13 @@ void frame(uint32_t now){
  float e=a.kind!=Idle?eased(now):1;
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
- auto close=[&](){if(open>=0){hardware.panelEnd();open=-1;}};
+#if defined(MM_M9_PANEL_LAB)
+ uint32_t panelUs=0;
+ auto panelCall=[&](auto write){uint32_t at=usNow();write();panelUs+=usNow()-at;};
+#else
+ auto panelCall=[](auto write){write();};
+#endif
+ auto close=[&](){if(open>=0){panelCall([&]{hardware.panelEnd();});open=-1;}};
  for(int y=0;y<H;y++){
   bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
   const uint16_t* px=rowBuf;
@@ -257,10 +271,28 @@ void frame(uint32_t now){
   uint16_t* p=panel+y*W;
   if(panelOk&&!memcmp(p,px,W*2)){close();continue;} // already there (unchanged, or a part at rest)
   memcpy(p,px,W*2);
-  if(open<0){open=y;hardware.panelBegin(0,y,W,H-y);} // the window runs to the bottom; the rows stop where it closes
-  hardware.panelRow(px,W);sent++;
+  panelCall([&]{
+   if(open<0){open=y;hardware.panelBegin(0,y,W,H-y);} // the window runs to the bottom; the rows stop where it closes
+   hardware.panelRow(px,W);
+  });
+  sent++;
  }
- close();panelOk=true;sentRows+=sent;frames++;frameMs=(usNow()-began)/1000;
+ close();panelOk=true;sentRows+=sent;frames++;
+ uint32_t elapsed=usNow()-began;
+ frameMs=elapsed/1000;
+#if defined(MM_M9_PANEL_LAB)
+ if(sent){
+  if(!panelStats.frames)panelStats.firstAt=began;
+  panelStats.lastAt=began;
+  panelStats.frames++;
+  panelStats.rows+=sent;
+  panelStats.lastRows=sent;
+  panelStats.lastUs=elapsed;
+  panelStats.maxUs=max(panelStats.maxUs,elapsed);
+  panelStats.frameUs+=elapsed;
+  panelStats.panelUs+=panelUs;
+ }
+#endif
 }
 // After a present: the rows where the panel will show composed frames keep the drawn frame (the next decision
 // compares with it, and a list that scrolls again scrolls on from it).

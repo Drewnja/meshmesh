@@ -94,6 +94,14 @@ class Hardware {
   void panelRow(const uint16_t* px,int w);
   void panelEnd();
 #endif
+#if defined(MM_M9_PANEL_LAB)
+  bool panelDma(bool enable);
+  bool panelClock(uint32_t hz);
+  bool panelDmaOn() const;
+  uint32_t panelHz() const;
+  uint32_t panelDmaChunks() const;
+  int panelDmaError() const;
+#endif
   // Power off (Power.cpp): the screen, GPS and peripheral supplies off; the levels are held through
   // deep sleep (ESP32) or System OFF (nRF52). started: begin() ran; false on a wake that goes back to
   // sleep, when only the pin levels are set again. A board with a PMU (T-Beam) is switched off by it here.

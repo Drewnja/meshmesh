@@ -46,6 +46,9 @@ bool uiInsertText(const String& text);
 void uiErase();
 #endif
 String uiStatus();
+#if defined(MM_M9_PANEL_LAB)
+String uiPanelCommand(const String& command);
+#endif
 void portalBegin();void portalTick();void portalToggle();bool portalActive();String portalPassword();
 String connectionCredentials();
 void bleToggle();bool bleActive();

@@ -1,5 +1,26 @@
 # MeshMesh verification
 
+## M9 display DMA and SPI clock experiment
+
+The separate `m9_panel_lab` target boots with the display clock at 40 MHz and DMA disabled. With DMA enabled,
+the compositor can send up to eight rows from one buffer while preparing the next. Each transfer finishes before
+SPI2 is released for the LR1110 and SD card. All settings reset on reboot. To build and package for `tools/flash.py`:
+
+```sh
+.venv/bin/pio run -e m9_panel_lab
+.venv/bin/python tools/package.py m9 --panel-lab
+```
+
+USB commands via `tools/device.py` are `panel dma on` / `panel dma off`, `panel spi 40` / `panel spi 80`,
+`panel reset` to clear the counters, and `panel` to read them. The experimental 80 MHz setting applies to
+pixel data sent by the compositor. Display commands run at 40 MHz.
+After switching, wait for the redraw, reset the counters, and repeat the same transition in each mode.
+`frame_us` is the total time for frames that sent at least one row, `panel_us` is time inside driver calls
+(including copies into DMA buffers and waits), and `compose_us` is the remaining compositor time.
+`frame_span_us` measures the time between the start of the first and last frames sent. Compare row and frame counts
+and watch the transitions on the display. Repeat with real LoRa messages and acknowledgments, then check SD map reads.
+These modes have yet to run on an M9.
+
 > **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
 > `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast
 > transitions, unlock, a loading spinner; setting "Display → Animations" (on / reduced / off, NVS `meshmesh-ui`/`motion`).

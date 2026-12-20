@@ -54,15 +54,20 @@ INSTALL = """MeshMesh {version} для {board}
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('environment', choices=TARGETS)
+    parser.add_argument('--panel-lab', action='store_true', help='Package the experimental m9_panel_lab build')
     args = parser.parse_args()
+    if args.panel_lab and args.environment != 'm9':
+        parser.error('--panel-lab requires m9')
     if args.environment in NRF52:
         import nrf52
         nrf52.package(args.environment)
         return
     check()
     version = VERSION
-    build = ROOT / '.pio/build' / args.environment
-    package = ROOT / 'artifacts' / f'meshmesh-{TARGETS[args.environment]}-{version}'
+    build_env = 'm9_panel_lab' if args.panel_lab else args.environment
+    build = ROOT / '.pio/build' / build_env
+    lab_suffix = '-panel-lab' if args.panel_lab else ''
+    package = ROOT / 'artifacts' / f'meshmesh-{TARGETS[args.environment]}{lab_suffix}-{version}'
     framework = Path.home() / '.platformio/packages/framework-arduinoespressif32'
     files = {name: build / name for name in ('bootloader.bin', 'partitions.bin', 'firmware.bin')}
     files['boot_app0.bin'] = framework / 'tools/partitions/boot_app0.bin'
@@ -78,6 +83,8 @@ def main():
     if release['version'] != version:
         raise SystemExit('Build version is stale')
     manifest = {'target': args.environment, **release}
+    if args.panel_lab:
+        manifest['build_environment'] = build_env
     for name, source in files.items():
         shutil.copyfile(source, package / name)
         data = (package / name).read_bytes()
