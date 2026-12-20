@@ -28,6 +28,33 @@ Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,doub
   out=rgb;return TileOk;
 }
 void Internet::release(){pending=false;}
+#if defined(MM_BOARD_M9)
+int main(){
+  GFXcanvas16 panel(320,240);hardware.canvas=&panel;
+  Maps m;m.begin();m.follow=false;m.center(0,0);m.zoom=12;
+  internet.state=Internet::Online;
+  auto frame=[&](){m.draw(0,20,320,200);now+=5;m.tick();};
+  for(int i=0;i<100;i++)frame();
+  assert(m.sdTiles==4&&m.visibleTiles==4);
+  std::vector<uint16_t> before(panel.getBuffer(),panel.getBuffer()+320*240);
+  // No network or SD tiles at the requested zoom. Compare with pixels
+  // from the last real frame, including all four tile quadrants.
+  internet.state=Internet::Off;
+  for(int delta:{1,-1}){
+    m.zoom=12+delta;
+    panel.fillScreen(0xface);
+    frame();
+    assert(!m.visibleTiles&&!m.sdTiles&&!m.canSavePaperView());
+    for(int y=0;y<240;y++)for(int x=0;x<320;x++){
+      int u=delta>0?80+x/2:2*x-160,v=delta>0?60+y/2:2*y-120;
+      bool overlap=y>=20&&y<220&&u>=0&&u<320&&v>=20&&v<220;
+      if(overlap)assert(panel.getBuffer()[320*y+x]==before[320*v+u]);
+      if(y<20||y>=220)assert(panel.getBuffer()[320*y+x]==0xface);
+    }
+  }
+  puts("PASS M9 cached zoom in/out, clipping and SD coverage");
+}
+#else
 namespace t5screen {uint8_t gray(uint16_t c,bool){return uint8_t(c);}}
 static GFXcanvas8 panel(960,540);
 static void frame(Maps& m){
@@ -157,3 +184,4 @@ int main(){
   racing.resetHeights();
   puts("PASS atlas SD batches, signed metre interpolation, CRC rejection");
 }
+#endif
