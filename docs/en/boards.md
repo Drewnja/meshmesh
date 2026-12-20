@@ -138,6 +138,31 @@ The ESPFlash (Android) error `Firmware overlap: boot_app0.bin` means a wrong add
 to `0xe000`, not `0xe0000` — with the extra zero it lands inside `firmware.bin` (`0x10000`, about 2 MB).
 It is simpler to write the single `…-factory.bin` at `0x0` (first install; erases the previous firmware's data).
 
+## OLED animations (20 December 2026)
+
+On the Heltec V4 and ESP32 boards with a monochrome OLED (SSD1306/SH1106: Heltec V3, T-Beam, T-Beam Supreme, T3-S3,
+T-LoRa, Station G2, ThinkNode M2) the interface moves smoothly (`src/UiAnim.inc`, the `MM_ANIM` flag in
+`src/UiHeltec.cpp`):
+
+- screens slide sideways: forward — right to left, back and to home — the other way; the title slides with the screen,
+  the icons on the right and the bottom row stay put, the current-screen mark glides across the dots;
+- the menu rises from the bottom with a slight bounce and dissolves when closed; the highlight moves between items, a
+  long list scrolls smoothly, a scroll bar sits on the right; the lists of games, radar, chat search, quick send, mode
+  choice, radio editing and folders behave the same way;
+- on “Messages” and “Nodes” the next item arrives from below, the previous one from above; a chat, search, radio
+  editing and a game open with a slide from the right and close the other way; a new message drops in from the top and
+  dissolves when closed;
+- captions in a frame pop up from the bottom and slide down at the end; the clock on the home screen and the quick
+  counter number roll their digits;
+- the screen lights up in a quarter of a second and fades out in half a second (OLED brightness); connecting and
+  disconnecting the SlideKB keyboard wake it.
+
+Motions last 0.15–0.3 s; while something moves, frames follow one another (on the V4 a frame is about 25 ms of I2C
+transfer at 400 kHz), then again no more often than once per 150 ms. A frame is taken by time: a late frame shows the
+motion further along instead of slowing it down. Not included: nRF52 (GAT562, T114, T096, fakeTec — no flash space),
+the E213 e-ink and the colour screen of the Wireless Tracker — they stay as before. Checked in `tools/ui_preview`
+(scenario `scenario_slidekb.inc`: frames between screens, `heltec-motion-*`) and by build; not checked on hardware.
+
 ## What has been verified (1 October 2026)
 
 - Build of all 13 targets (`m9`, `heltec_v4`, `heltec_v4_r8` and the ten new ones) and packaging

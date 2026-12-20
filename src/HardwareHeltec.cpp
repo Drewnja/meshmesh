@@ -14,7 +14,7 @@ void Hardware::setGps(bool enabled) {
   if(enabled)Serial1.begin(9600,SERIAL_8N1,pins::gpsRx,pins::gpsTx);else Serial1.end();
 }
 void Hardware::begin() {
-  for(int pin:{pins::peripheralPower,pins::femPower,pins::femEnable,pins::gpsEnable,pins::radioCs}) {gpio_hold_dis(gpio_num_t(pin));if(pin<=21)rtc_gpio_hold_dis(gpio_num_t(pin));}
+  for(int pin:{pins::peripheralPower,pins::femPower,pins::femEnable,pins::gpsEnable,pins::radioCs,pins::adcEnable}) {if(pin<0)continue;gpio_hold_dis(gpio_num_t(pin));if(pin<=21)rtc_gpio_hold_dis(gpio_num_t(pin));}
   gpio_deep_sleep_hold_dis();
   pinMode(pins::peripheralPower,OUTPUT);digitalWrite(pins::peripheralPower,LOW);
   pinMode(pins::femPower,OUTPUT);digitalWrite(pins::femPower,HIGH);delay(5);
@@ -50,6 +50,17 @@ bool Hardware::kbByte(uint8_t& key){
   key=Wire.read();return true;
 }
 #endif
+namespace {
+uint16_t batteryRead(){
+  analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_2_5db); // as Meshtastic
+  uint32_t sum=0;for(int i=0;i<6;i++)sum+=analogReadMilliVolts(pins::battery);return uint16_t((sum/6)*pins::batteryScale);
+}
+}
+// Also first thing at boot (Power.cpp powerBootCheck): the divider was off in deep sleep (powerDown).
+uint16_t Hardware::batteryNow() {
+  if(pins::adcEnable>=0){gpio_hold_dis(gpio_num_t(pins::adcEnable));pinMode(pins::adcEnable,OUTPUT);digitalWrite(pins::adcEnable,HIGH);delay(10);}
+  return batteryRead();
+}
 void Hardware::tick() {
 #if defined(MM_CARDKB)
   // Plugged in at any time: looked for every 2 s while it is out.
@@ -57,8 +68,7 @@ void Hardware::tick() {
 #endif
   if(gpsEnabled) {unsigned budget=1024;while(Serial1.available() && budget--){gps.encode(Serial1.read());gpsBytes++;}}
   if(millis()-lastSample<1000)return;lastSample=millis();
-  analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_2_5db); // as Meshtastic; the divider stays connected
-  uint32_t sum=0;for(int i=0;i<6;i++)sum+=analogReadMilliVolts(pins::battery);batteryMv=uint16_t((sum/6)*pins::batteryScale);
+  batteryMv=batteryRead(); // the divider stays connected while the board runs
   if(gpsTime()) {
     DateTime now(gps.date.year(),gps.date.month(),gps.date.day(),gps.time.hour(),gps.time.minute(),gps.time.second());setUtc(now.unixtime(),"GPS");
   }
@@ -86,14 +96,20 @@ int Hardware::readKey() {
 // Off: the OLED and GNSS supply (Vext) and the LoRa front end unpowered, the SX1262 deselected; PRG wakes.
 void Hardware::powerDown(bool started) {
   if(started){display.ssd1306_command(SSD1306_DISPLAYOFF);setGps(false);}
-  const int levels[][2]={{pins::peripheralPower,HIGH},{pins::gpsEnable,HIGH},{pins::femPower,LOW},{pins::femEnable,LOW},{pins::radioCs,HIGH}};
-  for(auto& l:levels){gpio_hold_dis(gpio_num_t(l[0]));pinMode(l[0],OUTPUT);digitalWrite(l[0],l[1]);gpio_hold_en(gpio_num_t(l[0]));}
+  // The battery divider off too (GPIO37 LOW: 390k+100k no longer drain ~8 µA from the cell while it is off).
+  const int levels[][2]={{pins::peripheralPower,HIGH},{pins::gpsEnable,HIGH},{pins::femPower,LOW},{pins::femEnable,LOW},{pins::radioCs,HIGH},{pins::adcEnable,LOW}};
+  for(auto& l:levels){if(l[0]<0)continue;gpio_hold_dis(gpio_num_t(l[0]));pinMode(l[0],OUTPUT);digitalWrite(l[0],l[1]);gpio_hold_en(gpio_num_t(l[0]));}
 }
 int Hardware::wakePin() const {return pins::button;}
 void Hardware::beep() {} // Standard V4 board has no buzzer.
 void Hardware::ping(uint16_t,uint16_t) {}
+// The canvas packed straight into the SSD1306 buffer (8-row pages, bit 0 on top; rotation 0): the interface's
+// animations (UiAnim.inc) send a frame after another, and the 1 KB transfer on the 400 kHz bus is most of each.
 void Hardware::flush() {
-  display.clearDisplay();for(int y=0;y<64;y++)for(int x=0;x<128;x++)if(canvas->getPixel(x,y))display.drawPixel(x,y,SSD1306_WHITE);display.display();
+  uint8_t* out=display.getBuffer();const uint16_t* px=canvas->getBuffer();
+  for(int page=0;page<8;page++)for(int x=0;x<128;x++){const uint16_t* p=px+page*8*128+x;uint8_t v=0;
+    for(int k=0;k<8;k++)if(p[k*128])v|=1<<k;out[page*128+x]=v;}
+  display.display();
 }
 void Hardware::text(int x,int y,const String& value,uint16_t color) {font.setForegroundColor(color);font.setCursor(x,y);font.print(value);}
 void Hardware::line(int y,const String& value,uint16_t color) {text(0,y,value,color);}

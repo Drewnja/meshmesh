@@ -28,6 +28,14 @@
 #include <driver/rtc_io.h>
 #include <WiFi.h>
 #endif
+// The Heltec V4 (no protection against deep discharge on the board, V4.3 schematic): below 3.3 V for 30 s it turns off
+// into deep sleep that PRG wakes; below 3.2 V for 10 s, or found there by a check, into one that only charging wakes
+// (a timer looks at the battery, RESET always starts it). Charging (3.75 V and up) turns it on from either.
+#if defined(MM_HELTEC_V4) && !defined(MM_NO_BATTERY_GUARD)
+#define MM_ESP_GUARD 1
+#else
+#define MM_ESP_GUARD 0
+#endif
 namespace {
 TaskHandle_t volatile idleTask=nullptr;
 uint32_t inputAt=0,idleWaits=0,idleMs=0,radioEvents=0;
@@ -69,6 +77,11 @@ uint32_t offAt=0;
 bool lowOff=false; // off for an empty battery: USB power turns it on again
 bool lowBattery(uint16_t mv,uint16_t below);
 #endif
+#if MM_ESP_GUARD
+RTC_DATA_ATTR uint8_t lowSleep=0; // kept in deep sleep: 1 off below 3.3 V (PRG wakes), 2 below 3.2 V (charging wakes)
+constexpr uint16_t LowMv=3300,EmptyMv=3200,StartMv=3400,ChargingMv=3750;
+bool lowNow(uint16_t mv){return mv>2500&&mv<LowMv&&!HWCDC::isPlugged();} // 2.5 V and less: no cell; a computer's USB charges it
+#endif
 #if !defined(MM_NRF52)
 // The wake button pressed at boot: on after it is held 0.7 s (with the boot, about a second), then released.
 bool wakeHeld(int pin){
@@ -91,6 +104,16 @@ void powerOffTick(){
   static uint32_t lowSince=0;
   if(!offAt&&lowBattery(hardware.batteryMv,3300)){if(!lowSince)lowSince=millis()|1;else if(millis()-lowSince>30000){lowOff=true;meshRadio.event="Battery empty";powerOff();}}
   else lowSince=0;
+#elif MM_ESP_GUARD
+  // A transmission sags the cell for a moment: the reading (once a second, 6 samples) has to stay low.
+  static uint32_t lowSince=0,emptySince=0;uint16_t mv=hardware.batteryMv;uint32_t now=millis();
+  if(!offAt&&lowNow(mv)){
+    if(!lowSince)lowSince=now|1;
+    if(mv<EmptyMv){if(!emptySince)emptySince=now|1;}else emptySince=0;
+    if(emptySince&&now-emptySince>10000){lowSleep=2;meshRadio.event="Battery empty";powerOff();}
+    else if(now-lowSince>30000){lowSleep=1;meshRadio.event="Battery low";powerOff();}
+  }
+  else lowSince=emptySince=0;
 #endif
   if(!offAt||int32_t(millis()-offAt)<0)return;
   if(meshRadio.busy()&&millis()-offAt<5000)return;
@@ -157,18 +180,53 @@ void powerBootCheck(){
 namespace {
 void sleepNow(int pin){
   esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+#if MM_ESP_GUARD
+  // Empty: the button no longer wakes it (the RTC peripherals stay off). A timer looks for charging.
+  if(lowSleep==2)pin=-1;
+  if(lowSleep)esp_sleep_enable_timer_wakeup(uint64_t(lowSleep==2?60:15)*60*1000000ULL);
+#endif
   if(pin>=0){gpio_num_t g=gpio_num_t(pin);esp_sleep_enable_ext0_wakeup(g,0);rtc_gpio_pullup_en(g);rtc_gpio_pulldown_dis(g);}
   gpio_deep_sleep_hold_en(); // the levels Hardware::powerDown() held
   esp_deep_sleep_start();
 }
 }
-void powerBootCheck(){
-  if(esp_sleep_get_wakeup_cause()!=ESP_SLEEP_WAKEUP_EXT0)return;
-  int pin=hardware.wakePin();if(pin<0)return;
-  rtc_gpio_deinit(gpio_num_t(pin));pinMode(pin,INPUT_PULLUP);if(wakeHeld(pin))return;
-  hardware.powerDown(false);sleepNow(pin);
+#if MM_ESP_GUARD
+namespace {
+[[noreturn]] void sleepLow(){hardware.powerDown(false);sleepNow(hardware.wakePin());}
+void blinkEmpty(){pinMode(pins::led,OUTPUT);for(int i=0;i<3;i++){digitalWrite(pins::led,pins::ledOn);delay(80);digitalWrite(pins::led,!pins::ledOn);delay(120);}}
 }
 #endif
+void powerBootCheck(){
+  esp_sleep_wakeup_cause_t cause=esp_sleep_get_wakeup_cause();
+#if MM_ESP_GUARD
+  // The battery before anything else runs: the timer of a low sleep, a press of PRG, or a start (RESET, power) on an
+  // empty cell. 3.4 V at rest is above the 3.3 V that turns a running board off, so it does not start, sag and stop.
+  uint16_t mv=hardware.batteryNow();bool cell=mv>2500;
+  if(cell&&mv>=ChargingMv){lowSleep=0;return;} // charging (or full): on
+  if(cause==ESP_SLEEP_WAKEUP_TIMER){if(lowSleep&&cell&&mv<EmptyMv)lowSleep=2;if(lowSleep)sleepLow();return;}
+  if(cause!=ESP_SLEEP_WAKEUP_EXT0){
+    if(cell&&mv<LowMv){lowSleep=mv<EmptyMv?2:1;Serial.begin(115200);Serial.println("OFF: battery low");sleepLow();}
+    lowSleep=0;return;
+  }
+#else
+  if(cause!=ESP_SLEEP_WAKEUP_EXT0)return;
+#endif
+  int pin=hardware.wakePin();if(pin<0)return;
+  rtc_gpio_deinit(gpio_num_t(pin));pinMode(pin,INPUT_PULLUP);
+  if(!wakeHeld(pin)){hardware.powerDown(false);sleepNow(pin);}
+#if MM_ESP_GUARD
+  if(cell&&mv<StartMv){blinkEmpty();if(lowSleep<1)lowSleep=1;sleepLow();} // held, but too little left: three blinks
+  lowSleep=0;
+#endif
+}
+#endif
+int powerLowOff(){
+#if MM_ESP_GUARD
+  return lowSleep;
+#else
+  return 0;
+#endif
+}
 uint32_t powerIdleWaits(){return idleWaits;}
 uint32_t powerIdleMs(){return idleMs;}
 uint32_t powerRadioEvents(){return radioEvents;}

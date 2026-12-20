@@ -316,12 +316,9 @@ void drawDuel(const Duel& g){
 #if MM_CHECKERS
  if(g.kind==Duel::Checkers)ckBoard(g);
 #endif
- auto& c=*hardware.canvas;
- if(duelMenu){DuelAct acts[12];unsigned k=duelActions(g,acts);duelMenuIndex%=k;int first=max(0,min(duelMenuIndex-1,int(k)-3));
-  c.fillRect(0,12,128,45,0);c.drawRect(0,12,128,45,1);
-  for(unsigned i=first;i<k&&i<unsigned(first+3);i++){int y=14+(i-first)*14;bool focus=int(i)==duelMenuIndex;if(focus)c.fillRect(2,y,124,13,1);say(5,y+10,clipped(duelActName(acts[i]),20),body,focus?0:1);}}
- if(action.length()&&millis()-actionAt<3000){c.fillRect(0,22,128,20,0);c.drawRect(0,22,128,20,1);say(3,36,clipped(action,20));}
- hardware.flush();
+ if(duelMenu){DuelAct acts[12];unsigned k=duelActions(g,acts);duelMenuIndex%=k;menuBox(k,duelMenuIndex,[&](unsigned i){return duelActName(acts[i]);});}
+ toast(22,3000);
+ present();
 }
 String duelListSide(const Duel& g){return g.kind==Duel::Sea?String(g.target.sunkShips())+":"+String(10-g.home.shipsLeft()):g.game.plies?String((g.game.plies+1)/2)+t(" mv"," ход"):String();}
 void drawDuelList(String& title){
@@ -333,10 +330,10 @@ void drawDuelList(String& title){
 #endif
    t("Node menu: invite","Меню узла: вызвать"),small);
   say(0,49,t("or accept a challenge","или примите вызов"),small);return;}
- duelSel%=n;int first=max(0,min(duelSel-1,int(n)-3));
- for(unsigned i=first;i<n&&i<unsigned(first+3);i++){const Duel& g=*games[i];int y=13+(i-first)*15;bool focus=int(i)==duelSel;
-  if(focus)c.fillRect(0,y,128,15,1);say(2,y+7,clipped(String(g.unseen?"* ":"")+g.name,14),small,!focus);sayRight(126,y+7,duelListSide(g),small,!focus);
-  say(2,y+14,clipped(duelState(g),24),small,!focus);}
+ duelSel%=n;(void)c;static Glide ls,lb;
+ listRows(ls,lb,0,13,128,15,3,n,duelSel,[&](unsigned i,int y,uint16_t ink,bool){const Duel& g=*games[i];
+  say(2,y+7,clipped(String(g.unseen?"* ":"")+g.name,14),small,ink);sayRight(126,y+7,duelListSide(g),small,ink);
+  say(2,y+14,clipped(duelState(g),24),small,ink);});
 }
 // Double click back (one button): the menu closes, a fixed column or a picked piece is dropped, the fleet view
 // returns to their field, a game returns to the list. False: nothing of a game to step back from.

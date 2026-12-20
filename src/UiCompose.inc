@@ -12,6 +12,8 @@ enum Special {KeyShift,KeyLayout,KeySpace,KeyErase,KeySend,SpecialCount};
 bool composing=false,kbShift=true;int kbRow=0,kbCol=0,kbLayout=0;String draft;uint64_t composeTo=meshmesh::Broadcast;String composeName;
 #if defined(MM_CARDKB)
 unsigned kbCursor=0; // the plug-in keyboard's cursor in the draft, a byte offset at a character (UiCardKb.inc)
+void kbChatReset();
+void kbReadChat();
 #endif
 // The n-th UTF-8 character of a row.
 String cell(const char* row,int n){int i=0;while(row[i]&&n>0){uint8_t c=row[i];i+=c<128?1:(c&0xe0)==0xc0?2:3;n--;}if(!row[i])return "";uint8_t c=row[i];int len=c<128?1:(c&0xe0)==0xc0?2:3;return String(row).substring(i,i+len);}
@@ -19,18 +21,23 @@ void eraseLast(){int i=draft.length();if(!i)return;do i--;while(i>0&&(uint8_t(dr
 void openCompose(uint64_t to,const String& name){composing=true;
 #if defined(MM_CARDKB)
  if(to!=composeTo)draft=""; // Esc keeps the draft for the same chat
- kbCursor=draft.length();
+ kbCursor=draft.length();kbChatReset();
 #else
  draft="";
 #endif
- composeTo=to;composeName=name;kbRow=kbCol=0;kbShift=true;kbLayout=config.lang==LangRu||config.lang==LangUk?1:0;menuOpen=false;dirty=true;}
+ composeTo=to;
+#if defined(MM_CARDKB)
+ kbReadChat();
+#endif
+ composeName=name;kbRow=kbCol=0;kbShift=true;kbLayout=config.lang==LangRu||config.lang==LangUk?1:0;menuOpen=false;dirty=true;}
 void sendDraft(){
  String text=draft;text.trim();if(!text.length()){notice(t("Nothing to send","Пустое сообщение"));return;}
  bool sent=composeTo!=meshRadio.nodeId&&meshRadio.sendMessage(text,composeTo);
- if(sent){composing=false;
+ if(sent){
 #if defined(MM_CARDKB)
-  draft="";
+  draft="";kbCursor=0;return; // the chat shows it, and stays open
 #endif
+  composing=false;
   notice(t("Queued to ","В очереди: ")+composeName);if(channels::isChannel(composeTo)||page==Messages)showPage(Messages);}
  else notice(t("Not sent: radio busy?","Не отправлено"));
 }
@@ -85,7 +92,7 @@ void drawCompose(){
  const int xs[SpecialCount+1]={0,22,40,82,100,128};
  for(int k=0;k<SpecialCount;k++){bool focus=kbRow==3&&k==kbCol;int x=xs[k],w=xs[k+1]-xs[k];
   if(focus)c.fillRect(x,54,w-1,10,1);else c.drawRect(x,54,w-1,10,1);int tw=width(labels[k],small);say(x+(w-1-tw)/2,62,labels[k],small,!focus);}
- if(action.length()&&millis()-actionAt<2500){c.fillRect(0,22,128,20,0);c.drawRect(0,22,128,20,1);say(3,36,clipped(action,20));}
- hardware.flush();
+ toast(22,2500);
+ present();
 }
 }

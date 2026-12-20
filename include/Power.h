@@ -24,3 +24,4 @@ bool powerOffPending();
 int powerOnWay();      // Hardware::wakePin(): a pin = hold that button; -1: RESET or the power switch; -2: the PMU key
 void powerOffTick();   // main loop
 void powerBootCheck(); // first thing at boot: a wake that is not a held button goes back to sleep
+int powerLowOff();     // Heltec V4 battery guard (Power.cpp): 1 turning off below 3.3 V, 2 below 3.2 V; 0 otherwise

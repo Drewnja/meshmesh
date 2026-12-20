@@ -1,5 +1,21 @@
 # MeshMesh verification
 
+> **SlideKB message details.** In chat, Enter on a selected message opens its delivery state, hop count,
+> saved path hashes and reception metrics. Esc returns to the selection and Tab offers the previous
+> message action inside the details. Heltec preview scenarios passed in en/ru. V4, V4 r8 and Chinese T114
+> (706984/712704 bytes) built successfully. The V4 was updated and checked by hash. Its identity, settings,
+> channels, history and contacts were preserved. After installation, the user attached the physical
+> SlideKB and confirmed that Up followed by Enter in chat opened the message details. USB diagnostics
+> confirmed the installed image hash.
+
+> **SlideKB inbox.** Enter on the home screen opens the inbox and a printable key starts search.
+> The OLED shows three conversations with message previews and unread badges. Heltec preview scenarios
+> passed in English and Russian. V4, V4 r8 and Chinese T114 (706936/712704 bytes) built successfully.
+> The V4 was updated over USB. The image hash, node key, settings, channels, history and all 100 contacts
+> were checked. After attaching the physical SlideKB, the user pressed Enter on the home screen and confirmed
+> that the inbox opened. USB diagnostics on the same image confirmed keyboard mode, Enter as the last key
+> and an inbox with seven conversations.
+
 > **ESP32: stock BLE advert for MeshCore One** (20 December 2026, branch `heltec-v4-slidekb`). On the user's iPhone MeshCore
 > One (App Store) never listed the Heltec V4 with MeshMesh in Add Device, while the official MeshCore app found and connected it;
 > Apple's standard picker and a separate CoreBluetooth scan did not show it by name either. A new BLE address did not help. An
@@ -46,6 +62,33 @@
 > `scenario_slidekb.inc` (heltec en/ru/zh), existing heltec, gat562, t114 scenarios; builds of `heltec_v4` (2815413 bytes),
 > `heltec_v4_r8`, `m9`, Chinese `heltec_t114` (707000, +32 bytes over 706968) and `gat562_30s` (684196); the `heltec_v4`
 > package. **Not checked:** nothing on hardware — the new firmware was not flashed.
+
+> **SlideKB: messenger-style chat** (20 December 2026, same branch). The typing screen became a chat: bubbles (received
+> on the left in a frame, ours on the right filled, delivery marks, names in a channel), an input field of up to three
+> rows, ↑/↓ pick messages with time-based smooth scrolling (about 0.25 s, 16 ms frames), new messages slide in from the
+> bottom, with a message picked a `▼N` counter; Enter on “Messages” opens the chat of the message shown, sending keeps
+> the chat open; a message to the open chat brings no popup. The old ↑/↓ recipient choice is gone (Tab remains).
+> **Checked:** `scenario_slidekb.inc` (heltec en/ru/zh: picking, a tall message scrolled in steps, Esc, Enter on a
+> message, the new-message counter, frames of scrolling and sending), gat562 and t114 scenarios; builds of `heltec_v4`
+> (2821549 bytes), `heltec_v4_r8` (2822905), `m9` (3424553), Chinese `heltec_t114` (707000, unchanged) and `gat562_30s`
+> (684196); the `heltec_v4` package. **Not checked:** nothing on hardware — not flashed; the frame rate on the I2C OLED
+> was not measured.
+
+> **OLED animations** (20 December 2026, same branch). `src/UiAnim.inc` (`MM_ANIM`: Heltec V4 and ESP32 boards with an
+> SSD1306/SH1106): sideways screen slide with a separate title shift, vertical slide of messages and nodes, entering a
+> chat, search, editing and a game with a slide, a popup from the top and a dissolve (Bayer dithering) on close, the
+> menu from the bottom with a bounce, a gliding highlight and smooth list scrolling (text is clipped to the list
+> window), a menu scroll bar, captions from the bottom, rolling digits of the clock and the counter, smooth brightness
+> when the screen turns on and off. Frame output on the V4 is packed straight into the SSD1306 buffer. **Checked:**
+> `tools/ui_preview` heltec en/ru/zh/ar (new checks: the frame 80 ms after a key differs from both screens for a page,
+> the menu, the highlight, messages, a chat; connecting and disconnecting the keyboard wake a dark screen), gat562 and
+> t114 (frames match the earlier ones except the host clock); builds of `heltec_v4` (2826509 bytes), `heltec_v4_r8`
+> (2827865), `heltec_v3`, `tbeam_supreme`, `heltec_tracker`, `heltec_e213`, Chinese `heltec_t114` (706920, −80) and
+> `gat562_30s` (683716, −480). Installed on the owner's V4 with `tools/flash.py` (image `c97a4c7100d0…`, boot 81): the
+> settings, key, channels and 100 contacts matched the snapshot taken before. Then (boot 82, image `49446f602a0a…`) the
+> V4 battery multiplier 4.96 and the discharge guard (`docs/power.md`): a full charge read 4.337 V with 4.9 × 1.045 and
+> 4.196 V after the change; the data matched again. The guard acting on a run-down battery was not tested. **Not checked:** the screen and keyboard
+> on the board (the owner looks); the frame rate on the OLED and the smoothness of brightness were not measured.
 
 > **T5 / QEMU experiment** (12 December 2026). Espressif QEMU 9.2.2 (`esp_develop_9.2.2_20260417`),
 > macOS arm64: 8 MiB OPI PSRAM works; normal hardware initialization waits inside FastEPD.

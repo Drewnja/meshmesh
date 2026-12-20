@@ -8,7 +8,9 @@ constexpr int radioCs=8, radioIrq=14, radioReset=12, radioBusy=13;
 constexpr float radioTcxo=1.8f;
 constexpr int sda=17, scl=18, oledReset=21, battery=1, button=0;
 constexpr unsigned keyboardAddress=0x5f; // CardKB / SlideKB on the OLED bus (pogo pins 2 SCL, 3 SDA of MeshSlide)
-constexpr float batteryScale=4.9f*1.045f; // 390k/100k divider; Meshtastic's ADC_MULTIPLIER (4.9 read low on a V3)
+// 390k/100k divider. Meshtastic's 4.9×1.045 read 4.33 V on the owner's V4 at the end of a charge, where the CN3165 holds
+// 4.20 V ±1 % (20 December 2026): 3 % high. The R8 has the same divider and was not measured.
+constexpr float batteryScale=4.96f;
 constexpr int femPower=7,femEnable=2;
 #if defined(MM_HELTEC_R8)
 constexpr int peripheralPower=40,gpsEnable=42,adcEnable=-1,led=46;

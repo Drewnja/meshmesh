@@ -4202,6 +4202,76 @@
   "ru": "Wi-Fi-клиент выключен",
   "text": "Wi-Fi 客户端已关闭"
  },
+ "935b8f1c": {
+  "en": "Tab: menu",
+  "ru": "Tab: меню",
+  "text": "Tab: 菜单"
+ },
+ "2c7352dd": {
+  "en": "Keyboard connected",
+  "ru": "Клавиатура подкл.",
+  "text": "键盘已连接"
+ },
+ "f5f85cae": {
+  "en": "Keyboard unplugged",
+  "ru": "Клавиатура отключена",
+  "text": "键盘未连接"
+ },
+ "91c52b1a": {
+  "en": "No matches",
+  "ru": "Не найдено",
+  "text": "无匹配"
+ },
+ "26b9fa6e": {
+  "en": "Type a channel name",
+  "ru": "Введите название",
+  "text": "请输入名称"
+ },
+ "22e9bb06": {
+  "en": "Not a channel name",
+  "ru": "Не название канала",
+  "text": "不是频道名"
+ },
+ "8ef912eb": {
+  "en": "Name: ",
+  "ru": "Имя: ",
+  "text": "名称: "
+ },
+ "d56a7f6c": {
+  "en": "charge it",
+  "ru": "зарядите батарею",
+  "text": "请充电"
+ },
+ "25a328e8": {
+  "en": "charge it or hold PRG",
+  "ru": "зарядка или удержать PRG",
+  "text": "充电或长按 PRG"
+ },
+ "5ec64b15": {
+  "en": "Battery empty",
+  "ru": "Батарея разряжена",
+  "text": "电池耗尽"
+ },
+ "9bbb6f89": {
+  "en": "Battery low",
+  "ru": "Батарея села",
+  "text": "电量低"
+ },
+ "ebec45ad": {
+  "en": "To: ",
+  "ru": "Кому: ",
+  "text": "发给: "
+ },
+ "dbe4cfec": {
+  "en": "Find: ",
+  "ru": "Найти: ",
+  "text": "查找: "
+ },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "草稿已保留"
+ },
  "c0be22c0": {
   "en": "Enter: choose  Esc: back",
   "ru": "Enter: выбор  Esc: назад",
@@ -4227,26 +4297,6 @@
   "ru": "Enter: OK  Esc: назад",
   "text": "Enter: OK  Esc: 返回"
  },
- "935b8f1c": {
-  "en": "Tab: menu",
-  "ru": "Tab: меню",
-  "text": "Tab: 菜单"
- },
- "2c7352dd": {
-  "en": "Keyboard connected",
-  "ru": "Клавиатура подкл.",
-  "text": "键盘已连接"
- },
- "f5f85cae": {
-  "en": "Keyboard unplugged",
-  "ru": "Клавиатура отключена",
-  "text": "键盘未连接"
- },
- "bae74430": {
-  "en": "Draft kept",
-  "ru": "Черновик сохранён",
-  "text": "草稿已保留"
- },
  "c12390ab": {
   "en": "Find chat...",
   "ru": "Найти чат...",
@@ -4267,45 +4317,55 @@
   "ru": "Имя узла...",
   "text": "节点名称..."
  },
- "98e4b492": {
-  "en": "Enter: send  Esc: back",
-  "ru": "Enter: отпр.  Esc: назад",
-  "text": "Enter 发送  Esc 返回"
+ "a8ebe36b": {
+  "en": "OK: chat  < >",
+  "ru": "OK: чат  < >",
+  "text": "OK: 聊天  < >"
  },
- "f82c53ec": {
-  "en": "Tab: find  ^v: next",
-  "ru": "Tab: поиск  ^v: далее",
-  "text": "Tab: 查找  ^v: 下一个"
+ "43369257": {
+  "en": "Received",
+  "ru": "Получено",
+  "text": "已接收"
  },
- "91c52b1a": {
-  "en": "No matches",
-  "ru": "Не найдено",
-  "text": "无匹配"
+ "b5a87422": {
+  "en": "Hops",
+  "ru": "Хопы",
+  "text": "跳数"
  },
- "26b9fa6e": {
-  "en": "Type a channel name",
-  "ru": "Введите название",
-  "text": "请输入名称"
+ "20f0050f": {
+  "en": "Attempts",
+  "ru": "Попытки",
+  "text": "尝试次数"
  },
- "22e9bb06": {
-  "en": "Not a channel name",
-  "ru": "Не название канала",
-  "text": "不是频道名"
+ "12cfbb43": {
+  "en": "Copies heard",
+  "ru": "Слышно копий",
+  "text": "听到的副本"
  },
- "8ef912eb": {
-  "en": "Name: ",
-  "ru": "Имя: ",
-  "text": "名称: "
+ "b7469ff9": {
+  "en": "Path from ACK",
+  "ru": "Путь из ACK",
+  "text": "ACK中的路径"
  },
- "ebec45ad": {
-  "en": "To: ",
-  "ru": "Кому: ",
-  "text": "发给: "
+ "996e8350": {
+  "en": "Path",
+  "ru": "Путь",
+  "text": "路径"
  },
- "dbe4cfec": {
-  "en": "Find: ",
-  "ru": "Найти: ",
-  "text": "查找: "
+ "115b14a3": {
+  "en": "Tab: send again",
+  "ru": "Tab: ещё раз",
+  "text": "Tab: 重发"
+ },
+ "99bc91b4": {
+  "en": "Tab: @mention",
+  "ru": "Tab: @упомянуть",
+  "text": "Tab: @提及"
+ },
+ "dab3345b": {
+  "en": "Tab: chats  ^v: scroll",
+  "ru": "Tab: чаты  ^v: листать",
+  "text": "Tab: 聊天  ^v: 滚动"
  },
  "13c4173d": {
   "en": "None",
@@ -6749,6 +6809,11 @@
   "ru": "зовёт играть",
   "text": "邀请你"
  },
+ "9c182680": {
+  "en": "Nodes: OK - invite",
+  "ru": "Узлы: OK - вызвать",
+  "text": "节点: OK - 邀请"
+ },
  "2a151dd6": {
   "en": "waiting for the answer",
   "ru": "ждём ответа",
@@ -6763,11 +6828,6 @@
   "en": "their shot",
   "ru": "стреляет соперник",
   "text": "对方射击"
- },
- "9c182680": {
-  "en": "Nodes: OK - invite",
-  "ru": "Узлы: OK - вызвать",
-  "text": "节点: OK - 邀请"
  },
  "9ffee113": {
   "en": "declined",
@@ -6813,6 +6873,256 @@
   "en": "Fleet placed again",
   "ru": "Флот расставлен заново",
   "text": "舰队已重新布置"
+ },
+ "ef717bee": {
+  "en": "No repeaters yet",
+  "ru": "Ретрансляторов нет",
+  "text": "无中继"
+ },
+ "339828cc": {
+  "en": "dB echo ",
+  "ru": "дБ эхо ",
+  "text": "dB 回声 "
+ },
+ "328a09d5": {
+  "en": "LED / screen / popup",
+  "ru": "LED / экран / окно",
+  "text": "LED / 屏幕 / 弹窗"
+ },
+ "3132d9df": {
+  "en": "  near ",
+  "ru": " рядом ",
+  "text": "  附近 "
+ },
+ "d5d1dc19": {
+  "en": "USB power",
+  "ru": "Питание USB",
+  "text": "USB 供电"
+ },
+ "d1f0e683": {
+  "en": "  relay on",
+  "ru": "  ретрансляция",
+  "text": "  转发开"
+ },
+ "64af19bb": {
+  "en": "queued",
+  "ru": "очередь",
+  "text": "排队"
+ },
+ "3e507c74": {
+  "en": "sent",
+  "ru": "отправл.",
+  "text": "已发送"
+ },
+ "1a03858e": {
+  "en": "delivered",
+  "ru": "доставл.",
+  "text": "已送达"
+ },
+ "470fbe82": {
+  "en": "no ACK",
+  "ru": "нет ACK",
+  "text": "无 ACK"
+ },
+ "ae85b1ad": {
+  "en": "They appear here",
+  "ru": "Здесь появятся входящие",
+  "text": "消息会显示在这里"
+ },
+ "7bde9e87": {
+  "en": "saved, not heard",
+  "ru": "сохранён, не слышен",
+  "text": "已保存,未收到"
+ },
+ "17c4a94b": {
+  "en": " m ",
+  "ru": " м ",
+  "text": " 米 "
+ },
+ "45bbb2e4": {
+  "en": " km ",
+  "ru": " км ",
+  "text": " 公里 "
+ },
+ "ffc12966": {
+  "en": "has GPS position",
+  "ru": "есть GPS-позиция",
+  "text": "有 GPS 位置"
+ },
+ "43fdd0de": {
+  "en": "No nodes heard",
+  "ru": "Узлы пока не найдены",
+  "text": "尚未收到节点"
+ },
+ "c5158996": {
+  "en": "hold: announce",
+  "ru": "держите: объявить",
+  "text": "长按: 通告"
+ },
+ "c24c5141": {
+  "en": "Motion CSI",
+  "ru": "Движение CSI",
+  "text": "CSI 移动"
+ },
+ "9251c97f": {
+  "en": "no Wi-Fi: AP on?",
+  "ru": "нет Wi-Fi: точка?",
+  "text": "无 Wi-Fi: 热点开?"
+ },
+ "fe400256": {
+  "en": "no beacon",
+  "ru": "нет маяка",
+  "text": "无信标"
+ },
+ "a173713a": {
+  "en": "CSI frozen",
+  "ru": "CSI стоит",
+  "text": "CSI 无变化"
+ },
+ "79585709": {
+  "en": "calibrating",
+  "ru": "калибровка",
+  "text": "校准中"
+ },
+ "5257b1c1": {
+  "en": "still",
+  "ru": "тихо",
+  "text": "静止"
+ },
+ "e2d6f9c5": {
+  "en": " / thr ",
+  "ru": " / порог ",
+  "text": " / 阈值 "
+ },
+ "d63281b7": {
+  "en": "/s",
+  "ru": "/с",
+  "text": "/秒"
+ },
+ "f7ade58d": {
+  "en": "lost",
+  "ru": "потерян",
+  "text": "丢失"
+ },
+ "5712c851": {
+  "en": "no signal",
+  "ru": "нет сигнала",
+  "text": "无信号"
+ },
+ "a8dee5ea": {
+  "en": "stronger",
+  "ru": "теплее",
+  "text": "变强"
+ },
+ "cf670717": {
+  "en": "weaker",
+  "ru": "холоднее",
+  "text": "变弱"
+ },
+ "1f607748": {
+  "en": "steady",
+  "ru": "ровно",
+  "text": "稳定"
+ },
+ "dbf59bc7": {
+  "en": " pkts",
+  "ru": " пак.",
+  "text": " 包"
+ },
+ "dbdadd08": {
+  "en": "CSI beacon ",
+  "ru": "Маяк CSI ",
+  "text": "CSI 信标 "
+ },
+ "d3312a44": {
+  "en": "Beacon on",
+  "ru": "Маяк включён",
+  "text": "信标已开启"
+ },
+ "11ec7a8e": {
+  "en": "hold: switch off",
+  "ru": "держите: выключить",
+  "text": "长按: 关闭"
+ },
+ "fcc3ce37": {
+  "en": "BLE and LoRa",
+  "ru": "BLE и LoRa",
+  "text": "BLE 和 LoRa"
+ },
+ "ccdf2191": {
+  "en": "Wi-Fi and LoRa",
+  "ru": "Wi-Fi и LoRa",
+  "text": "Wi-Fi 和 LoRa"
+ },
+ "34b27b92": {
+  "en": "Position fix",
+  "ru": "Позиция есть",
+  "text": "已定位"
+ },
+ "2f68d3a9": {
+  "en": "Old GPS date",
+  "ru": "Старая дата GPS",
+  "text": "GPS 日期过旧"
+ },
+ "7e2016f5": {
+  "en": "Searching sky",
+  "ru": "Поиск спутников",
+  "text": "正在搜星"
+ },
+ "9ef6ab1a": {
+  "en": "No data from GPS",
+  "ru": "Нет данных GPS",
+  "text": "GPS 无数据"
+ },
+ "8e5d78e6": {
+  "en": "Satellites ",
+  "ru": "Спутники ",
+  "text": "卫星 "
+ },
+ "313721f1": {
+  "en": "Clock ",
+  "ru": "Часы ",
+  "text": "时钟 "
+ },
+ "60b9cc42": {
+  "en": "Access point off",
+  "ru": "Точка доступа выкл.",
+  "text": "热点已关闭"
+ },
+ "90ea4994": {
+  "en": "Web chat and settings",
+  "ru": "Веб-чат и настройки",
+  "text": "网页聊天和设置"
+ },
+ "8570bed8": {
+  "en": "Bluetooth off",
+  "ru": "Bluetooth выкл.",
+  "text": "Bluetooth 关"
+ },
+ "3af56354": {
+  "en": "Secure pairing",
+  "ru": "Защищённое сопряжение",
+  "text": "安全配对"
+ },
+ "e8ddba89": {
+  "en": "Battery: ",
+  "ru": "Батарея: ",
+  "text": "电池: "
+ },
+ "dbd2bbf3": {
+  "en": "volts",
+  "ru": "вольты",
+  "text": "电压"
+ },
+ "8c5e57f9": {
+  "en": "percent",
+  "ru": "проценты",
+  "text": "百分比"
+ },
+ "f3aac08e": {
+  "en": "Screen off: ",
+  "ru": "Гасить экран: ",
+  "text": "熄屏: "
  },
  "15bd3514": {
   "en": "relayed ",
@@ -7842,256 +8152,6 @@
   "en": "  no fwd",
   "ru": "  без перес.",
   "text": "  不转发"
- },
- "ef717bee": {
-  "en": "No repeaters yet",
-  "ru": "Ретрансляторов нет",
-  "text": "无中继"
- },
- "339828cc": {
-  "en": "dB echo ",
-  "ru": "дБ эхо ",
-  "text": "dB 回声 "
- },
- "328a09d5": {
-  "en": "LED / screen / popup",
-  "ru": "LED / экран / окно",
-  "text": "LED / 屏幕 / 弹窗"
- },
- "3132d9df": {
-  "en": "  near ",
-  "ru": " рядом ",
-  "text": "  附近 "
- },
- "d5d1dc19": {
-  "en": "USB power",
-  "ru": "Питание USB",
-  "text": "USB 供电"
- },
- "d1f0e683": {
-  "en": "  relay on",
-  "ru": "  ретрансляция",
-  "text": "  转发开"
- },
- "64af19bb": {
-  "en": "queued",
-  "ru": "очередь",
-  "text": "排队"
- },
- "3e507c74": {
-  "en": "sent",
-  "ru": "отправл.",
-  "text": "已发送"
- },
- "1a03858e": {
-  "en": "delivered",
-  "ru": "доставл.",
-  "text": "已送达"
- },
- "470fbe82": {
-  "en": "no ACK",
-  "ru": "нет ACK",
-  "text": "无 ACK"
- },
- "ae85b1ad": {
-  "en": "They appear here",
-  "ru": "Здесь появятся входящие",
-  "text": "消息会显示在这里"
- },
- "7bde9e87": {
-  "en": "saved, not heard",
-  "ru": "сохранён, не слышен",
-  "text": "已保存,未收到"
- },
- "17c4a94b": {
-  "en": " m ",
-  "ru": " м ",
-  "text": " 米 "
- },
- "45bbb2e4": {
-  "en": " km ",
-  "ru": " км ",
-  "text": " 公里 "
- },
- "ffc12966": {
-  "en": "has GPS position",
-  "ru": "есть GPS-позиция",
-  "text": "有 GPS 位置"
- },
- "43fdd0de": {
-  "en": "No nodes heard",
-  "ru": "Узлы пока не найдены",
-  "text": "尚未收到节点"
- },
- "c5158996": {
-  "en": "hold: announce",
-  "ru": "держите: объявить",
-  "text": "长按: 通告"
- },
- "c24c5141": {
-  "en": "Motion CSI",
-  "ru": "Движение CSI",
-  "text": "CSI 移动"
- },
- "9251c97f": {
-  "en": "no Wi-Fi: AP on?",
-  "ru": "нет Wi-Fi: точка?",
-  "text": "无 Wi-Fi: 热点开?"
- },
- "fe400256": {
-  "en": "no beacon",
-  "ru": "нет маяка",
-  "text": "无信标"
- },
- "a173713a": {
-  "en": "CSI frozen",
-  "ru": "CSI стоит",
-  "text": "CSI 无变化"
- },
- "79585709": {
-  "en": "calibrating",
-  "ru": "калибровка",
-  "text": "校准中"
- },
- "5257b1c1": {
-  "en": "still",
-  "ru": "тихо",
-  "text": "静止"
- },
- "e2d6f9c5": {
-  "en": " / thr ",
-  "ru": " / порог ",
-  "text": " / 阈值 "
- },
- "d63281b7": {
-  "en": "/s",
-  "ru": "/с",
-  "text": "/秒"
- },
- "f7ade58d": {
-  "en": "lost",
-  "ru": "потерян",
-  "text": "丢失"
- },
- "5712c851": {
-  "en": "no signal",
-  "ru": "нет сигнала",
-  "text": "无信号"
- },
- "a8dee5ea": {
-  "en": "stronger",
-  "ru": "теплее",
-  "text": "变强"
- },
- "cf670717": {
-  "en": "weaker",
-  "ru": "холоднее",
-  "text": "变弱"
- },
- "1f607748": {
-  "en": "steady",
-  "ru": "ровно",
-  "text": "稳定"
- },
- "dbf59bc7": {
-  "en": " pkts",
-  "ru": " пак.",
-  "text": " 包"
- },
- "dbdadd08": {
-  "en": "CSI beacon ",
-  "ru": "Маяк CSI ",
-  "text": "CSI 信标 "
- },
- "d3312a44": {
-  "en": "Beacon on",
-  "ru": "Маяк включён",
-  "text": "信标已开启"
- },
- "11ec7a8e": {
-  "en": "hold: switch off",
-  "ru": "держите: выключить",
-  "text": "长按: 关闭"
- },
- "fcc3ce37": {
-  "en": "BLE and LoRa",
-  "ru": "BLE и LoRa",
-  "text": "BLE 和 LoRa"
- },
- "ccdf2191": {
-  "en": "Wi-Fi and LoRa",
-  "ru": "Wi-Fi и LoRa",
-  "text": "Wi-Fi 和 LoRa"
- },
- "34b27b92": {
-  "en": "Position fix",
-  "ru": "Позиция есть",
-  "text": "已定位"
- },
- "2f68d3a9": {
-  "en": "Old GPS date",
-  "ru": "Старая дата GPS",
-  "text": "GPS 日期过旧"
- },
- "7e2016f5": {
-  "en": "Searching sky",
-  "ru": "Поиск спутников",
-  "text": "正在搜星"
- },
- "9ef6ab1a": {
-  "en": "No data from GPS",
-  "ru": "Нет данных GPS",
-  "text": "GPS 无数据"
- },
- "8e5d78e6": {
-  "en": "Satellites ",
-  "ru": "Спутники ",
-  "text": "卫星 "
- },
- "313721f1": {
-  "en": "Clock ",
-  "ru": "Часы ",
-  "text": "时钟 "
- },
- "60b9cc42": {
-  "en": "Access point off",
-  "ru": "Точка доступа выкл.",
-  "text": "热点已关闭"
- },
- "90ea4994": {
-  "en": "Web chat and settings",
-  "ru": "Веб-чат и настройки",
-  "text": "网页聊天和设置"
- },
- "8570bed8": {
-  "en": "Bluetooth off",
-  "ru": "Bluetooth выкл.",
-  "text": "Bluetooth 关"
- },
- "3af56354": {
-  "en": "Secure pairing",
-  "ru": "Защищённое сопряжение",
-  "text": "安全配对"
- },
- "e8ddba89": {
-  "en": "Battery: ",
-  "ru": "Батарея: ",
-  "text": "电池: "
- },
- "dbd2bbf3": {
-  "en": "volts",
-  "ru": "вольты",
-  "text": "电压"
- },
- "8c5e57f9": {
-  "en": "percent",
-  "ru": "проценты",
-  "text": "百分比"
- },
- "f3aac08e": {
-  "en": "Screen off: ",
-  "ru": "Гасить экран: ",
-  "text": "熄屏: "
  },
  "a6f65ca6": {
   "en": "No storage: menu",

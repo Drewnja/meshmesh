@@ -16,7 +16,9 @@
  key(0xb7);must(!has("\"page\":\"home\""),"right: the next screen");key(0xb4);must(has("\"page\":\"home\""),"left: back home");
  key(cardkb::Tab);must(has("\"menu\":true"),"Tab: the menu");shot("heltec-kb-menu");key(0xb6);must(has("\"menu_index\":1"),"down: the next item");
  key(0x86);must(!has("\"menu\":true"),"Esc closes the menu");
- key('h');must(!has("\"compose\":true"),"a letter at home does nothing");
+ key('h');must(has("\"field\":\"chat\"")&&has("\"line\":\"h\""),"a letter at home starts chat search");
+ key(0x86);key(13);must(has("\"page\":\"messages\"")&&has("\"thread_count\":"),"Enter at home opens the inbox");
+ shot("heltec-kb-inbox");
  // Messages: a letter starts a message to the chat shown, the letter first.
  auto go=[&](const char* page){char want[40];snprintf(want,sizeof want,"\"page\":\"%s\"",page);if(!has(want)){key(0x86);key(0x86);}for(int i=0;i<24&&!has(want);i++)key(has("\"page\":\"folder\"")?13:0xb7);must(has(want),page);};
  go("messages");unsigned before=meshRadio.historyCount;
@@ -26,17 +28,47 @@
  must(uiStatus().substring(uiStatus().indexOf("\"draft_bytes\":")+14).toInt()==bytes-1,"Del erases a character");
  key(0x86);must(!has("\"compose\":true"),"Esc leaves the editor");
  key('!');must(has("\"compose\":true")&&has("scree!\""),"the same chat gets its draft back");
- key(13);must(!has("\"compose\":true")&&meshRadio.historyCount==before+1&&!strcmp(meshRadio.history[meshRadio.historyCount-1].text,"Hello from SlideKB! A longer line wraps over three rows of the scree!"),"Enter sends");
- shot("heltec-kb-sent");
- // Home, "Write to channel...": Public first; Up/Down walk the channels and the chat contacts round, the text stays.
+ key(13);must(has("\"compose\":true")&&has("\"draft\":\"\"")&&meshRadio.historyCount==before+1&&!strcmp(meshRadio.history[meshRadio.historyCount-1].text,"Hello from SlideKB! A longer line wraps over three rows of the scree!"),"Enter sends, the chat stays");
+ shot("heltec-kb-sent");key(0x86);must(!has("\"compose\":true"),"Esc leaves the chat");
+ // Home, "Write to channel...": Public.
  for(int i=0;i<20&&!has("\"page\":\"home\"");i++)key(0x86);
- key(cardkb::Tab);key(13);must(has("\"compose\":true")&&has("\"compose_to\":\"ALL\""),"write to channel: Public");shot("heltec-kb-pick-empty");
- {auto to=[&]{String u=uiStatus();int i=u.indexOf("\"compose_to\":\"")+14;return u.substring(i,u.indexOf('"',i));};
-  key(0xb6);must(to()!="ALL","down: the next recipient");String second=to();unsigned n=1;
-  bool contact=false;while(to()!="ALL"&&n<channels::Max+MAX_CONTACTS){if(!meshRadio.channel(strtoull(to().c_str(),nullptr,16)))contact=true;key(0xb6);n++;}
-  must(to()=="ALL"&&n>2&&contact,"down goes round the channels and the contacts");
-  key(0xb5);key(0xb6);key(0xb6);must(to()==second,"up goes back");
-  key('h');key('i');key(0xb6);must(has("\"draft\":\"hi\"")&&to()!=second,"the text stays with another recipient");shot("heltec-kb-pick");
+ key(cardkb::Tab);key(13);must(has("\"compose\":true")&&has("\"compose_to\":\"ALL\""),"write to channel: Public");shot("heltec-kb-pick-empty");key(0x82);
+ // The chat: Enter on Messages opens the chat of the message shown, picked; Up/Down go through the messages, the view
+ // glides (frames in between: heltec-kb-glide-N), new ones slide in or, with a message picked, are counted.
+ {auto num=[&](const char* k){String u=uiStatus();int i=u.indexOf(String("\"")+k+"\":");return i<0?-99:int(u.substring(i+strlen(k)+3).toInt());};
+  // Keys pressed one by one, a frame every 20 ms for 0.3 s after each (NAME-NNN.ppm, for the animation of the guide).
+  auto film=[&](const char* name,std::initializer_list<int> keys){int n=0;for(int k:keys){if(k)uiKey(k);for(int t=0;t<15;t++){fakeMillis+=20;uiTick();char f[64];snprintf(f,sizeof f,"%s-%03d",name,n++);save(outDir+"/"+f+".ppm");}}printf("%s-*\n",name);};
+  uint64_t tag=0;for(unsigned i=0;i<meshRadio.channelCount;i++)if(strstr(meshRadio.channelList[i].name,"kazan"))tag=meshRadio.channelList[i].id;must(tag,"#kazan");
+  unsigned id=900;auto say=[&](uint64_t src,const char* name,const char* text,bool out){ChatMessage m;m.source=out?meshRadio.nodeId:src;m.destination=tag;strcpy(m.name,out?config.name:name);strcpy(m.text,text);m.outgoing=out;m.status=out?ChatMessage::Sent:ChatMessage::Received;m.timestamp=time(nullptr);m.id=++id;if(!out){m.route=ChatMessage::RouteFlood;m.hops=2;m.pathLen=2;m.path[0]=0x42;m.path[1]=0xA7;m.signal=true;m.rssi=-104;m.snr=-15;}meshRadio.history[meshRadio.historyCount++]=m;};
+  say(peerId(5),"Marat","Me! The ice holds \xe2\x9d\x84\xef\xb8\x8f",false);say(peerId(5),"Marat","Bring tea \xe2\x98\x95",false);
+  say(0,"","Count me in \xf0\x9f\x91\x8d",true);say(peerId(3),"Igor T-Deck","Great, 10:00 at the pier",false);
+  go("messages");for(int i=0;i<64;i++)key(0xb5);
+  must(num("thread_unread")>0,"new messages show a thread unread badge");
+  key(13);int n=num("chat_count");must(has("\"compose\":true")&&n>=4&&num("chat_focus")==-1,"Enter opens the newest messages in the selected chat");
+  must(num("thread_unread")==0,"opening the chat clears its badge");shot("heltec-kb-chat");
+  film("heltec-kb-scroll",{0,0xb5,0xb5,0xb5,0xb5,0xb5,0xb6,0xb6,0xb6,0xb6,0xb6,0});must(num("chat_focus")==-1&&num("chat_scroll")==0,"filmed: back at the newest");
+  key(0xb5);must(num("chat_focus")==0,"up: the newest picked");shot("heltec-kb-chat-focus");
+  for(int i=0;i<n+2;i++)key(0xb5);must(num("chat_focus")==n-1&&num("chat_scroll")>0,"up to the oldest, the view scrolled");shot("heltec-kb-chat-top");
+  for(int i=0;i<3*n&&num("chat_focus")>2;i++)key(0xb6);must(num("chat_focus")==2,"down");
+  key(13);must(has("\"message_details\":true")&&has("\"draft\":\"\""),"Enter opens message details");
+  key(0xb6);must(num("details_offset")==1,"details scroll");
+  shot("heltec-kb-message-details");key(0x86);
+  must(!has("\"message_details\":true")&&num("chat_focus")==2,"Esc returns to the selected message");
+  key(13);key(cardkb::Tab);
+  must(has("\"draft\":\"@[Marat] \"")&&num("chat_focus")==-1,"Tab in details mentions the sender");
+  for(const char* c="see you!";*c;c++)key(*c);film("heltec-kb-glide",{0,13,0});
+  must(num("chat_count")==n+1&&num("chat_scroll")==0&&has("\"draft\":\"\""),"sent: in the chat at once");
+  key(0xb5);key(0xb5);say(peerId(3),"Igor T-Deck","Who has a drill?",false);notifications::incoming(meshRadio.history[meshRadio.historyCount-1]);tick();
+  must(num("chat_focus")==2&&num("chat_unseen")==1&&!has("\"popup\":true"),"a new message under the picked one: counted, no popup over the chat");shot("heltec-kb-chat-unseen");
+  key(0x86);must(num("chat_focus")==-1&&num("chat_unseen")==0&&has("\"compose\":true"),"Esc: to the newest");
+  // A contact's chat: a tall message scrolls in steps; Enter on ours puts its text back to send again.
+  key(cardkb::Tab);for(const char* c="heltec";*c;c++)key(*c);key(13);must(!has("\"compose_to\":\"ALL\"")&&num("chat_count")==4&&num("chat_focus")==-1,"Tab: the contact's chat");shot("heltec-kb-chat-contact");
+  key(0xb5);key(0xb5);must(num("chat_focus")==1,"up to the long one");int was=num("chat_scroll");
+  key(0xb5);must(num("chat_focus")==1&&num("chat_scroll")>was,"a tall message scrolls first");shot("heltec-kb-chat-tall");
+  for(int i=0;i<6&&num("chat_focus")==1;i++)key(0xb5);must(num("chat_focus")==2,"then the older one");
+  key(0xb6);was=num("chat_scroll");must(num("chat_focus")==1,"down: the tall one");key(0xb6);must(num("chat_focus")==1&&num("chat_scroll")<was,"down through the tall one");
+  key(13);must(has("\"message_details\":true"),"Enter on a sent message opens its details");key(cardkb::Tab);
+  must(has("\"draft\":\"Проверка длинного")&&num("chat_focus")==-1,"Tab in details copies the sent text");
   key(0x82);}
  // The editor's extras: the cursor, ":name:" emoji, "@" mentions with Tab, Tab finding the recipient by name.
  {auto field=[&](const char* k,const char* want){String u=uiStatus();int i=u.indexOf(String("\"")+k+"\":\"");if(i<0)return String();i+=strlen(k)+4;return u.substring(i,u.indexOf('"',i));};
@@ -96,7 +128,38 @@
   key(cardkb::Tab);must(has("\"chess_menu\":true"),"Tab: the game menu");key(0x86);
   plug(false);must(has("\"chess_game\"")&&!has("\"chess_menu\":true"),"pulled out: the game stays open");shot("heltec-kb-chess-button");
   plug(true);key(0x86);key(0x86);}
- plug(false);config.doubleBack=false;
+ // Motion (src/UiAnim.inc): a page change, a menu, a message, the chat, a popup and a notice move through frames
+ // between the screens they join (checked: the frame 80 ms after the key is neither); frames every 20 ms as
+ // heltec-motion-NAME-NNN.ppm for the guide's animations.
+ {static uint16_t before[128*64],mid[128*64];auto& cv=*hardware.canvas;
+  auto step=[&](int k,int ms){uiKey(k);for(int t=0;t<ms;t+=20){fakeMillis+=20;uiTick();}};
+  auto moves=[&](int k,const char* why){for(int i=0;i<30;i++){fakeMillis+=20;uiTick();}memcpy(before,cv.getBuffer(),sizeof before);
+   step(k,80);memcpy(mid,cv.getBuffer(),sizeof mid);for(int i=0;i<30;i++){fakeMillis+=20;uiTick();}
+   must(memcmp(mid,before,sizeof mid)&&memcmp(mid,cv.getBuffer(),sizeof mid),why);};
+  auto reel=[&](const char* name,std::initializer_list<std::pair<int,int>> steps){int n=0;for(auto s:steps){if(s.first)uiKey(s.first);
+   for(int t=0;t<s.second;t+=20){fakeMillis+=20;uiTick();char f[64];snprintf(f,sizeof f,"%s-%03d",name,n++);save(outDir+"/"+f+".ppm");}}printf("%s-*\n",name);};
+  for(int i=0;i<20&&!has("\"page\":\"home\"");i++)key(0x86);
+  moves(0xb7,"a page slides in");moves(0xb4,"and back");moves(cardkb::Tab,"the menu rises");moves(0xb6,"the lit row slides");moves(0x86,"the menu dissolves");
+  reel("heltec-motion-pages",{{0,200},{0xb7,500},{0xb7,500},{0xb7,500},{0xb4,500},{0x86,700}});
+  reel("heltec-motion-menu",{{0,200},{cardkb::Tab,500},{0xb6,350},{0xb6,350},{0xb6,350},{0xb5,350},{0x86,600}});
+  go("messages");for(int i=0;i<10;i++)tick();moves(0xb6,"inbox highlight slides down");moves(0xb5,"inbox highlight slides up");moves(13,"the chat pushes in");moves(0x86,"and goes back");for(int i=0;i<5;i++)tick();
+  reel("heltec-motion-messages",{{0,200},{0xb5,450},{0xb5,450},{0xb6,450},{13,600},{0xb5,450},{0x86,450},{0x86,700}});
+  for(int i=0;i<20&&!has("\"page\":\"home\"");i++)key(0x86);for(int i=0;i<10;i++)tick();
+  {ChatMessage m{};m.source=peerId(1);m.destination=peerId(1);strcpy(m.name,"Marat");strcpy(m.text,"Ice is thick, see you at the pier!");m.timestamp=time(nullptr);m.id=4242;m.status=ChatMessage::Received;
+   if(meshRadio.historyCount<sizeof meshRadio.history/sizeof meshRadio.history[0])meshRadio.history[meshRadio.historyCount++]=m;notifications::incoming(m);}
+  reel("heltec-motion-popup",{{0,700},{0x86,600}});must(!has("\"popup\":true"),"the popup closed");
+  hardware.keyboardOk=false;reel("heltec-motion-notice",{{0,3900}});must(has("\"keyboard_mode\":false"),"pulled out");}
+ // The keyboard plugged in or pulled out while the screen is dark: the screen wakes and says so.
+ config.dimAfter=5;for(int i=0;i<7;i++)tick();must(uiScreenOff(),"the screen dims");
+ hardware.keyboardOk=true;tick();must(!uiScreenOff()&&has("\"keyboard_mode\":true"),"plugging the keyboard in wakes the screen");
+ for(int i=0;i<7;i++)tick();must(uiScreenOff(),"dark again");
+ hardware.keyboardOk=false;tick();must(!uiScreenOff()&&has("\"keyboard_mode\":false"),"pulling it out wakes the screen too");config.dimAfter=0;
+ config.doubleBack=false;
  for(int i=0;i<20&&!has("\"page\":\"home\"");i++)key(0x86);
+ // The battery guard's last screen (Power.cpp, the V4): its own words instead of "Device is off".
+ {static uint16_t off[128*64];previewOff=true;uiFarewell();memcpy(off,hardware.canvas->getBuffer(),sizeof off);
+  previewLowOff=1;uiFarewell();must(memcmp(off,hardware.canvas->getBuffer(),sizeof off),"battery low: its own last screen");shot("heltec-battery-low");
+  memcpy(off,hardware.canvas->getBuffer(),sizeof off);previewLowOff=2;uiFarewell();must(memcmp(off,hardware.canvas->getBuffer(),sizeof off),"battery empty differs");shot("heltec-battery-empty");
+  previewLowOff=0;previewOff=false;tick();}
  printf("slidekb UI checks passed\n");
 }

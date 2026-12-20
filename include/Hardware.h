@@ -45,7 +45,7 @@ class Hardware {
   uint8_t batterySoc=0, vbusStat=0, chrgStat=0;
   int16_t batteryMa=0; // BQ27220 current: > 0 charging
 #endif
-#if defined(MM_NRF52)
+#if defined(MM_NRF52) || defined(MM_HELTEC_V4)
   uint16_t batteryNow(); // a reading now (batteryMv: once a second in tick); also before begin()
 #endif
   uint32_t gpsBytes=0, lastKey=0, keyCount=0, utc=0;

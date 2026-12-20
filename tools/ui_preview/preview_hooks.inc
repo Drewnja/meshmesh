@@ -74,6 +74,8 @@ static String previewCommands; // commands the screens ran, for the checks
 static bool previewOff=false;
 String powerOff(){previewOff=true;return "OK turning off";}
 bool powerOffPending(){return previewOff;}
+static int previewLowOff=0; // the V4 battery guard's reason (Power.cpp powerLowOff)
+int powerLowOff(){return previewLowOff;}
 #if defined(MM_COMPACT) || defined(MM_BOARD_TDECK)
 int powerOnWay(){return 0;}
 #else

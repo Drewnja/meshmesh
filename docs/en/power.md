@@ -67,6 +67,16 @@ of a write by other means (RESET, a pulled supply) can still damage the storage.
 The fakeTec has no such guard (`MM_NO_BATTERY_GUARD`): home-made boards may lack the battery divider, and an
 unconnected ADC input could keep the board from starting.
 
+**Heltec V4 discharge (20 December 2026).** The V4 has no protection against deep discharge (V4.3 schematic: only
+against reverse polarity), so the firmware provides it (`MM_ESP_GUARD` in `src/Power.cpp`). With the battery below
+3.3 V for 30 s the board turns off into deep sleep ("Battery low" screen); holding PRG turns it on, but only with
+3.4 V or more (otherwise the LED blinks three times and it sleeps again). Below 3.2 V for 10 s it enters a sleep the
+button no longer ends ("Battery empty"). From either, every 15 or 60 minutes it looks at the battery for a moment and
+turns on by itself while charging (3.75 V and up); RESET always starts it. Asleep, the screen, GPS, amplifier, radio
+and the battery divider (GPIO37) are off. While the board is plugged into a computer the guard does not act. The
+divider multiplier is 4.96: Meshtastic's 4.9 × 1.045 read 4.33 V where the CN3165 charger holds 4.20 V ±1 %. The
+thresholds follow LiPo discharge; a run-down battery and the sleep current have not been tested.
+
 [EasySkyMesh](https://github.com/IoTThinks/EasySkyMesh/wiki/PowerSaving#3-test-results) informed this
 work. RXPS (duty-cycled LoRa reception) and scheduled GPS power cycling are not implemented.
 LoRa reception remains continuous. MeshMesh current and battery-life gains are unmeasured;

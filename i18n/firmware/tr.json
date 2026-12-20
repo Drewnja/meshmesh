@@ -4219,6 +4219,76 @@
   "ru": "Wi-Fi-клиент выключен",
   "text": "Wi-Fi istemcisi kapalı"
  },
+ "935b8f1c": {
+  "en": "Tab: menu",
+  "ru": "Tab: меню",
+  "text": "Tab: menü"
+ },
+ "2c7352dd": {
+  "en": "Keyboard connected",
+  "ru": "Клавиатура подкл.",
+  "text": "Klavye bağlandı"
+ },
+ "f5f85cae": {
+  "en": "Keyboard unplugged",
+  "ru": "Клавиатура отключена",
+  "text": "Klavye çıkarıldı"
+ },
+ "91c52b1a": {
+  "en": "No matches",
+  "ru": "Не найдено",
+  "text": "Sonuç yok"
+ },
+ "26b9fa6e": {
+  "en": "Type a channel name",
+  "ru": "Введите название",
+  "text": "Bir ad yazın"
+ },
+ "22e9bb06": {
+  "en": "Not a channel name",
+  "ru": "Не название канала",
+  "text": "Geçersiz kanal adı"
+ },
+ "8ef912eb": {
+  "en": "Name: ",
+  "ru": "Имя: ",
+  "text": "Ad: "
+ },
+ "d56a7f6c": {
+  "en": "charge it",
+  "ru": "зарядите батарею",
+  "text": "şarj edin"
+ },
+ "25a328e8": {
+  "en": "charge it or hold PRG",
+  "ru": "зарядка или удержать PRG",
+  "text": "şarj et veya PRG basılı tut"
+ },
+ "5ec64b15": {
+  "en": "Battery empty",
+  "ru": "Батарея разряжена",
+  "text": "Pil bitti"
+ },
+ "9bbb6f89": {
+  "en": "Battery low",
+  "ru": "Батарея села",
+  "text": "Pil zayıf"
+ },
+ "ebec45ad": {
+  "en": "To: ",
+  "ru": "Кому: ",
+  "text": "Kime: "
+ },
+ "dbe4cfec": {
+  "en": "Find: ",
+  "ru": "Найти: ",
+  "text": "Ara: "
+ },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "Taslak saklandı"
+ },
  "c0be22c0": {
   "en": "Enter: choose  Esc: back",
   "ru": "Enter: выбор  Esc: назад",
@@ -4244,26 +4314,6 @@
   "ru": "Enter: OK  Esc: назад",
   "text": "Enter: OK  Esc: geri"
  },
- "935b8f1c": {
-  "en": "Tab: menu",
-  "ru": "Tab: меню",
-  "text": "Tab: menü"
- },
- "2c7352dd": {
-  "en": "Keyboard connected",
-  "ru": "Клавиатура подкл.",
-  "text": "Klavye bağlandı"
- },
- "f5f85cae": {
-  "en": "Keyboard unplugged",
-  "ru": "Клавиатура отключена",
-  "text": "Klavye çıkarıldı"
- },
- "bae74430": {
-  "en": "Draft kept",
-  "ru": "Черновик сохранён",
-  "text": "Taslak saklandı"
- },
  "c12390ab": {
   "en": "Find chat...",
   "ru": "Найти чат...",
@@ -4284,45 +4334,55 @@
   "ru": "Имя узла...",
   "text": "Düğüm adı..."
  },
- "98e4b492": {
-  "en": "Enter: send  Esc: back",
-  "ru": "Enter: отпр.  Esc: назад",
-  "text": "Enter: gönder Esc: geri"
+ "a8ebe36b": {
+  "en": "OK: chat  < >",
+  "ru": "OK: чат  < >",
+  "text": "OK: sohbet  < >"
  },
- "f82c53ec": {
-  "en": "Tab: find  ^v: next",
-  "ru": "Tab: поиск  ^v: далее",
-  "text": "Tab: ara  ^v: sonraki"
+ "43369257": {
+  "en": "Received",
+  "ru": "Получено",
+  "text": "Alındı"
  },
- "91c52b1a": {
-  "en": "No matches",
-  "ru": "Не найдено",
-  "text": "Sonuç yok"
+ "b5a87422": {
+  "en": "Hops",
+  "ru": "Хопы",
+  "text": "Atlama"
  },
- "26b9fa6e": {
-  "en": "Type a channel name",
-  "ru": "Введите название",
-  "text": "Bir ad yazın"
+ "20f0050f": {
+  "en": "Attempts",
+  "ru": "Попытки",
+  "text": "Denemeler"
  },
- "22e9bb06": {
-  "en": "Not a channel name",
-  "ru": "Не название канала",
-  "text": "Geçersiz kanal adı"
+ "12cfbb43": {
+  "en": "Copies heard",
+  "ru": "Слышно копий",
+  "text": "Duyulan kopyalar"
  },
- "8ef912eb": {
-  "en": "Name: ",
-  "ru": "Имя: ",
-  "text": "Ad: "
+ "b7469ff9": {
+  "en": "Path from ACK",
+  "ru": "Путь из ACK",
+  "text": "ACK yolu"
  },
- "ebec45ad": {
-  "en": "To: ",
-  "ru": "Кому: ",
-  "text": "Kime: "
+ "996e8350": {
+  "en": "Path",
+  "ru": "Путь",
+  "text": "Yol"
  },
- "dbe4cfec": {
-  "en": "Find: ",
-  "ru": "Найти: ",
-  "text": "Ara: "
+ "115b14a3": {
+  "en": "Tab: send again",
+  "ru": "Tab: ещё раз",
+  "text": "Tab: tekrar gönder"
+ },
+ "99bc91b4": {
+  "en": "Tab: @mention",
+  "ru": "Tab: @упомянуть",
+  "text": "Tab: @bahset"
+ },
+ "dab3345b": {
+  "en": "Tab: chats  ^v: scroll",
+  "ru": "Tab: чаты  ^v: листать",
+  "text": "Tab: sohbetler  ^v: kaydır"
  },
  "13c4173d": {
   "en": "None",
@@ -6774,6 +6834,11 @@
   "ru": "зовёт играть",
   "text": "davet ediyor"
  },
+ "9c182680": {
+  "en": "Nodes: OK - invite",
+  "ru": "Узлы: OK - вызвать",
+  "text": "Düğümler: OK - davet"
+ },
  "2a151dd6": {
   "en": "waiting for the answer",
   "ru": "ждём ответа",
@@ -6788,11 +6853,6 @@
   "en": "their shot",
   "ru": "стреляет соперник",
   "text": "atış rakipte"
- },
- "9c182680": {
-  "en": "Nodes: OK - invite",
-  "ru": "Узлы: OK - вызвать",
-  "text": "Düğümler: OK - davet"
  },
  "9ffee113": {
   "en": "declined",
@@ -6838,6 +6898,256 @@
   "en": "Fleet placed again",
   "ru": "Флот расставлен заново",
   "text": "Filo yeniden dizildi"
+ },
+ "ef717bee": {
+  "en": "No repeaters yet",
+  "ru": "Ретрансляторов нет",
+  "text": "Röle yok"
+ },
+ "339828cc": {
+  "en": "dB echo ",
+  "ru": "дБ эхо ",
+  "text": "dB yankı "
+ },
+ "328a09d5": {
+  "en": "LED / screen / popup",
+  "ru": "LED / экран / окно",
+  "text": "LED / ekran / pencere"
+ },
+ "3132d9df": {
+  "en": "  near ",
+  "ru": " рядом ",
+  "text": "  yakın "
+ },
+ "d5d1dc19": {
+  "en": "USB power",
+  "ru": "Питание USB",
+  "text": "USB gücü"
+ },
+ "d1f0e683": {
+  "en": "  relay on",
+  "ru": "  ретрансляция",
+  "text": "  aktarma açık"
+ },
+ "64af19bb": {
+  "en": "queued",
+  "ru": "очередь",
+  "text": "kuyrukta"
+ },
+ "3e507c74": {
+  "en": "sent",
+  "ru": "отправл.",
+  "text": "gönderildi"
+ },
+ "1a03858e": {
+  "en": "delivered",
+  "ru": "доставл.",
+  "text": "iletildi"
+ },
+ "470fbe82": {
+  "en": "no ACK",
+  "ru": "нет ACK",
+  "text": "ACK yok"
+ },
+ "ae85b1ad": {
+  "en": "They appear here",
+  "ru": "Здесь появятся входящие",
+  "text": "Gelenler burada görünür"
+ },
+ "7bde9e87": {
+  "en": "saved, not heard",
+  "ru": "сохранён, не слышен",
+  "text": "kayıtlı, duyulmadı"
+ },
+ "17c4a94b": {
+  "en": " m ",
+  "ru": " м ",
+  "text": " m "
+ },
+ "45bbb2e4": {
+  "en": " km ",
+  "ru": " км ",
+  "text": " km "
+ },
+ "ffc12966": {
+  "en": "has GPS position",
+  "ru": "есть GPS-позиция",
+  "text": "GPS konumu var"
+ },
+ "43fdd0de": {
+  "en": "No nodes heard",
+  "ru": "Узлы пока не найдены",
+  "text": "Düğüm duyulmadı"
+ },
+ "c5158996": {
+  "en": "hold: announce",
+  "ru": "держите: объявить",
+  "text": "basılı: duyur"
+ },
+ "c24c5141": {
+  "en": "Motion CSI",
+  "ru": "Движение CSI",
+  "text": "CSI hareket"
+ },
+ "9251c97f": {
+  "en": "no Wi-Fi: AP on?",
+  "ru": "нет Wi-Fi: точка?",
+  "text": "Wi-Fi yok: AP açık?"
+ },
+ "fe400256": {
+  "en": "no beacon",
+  "ru": "нет маяка",
+  "text": "verici yok"
+ },
+ "a173713a": {
+  "en": "CSI frozen",
+  "ru": "CSI стоит",
+  "text": "CSI dondu"
+ },
+ "79585709": {
+  "en": "calibrating",
+  "ru": "калибровка",
+  "text": "kalibrasyon"
+ },
+ "5257b1c1": {
+  "en": "still",
+  "ru": "тихо",
+  "text": "sakin"
+ },
+ "e2d6f9c5": {
+  "en": " / thr ",
+  "ru": " / порог ",
+  "text": " / eşik "
+ },
+ "d63281b7": {
+  "en": "/s",
+  "ru": "/с",
+  "text": "/sn"
+ },
+ "f7ade58d": {
+  "en": "lost",
+  "ru": "потерян",
+  "text": "kayıp"
+ },
+ "5712c851": {
+  "en": "no signal",
+  "ru": "нет сигнала",
+  "text": "sinyal yok"
+ },
+ "a8dee5ea": {
+  "en": "stronger",
+  "ru": "теплее",
+  "text": "ısınıyor"
+ },
+ "cf670717": {
+  "en": "weaker",
+  "ru": "холоднее",
+  "text": "soğuyor"
+ },
+ "1f607748": {
+  "en": "steady",
+  "ru": "ровно",
+  "text": "sabit"
+ },
+ "dbf59bc7": {
+  "en": " pkts",
+  "ru": " пак.",
+  "text": " pkt"
+ },
+ "dbdadd08": {
+  "en": "CSI beacon ",
+  "ru": "Маяк CSI ",
+  "text": "CSI verici "
+ },
+ "d3312a44": {
+  "en": "Beacon on",
+  "ru": "Маяк включён",
+  "text": "Verici açık"
+ },
+ "11ec7a8e": {
+  "en": "hold: switch off",
+  "ru": "держите: выключить",
+  "text": "basılı: kapat"
+ },
+ "fcc3ce37": {
+  "en": "BLE and LoRa",
+  "ru": "BLE и LoRa",
+  "text": "BLE ve LoRa"
+ },
+ "ccdf2191": {
+  "en": "Wi-Fi and LoRa",
+  "ru": "Wi-Fi и LoRa",
+  "text": "Wi-Fi ve LoRa"
+ },
+ "34b27b92": {
+  "en": "Position fix",
+  "ru": "Позиция есть",
+  "text": "Konum var"
+ },
+ "2f68d3a9": {
+  "en": "Old GPS date",
+  "ru": "Старая дата GPS",
+  "text": "Eski GPS tarihi"
+ },
+ "7e2016f5": {
+  "en": "Searching sky",
+  "ru": "Поиск спутников",
+  "text": "Uydu aranıyor"
+ },
+ "9ef6ab1a": {
+  "en": "No data from GPS",
+  "ru": "Нет данных GPS",
+  "text": "GPS'ten veri yok"
+ },
+ "8e5d78e6": {
+  "en": "Satellites ",
+  "ru": "Спутники ",
+  "text": "Uydu "
+ },
+ "313721f1": {
+  "en": "Clock ",
+  "ru": "Часы ",
+  "text": "Saat "
+ },
+ "60b9cc42": {
+  "en": "Access point off",
+  "ru": "Точка доступа выкл.",
+  "text": "Erişim noktası kapalı"
+ },
+ "90ea4994": {
+  "en": "Web chat and settings",
+  "ru": "Веб-чат и настройки",
+  "text": "Web sohbet ve ayarlar"
+ },
+ "8570bed8": {
+  "en": "Bluetooth off",
+  "ru": "Bluetooth выкл.",
+  "text": "Bluetooth kapalı"
+ },
+ "3af56354": {
+  "en": "Secure pairing",
+  "ru": "Защищённое сопряжение",
+  "text": "Güvenli eşleşme"
+ },
+ "e8ddba89": {
+  "en": "Battery: ",
+  "ru": "Батарея: ",
+  "text": "Pil: "
+ },
+ "dbd2bbf3": {
+  "en": "volts",
+  "ru": "вольты",
+  "text": "volt"
+ },
+ "8c5e57f9": {
+  "en": "percent",
+  "ru": "проценты",
+  "text": "yüzde"
+ },
+ "f3aac08e": {
+  "en": "Screen off: ",
+  "ru": "Гасить экран: ",
+  "text": "Karartma: "
  },
  "15bd3514": {
   "en": "relayed ",
@@ -7868,256 +8178,6 @@
   "en": "  no fwd",
   "ru": "  без перес.",
   "text": "  aktarma yok"
- },
- "ef717bee": {
-  "en": "No repeaters yet",
-  "ru": "Ретрансляторов нет",
-  "text": "Röle yok"
- },
- "339828cc": {
-  "en": "dB echo ",
-  "ru": "дБ эхо ",
-  "text": "dB yankı "
- },
- "328a09d5": {
-  "en": "LED / screen / popup",
-  "ru": "LED / экран / окно",
-  "text": "LED / ekran / pencere"
- },
- "3132d9df": {
-  "en": "  near ",
-  "ru": " рядом ",
-  "text": "  yakın "
- },
- "d5d1dc19": {
-  "en": "USB power",
-  "ru": "Питание USB",
-  "text": "USB gücü"
- },
- "d1f0e683": {
-  "en": "  relay on",
-  "ru": "  ретрансляция",
-  "text": "  aktarma açık"
- },
- "64af19bb": {
-  "en": "queued",
-  "ru": "очередь",
-  "text": "kuyrukta"
- },
- "3e507c74": {
-  "en": "sent",
-  "ru": "отправл.",
-  "text": "gönderildi"
- },
- "1a03858e": {
-  "en": "delivered",
-  "ru": "доставл.",
-  "text": "iletildi"
- },
- "470fbe82": {
-  "en": "no ACK",
-  "ru": "нет ACK",
-  "text": "ACK yok"
- },
- "ae85b1ad": {
-  "en": "They appear here",
-  "ru": "Здесь появятся входящие",
-  "text": "Gelenler burada görünür"
- },
- "7bde9e87": {
-  "en": "saved, not heard",
-  "ru": "сохранён, не слышен",
-  "text": "kayıtlı, duyulmadı"
- },
- "17c4a94b": {
-  "en": " m ",
-  "ru": " м ",
-  "text": " m "
- },
- "45bbb2e4": {
-  "en": " km ",
-  "ru": " км ",
-  "text": " km "
- },
- "ffc12966": {
-  "en": "has GPS position",
-  "ru": "есть GPS-позиция",
-  "text": "GPS konumu var"
- },
- "43fdd0de": {
-  "en": "No nodes heard",
-  "ru": "Узлы пока не найдены",
-  "text": "Düğüm duyulmadı"
- },
- "c5158996": {
-  "en": "hold: announce",
-  "ru": "держите: объявить",
-  "text": "basılı: duyur"
- },
- "c24c5141": {
-  "en": "Motion CSI",
-  "ru": "Движение CSI",
-  "text": "CSI hareket"
- },
- "9251c97f": {
-  "en": "no Wi-Fi: AP on?",
-  "ru": "нет Wi-Fi: точка?",
-  "text": "Wi-Fi yok: AP açık?"
- },
- "fe400256": {
-  "en": "no beacon",
-  "ru": "нет маяка",
-  "text": "verici yok"
- },
- "a173713a": {
-  "en": "CSI frozen",
-  "ru": "CSI стоит",
-  "text": "CSI dondu"
- },
- "79585709": {
-  "en": "calibrating",
-  "ru": "калибровка",
-  "text": "kalibrasyon"
- },
- "5257b1c1": {
-  "en": "still",
-  "ru": "тихо",
-  "text": "sakin"
- },
- "e2d6f9c5": {
-  "en": " / thr ",
-  "ru": " / порог ",
-  "text": " / eşik "
- },
- "d63281b7": {
-  "en": "/s",
-  "ru": "/с",
-  "text": "/sn"
- },
- "f7ade58d": {
-  "en": "lost",
-  "ru": "потерян",
-  "text": "kayıp"
- },
- "5712c851": {
-  "en": "no signal",
-  "ru": "нет сигнала",
-  "text": "sinyal yok"
- },
- "a8dee5ea": {
-  "en": "stronger",
-  "ru": "теплее",
-  "text": "ısınıyor"
- },
- "cf670717": {
-  "en": "weaker",
-  "ru": "холоднее",
-  "text": "soğuyor"
- },
- "1f607748": {
-  "en": "steady",
-  "ru": "ровно",
-  "text": "sabit"
- },
- "dbf59bc7": {
-  "en": " pkts",
-  "ru": " пак.",
-  "text": " pkt"
- },
- "dbdadd08": {
-  "en": "CSI beacon ",
-  "ru": "Маяк CSI ",
-  "text": "CSI verici "
- },
- "d3312a44": {
-  "en": "Beacon on",
-  "ru": "Маяк включён",
-  "text": "Verici açık"
- },
- "11ec7a8e": {
-  "en": "hold: switch off",
-  "ru": "держите: выключить",
-  "text": "basılı: kapat"
- },
- "fcc3ce37": {
-  "en": "BLE and LoRa",
-  "ru": "BLE и LoRa",
-  "text": "BLE ve LoRa"
- },
- "ccdf2191": {
-  "en": "Wi-Fi and LoRa",
-  "ru": "Wi-Fi и LoRa",
-  "text": "Wi-Fi ve LoRa"
- },
- "34b27b92": {
-  "en": "Position fix",
-  "ru": "Позиция есть",
-  "text": "Konum var"
- },
- "2f68d3a9": {
-  "en": "Old GPS date",
-  "ru": "Старая дата GPS",
-  "text": "Eski GPS tarihi"
- },
- "7e2016f5": {
-  "en": "Searching sky",
-  "ru": "Поиск спутников",
-  "text": "Uydu aranıyor"
- },
- "9ef6ab1a": {
-  "en": "No data from GPS",
-  "ru": "Нет данных GPS",
-  "text": "GPS'ten veri yok"
- },
- "8e5d78e6": {
-  "en": "Satellites ",
-  "ru": "Спутники ",
-  "text": "Uydu "
- },
- "313721f1": {
-  "en": "Clock ",
-  "ru": "Часы ",
-  "text": "Saat "
- },
- "60b9cc42": {
-  "en": "Access point off",
-  "ru": "Точка доступа выкл.",
-  "text": "Erişim noktası kapalı"
- },
- "90ea4994": {
-  "en": "Web chat and settings",
-  "ru": "Веб-чат и настройки",
-  "text": "Web sohbet ve ayarlar"
- },
- "8570bed8": {
-  "en": "Bluetooth off",
-  "ru": "Bluetooth выкл.",
-  "text": "Bluetooth kapalı"
- },
- "3af56354": {
-  "en": "Secure pairing",
-  "ru": "Защищённое сопряжение",
-  "text": "Güvenli eşleşme"
- },
- "e8ddba89": {
-  "en": "Battery: ",
-  "ru": "Батарея: ",
-  "text": "Pil: "
- },
- "dbd2bbf3": {
-  "en": "volts",
-  "ru": "вольты",
-  "text": "volt"
- },
- "8c5e57f9": {
-  "en": "percent",
-  "ru": "проценты",
-  "text": "yüzde"
- },
- "f3aac08e": {
-  "en": "Screen off: ",
-  "ru": "Гасить экран: ",
-  "text": "Karartma: "
  },
  "a6f65ca6": {
   "en": "No storage: menu",

@@ -10,7 +10,7 @@ the board behaves as before — one PRG button.
 
 The flag is `MM_CARDKB` (`include/Board.h`), the address is `keyboardAddress` in `include/BoardPins.h`, key codes are in
 `include/CardKb.h`, polling in `src/HardwareHeltec.cpp` (`kbByte`, `readKey`, `tick`), the interface in `src/UiHeltec.cpp`
-(`joy()`, `kbSync`, `kbKey`, `writeHere`), the editor in `src/UiCompose.inc` and `src/UiCardKb.inc`, the simulator
+(`joy()`, `kbSync`, `kbKey`, `writeHere`), the chat in `src/UiCompose.inc` and `src/UiCardKb.inc`, the simulator
 scenario in `tools/ui_preview/scenario_slidekb.inc`. The implementation is original; no code from MeshInk (GPL-3.0)
 is used.
 
@@ -51,7 +51,7 @@ them out (the `CARDKB` set in `tools/i18n.py`).
 | Bus clock | 100 kHz for the keyboard; the SSD1306 driver (0x3C) sets 400 kHz for its own transfers and restores 100 kHz |
 
 The keyboard shares the I2C bus with the OLED. A key pressed during boot is dropped. The keyboard can be attached and
-detached at any time: the screen wakes and shows “Keyboard connected” or “Keyboard unplugged” (if the editor was open
+detached at any time: the screen wakes and shows “Keyboard connected” or “Keyboard unplugged” (if the chat was open
 with text at that moment — “Draft kept”). Switching modes closes the menu, a pending double click, an open counter or
 dice page and radio editing; an open game stays open, but the selected piece and the cursor are reset.
 
@@ -60,35 +60,37 @@ How to check:
 - the USB log at boot: `HW Heltec … keyboard=1`;
 - `status`: `keyboard` (true/false), `key_count`, `last_key`; while the keyboard is absent, `absent` contains 1 — this is
   not a fault;
-- `ui`: `keyboard_mode` — the interface is driven by the keyboard; in the editor also `compose`, `draft`, `draft_bytes`,
-  `compose_to`, `cursor`; in a search or input line `field` (`chat`, `node`, `join`, `name`), `line`, `matches`, `match`;
+- `ui`: `keyboard_mode` — the interface is driven by the keyboard; in the chat also `compose`, `draft`, `draft_bytes`,
+  `compose_to`, `cursor`, `chat_count` (messages in the chat), `chat_focus` (the picked one, 0 — the newest, −1 — none),
+  `chat_scroll` (scroll in pixels from the newest), `chat_unseen` (new ones below the picked one); in a search or input line `field` (`chat`, `node`, `join`, `name`), `line`, `matches`, `match`;
   in a menu `menu_item`, on “Nodes” `node`.
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| ← / → | previous / next screen; in the editor — the cursor |
-| ↑ / ↓ | within a screen: messages, nodes, menu items; in the editor — the recipient |
-| Enter | OK: the screen's or menu's action |
-| Esc | back |
-| Tab | menu (a hold of OK on the joystick); in the editor — find the recipient or complete an `@` mention |
-| Del | back; in the editor — erase a character |
-| letter, digit, symbol | on “Messages” — a new message to the chat shown, starting with that letter; on “Nodes” — the same to the contact if it is a chat contact; on other screens (including home) — nothing |
+| ← / → | previous / next screen; in the chat — the cursor |
+| ↑ / ↓ | within a screen: messages, nodes, menu items; in the chat — messages |
+| Enter | OK: the screen's or menu's action; on home — the inbox, in the inbox — the selected chat |
+| Esc | back; in the chat — first back to the newest message |
+| Tab | menu (a hold of OK on the joystick); in the chat — another chat by name or complete an `@` mention |
+| Del | back; in the chat — erase a character |
+| letter, digit, symbol | on home: chat search seeded with the key. In the inbox: type into the selected chat. On “Nodes”: type to the selected chat contact |
 | Fn + key | nothing yet |
 | PRG: click | next screen |
 | PRG: hold | OK |
 | PRG: 5 s | nothing: power off is “Settings → Turn off…”, as without the keyboard |
 
-On “Messages” a letter opens the chat the shown message belongs to: a channel, a contact or, if there are no messages,
-the public channel. The menu has “Write to channel…” on home (in normal mode), “Write reply…” or “Write to channel…”
-on “Messages”, “Write message…” for a chat contact on “Nodes”. If the screen is off, the first key only wakes it.
+With a keyboard attached, “Messages” shows three inbox rows with the chat name, the start of the latest
+message and an unread count. Active conversations appear newest first, followed by empty channels.
+Up/down select a row and Enter opens it. Opening a chat clears its badge until reboot. Without a keyboard,
+PRG still browses individual messages. If the screen is off, the first key only wakes it.
 
 Menu items that exist only with the keyboard:
 
 | Where | Item | What it does |
 |---|---|---|
-| home, “Messages” | “Find chat…” | a search line over the channels and chat contacts; Enter opens the editor for the chosen one |
+| home, “Messages” | “Find chat…” | a search line over the channels and chat contacts; Enter opens its chat |
 | “Nodes” | “Find node…” | a search over every node (repeaters and rooms too); Enter shows the chosen node |
 | home | “Join #channel…” | the name of a MeshCore hashtag channel (`#` is already there); Enter joins, the key comes from the name |
 | “Settings” | “Node name…” | edit the name (up to 24 bytes) with the same `set` command the web page uses |
@@ -100,33 +102,45 @@ it, then other matches. Latin letters also find Cyrillic names by transliteratio
 
 Without the keyboard PRG works as before: click — next screen, hold — action or menu, double click — back if enabled.
 
-## Editor
+## Chat
 
-The 128×64 screen: at the top “To <name>”, an inverted `EN` badge and the UTF-8 bytes left; below, three lines of text
-wrapped by words with a cursor, ▲ / ▼ on the right when there is text above or below; at the bottom
-“Tab: find  ^v: next” while there is no text, then “Enter: send  Esc: back”.
+The chat works as in messengers. At the top — `<` and the chat name (while text is typed, the UTF-8 bytes left on the
+right), below it — messages in bubbles, at the bottom — the input field.
 
+- Received messages are on the left in a frame, your own on the right, filled. Your own have a mark on their left: dots —
+  queued, a check mark — sent, two check marks — delivered (ACK), `!` — no ACK. In a channel the sender's name stands
+  above a run of messages from the same person. The last bubble of a run has a “tail”.
+- The newest is at the bottom above the field. A new message (yours or someone else's) slides in smoothly from below.
+- ↑ / ↓ — pick a message: it gets a frame, and the header shows who wrote it (for your own — the state: queued, sent,
+  delivered, no ACK), the route and the time. The screen glides to the picked message in about 0.25 s, slowing down
+  at the end. A message taller than the screen scrolls in parts, then the next one is picked. While an old message is
+  picked, new ones do not move the screen: a `▼N` counter appears at the bottom right.
+- Enter on the selected message opens details with status, time, hop count, stored path and reception metrics
+  when available. Up/down scroll and Esc returns to the selected message. Tab in details mentions a channel
+  sender or copies your own message into an empty draft.
+- Esc with a message picked — back to the newest, once more — leave the chat; the draft is kept.
+- The input field is up to three lines of small font and grows as you type; when longer, three lines around the cursor
+  are shown, ▲ / ▼ on the right when there is text above or below. An empty field hints the keys:
+  “Tab: chats  ^v: scroll”, with a message picked — what Enter will do.
+- A letter, ← / →, Del, Tab — the screen returns to the newest and the key acts on the input field.
 - ← / → — move the cursor through the text (whole UTF-8 characters); letters go in at the cursor, Del erases the
   character before it.
-- Tab — find the recipient by name (as “Find chat…”); the chosen chat gets the typed text.
+- Tab — another chat by name (as “Find chat…”); the typed text moves to it.
 - `@` and the start of a name, then Tab — a contact mention `@[Name] ` in the MeshCore format; Tab again — the next
   matching contact. No match — “No matches”.
 - `:name:` — an emoji, as in Slack and Discord: when the closing colon is typed, the code turns into the picture. An
   unknown name stays text. Names: `smile`, `grin`, `joy`, `rofl`, `wink`, `blush`, `heart_eyes`, `kiss`, `yum`, `tongue`, `thinking`, `neutral`, `smirk`, `unamused`, `eyeroll`, `sleep`, `mask`, `cool`, `nerd`, `sad`, `cry`, `sob`, `scream`, `angry`, `rage`, `skull`, `poop`, `ghost`, `alien`, `robot`, `broken_heart`, `100`, `boom`, `zzz`, `wave`, `ok`, `+1`, `-1`, `clap`, `pray`, `muscle`, `eyes`, `shrug`, `facepalm`, `moon`, `fire`, `rain`, `rainbow`, `ocean`, `tree`, `dog`, `cat`, `fox`, `bear`, `beer`, `wine`, `pizza`, `cake`, `tada`, `gift`, `trophy`, `dice`, `game`, `music`, `camera`, `phone`, `antenna`, `signal`, `battery`, `bulb`, `pin`, `map`, `compass`, `bell`, `key`, `lock`, `tools`, `car`, `bike`, `rocket`, `house`, `sos`, `red`, `green`, `flag`, `finish`.
 
-- ↑ / ↓ — change the recipient: round all channels (Public first), then the chat contacts in the “Nodes” order. The
-  text stays and goes to the new recipient; the byte count is recalculated and may turn negative (a channel is shorter
-  by the node name) — then Enter answers “Message is full”.
-
-- Enter — send. After a successful send the draft is cleared; a channel message or a reply from “Messages” returns
-  to “Messages”.
-- Del — erase one UTF-8 character.
-- Esc — leave, the draft is kept.
+- Enter — send. The chat stays open, the field is cleared and the message appears at the bottom. The byte limit depends
+  on the chat (a channel has less room by the node name); if the text is longer, Enter answers “Message is full”.
 - When the message reaches its limit, the extra character is not typed and “Message is full” appears.
-- Fn does nothing in the editor yet. Home over USB (0x82) closes the editor and discards the draft.
+- Fn does nothing in the chat yet. Home over USB (0x82) closes the chat and discards the draft.
 
-There is one draft per board, tied to its recipient: the editor opened for the same chat restores the text, for
-another chat it starts empty and the old draft is lost. If the keyboard is detached while typing, the editor closes
+The chat shows what is in the board's history (up to 64 messages across all chats). While the screen scrolls, it is
+redrawn every 20 ms instead of 150 ms; on the OLED over I2C at 400 kHz that is about 20 frames per second.
+
+There is one draft per board, tied to its recipient: the same chat opened again restores the text, another
+chat starts empty and the old draft is lost. If the keyboard is detached while typing, the chat closes
 and the draft stays; once the keyboard is attached again, the same chat opens with it.
 
 ## Games
@@ -158,7 +172,7 @@ With the stock CardKB firmware Shift + `,`/`.` gives the same `,`/`.`; `<` and `
 
 Input is English (Latin) only for now; Russian messages are still shown as usual. Russian input is the next stage;
 the layout has not been chosen. The firmware layout must match the key legends one to one. The Fn codes
-(0x180–0x1AF) and Tab in the editor are left free for it.
+(0x180–0x1AF) and Tab in the chat are left free for it.
 
 ## Power: the keyboard drains a switched-off node
 
@@ -189,8 +203,9 @@ The alternative is to rewire pin 8 to Ve (J2-3/4). The keyboard would then switc
 - Screen simulator: `tools/ui_preview/build.sh heltec OUTDIR [LANG]` with the scenario
   `tools/ui_preview/scenario_slidekb.inc` — code translation, attaching and detaching, arrow navigation, Tab and Esc
   in the menu, a letter on home, typing from “Messages” and “Nodes”, line wrapping, Del, the draft after Esc and after
-  detaching the keyboard, sending with Enter, choosing the recipient with ↑/↓ keeping the text, the cursor and menu of a
-  chess game, the PRG button after detaching, Tab and letters in the radio editor (nothing), Del there (leaves, as Esc),
+  detaching the keyboard, sending with Enter without leaving the chat, opening a selected chat and clearing its unread badge, picking
+  messages with ↑/↓ with scrolling (a long one in parts), Esc to the newest, Enter on a message (details and Tab actions), the counter of new messages below the picked one, frames of the smooth scrolling (`heltec-kb-glide-*`),
+  the cursor and menu of a chess game, the PRG button after detaching, Tab and letters in the radio editor (nothing), Del there (leaves, as Esc),
   the selected row of “Quick send”, the cursor with ←/→, insertion and Del, `:fire:` and an unknown code, `@hel` + Tab and
   the next Tab, Tab finding the recipient (a Cyrillic name by Latin letters), “No matches”, “Find node…”, “Join #channel…”, “Node name…”. Screenshots are `heltec-kb-*`, every screen with the keyboard hints `heltec-kbtour-*`.
 - All earlier one-button scenarios pass with the keyboard detached.

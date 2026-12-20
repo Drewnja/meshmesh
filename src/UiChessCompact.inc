@@ -159,11 +159,9 @@ void drawChessBoard(const ChessMatch& m){
   say(68,63,chessCursor<0?(chessHeld<0?t("hold: menu","держ: меню"):t("hold: cancel","держ: отмена")):chessHeld<0?t("hold: pick","держ: взять"):t("hold: move","держ: сходить"),u8g2_font_4x6_t_cyrillic);}
  else{say(68,55,clipped(chessLink(m),11),small);say(68,63,t("hold: menu","держ: меню"),u8g2_font_4x6_t_cyrillic);}
 #endif
- if(chessMenu){ChessAct acts[8];unsigned k=chessActions(m,acts);chessMenuIndex%=k;int first=max(0,min(chessMenuIndex-1,int(k)-3));
-  c.fillRect(0,12,128,45,0);c.drawRect(0,12,128,45,1);
-  for(unsigned i=first;i<k&&i<unsigned(first+3);i++){int y=14+(i-first)*14;bool focus=int(i)==chessMenuIndex;if(focus)c.fillRect(2,y,124,13,1);say(5,y+10,clipped(chessActName(acts[i]),20),body,focus?0:1);}}
- if(action.length()&&millis()-actionAt<3000){c.fillRect(0,22,128,20,0);c.drawRect(0,22,128,20,1);say(3,36,clipped(action,20));}
- hardware.flush();
+ if(chessMenu){ChessAct acts[8];unsigned k=chessActions(m,acts);chessMenuIndex%=k;menuBox(k,chessMenuIndex,[&](unsigned i){return chessActName(acts[i]);});}
+ toast(22,3000);
+ present();
 }
 void drawChessList(String& title){
  auto& c=*hardware.canvas;ChessMatch* games[ChessNet::MaxMatches];unsigned n=chessGames(games);title=t("Chess","Шахматы")+(n?" "+String(chessSel%n+1)+"/"+String(n):"");
@@ -174,10 +172,10 @@ void drawChessList(String& title){
 #endif
    t("Node menu: Chess invite","Меню узла: вызвать"),small);
   say(0,49,t("or accept a challenge","или примите вызов"),small);return;}
- chessSel%=n;int first=max(0,min(chessSel-1,int(n)-3));
- for(unsigned i=first;i<n&&i<unsigned(first+3);i++){const ChessMatch& m=*games[i];int y=13+(i-first)*15;bool focus=int(i)==chessSel;
-  if(focus)c.fillRect(0,y,128,15,1);say(2,y+7,clipped(String(m.unseen?"* ":"")+m.name,14),small,!focus);sayRight(126,y+7,m.game.plies?String((m.game.plies+1)/2)+t(" mv"," ход"):String(""),small,!focus);
-  say(2,y+14,clipped(chessStateText(m),24),small,!focus);}
+ chessSel%=n;(void)c;static Glide ls,lb;
+ listRows(ls,lb,0,13,128,15,3,n,chessSel,[&](unsigned i,int y,uint16_t ink,bool){const ChessMatch& m=*games[i];
+  say(2,y+7,clipped(String(m.unseen?"* ":"")+m.name,14),small,ink);sayRight(126,y+7,m.game.plies?String((m.game.plies+1)/2)+t(" mv"," ход"):String(""),small,ink);
+  say(2,y+14,clipped(chessStateText(m),24),small,ink);});
 }
 #if defined(MM_KEYS)
 // Keys while the Chess page is shown; false lets the page switch handle them (list view only).

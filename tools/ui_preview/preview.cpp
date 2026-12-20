@@ -158,7 +158,12 @@ static void save(const std::string& path){
 #endif
 }
 static std::string outDir;
+#if defined(MM_COMPACT)
+void uiSettle(); // UiHeltec.cpp: the motion of the OLED boards finished, so frames show where it ends
+static void tick(){fakeMillis+=1000;radar.tick();uiTick();uiSettle();}
+#else
 static void tick(){fakeMillis+=1000;radar.tick();uiTick();}
+#endif
 // Wardrive along a street: packets heard through repeater 3A and a zero-hop advert, pings repeated by C7 and 3A,
 // the middle one by nobody.
 static void wardriveData(){
