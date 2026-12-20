@@ -1,5 +1,14 @@
 # MeshMesh verification
 
+> **M9 V1.1 installation (21 December 2026).** Installed standard `m9` 0.33.0 from `8094f9c`.
+> Verified the complete pre-update snapshot, the application on flash and the running
+> `build_sha256`. Boot 11 reported full motion, keyboard 0x6d, RTC, LittleFS, SD, radio
+> and BLE. A Mac matched the broadcast name and Nordic UART, connected over GATT
+> and discovered both services. The boot counter stayed unchanged. Pairing, MeshCore One
+> messaging on iPhone, over-the-air LoRa and hardware frame rates remain untested here.
+> Commit `b9ea96f` excludes the keyboard address field on nRF52. All four nRF52 targets
+> built and the Chinese T114 image is back to 706968 bytes.
+
 > **M9 chats and maps (21 December 2026).** Host checks cover selection, arrivals at the newest
 > message and while browsing history, cards, timed mute, quoted replies, search, UTF-8 editing,
 > the marker editor and A–B calculations on synthetic terrain. Motion checks compare the final
