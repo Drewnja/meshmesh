@@ -49,7 +49,10 @@ class Hardware {
   uint16_t batteryNow(); // a reading now (batteryMv: once a second in tick); also before begin()
 #endif
   uint32_t gpsBytes=0, lastKey=0, keyCount=0, utc=0;
-  uint8_t keyboardHw=0, keyboardFw=0, keyboardAt=0;
+  uint8_t keyboardHw=0, keyboardFw=0;
+#if !defined(MM_NRF52)
+  uint8_t keyboardAt=0;
+#endif
 #if defined(MM_HELTEC_V4)
   Hardware():display(128,64,&Wire,pins::oledReset) {}
 #elif defined(MM_COMPACT) || defined(MM_BOARD_T5)
