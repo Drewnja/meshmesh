@@ -1589,11 +1589,6 @@
   "ru": "Заблокировать экран",
   "text": "锁定屏幕"
  },
- "b0916d3b": {
-  "en": "Map; L - saved maps",
-  "ru": "Карта; L - список карт",
-  "text": "地图; L - 已存地图"
- },
  "ffad6b6e": {
   "en": "Menu",
   "ru": "Главное меню",
@@ -10046,11 +10041,6 @@
   "ru": "Ошибка операции с файлом",
   "text": "文件操作失败"
  },
- "dc9b9f32": {
-  "en": "Binary file",
-  "ru": "Двоичный файл",
-  "text": "二进制文件"
- },
  "adb7e0c2": {
   "en": "Rename",
   "ru": "Переименовать",
@@ -10100,5 +10090,530 @@
   "en": "Read only",
   "ru": "Только чтение",
   "text": "只读"
+ },
+ "2859bebb": {
+  "en": "Map · P snaps to nodes · M for tools",
+  "ru": "Карта · P выбор узлов · M инструменты",
+  "text": "地图 · P 选择节点 · M 工具"
+ },
+ "aca858df": {
+  "en": "Action changed · check and press OK",
+  "ru": "Действие изменилось · проверьте и нажмите OK",
+  "text": "操作已更改 · 请核对后按 OK"
+ },
+ "dd66c77b": {
+  "en": "Node access",
+  "ru": "Управление узлом",
+  "text": "节点管理"
+ },
+ "777b7aa5": {
+  "en": "Saved route",
+  "ru": "Сохранённый путь",
+  "text": "已保存的路径"
+ },
+ "343bef22": {
+  "en": "Trace Path",
+  "ru": "Трассировка",
+  "text": "路径追踪"
+ },
+ "e75e8299": {
+  "en": "Repeater route",
+  "ru": "Маршрут через репитеры",
+  "text": "中继路由"
+ },
+ "2ffb6477": {
+  "en": "log in: node card > Node access",
+  "ru": "войдите: карточка узла > Управление",
+  "text": "登录：节点卡片 > 管理"
+ },
+ "deefba04": {
+  "en": "Unavailable",
+  "ru": "Недоступен",
+  "text": "不可用"
+ },
+ "99350bbe": {
+  "en": "Save calibration",
+  "ru": "Сохранить",
+  "text": "保存"
+ },
+ "b2101b4f": {
+  "en": "Calibration",
+  "ru": "Калибровка",
+  "text": "校准"
+ },
+ "be03afd4": {
+  "en": "Calibrate compass",
+  "ru": "Калибровать",
+  "text": "校准指南针"
+ },
+ "6dd71d5b": {
+  "en": "Keep flat as you turn",
+  "ru": "Поворот горизонтально",
+  "text": "保持水平并旋转"
+ },
+ "8ca86ae8": {
+  "en": "OK to save",
+  "ru": "OK — сохранить",
+  "text": "按 OK 保存"
+ },
+ "d51db39b": {
+  "en": "Keep the device flat",
+  "ru": "Держите устройство ровно",
+  "text": "保持设备水平"
+ },
+ "29d7250d": {
+  "en": "Move away from metal",
+  "ru": "Отойдите от металла",
+  "text": "远离金属"
+ },
+ "16a5f3be": {
+  "en": "Waiting for sensors",
+  "ru": "Ожидание датчиков",
+  "text": "等待传感器"
+ },
+ "30e1aecd": {
+  "en": "Turn slowly 360°",
+  "ru": "Медленно на 360°",
+  "text": "缓慢旋转 360°"
+ },
+ "f807a8ec": {
+  "en": "BACK cancels",
+  "ru": "BACK — отмена",
+  "text": "按 BACK 取消"
+ },
+ "c8222873": {
+  "en": "Magnetic interference",
+  "ru": "Магнитные помехи",
+  "text": "磁场干扰"
+ },
+ "034dfff5": {
+  "en": "Compass unavailable",
+  "ru": "Компас недоступен",
+  "text": "指南针不可用"
+ },
+ "2f682623": {
+  "en": "Calibration save failed",
+  "ru": "Не удалось сохранить калибровку",
+  "text": "校准保存失败"
+ },
+ "c51a166b": {
+  "en": "Calibration cancelled",
+  "ru": "Калибровка отменена",
+  "text": "已取消校准"
+ },
+ "a53e3d7a": {
+  "en": "Downloading terrain",
+  "ru": "Загрузка высот",
+  "text": "正在下载高程数据"
+ },
+ "c34b4fd7": {
+  "en": "Elevation unavailable",
+  "ru": "Нет данных высот",
+  "text": "无高程数据"
+ },
+ "bded6840": {
+  "en": "Snap",
+  "ru": "К узлам",
+  "text": "吸附"
+ },
+ "4881986a": {
+  "en": "No nodes with a position",
+  "ru": "Нет узлов с координатами",
+  "text": "没有带坐标的节点"
+ },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "内存不足"
+ },
+ "38037c8f": {
+  "en": "First image",
+  "ru": "Первое изображение",
+  "text": "第一张图片"
+ },
+ "9d2e836b": {
+  "en": "Last image",
+  "ru": "Последнее изображение",
+  "text": "最后一张图片"
+ },
+ "7c22a2ed": {
+  "en": "Read error",
+  "ru": "Ошибка чтения",
+  "text": "读取错误"
+ },
+ "0a101137": {
+  "en": "Image too large",
+  "ru": "Изображение слишком большое",
+  "text": "图像过大"
+ },
+ "48ca3e82": {
+  "en": "Progressive JPEG is not supported",
+  "ru": "Прогрессивный JPEG не поддерживается",
+  "text": "不支持渐进式 JPEG"
+ },
+ "0cae71e1": {
+  "en": "Unknown image format",
+  "ru": "Неизвестный формат изображения",
+  "text": "未知图像格式"
+ },
+ "f92d37c9": {
+  "en": "Damaged image",
+  "ru": "Изображение повреждено",
+  "text": "图像已损坏"
+ },
+ "2b52b626": {
+  "en": "File changed, reopen it",
+  "ru": "Файл изменён, откройте снова",
+  "text": "文件已更改，请重新打开"
+ },
+ "2b9fe674": {
+  "en": "Busy, try again",
+  "ru": "Занято, повторите",
+  "text": "忙，请重试"
+ },
+ "ab1244c8": {
+  "en": "Unsupported: ",
+  "ru": "Не поддерживается: ",
+  "text": "不支持: "
+ },
+ "6448a38e": {
+  "en": "File removed",
+  "ru": "Файл удалён",
+  "text": "文件已删除"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "文件已更改"
+ },
+ "dc9f5d1d": {
+  "en": "Private file",
+  "ru": "Личный файл",
+  "text": "私密文件"
+ },
+ "aeae0ff6": {
+  "en": "Loading",
+  "ru": "Загрузка",
+  "text": "加载中"
+ },
+ "a30ff2b7": {
+  "en": "Decoding",
+  "ru": "Декодирование",
+  "text": "解码中"
+ },
+ "1b53582d": {
+  "en": "Move",
+  "ru": "Сдвиг",
+  "text": "移动"
+ },
+ "b6878f55": {
+  "en": "Next",
+  "ru": "Следующее",
+  "text": "下一张"
+ },
+ "fc381634": {
+  "en": "formatted",
+  "ru": "отформатировано",
+  "text": "已格式化"
+ },
+ "9f8373b1": {
+  "en": "to the end…",
+  "ru": "к концу…",
+  "text": "到末尾…"
+ },
+ "8691fcf9": {
+  "en": "indexing",
+  "ru": "индексация",
+  "text": "正在建立索引"
+ },
+ "c15b360e": {
+  "en": "shown in part",
+  "ru": "показано частично",
+  "text": "仅显示部分内容"
+ },
+ "5f50f713": {
+  "en": "Empty file",
+  "ru": "Пустой файл",
+  "text": "空文件"
+ },
+ "c35b8e09": {
+  "en": "Scroll",
+  "ru": "Прокрутка",
+  "text": "滚动"
+ },
+ "a207cc22": {
+  "en": "Page",
+  "ru": "Страница",
+  "text": "页"
+ },
+ "bb70e898": {
+  "en": "Start/end",
+  "ru": "Начало/конец",
+  "text": "开头/末尾"
+ },
+ "ca8506f9": {
+  "en": "Text",
+  "ru": "Текст",
+  "text": "文本"
+ },
+ "fdcf4c4a": {
+  "en": "Night",
+  "ru": "Ночь",
+  "text": "夜间"
+ },
+ "975b03c7": {
+  "en": "Monochrome",
+  "ru": "Монохром",
+  "text": "单色"
+ },
+ "583ded91": {
+  "en": "Zoom in to z10",
+  "ru": "Приблизьте до z10",
+  "text": "放大至 z10"
+ },
+ "e9774aed": {
+  "en": "API key required",
+  "ru": "Нужен ключ API",
+  "text": "需要 API 密钥"
+ },
+ "fe467e7d": {
+  "en": "Reduce the area",
+  "ru": "Уменьшите область",
+  "text": "请缩小区域"
+ },
+ "236d66c7": {
+  "en": "I/O size · Z/X max zoom · arrows move",
+  "ru": "I/O размер · Z/X зум · стрелки сдвиг",
+  "text": "I/O 大小 · Z/X 最大缩放 · 方向键移动"
+ },
+ "a9c1131a": {
+  "en": "Driving",
+  "ru": "Авто",
+  "text": "驾车"
+ },
+ "baacb869": {
+  "en": "Saving to SD",
+  "ru": "Запись на SD",
+  "text": "正在写入 SD 卡"
+ },
+ "7676420b": {
+  "en": "Back keeps downloading",
+  "ru": "Назад — продолжить в фоне",
+  "text": "返回后继续下载"
+ },
+ "2bb07906": {
+  "en": "Transit",
+  "ru": "Транспорт",
+  "text": "公共交通"
+ },
+ "7220049e": {
+  "en": "Pan map",
+  "ru": "Двигать карту",
+  "text": "平移地图"
+ },
+ "713798f6": {
+  "en": "Snap to nodes",
+  "ru": "Выбор узлов",
+  "text": "吸附到节点"
+ },
+ "14964c6d": {
+  "en": "Download",
+  "ru": "Скачать",
+  "text": "下载"
+ },
+ "7259da4c": {
+  "en": "Layers",
+  "ru": "Слои",
+  "text": "图层"
+ },
+ "d3e2b714": {
+  "en": "Heard ",
+  "ru": "Приём ",
+  "text": "收到 "
+ },
+ "7008a6c4": {
+  "en": "Not heard since boot",
+  "ru": "После запуска не слышен",
+  "text": "开机后未收到信号"
+ },
+ "df579aaa": {
+  "en": "Flood · no saved route",
+  "ru": "Флуд · путь не сохранён",
+  "text": "泛洪 · 未保存路径"
+ },
+ "0c6285ef": {
+  "en": "Position not shared",
+  "ru": "Позиция не передана",
+  "text": "未共享位置"
+ },
+ "12954097": {
+  "en": "Node access",
+  "ru": "Управление",
+  "text": "管理"
+ },
+ "089db3a1": {
+  "en": "Saved route",
+  "ru": "По пути",
+  "text": "按已存路径"
+ },
+ "9f989ff1": {
+  "en": "Discover path",
+  "ru": "Поиск пути",
+  "text": "查找路径"
+ },
+ "2019d8a6": {
+  "en": "Out",
+  "ru": "Туда",
+  "text": "去程"
+ },
+ "3e9fe801": {
+  "en": "Back",
+  "ru": "Обратно",
+  "text": "回程"
+ },
+ "f09d4a02": {
+  "en": "Hops",
+  "ru": "Переходы",
+  "text": "跳数"
+ },
+ "11a07827": {
+  "en": "Return along the same route",
+  "ru": "Возврат тем же путём",
+  "text": "原路返回"
+ },
+ "b14350b2": {
+  "en": "Select repeaters on the map",
+  "ru": "Выберите репитеры на карте",
+  "text": "在地图上选择中继器"
+ },
+ "fd4c5e40": {
+  "en": "Waiting for the trace to return",
+  "ru": "Ждём возврата трассы",
+  "text": "等待追踪响应"
+ },
+ "b9d2124e": {
+  "en": "Trace returned · H for SNR",
+  "ru": "Трасса вернулась · H покажет SNR",
+  "text": "追踪已返回 · 按 H 查看 SNR"
+ },
+ "531e8436": {
+  "en": "No trace reply",
+  "ru": "Трасса не вернулась",
+  "text": "无追踪响应"
+ },
+ "43f0f0f5": {
+  "en": "OK adds the focused repeater",
+  "ru": "OK добавляет выбранный репитер",
+  "text": "按 OK 添加选中的中继器"
+ },
+ "0aed8c98": {
+  "en": "No repeaters with a position",
+  "ru": "Нет репитеров с координатами",
+  "text": "没有带坐标的中继器"
+ },
+ "07a39215": {
+  "en": "Undo",
+  "ru": "Убрать",
+  "text": "撤销"
+ },
+ "ea022ed2": {
+  "en": "Send trace",
+  "ru": "Отправить",
+  "text": "发送追踪"
+ },
+ "e2eb854f": {
+  "en": "Send again",
+  "ru": "Повторить",
+  "text": "重发"
+ },
+ "dc703c29": {
+  "en": "Path received via flood",
+  "ru": "Путь получен флудом",
+  "text": "已通过泛洪收到路径"
+ },
+ "c38ae193": {
+  "en": "No position for this stop",
+  "ru": "Для этой точки нет координат",
+  "text": "此点无坐标"
+ },
+ "525cf250": {
+  "en": "Direction",
+  "ru": "Направление",
+  "text": "方向"
+ },
+ "fba0d681": {
+  "en": "Retry flood",
+  "ru": "Повторить",
+  "text": "重试泛洪"
+ },
+ "3584051a": {
+  "en": "Waiting for a route response",
+  "ru": "Ждём ответ с маршрутом",
+  "text": "等待路由响应"
+ },
+ "d284bdc1": {
+  "en": "The node did not return a path",
+  "ru": "Узел не вернул маршрут",
+  "text": "节点未返回路径"
+ },
+ "02f2d17c": {
+  "en": "Ask the node for both paths via flood",
+  "ru": "Запросить оба пути флудом",
+  "text": "通过泛洪请求往返路径"
+ },
+ "9c95e09e": {
+  "en": "Send flood request",
+  "ru": "Отправить флуд",
+  "text": "发送泛洪请求"
+ },
+ "ebbffd2a": {
+  "en": "Request not sent: radio or contact",
+  "ru": "Запрос не отправлен: радио или контакт",
+  "text": "请求发送失败：检查无线电或联系人"
+ },
+ "557ebf25": {
+  "en": "Add a repeater first",
+  "ru": "Сначала добавьте репитер",
+  "text": "请先添加中继器"
+ },
+ "47ec86dc": {
+  "en": "Trace not sent: radio or route",
+  "ru": "Трасса не отправлена: радио или маршрут",
+  "text": "追踪发送失败：检查无线电或路径"
+ },
+ "7aecb86b": {
+  "en": "Select a repeater first",
+  "ru": "Сначала выберите репитер",
+  "text": "请先选择中继器"
+ },
+ "4195a76a": {
+  "en": "Repeater already in the route",
+  "ru": "Репитер уже в маршруте",
+  "text": "中继器已在路径中"
+ },
+ "905c7c1a": {
+  "en": "Route is full",
+  "ru": "Маршрут заполнен",
+  "text": "路径已满"
+ },
+ "da143944": {
+  "en": "This device",
+  "ru": "Это устройство",
+  "text": "本设备"
+ },
+ "0342773f": {
+  "en": "Contact missing",
+  "ru": "Контакт удалён",
+  "text": "联系人不存在"
+ },
+ "9b77eaf3": {
+  "en": "several matches",
+  "ru": "несколько совпадений",
+  "text": "多项匹配"
+ },
+ "47f6e803": {
+  "en": "unknown",
+  "ru": "неизвестен",
+  "text": "未知"
  }
 }

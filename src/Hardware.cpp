@@ -3,6 +3,7 @@
 #include "BoardPins.h"
 #include "Config.h"
 #include "App.h"
+#include "Navigation.h"
 #include "Wardrive.h"
 #include <time.h>
 #include <Wire.h>
@@ -13,7 +14,12 @@
 #include <esp_heap_caps.h>
 #include <sys/time.h>
 Hardware hardware;
-namespace {bool gpsFallback=false;}
+namespace {
+bool gpsFallback=false;
+constexpr uint8_t magAddress=0x7c, magControl=0x0a;
+// QMC6310 normal mode at 10 Hz / 50 Hz, or suspend with the same filter configuration.
+constexpr uint8_t magSlow=0x41, magFast=0x45, magSuspend=0x40;
+}
 bool Hardware::read(TwoWire& bus,uint8_t addr,uint8_t reg,uint8_t* bytes,uint8_t size,bool stop) {
   bus.beginTransmission(addr);bus.write(reg);if(bus.endTransmission(stop)) return false;
   if(bus.requestFrom(int(addr),int(size))!=size) return false;
@@ -80,10 +86,13 @@ void Hardware::begin() {
   // Never auto-format an existing filesystem. Create ours only on an erased partition.
   fsOk=LittleFS.begin(false,"/littlefs",10,"littlefs");
   sdOk=SD.begin(pins::sdCs,SPI,4000000);
+  // Some M9 V1.1 cards miss the first mount after flashing. Retry at
+  // a conservative bus speed before starting the LoRa loop. Never format.
+  if(!sdOk){SD.end();delay(100);sdOk=SD.begin(pins::sdCs,SPI,1000000);}
   uint8_t id=0;
-  if(read(Wire,0x7c,0,&id,1) && id==0x90) {
-    compassOk=write(0x7c,0x0b,0x80)&&write(0x7c,0x0b,0);delay(10);
-    compassOk=compassOk&&write(0x7c,0x0b,0x30)&&write(0x7c,0x0a,0x41);
+  if(read(Wire,magAddress,0,&id,1) && id==0x90) {
+    compassOk=write(magAddress,0x0b,0x80)&&write(magAddress,0x0b,0);delay(10);
+    compassOk=compassOk&&write(magAddress,0x0b,0x30)&&write(magAddress,magControl,magSlow);
   }
   if(read(Wire,0x6b,0,&id,1) && id==5) {
     imuOk=write(0x6b,0x02,0x40)&&write(0x6b,0x03,0x07)&&write(0x6b,0x04,0)&&write(0x6b,0x06,1)&&write(0x6b,0x08,1);
@@ -102,20 +111,56 @@ void Hardware::tick() {
       static uint32_t synced=0;if(accepted && rtcOk && (!rtcValid || millis()-synced>3600000)) {rtc.adjust(now);rtcValid=true;synced=millis();}
     }
   }
-  if(millis()-lastSample<1000) return;lastSample=millis();
-  uint32_t sum=0;unsigned count=0;
-  analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
-  for(int i=0;i<6;i++) {unsigned mv=analogReadMilliVolts(pins::battery);if(mv>=1200 && mv<=2500) {sum+=mv;count++;}}
-  if(count) batteryMv=2*sum/count;
+  const uint32_t now=millis();
+  const bool housekeeping=now-lastSample>=1000;
+  if(housekeeping){
+    lastSample=now;
+    uint32_t sum=0;unsigned count=0;
+    analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
+    for(int i=0;i<6;i++) {unsigned mv=analogReadMilliVolts(pins::battery);if(mv>=1200 && mv<=2500) {sum+=mv;count++;}}
+    if(count) batteryMv=2*sum/count;
+  }
+
+  static uint8_t mode=magSlow, requested=magSlow;
+  static uint32_t modeAttemptAt=0, sensorPollAt=0, imuAt=0;
+  const uint8_t wanted=uiScreenOff()?magSuspend:
+      imuOk&&(navigation.foreground||navigation.calibrating)?magFast:magSlow;
+  if(compassOk && wanted!=mode && (wanted!=requested||now-modeAttemptAt>=1000)){
+    requested=wanted;
+    modeAttemptAt=now;
+    navigation.suspend();
+    if(write(magAddress,magControl,wanted)){mode=wanted;sensorPollAt=now;}
+  }
+  const bool fast=compassOk&&mode==magFast&&mode==wanted;
+  const bool fastPoll=fast&&now-sensorPollAt>=25;
+  if(fastPoll)sensorPollAt=now;
   uint8_t status=0,data[6];
-  if(compassOk && read(Wire,0x7c,9,&status,1) && (status&1) && !(status&2) && read(Wire,0x7c,1,data,6)) {
-    for(int i=0;i<3;i++) mag[i]=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/1000.0f;compassSample=true;
+  if((fastPoll||housekeeping)&&imuOk&&read(Wire,0x6b,0x2e,&status,1)&&(status&1)
+      &&read(Wire,0x6b,0x35,data,6)){
+    for(int i=0;i<3;i++)accel[i]=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/16384.0f;
+    imuSample=true;
+    imuAt=now;
   }
-  if(imuOk && read(Wire,0x6b,0x2e,&status,1) && (status&1) && read(Wire,0x6b,0x35,data,6)) {
-    bool moved=false;for(int i=0;i<3;i++){float g=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/16384.0f;moved=moved||fabsf(g-accel[i])>.04f;accel[i]=g;}
-    if(moved&&accelPrimed){movedAt=millis();movedSinceRest=true;}accelPrimed=true;imuSample=true;
+  if(housekeeping&&imuSample&&now-imuAt<100){
+    // Keep GPS motion detection on its original one-second baseline.
+    static float previous[3]{};
+    bool moved=false;
+    for(int i=0;i<3;i++){moved=moved||fabsf(accel[i]-previous[i])>.04f;previous[i]=accel[i];}
+    if(moved&&accelPrimed){movedAt=now;movedSinceRest=true;}
+    accelPrimed=true;
   }
-  if(!keyboardOk && millis()-lastProbe>2000) {lastProbe=millis();probeKeyboard();if(keyboardAt==0x6d&&gpsPowered)gpsPower(true);}
+  if(compassOk&&mode==wanted&&(fastPoll||(mode==magSlow&&housekeeping))){
+    if(!read(Wire,magAddress,9,&status,1)||(status&2)){
+      navigation.sample(now,nullptr,nullptr,fast);
+    }else if(status&1){
+      if(read(Wire,magAddress,1,data,6)){
+        for(int i=0;i<3;i++)mag[i]=int16_t(uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8))/1000.0f;
+        compassSample=true;
+        navigation.sample(now,mag,imuSample&&now-imuAt<100?accel:nullptr,fast);
+      }else navigation.sample(now,nullptr,nullptr,fast);
+    }
+  }
+  if(housekeeping&&!keyboardOk && now-lastProbe>2000) {lastProbe=now;probeKeyboard();if(keyboardAt==0x6d&&gpsPowered)gpsPower(true);}
 }
 void Hardware::probeKeyboard() {
   // ThinkNode M9 V1.0 uses 0x6c, V1.1 uses 0x6d on the dedicated bus.

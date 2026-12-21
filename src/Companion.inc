@@ -17,6 +17,14 @@ enum:uint8_t {RespOk,RespErr,RespContactsStart,RespContact,RespContactsEnd,RespS
 enum:uint8_t {PushAdvert=0x80,PushSendConfirmed=0x82,PushMsgWaiting=0x83,PushLoginOk=0x85,PushLoginFail,PushStatus,PushLogRx=0x88,PushTrace=0x89,PushNewAdvert,PushTelemetry,PushBinary,PushDiscovery,PushControl};
 enum:uint8_t {TextPlain=0,TextCli=1,TextSigned=2};
 constexpr uint8_t RequestTelemetry=0x03; // REQ_TYPE_GET_TELEMETRY_DATA of the companion
+// Path discovery asks for base telemetry via flood, regardless of the stored route.
+static int sendPathDiscovery(MeshCoreBackend* backend,const ContactInfo& contact,uint32_t& tag,uint32_t& timeout){
+  uint8_t request[9]={RequestTelemetry,uint8_t(~TELEM_PERM_BASE)};
+  coreRandom.random(request+5,4);
+  ContactInfo target=contact;
+  target.out_path_len=OUT_PATH_UNKNOWN;
+  return backend->sendRequest(target,request,sizeof(request),tag,timeout);
+}
 enum:uint8_t {ErrUnsupported=1,ErrNotFound,ErrTableFull,ErrBadState,ErrFileIo,ErrIllegalArg};
 constexpr uint8_t ProtocolVersion=10; // the frames of version 10; later commands answer "unsupported"
 }
@@ -131,8 +139,7 @@ struct CompanionCore {
  void discover(const uint8_t* frame){
   auto* d=core();ContactInfo* c=d->lookupContactByPubKey(frame+2,32);if(!c){err(ErrNotFound);return;}
   if(!meshRadio.ready){err(ErrBadState);return;}
-  uint8_t req[9]={RequestTelemetry,uint8_t(~TELEM_PERM_BASE)};coreRandom.random(req+5,4); // base telemetry only; random bytes keep the packet unique
-  uint32_t tag=0,timeout=0;uint8_t saved=c->out_path_len;c->out_path_len=OUT_PATH_UNKNOWN;int result=d->sendRequest(*c,req,sizeof(req),tag,timeout);c->out_path_len=saved;
+  uint32_t tag=0,timeout=0;int result=sendPathDiscovery(d,*c,tag,timeout);
   if(result!=MSG_SEND_FAILED){clearPending();pendingDiscovery=tag;}
   sentReply(result,tag,timeout);
  }

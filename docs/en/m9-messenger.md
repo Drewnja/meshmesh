@@ -38,3 +38,16 @@ For USB, open Files on the unlocked M9. Wi-Fi can stay off. Device paths start w
 ```
 
 Transfers are limited to 64 MiB per file. Listings use pages of 12 with a 1024-entry scan limit. Names allow 96 bytes and paths 240 bytes of UTF-8. Existing files are never overwritten. Only one upload runs at a time and the final name is assigned on completion. Uploads expire after 30 seconds without data. Power loss during a write can leave a hidden temporary file on the card.
+
+## Map and radio
+
+- I/O zoom out and in. V selects OSM, night and monochrome palettes, Yandex or the SD library. Set the Yandex key over USB with `tiles yandex <key>`. Keep this command out of logs. Yandex tiles stay off SD.
+- D selects a square. Pan with arrows, resize with I/O and set maximum zoom with Z/X. OK starts the Wi-Fi download, BACK keeps it running and DEL cancels. M9 requests OSM geometry from Overpass and renders up to 400 tiles locally. Responses are limited to 1.5 MiB. Reduce the square in dense areas. Cancellation can leave unlisted files. The elevation profile fetches missing data over Wi-Fi and caches it on SD.
+- P enables node selection with arrows. OK opens details. Management accesses remote repeater or room commands. In Trace Path, OK adds a repeater, U removes the last one, T sends and H shows SNR. F opens separate flood discovery. Press OK to send.
+- H on the map toggles Live Map. It replays local packet log events with illustrative timing. Unknown positions break the line.
+
+## Navigation and files
+
+To calibrate, keep the unit flat and turn it slowly through a full circle. When the ring fills, press OK. BACK retains the old calibration.
+
+Files displays PNG, baseline JPEG, the first GIF frame, non-RLE BMP, PGM/PPM, QOI and MMT1 up to 4 MiB. I/O zoom. In text, arrows scroll lines and pages, T/E jump to the beginning and end, and H toggles hex. The index covers up to 65,536 lines. Secret masking is heuristic.

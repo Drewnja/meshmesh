@@ -35,9 +35,22 @@ static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "preview-pass";}void portalToggle(){wifiOn=!wifiOn;}
 bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;}uint32_t blePin(){return 123456;}
 // Repeater and room sessions (src/Remote.inc): fake answers, set up with the nodes below.
-namespace remote{Session sessions[MaxSessions];Trace trace;
+namespace remote{Session sessions[MaxSessions];Trace trace;unsigned legacyTraceCalls=0;
+#if defined(MM_BOARD_M9)
+ManualTrace manualTrace;Discovery discovery;
+bool statusOnce(uint64_t id){return status(id);}
+bool traceRoute(const uint8_t* hashes,uint8_t hops,uint8_t size){
+ if(manualTrace.state==Waiting)return false;
+ manualTrace=ManualTrace();manualTrace.state=Waiting;manualTrace.hops=hops;manualTrace.size=size;
+ memcpy(manualTrace.hashes,hashes,hops*size);return true;
+}
+bool discoverPath(uint64_t id){
+ if(discovery.state==Waiting)return false;
+ discovery=Discovery();discovery.id=id;discovery.state=Waiting;return true;
+}
+#endif
 Session* find(uint64_t id){for(auto& x:sessions)if(x.id&&x.id==id)return &x;return nullptr;}
-bool login(uint64_t,const String&,bool){return true;}bool status(uint64_t){return true;}bool command(uint64_t,const String&){return true;}bool traceTo(uint64_t){return true;}
+bool login(uint64_t,const String&,bool){return true;}bool status(uint64_t){return true;}bool command(uint64_t,const String&){return true;}bool traceTo(uint64_t){legacyTraceCalls++;return true;}
 bool traceable(uint64_t id){Peer* p=nullptr;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)p=&meshRadio.peers[i];return p&&(p->type==2||(p->pathLength!=255&&(p->pathLength&63)));}
 bool saved(uint64_t){return true;}void tick(){}String json(){return "{}";}String usbCommand(const String&){return "OK";}}
 String bleName(){return String("MeshCore-")+config.name+" 5EA1";}void bleRename(){}
@@ -290,6 +303,7 @@ int main(int argc,char** argv){
 #if defined(MM_BOARD_T5)
  if(getenv("MM_GAZETTE")){gazetteScenario();return 0;}
 #endif
+#include "scenario_trace.inc"
  scenario();return 0;
 }
 #include "scenario.inc"

@@ -207,7 +207,7 @@ bool clipToMap(double& x0, double& y0, double& x1, double& y1) {
   return true;
 }
 // A 2 px line in mapRoute on a dark 4 px edge; dashed: 6 px drawn, 4 px left out.
-void pathSegment(double x0, double y0, double x1, double y1, bool dashed) {
+void pathSegment(double x0, double y0, double x1, double y1, bool dashed,uint16_t color=mapRoute) {
   if(!clipToMap(x0, y0, x1, y1)) return;
   auto& d = g();
   double len = max(1.0, hypot(x1 - x0, y1 - y0)), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
@@ -216,7 +216,7 @@ void pathSegment(double x0, double y0, double x1, double y1, bool dashed) {
       double b = dashed ? min(len, a + 6) : len;
       int ax = lround(x0 + ux * a), ay = lround(y0 + uy * a), bx = lround(x0 + ux * b), by = lround(y0 + uy * b);
       for(int ox = pass ? 0 : -1; ox <= (pass ? 1 : 2); ox++)
-        for(int oy = pass ? 0 : -1; oy <= (pass ? 1 : 2); oy++) d.drawLine(ax + ox, ay + oy, bx + ox, by + oy, pass ? mapRoute : bar);
+        for(int oy = pass ? 0 : -1; oy <= (pass ? 1 : 2); oy++) d.drawLine(ax + ox, ay + oy, bx + ox, by + oy, pass ? color : bar);
     }
 }
 void drawMapPathLines() {

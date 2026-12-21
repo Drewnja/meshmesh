@@ -42,6 +42,7 @@ PLURALS = {
 # Interface families: the 320x240 keyboard interface and the 128x64 one; shared files go to both.
 FULL = ['src/UiPackets.inc', 'src/UiSpectrum.inc', 'src/Ui.cpp', 'src/UiServer.inc', 'src/UiSolitaire.inc', 'src/UiChess.inc', 'src/UiTour.inc', 'src/UiChannels.inc', 'src/UiPet.inc', 'src/UiDice.inc', 'src/UiTally.inc', 'src/UiRemote.inc', 'src/UiDuel.inc', 'src/UiT5.inc', 'src/UiT5Map.inc', 'src/UiT5Atlas.inc', 'src/UiT5Connections.inc', 'src/UiT5Gazette.inc', 'src/UiT5Group.inc', 'src/UiGroupModel.inc', 'src/UiGazetteModel.inc', 'src/UiM9Chat.inc', 'src/UiM9Field.inc', 'src/UiM9Map.inc', 'src/UiM9Route.inc', 'src/UiM9Scroll.inc', 'src/UiM9Files.inc']
 COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
+FULL += ['src/UiM9Layers.inc', 'src/UiM9Compass.inc', 'src/UiM9Node.inc', 'src/UiM9Trace.inc']
 SHARED = ['src/ChessNet.cpp', 'src/ChessTour.cpp', 'src/ChessSync.cpp', 'src/MeshRadio.cpp', 'src/Internet.cpp', 'src/MeshServer.cpp', 'src/App.cpp', 'src/Pet.cpp', 'src/Dice.cpp', 'src/QuickSend.cpp', 'src/People.cpp', 'src/Duel.cpp', 'src/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'

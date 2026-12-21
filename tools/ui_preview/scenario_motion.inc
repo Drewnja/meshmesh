@@ -140,6 +140,7 @@ static void motionScenario(){
  key(0x82);tile("gazette");key(13);at("gazette");shot("m9-gazette");key('c');shot("m9-feeds");key(0x86);
  key(0x85);at("map");maps.center(0,-.005);maps.available=true;maps.zoom=15;
  tick();shot("m9-camera");
+#include "scenario_layers.inc"
  motionRun("map-pan",0xb7,4);motionRun("map-zoom",'o',4);
  if(maps.zoom!=16){puts("FAIL plain O zoom in");exit(1);}
  motionRun("map-out",'I',4);

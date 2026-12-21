@@ -303,8 +303,13 @@ String executeCommand(const String& input) {
   if(line=="radar")return radar.json();
   if(line=="radar web"||line.startsWith("radar do "))return webRadarCommand(line);
   if(line=="connections")return connectionCredentials(); // Wi-Fi password and BLE PIN: USB or a paired BLE client
+#if defined(MM_BOARD_M9)
+  if(line=="calibrate start"){if(!hardware.compassOk)return "ERR compass unavailable";navigation.start();return "OK hold flat and rotate one full turn until calibration_ready";}
+  if(line=="calibrate finish")return navigation.finish()?"OK compass calibration saved":"ERR calibration needs a complete horizontal turn";
+#else
   if(line=="calibrate start"){if(!hardware.compassOk)return "ERR compass unavailable";navigation.start();return "OK rotate device in all directions for at least 20 seconds";}
   if(line=="calibrate finish")return navigation.finish()?"OK compass calibration saved":"ERR calibration needs 20 samples and wider rotation";
+#endif
   if(line=="clock")return hardware.clockInfo();
   if(line.startsWith("clock ")){StaticJsonDocument<128>d;if(deserializeJson(d,line.substring(6))||!d["unix"].is<uint32_t>())return "ERR clock JSON unix seconds";return hardware.setUtc(d["unix"],d["source"]=="phone"?"phone":"manual",true)?"OK UTC clock synchronized":"ERR clock range 2025..2038";}
   if(line=="status")return statusJson();

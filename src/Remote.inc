@@ -49,10 +49,15 @@ bool login(uint64_t id,const String& password,bool useSaved){
  uint32_t timeout;int result=core()->sendLogin(*c,pass.c_str(),timeout);if(result==MSG_SEND_FAILED)return false;
  Session& s=*open(id);s.login=Waiting;s.loginAt=millis();s.room=c->type==ADV_TYPE_ROOM;strlcpy(s.password,pass.c_str(),sizeof(s.password));waitFor(s,result,timeout);return true;
 }
-bool status(uint64_t id){
+static bool requestStatus(uint64_t id,bool retry){
  ContactInfo* c=contactOf(id);if(!c||!ready())return false;uint32_t tag,timeout;int result=core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout);if(result==MSG_SEND_FAILED)return false;
- Session& s=*open(id);s.status=Waiting;s.statusAt=millis();s.statusTries=1;s.room=c->type==ADV_TYPE_ROOM;waitFor(s,result,timeout);return true;
+ Session& s=*open(id);s.status=Waiting;s.statusTries=retry?1:2;s.room=c->type==ADV_TYPE_ROOM;waitFor(s,result,timeout);return true;
 }
+bool status(uint64_t id){return requestStatus(id,true);}
+#if defined(MM_BOARD_M9)
+bool statusOnce(uint64_t id){return requestStatus(id,false);}
+#include "RemoteTrace.inc"
+#endif
 bool command(uint64_t id,const String& line){
  ContactInfo* c=contactOf(id);Session* s=find(id);if(!c||!ready()||!s||s->login!=Done||!s->admin||!line.length()||line.length()>MAX_TEXT_LEN)return false;
  uint32_t timeout;int result=core()->sendCommandData(*c,coreRtc.getCurrentTimeUnique(),0,line.c_str(),timeout);if(result==MSG_SEND_FAILED)return false;
@@ -61,16 +66,35 @@ bool command(uint64_t id,const String& line){
 // The route's repeaters (first byte of each hash), the repeater itself when it is the target, then the way back.
 static uint8_t tracePath(const ContactInfo& c,uint8_t path[16]){
  uint8_t n=0;
+#if defined(MM_BOARD_M9)
+ // This legacy contact trace and its JSON expose only one-byte hashes and 16 entries.
+ // The map's manual trace supports its own larger route and wider hashes.
+ const bool repeater=c.type==ADV_TYPE_REPEATER;
+ if(c.out_path_len!=OUT_PATH_UNKNOWN){
+  n=c.out_path_len&63;
+  if((n&&(c.out_path_len>>6))||n+repeater>8)return 0;
+  memcpy(path,c.out_path,n);
+ }
+ if(repeater)path[n++]=c.id.pub_key[0];
+#else
  if(c.out_path_len!=OUT_PATH_UNKNOWN){uint8_t size=(c.out_path_len>>6)+1,count=c.out_path_len&63;for(uint8_t i=0;i<count&&n<8;i++)path[n++]=c.out_path[i*size];}
  if(c.type==ADV_TYPE_REPEATER&&n<8)path[n++]=c.id.pub_key[0];
+#endif
  if(!n)return 0;for(int i=n-2;i>=0;i--)path[n++]=path[i];return n;
 }
 bool traceable(uint64_t id){ContactInfo* c=contactOf(id);uint8_t path[16];return c&&tracePath(*c,path);}
 bool traceTo(uint64_t id){
  ContactInfo* c=contactOf(id);uint8_t path[16];uint8_t n=c?tracePath(*c,path):0;if(!n||!ready())return false;
+#if defined(MM_BOARD_M9)
+ if(netfind::running()||meshRadio.busy()||trace.state==Waiting)return false;
+#endif
  uint32_t tag;coreRandom.random((uint8_t*)&tag,4);mesh::Packet* p=core()->createTrace(tag,0,0);if(!p)return false;
  core()->sendDirect(p,path,n);uint32_t air=coreRadio.getEstAirtimeFor(p->payload_len+2);
- trace=Trace();trace.id=id;trace.state=Waiting;trace.at=millis();trace.tag=tag;trace.due=millis()+RemoteAccess::directTimeout(air,n)+3000;meshRadio.dirty=true;return true;
+ trace=Trace();trace.id=id;trace.state=Waiting;trace.at=millis();trace.tag=tag;trace.due=millis()+RemoteAccess::directTimeout(air,n)+3000;
+#if defined(MM_BOARD_M9)
+ trace.hops=n;memcpy(trace.hashes,path,n);
+#endif
+ meshRadio.dirty=true;return true;
 }
 void tick(){
  uint32_t now=millis();
@@ -79,6 +103,9 @@ void tick(){
    ContactInfo* c=contactOf(s.id);uint32_t tag,timeout;if(c&&ready()&&core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout)!=MSG_SEND_FAILED){s.statusTries=2;waitFor(s,0,timeout);continue;}}
   if(s.login==Waiting)s.login=Silent;if(s.status==Waiting)s.status=Silent;if(s.command==Waiting)s.command=s.replies?Done:Silent;meshRadio.dirty=true;}
  if(trace.state==Waiting&&int32_t(now-trace.due)>=0){trace.state=Silent;meshRadio.dirty=true;}
+#if defined(MM_BOARD_M9)
+ traceTick(now);
+#endif
 }
 String json(){
  DynamicJsonDocument d(3072);JsonArray a=d.createNestedArray("sessions");
@@ -123,7 +150,13 @@ void onCli(const ContactInfo& c,const char* text){
  s->command=Done;s->commandAt=millis();meshRadio.dirty=true;
 }
 bool onTrace(const mesh::Packet* packet,uint32_t tag,uint8_t flags,const uint8_t* snrs,const uint8_t* hashes,uint8_t pathLen){
+#if defined(MM_BOARD_M9)
+ if(onManualTrace(packet,tag,flags,snrs,hashes,pathLen))return true;
+#endif
  if(trace.state!=Waiting||tag!=trace.tag||(flags&3))return false;
+#if defined(MM_BOARD_M9)
+ if(int32_t(millis()-trace.due)>=0||pathLen!=trace.hops||packet->path_len!=trace.hops||memcmp(hashes,trace.hashes,pathLen))return false;
+#endif
  uint8_t n=min<uint8_t>(pathLen,16);trace.hops=n;memcpy(trace.hashes,hashes,n);memcpy(trace.snr,snrs,n);trace.snr[n]=int8_t(packet->getSNR()*4);
  trace.state=Done;meshRadio.dirty=true;return true;
 }

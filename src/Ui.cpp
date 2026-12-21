@@ -68,7 +68,7 @@ const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectru
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files"
+ ,"files","trace"
 #endif
  };
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
@@ -78,7 +78,7 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView
+ ,FilesView,TraceView
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
@@ -86,7 +86,7 @@ const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settin
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files"
+ ,"files","trace"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -101,6 +101,14 @@ bool scopeManual=false,csiBeaconRole=false; // radar: selection moved by the use
 uint32_t lastDraw=0,lastInput=0,toastAt=0;String toast,eventSeen;uint16_t toastColor=0;
 int selected=0,chatOffset=0,action=0;
 uint64_t recipient=meshmesh::Broadcast,focusNode=0,focusChannel=0;
+#if defined(MM_BOARD_M9)
+struct VisibleNodeAction {
+ Page page=Home;
+ uint64_t id=0;
+ int index=-1,value=-1;
+ bool matches(Page screen,uint64_t peer,int row,int act)const{return page==screen&&id==peer&&index==row&&value==act;}
+} visibleNodeAction;
+#endif
 String composer,edit;bool editing=false,dirty=true,locked=false,wakeOnly=false,keyboardRussian=true,deleteArmed=false,layoutHelp=false;uint32_t lastSpace=0;
 #if defined(MM_BOARD_T5)
 const char* const LockKey="LOCK"; // the T5 strip key that locks the screen (MIC of the M9 keyboard)
@@ -378,6 +386,10 @@ void sortNodes(){
  selected=constrain(selected,0,int(nodeTotal)-1);focusNode=meshRadio.peers[nodeOrder[selected]].id;
 }
 Peer* focusedPeer(){return peerOf(focusNode);}
+#if defined(MM_BOARD_M9)
+namespace field::traceui {void open(uint64_t id);String title();}
+namespace field {extern bool snap;extern uint64_t picked;bool mapPosition(const Peer*);void centerOnPeer(const Peer&);}
+#endif
 String netError();String petTileDetail();String diceTileDetail();String tallyTileDetail();uint16_t tallyHue(unsigned i);bool tallyAdding();String diceEditTitle();unsigned diceEditLimit();String diceEditHint();String diceEditOk();bool diceEditRaw();void packetClose();void spectrumEnter();void gameOpen();void gameLeave();String gameTitle();String gameTileDetail();String chessTileDetail();String chessTitle();String tourTitle();String duelTileDetail(int kind);String duelTitle();
 bool sharedPage(Page p){return p==Radio||p==Display||p==Sensors||p==Network||p==Diagnostics||p==Help||p==Library;}
 // Leaving the radar pages keeps the radar running while the web page or the wardrive nets log holds it.
@@ -397,22 +409,23 @@ Page homePage();
 // Keep actual return destinations separate from the motion compositor trail.
 // Contextual detours can nest (nodes -> node -> map -> diagnostics).
 namespace returns {
- struct Entry {Page from,to;int row,button,offset,window;bool browsing;};
+ struct Entry {Page from,to;int row,button,offset,window;bool browsing;uint64_t focus;};
  Entry stack[10];
  unsigned count=0;
  void push(Page to){
   if(count==10){memmove(stack,stack+1,9*sizeof(Entry));--count;}
-  stack[count++]={page,to,selected,action,chatOffset,inbox::window,inbox::browsing};
+  stack[count++]={page,to,selected,action,chatOffset,inbox::window,inbox::browsing,focusNode};
  }
 }
 #endif
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
+ if(next!=page)visibleNodeAction={};
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
  if(!back&&next!=page){
   if(returns::count&&page==Diagnostics&&returns::stack[returns::count-1].from==next) --returns::count;
   else if((next==Map&&(page==Node||page==Nodes||page==Chat))||
-     (next==Node&&page==Map)||(next==Diagnostics&&page!=Home&&page!=Folder)||
+     (next==Node&&page==Map)||(next==TraceView&&page==Node)||(next==Diagnostics&&page!=Home&&page!=Folder)||
      (next==Network&&page==FilesView))returns::push(next);
  }
  bool resumeDraft=back&&page==Diagnostics&&(next==Radio||next==Display);
@@ -485,10 +498,20 @@ String title(){
  case Gazette:return "MeshGazette";
 #if defined(MM_BOARD_M9)
  case FilesView:return t("Files","Файлы");
+ case TraceView:return field::traceui::title();
+ case Remote:{auto* p=focusedPeer();return p&&(p->type==2||p->type==3)?t("Node access","Управление узлом"):t("Saved route","Сохранённый путь");}
 #endif
 #endif
- case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");case Node:{Peer* p=focusedPeer();return p?String(p->name):t("Node","Узел");}
- case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case Remote:return t("Server and route","Сервер и маршрут");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return appsFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
+ case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");
+ case Node:
+#if !defined(MM_BOARD_M9)
+  if(Peer* p=focusedPeer())return p->name;
+#endif
+  return t("Node","Узел");
+#if !defined(MM_BOARD_M9)
+ case Remote:return t("Server and route","Сервер и маршрут");
+#endif
+ case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return appsFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
 }
 void statusBar(){
  auto& d=g();d.fillRect(0,0,320,20,bar);d.drawFastHLine(0,20,320,line);int x=313;
@@ -570,6 +593,7 @@ void appTiles(AppTile* out){
 #endif
 #if defined(MM_BOARD_M9)
  ,{IcFolder,warn,t("Files","Файлы"),"SD · LAN",0}
+ ,{IcMesh,violet,t("Trace Path","Трассировка"),t("Repeater route","Маршрут через репитеры"),0}
 #endif
  };
  static_assert(sizeof tiles/sizeof *tiles==sizeof uiApps/sizeof *uiApps,"a tile for every app ID");
@@ -630,13 +654,14 @@ void openApp(uint8_t app,int folder){
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView
+ ,FilesView,TraceView
 #endif
  }; // as uiApps
  static_assert(sizeof pages/sizeof *pages==sizeof uiApps/sizeof *uiApps,"a page for every app ID");
  if(app>=uiAppCount)return;
 #if defined(MM_BOARD_M9)
  if(pages[app]==FilesView)filesui::open();
+ if(pages[app]==TraceView)field::traceui::open(0);
 #endif
  if(pages[app]==QuickView){quickReplyTo=0;quickTargets=false;}if(pages[app]==CheckersList||pages[app]==SeaList)duelKind=pages[app]==SeaList?Duel::Sea:Duel::Checkers;change(pages[app]);appFolder=folder;
 }
@@ -691,7 +716,12 @@ void statusMark(int x,int y,const ChatMessage& m){
 void drawChat(){
  auto& d=g();Peer* p=peerOf(recipient);
  const channels::Channel* ch=meshRadio.channel(recipient);
- String sub=channels::isChannel(recipient)?(ch&&!channels::isPublic(ch->secret)&&!channels::isHashtag(*ch)?t("Private channel · senders unverified · no ACK","Закрытый канал · без подтверждений"):t("Open channel · senders unverified · no ACK","Открытый канал · без подтверждений")):p&&p->type==3?typeText(p->type)+" · "+(remote::find(p->id)&&remote::find(p->id)->login==remote::Done?t("logged in","вход выполнен"):t("log in: node card > Server","войдите: карточка узла > Сервер")):p?typeText(p->type)+" · "+pathText(*p)+(p->heard?" · "+ago(millis()-p->seen):String()):t("Not in contacts","Нет в контактах");
+#if defined(MM_BOARD_M9)
+ String roomLogin=t("log in: node card > Node access","войдите: карточка узла > Управление");
+#else
+ String roomLogin=t("log in: node card > Server","войдите: карточка узла > Сервер");
+#endif
+ String sub=channels::isChannel(recipient)?(ch&&!channels::isPublic(ch->secret)&&!channels::isHashtag(*ch)?t("Private channel · senders unverified · no ACK","Закрытый канал · без подтверждений"):t("Open channel · senders unverified · no ACK","Открытый канал · без подтверждений")):p&&p->type==3?typeText(p->type)+" · "+(remote::find(p->id)&&remote::find(p->id)->login==remote::Done?t("logged in","вход выполнен"):roomLogin):p?typeText(p->type)+" · "+pathText(*p)+(p->heard?" · "+ago(millis()-p->seen):String()):t("Not in contacts","Нет в контактах");
 #if !defined(MM_TOUCH_UI)
  String rows[12];unsigned inputRows=chatScroll::composerRows(rows);
 #else
@@ -854,10 +884,27 @@ void drawNodes(){
  scrollbar(first,4,nodeTotal,24,190);
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
 }
-enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay};
+enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay,ActDiscover};
+constexpr unsigned NodeActionsMax=7;
 // A room's posts open as its chat; a repeater or room has its server page, a chat node behind repeaters a trace.
 // A chat node can be invited to a game ("Play": chess, checkers, sea battle).
-unsigned nodeActions(const Peer& p,NodeAction* out){unsigned n=0;if(p.type==1||p.type==3)out[n++]=ActWrite;if(p.type==1)out[n++]=ActPlay;if(p.type==2||p.type==3)out[n++]=ActServer;else if(remote::traceable(p.id))out[n++]=ActTrace;if(p.position)out[n++]=ActMap;if(p.pathLength!=255)out[n++]=ActResetPath;out[n++]=ActForget;return n;}
+unsigned nodeActions(const Peer& p,NodeAction* out){
+ unsigned n=0;
+ if(p.type==1||p.type==3)out[n++]=ActWrite;
+ if(p.type==1)out[n++]=ActPlay;
+ if(p.type==2||p.type==3)out[n++]=ActServer;else if(remote::traceable(p.id))out[n++]=ActTrace;
+#if defined(MM_BOARD_M9)
+ if(field::mapPosition(&p))out[n++]=ActMap;
+#else
+ if(p.position)out[n++]=ActMap;
+#endif
+ if(p.pathLength!=255)out[n++]=ActResetPath;
+ out[n++]=ActForget;
+#if defined(MM_BOARD_M9)
+ out[n++]=ActDiscover;
+#endif
+ return n;
+}
 // "Play" on a chat node's card: the games; OK opens the game's contact choice with this contact selected.
 const int playGames=3;
 void drawPlayMenu(const Peer& p){
@@ -872,6 +919,9 @@ void drawPlayMenu(const Peer& p){
   g().fillRoundRect(54,y+5,22,22,5,bg);icon(icons[i],65,y+16,6,focus?accent:dim,bg);text(84,y+14,names[i],ink,bold);text(84,y+26,fit(about[i],180,small),dim,small);}
  footer({{"OK",t("Choose","Выбрать")},{"^v",t("Select","Выбор")},{"BACK",t("Close","Закрыть")}});
 }
+#if defined(MM_BOARD_M9)
+#include "UiM9Node.inc"
+#else
 void drawNode(){
  Peer* p=focusedPeer();if(!p){textCenter(160,110,t("Node was removed","Узел удалён"),dim);footer({{"BACK",t("Nodes","Узлы")}});return;}
  auto& d=g();avatar(36,50,20,p->id,p->name,p->type);text(66,48,fit(p->name,240,big),ink,big);text(66,64,typeText(p->type),typeColor(p->type),small);
@@ -881,7 +931,7 @@ void drawNode(){
   {t("Route","Маршрут"),pathText(*p)+(p->pathLength==255?t(" · flood"," · flood"):String())},
   {t("Position","Позиция"),distanceTo(*p,metres,bearing)?distanceText(metres,bearing):p->position?String(p->latitude,5)+", "+String(p->longitude,5):t("not shared","не передана")},
   {"ID",meshRadio.idText(p->id)}};
- NodeAction acts[6];unsigned n=nodeActions(*p,acts);action=constrain(action,0,int(n)-1);bool two=n>4; // five or six actions: two rows of buttons
+ NodeAction acts[NodeActionsMax];unsigned n=nodeActions(*p,acts);action=constrain(action,0,int(n)-1);bool two=n>4; // five or six actions: two rows of buttons
  for(int i=0;i<5;i++){int y=two?86+i*16:90+i*18;text(14,y,rows[i][0],dim);textRight(306,y,fit(rows[i][1],180),ink);if(i<4)d.drawFastHLine(14,y+(two?4:5),292,card);}
  const String names[]={p->type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),t("Reset path","Сброс пути"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить"),t("Server","Сервер"),t("Trace","Трасса"),t("Play","Играть")};
  unsigned per=two?(n+1)/2:n;
@@ -892,6 +942,7 @@ void drawNode(){
  footer({{"<>",t("Action","Действие")},{"OK",t("Run","Выполнить")},{"BACK",t("Nodes","Узлы")}});
  if(playMenu)drawPlayMenu(*p);
 }
+#endif
 void compassRose(int cx,int cy,int r){
  auto& d=g();d.fillCircle(cx,cy,r,card);d.drawCircle(cx,cy,r,line);d.drawCircle(cx,cy,r-1,line);
  for(int a=0;a<360;a+=30){float rad=a*M_PI/180;int l=a%90?4:7;d.drawLine(cx+roundf((r-2)*sinf(rad)),cy-roundf((r-2)*cosf(rad)),cx+roundf((r-2-l)*sinf(rad)),cy-roundf((r-2-l)*cosf(rad)),a%90?faint:dim);}
@@ -899,9 +950,16 @@ void compassRose(int cx,int cy,int r){
  if(navigation.headingValid){float a=navigation.heading*M_PI/180;int tx=cx+roundf((r-8)*sinf(a)),ty=cy-roundf((r-8)*cosf(a));d.fillTriangle(tx,ty,cx+roundf(5*cosf(a)),cy+roundf(5*sinf(a)),cx-roundf(5*cosf(a)),cy-roundf(5*sinf(a)),accent);d.fillCircle(cx,cy,3,ink);}
  else textCenter(cx,cy+4,"--",faint,bold);
 }
+#if defined(MM_BOARD_M9)
+#include "UiM9Compass.inc"
+#endif
 void drawSensors(){
+#if defined(MM_BOARD_M9)
+ compassUi::draw();
+#else
  compassRose(62,84,54);String heading=navigation.headingValid?String(int(navigation.heading+.5f)%360)+"°":navigation.calibrated?t("hold flat","держите ровно"):t("not calibrated","не откалиброван");
  textCenter(62,153,heading,navigation.headingValid?ink:warn,navigation.headingValid?bold:small);
+#endif
  bool fix=hardware.gpsFix();int y=38;
  auto row=[&](const String& name,const String& value,uint16_t color){text(130,y,name,dim,small);textRight(306,y,fit(value,120),color);y+=19;};
  // The GPS switch is the first item: the receiver is turned on and off where its position is used.
@@ -913,9 +971,15 @@ void drawSensors(){
  row(t("Latitude","Широта"),fix?String(hardware.gps.location.lat(),5):String("-"),ink);
  row(t("Longitude","Долгота"),fix?String(hardware.gps.location.lng(),5):String("-"),ink);
  row(t("Clock","Часы"),(hardware.clockSource=="unset"?t("not set","не задано"):hardware.clockSource=="manual"?t("manual","вручную"):hardware.clockSource)+(hardware.clockTrusted?t(" · trusted"," · доверено"):String()),ink);
+#if defined(MM_BOARD_M9)
+ row(t("Compass","Компас"),!compassUi::available()?t("Unavailable","Недоступен"):navigation.calibrating?String(navigation.progress())+"%":navigation.calibrated?t("calibrated","откалиброван"):t("needs calibration","нужна калибровка"),navigation.calibrating?warn:ink);
+ String actions[]={t("Share position","Передать позицию"),navigation.ready()?t("Save calibration","Сохранить"):navigation.calibrating?t("Calibration","Калибровка"):t("Calibrate compass","Калибровать")};
+ String hints[]={fix?t("Advert with GPS","Объявление с GPS"):t("Needs a fresh GPS fix","Нужна свежая позиция GPS"),navigation.calibrating?compassUi::calibrationHint():t("Keep flat as you turn","Поворот горизонтально")};
+#else
  row(t("Compass","Компас"),navigation.calibrating?count(navigation.samples,"sample","samples","отсчёт","отсчёта","отсчётов"):navigation.calibrated?t("calibrated","откалиброван"):t("needs calibration","нужна калибровка"),navigation.calibrating?warn:ink);
  String actions[]={t("Share position","Передать позицию"),navigation.calibrating?t("Finish calibration","Завершить калибровку"):t("Calibrate compass","Калибровать компас")};
  String hints[]={fix?t("Advert with GPS","Объявление с GPS"):t("Needs a fresh GPS fix","Нужна свежая позиция GPS"),navigation.calibrating?t("Rotate in all directions","Вращайте во все стороны"):t("Rotate for 20+ seconds","Вращение 20+ секунд")};
+#endif
  for(int i=0;i<2;i++){int x=8+i*154;bool focus=selected==i+1;target(x,168,150,46,i+1);panel(x,168,150,46,focus?cardHi:card,7);if(focus){ring(x,168,150,46,7);focusCard(x,168,150,46,7);}text(x+10,186,fit(actions[i],132,bold),ink,bold);text(x+10,203,fit(hints[i],132,small),dim,small);}
  footer({{"<>",t("Select","Выбор")},{"OK",selected?t("Run","Выполнить"):config.gps?t("GPS off","Выкл. GPS"):t("GPS on","Вкл. GPS")},{"BACK",t("Back","Назад")}});
 }
@@ -1291,7 +1355,7 @@ void drawHelp(){
   {tr("Hold","Удержание"),t("Unlock the screen","Вход с экрана блокировки")},{"DEL",t("Delete; with no text: back","Удалить; без текста: назад")},{"RU/EN",t("Keyboard key: input language","Клавиша клавиатуры: язык ввода")},
   {"LOCK",t("Lock the screen","Заблокировать экран")}};
 #else
- Hint keys[]={{"MSG",t("Chats","Чаты")},{"MAP",t("Map; L - saved maps","Карта; L - список карт")},{"HOME",t("Menu","Главное меню")},{"BACK",t("Previous screen","Предыдущий экран")},{"CTRL",t("Settings","Настройки")},
+ Hint keys[]={{"MSG",t("Chats","Чаты")},{"MAP",t("Map · P snaps to nodes · M for tools","Карта · P выбор узлов · M инструменты")},{"HOME",t("Menu","Главное меню")},{"BACK",t("Previous screen","Предыдущий экран")},{"CTRL",t("Settings","Настройки")},
   {"ADV",t("Announce this node; hold: GPS on/off","Объявить узел; удерж.: GPS вкл/выкл")},{"@",t("function key, not Sym+@: RU/EN in chat","функц. клавиша (не Sym+@): RU/EN в чате")},{"MIC",t("Lock screen (there is no microphone)","Блокировка (микрофона нет)")},
   {"OK",t("Open / send; twice or hold: unlock","Открыть / отправить; дважды или удерж.: вход")},{tr("2x space","2×пробел"),t("in text: switch RU/EN; Right: capital","в тексте: RU/EN; -> : заглавная")}};
 #endif
@@ -1415,6 +1479,7 @@ void draw(){
 #elif defined(MM_BOARD_M9)
  case Gazette:field::paperDraw();break;
  case FilesView:filesui::draw();break;
+ case TraceView:field::traceui::draw();break;
 #endif
  case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:
 #if defined(MM_BOARD_M9)
@@ -1507,14 +1572,34 @@ notice(saved?t("Settings saved","Настройки сохранены"):reply,s
 void gpsToggle(){config.gps=!config.gps;config.save();hardware.setGps(config.gps);draft.gps=config.gps;notice("GPS: "+flag(config.gps),config.gps?ok:dim);}
 void playChoose(){Peer* p=focusedPeer();playMenu=false;if(!p)return;if(playSel==0){openPick(ChessPick,p->id);return;}duelKind=playSel==2?Duel::Sea:Duel::Checkers;openPick(DuelPick,p->id);}
 void runNodeAction(){
- Peer* p=focusedPeer();if(!p)return;NodeAction acts[6];unsigned n=nodeActions(*p,acts);NodeAction a=acts[constrain(action,0,int(n)-1)];
+ Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];unsigned n=nodeActions(*p,acts);NodeAction a=acts[constrain(action,0,int(n)-1)];
+#if defined(MM_BOARD_M9)
+ if(!visibleNodeAction.matches(Node,p->id,action,a)){
+  deleteArmed=false;notice(t("Action changed · check and press OK","Действие изменилось · проверьте и нажмите OK"),warn);return;
+ }
+#endif
  if(a!=ActForget)deleteArmed=false;
  switch(a){
  case ActWrite:recipient=p->id;chatReturn=Node;composer="";change(Chat);break;
  case ActServer:remoteAction=0;change(Remote);break;
  case ActPlay:playMenu=true;playSel=0;break;
- case ActTrace:remoteAction=0;change(Remote);if(!remote::traceTo(p->id))notice(t("Not sent: radio or route","Не отправлено: радио или маршрут"),bad);break;
- case ActMap:maps.follow=false;maps.center(p->latitude,p->longitude);change(Map);break;
+ case ActTrace:remoteAction=0;change(Remote);
+#if !defined(MM_BOARD_M9)
+  if(!remote::traceTo(p->id))notice(t("Not sent: radio or route","Не отправлено: радио или маршрут"),bad);
+#endif
+  break;
+ case ActMap:
+#if defined(MM_BOARD_M9)
+  field::picked=p->id;field::snap=true;field::centerOnPeer(*p);
+#else
+  maps.follow=false;maps.center(p->latitude,p->longitude);
+#endif
+  change(Map);break;
+ case ActDiscover:
+#if defined(MM_BOARD_M9)
+  field::traceui::open(p->id);change(TraceView);
+#endif
+  break;
  case ActResetPath:{if(meshRadio.busy()){notice(t("Radio busy, try again","Радио занято, повторите"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t("Path reset: next message floods","Путь сброшен: следующее сообщение пойдёт flood"):t("Path reset failed","Не удалось сбросить путь"),reset?ok:bad);break;}
  case ActForget:
   if(!deleteArmed){deleteArmed=true;notice(t("OK again removes the contact","Нажмите OK ещё раз для удаления"),warn);break;}
@@ -1558,7 +1643,11 @@ String uiStatus(){
 #if MM_MOTION
  d["motion"]=mo::mode;
 #if !defined(MM_TOUCH_UI)
- if(page==Map){d["atlas_steps"]=field::scan.count;d["atlas_ready"]=field::scan.mode==field::LinkModel::Ready;d["group_mode"]=int(field::gm::mode);}
+ if(page==Map){d["map_overlay"]=int(field::overlay);d["map_live"]=field::live;d["atlas_steps"]=field::scan.count;d["atlas_ready"]=field::scan.mode==field::LinkModel::Ready;d["group_mode"]=int(field::gm::mode);d["map_snap"]=field::snap;if(field::picked)d["map_node"]=meshRadio.idText(field::picked);}
+ if(page==TraceView){
+  if(field::traceui::destination){d["discover_node"]=meshRadio.idText(field::traceui::destination);d["discover_state"]=int(remote::discovery.id==field::traceui::destination?remote::discovery.state:remote::Idle);}
+  else{d["trace_chain"]=field::traceui::count;d["trace_state"]=int(field::traceui::sentTrace?remote::manualTrace.state:remote::Idle);}
+ }
  if(page==Threads)d["searching"]=inbox::searching;
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
@@ -1684,6 +1773,7 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
 #elif defined(MM_BOARD_M9)
  if(page==Gazette&&field::paperKey(key))return;
  if(page==Map&&field::mapKey(key))return;
+ if(page==TraceView&&field::traceui::key(key))return;
 #endif
  if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply(chatOffset);return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}
  if(key==KeyGps){gpsToggle();return;}
@@ -1700,11 +1790,16 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(page==Remote&&remoteKey(key))return;
 #if defined(MM_BOARD_M9)
  if(key==KeyBack&&page==Motion){change(Scope,true);return;}
+#if defined(MM_BOARD_M9)
+ if(key==KeyBack&&page==Sensors&&compassUi::back())return;
+#endif
  if(key==KeyBack&&returns::count&&returns::stack[returns::count-1].to==page){
   auto entry=returns::stack[--returns::count];
   if(!mapPathShown){
    change(entry.from,true);
    if(page!=Nodes)selected=entry.row;
+   if(page==Node||page==Nodes)focusNode=entry.focus;
+   if(page==Map&&field::snap)if(auto* p=peerOf(field::picked);field::mapPosition(p))field::centerOnPeer(*p);
    action=entry.button;
    if(page==Chat){chatOffset=entry.offset;inbox::window=entry.window;inbox::browsing=entry.browsing;}
    return;
@@ -1747,9 +1842,19 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer,key))return;String ch=keyboard(key);if(composer.length()+ch.length()<=meshRadio.messageLimit(recipient))composer+=ch;else notice(t("UTF-8 byte limit: ","Лимит байт UTF-8: ")+String(meshRadio.messageLimit(recipient)),warn);}return;}
  if(page==NetList&&key==Erase){netListErase();return;}
  if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZoom(1);if(key=='-'||key=='_')maps.changeZoom(-1);if(key==Enter){mapPathShown=false;maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t("Waiting for GPS fix","Ожидание GPS-позиции"),warn);}return;}
- if((page==Nodes||page==Node)&&(key=='p'||key=='P')){if(Peer* p=focusedPeer()){if(p->position){maps.follow=false;maps.center(p->latitude,p->longitude);change(Map);}else notice(t("This node has not shared GPS","Узел пока не передал GPS"),warn);}return;}
+ if((page==Nodes||page==Node)&&(key=='p'||key=='P')){
+  if(Peer* p=focusedPeer()){
+#if defined(MM_BOARD_M9)
+   if(field::mapPosition(p)){field::picked=p->id;field::snap=true;field::centerOnPeer(*p);change(Map);}
+#else
+   if(p->position){maps.follow=false;maps.center(p->latitude,p->longitude);change(Map);}
+#endif
+   else notice(t("This node has not shared GPS","Узел пока не передал GPS"),warn);
+  }
+  return;
+ }
  if((page==Home||page==Folder)&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){uint8_t order[AppEntriesMax];int tileCount=page==Folder?appsShown(order,folderOpen):appsShown(order),tileRows=(tileCount+tileColumns-1)/tileColumns;if(!tileCount)return;selected=constrain(selected,0,tileCount-1);int col=selected%tileColumns,row=selected/tileColumns,n=min(tileColumns,tileCount-row*tileColumns);if(key==KeyLeft)col=(col+n-1)%n;if(key==KeyRight)col=(col+1)%n;if(key==KeyUp)row=(row+tileRows-1)%tileRows;if(key==KeyDown)row=(row+1)%tileRows;selected=min(row*tileColumns+col,tileCount-1);return;}
- if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[6];int n=nodeActions(*p,acts);action=(action+(key==KeyLeft||key==KeyUp?-1:1)+n)%n;return;}
+ if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];int n=nodeActions(*p,acts);action=(action+(key==KeyLeft||key==KeyUp?-1:1)+n)%n;return;}
  if(page==SpectrumView&&spectrumKey(key))return;
  if(page==Sensors&&(key==KeyLeft||key==KeyRight)){selected=(selected+(key==KeyLeft?2:1))%3;return;}
  if(page==WardriveView&&wardriveKey(key))return;
@@ -1767,7 +1872,14 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  else if(page==Library&&library.size()){if(maps.selectArea(library[selected]["id"].as<String>()))change(Map);else notice(t("Map unavailable","Карта недоступна"),bad);}
  else if(page==Threads){threads();if(!conversations[selected]){change(ChannelAdd);return;}recipient=conversations[selected];chatReturn=Threads;composer="";change(Chat);}
  else if(page==ChannelAdd)channelAddEnter();
- else if(page==Nodes&&nodeTotal){focusNode=meshRadio.peers[nodeOrder[selected]].id;change(Node);}
+ else if(page==Nodes){
+#if defined(MM_BOARD_M9)
+  if(focusedPeer())change(Node);
+  else if(focusNode)notice(t("Node was removed","Узел удалён"),warn);
+#else
+  if(nodeTotal){focusNode=meshRadio.peers[nodeOrder[selected]].id;change(Node);}
+#endif
+ }
  else if(page==Node)runNodeAction();
 #if defined(MM_BOARD_T5)
  else if(page==Settings&&selected>=8&&selected<=10){
@@ -1792,7 +1904,12 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
   else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t("Not in this mode","Недоступно в этом режиме"),warn);else if(!regions::find())notice(t("Radio offline","Радио недоступно"),bad);}
   else alter(1);}
  else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t("Internet over Wi-Fi is off in this mode","Интернет по Wi-Fi выключен в этом режиме"),warn);else change(NetList);}if(selected==2)bleToggle();if(selected==3)notice(t("Public key: ","Открытый ключ: ")+meshRadio.publicKeyText().substring(0,16));}
- else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t("Position shared","Позиция передана"):t("Waiting for GPS fix","Ожидание GPS-позиции"),sent?ok:warn);}else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t("Calibration saved","Калибровка сохранена"):t("Rotate wider, at least 20 seconds","Вращайте шире, не менее 20 секунд"),saved?ok:warn);}else{navigation.start();notice(t("Rotate in all directions","Вращайте устройство во все стороны"));}}
+ else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t("Position shared","Позиция передана"):t("Waiting for GPS fix","Ожидание GPS-позиции"),sent?ok:warn);}
+#if defined(MM_BOARD_M9)
+ else compassUi::action();}
+#else
+ else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t("Calibration saved","Калибровка сохранена"):t("Rotate wider, at least 20 seconds","Вращайте шире, не менее 20 секунд"),saved?ok:warn);}else{navigation.start();notice(t("Rotate in all directions","Вращайте устройство во все стороны"));}}
+#endif
  else if(page==NetList)netListEnter();
  else if(page==Help){
 #if !defined(MM_BOARD_T5)
@@ -1911,6 +2028,7 @@ void uiTick(){uint32_t now=millis();
 #elif defined(MM_BOARD_M9)
  field::tick(now);
  if(page==FilesView&&!locked&&!wakeOnly)filesui::tick();
+ else filesui::service();
 #endif
  notifications::Event notification;
  while(notifications::take(notification)){if(notification.kind==notifications::Incoming){
@@ -1951,6 +2069,9 @@ void uiTick(){uint32_t now=millis();
  if(page==Motion&&radar.moving&&!wasMoving&&now-motionBeepAt>5000){motionBeepAt=now;hardware.ping(1800,120);}
  wasMoving=page==Motion&&radar.moving;
  if(config.autoLock&&now-lastInput>=config.autoLock*1000UL&&!locked){locked=true;dirty=true;}if(config.dimAfter&&now-lastInput>=config.dimAfter*1000UL){hardware.brightness(0);wakeOnly=true;}
+#if defined(MM_BOARD_M9)
+ compassUi::tick();
+#endif
  // Ping: faster and higher as the signal strengthens (-85..-30 dBm, steeper when close); LoRa pings
  // once per new packet. A lost target gets a quiet low tick every 2 s instead of a stale ping.
  if(page==Homing&&!locked&&radarSound&&radar.tracking){float x=constrain((radar.fast+85)/55.f,0.f,1.f);
@@ -1994,6 +2115,10 @@ void uiTick(){uint32_t now=millis();
 #endif
 #else
  uint32_t gap=150;
+#endif
+#if defined(MM_BOARD_M9)
+ if(field::flying()&&!motionBusy(now)){update=true;gap=45;}
+ if(navigation.foreground&&(dirty||!motionBusy(now))&&compassUi::frame()!=compassUi::drawn){update=true;gap=compassUi::frameGap;}
 #endif
 if(update&&!wakeOnly&&now-lastDraw>=gap){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
 #if MM_MOTION

@@ -1,5 +1,52 @@
 // North-up map. Keep tile coordinates, nodes and lines in one moving layer.
 // The compass, controls and attribution stay fixed as the camera moves.
+bool arrowKey(int key){return key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown;}
+bool mapPosition(const Peer* peer){
+ return peer&&peer->position&&isfinite(peer->latitude)&&isfinite(peer->longitude)&&
+        fabs(peer->latitude)<=85.05112878&&fabs(peer->longitude)<=180;
+}
+void centerOnPeer(const Peer& peer){
+ maps.follow=false;
+ maps.center(peer.latitude,peer.longitude);
+}
+// Use screen bearings in the same wrapped Mercator space as the markers.
+bool snapPeer(int key,bool repeaters,uint64_t& focus){
+ const Peer* current=meshRadio.findContact(focus);
+ bool directional=arrowKey(key)&&mapPosition(current);
+ Pixel origin=directional?project({current->latitude,current->longitude}):Pixel{160,120};
+ const Peer* best=nullptr;
+ double bestScore=INFINITY;
+ bool horizontal=key==KeyLeft||key==KeyRight;
+ int sign=key==KeyLeft||key==KeyUp?-1:1;
+ for(unsigned i=0;i<meshRadio.peerCount;i++){
+  const Peer& peer=meshRadio.peers[i];
+  if(!mapPosition(&peer)||(repeaters&&peer.type!=2)||(directional&&peer.id==focus))continue;
+  auto point=maps.haveCenter?project({peer.latitude,peer.longitude}):origin;
+  double dx=point.x-origin.x,dy=point.y-origin.y;
+  double score=hypot(dx,dy);
+  if(directional){
+   double forward=(horizontal?dx:dy)*sign,across=horizontal?dy:dx;
+   // Contacts at the same coordinates are still reachable in stable ID order.
+   if(score<1e-8){
+    if((sign>0&&peer.id<focus)||(sign<0&&peer.id>focus))continue;
+    score=0;
+   }else{
+    if(forward<=1e-8)continue;
+    score*=1+fabs(across)/forward;
+   }
+  }
+  if(score<bestScore||(score==bestScore&&best&&(directional&&sign<0?peer.id>best->id:peer.id<best->id))){
+   best=&peer;bestScore=score;
+  }
+ }
+ if(!best){if(!directional)focus=0;return false;}
+ focus=best->id;centerOnPeer(*best);return true;
+}
+void toggleSnap(){
+ snap=!snap;picked=0;
+ if(snap&&!snapPeer(0,false,picked)){snap=false;notice(t("No nodes with a position","Нет узлов с координатами"),warn);}
+}
+
 void baseMap(){
  auto& d=g();
  double scale=256.0*(1UL<<maps.zoom);
@@ -9,8 +56,18 @@ void baseMap(){
  for(int x=(-left)&31;x<320;x+=32)d.drawFastVLine(x,21,199,rgb(0x182b39));
  for(int y=21+((-top)&31);y<220;y+=32)d.drawFastHLine(0,y,320,rgb(0x182b39));
  maps.draw(0,21,320,199);
+ if(maps.style==Maps::Night||maps.style==Maps::Mono){
+  for(int i=21*320;i<220*320;i++){
+   auto& c=d.getBuffer()[i];
+   int v=((c>>11)*6+((c>>5)&63)*6+(c&31)*2)>>5;
+   if(maps.style==Maps::Night){
+    int l=24-v;
+    c=(l<<11)|((l*2+5)<<5)|(l+5);
+   }else c=(v<<11)|(v<<6)|v;
+  }
+ }
 }
-void mapNodes(){
+void mapNodes(uint64_t focus=0,bool repeaters=false){
  if(!maps.haveCenter)return;
  auto& d=g();
  auto visible=[](Pixel p){return p.x>=7&&p.y>=29&&p.x<=312&&p.y<=211;};
@@ -22,28 +79,36 @@ void mapNodes(){
   bool ping=item.kind==wardrive::Ping;
   d.fillCircle(p.x,p.y,ping?4:2,bar);d.fillCircle(p.x,p.y,ping?3:1,snrColor(item.snr));
  }
- // Limit labels, never suppress the actual dots. Prefer the selected peer.
+ // Limit labels, never suppress the actual dots. The selection has its own tooltip.
  struct Label {int x,y,w;};
  Label labels[8];int used=0;
- for(int pass=0;pass<2;pass++)for(unsigned i=0;i<meshRadio.peerCount;i++){
-  auto& node=meshRadio.peers[i];bool active=picked==node.id;
-  if(!node.position||fabs(node.latitude)>85.05112878||active!=(pass==0))continue;
+ const Peer* selected=meshRadio.findContact(focus);
+ bool tooltip=mapPosition(selected);
+ Pixel focusAt=tooltip?project({selected->latitude,selected->longitude}):Pixel{};
+ for(unsigned i=0;i<meshRadio.peerCount;i++){
+  auto& node=meshRadio.peers[i];bool active=focus==node.id;
+  if(!mapPosition(&node)||(repeaters&&node.type!=2))continue;
   Pixel p=project({node.latitude,node.longitude});if(!visible(p))continue;
   int x=lround(p.x),y=lround(p.y);
   uint16_t color=typeColor(node.type);
-  if(!active){d.fillCircle(x,y,6,bar);d.fillCircle(x,y,4,color);d.fillCircle(x,y,1,ink);}
+  d.fillCircle(x,y,6,bar);d.fillCircle(x,y,4,color);d.fillCircle(x,y,1,ink);
+  if(active){d.drawCircle(x,y,8,ink);d.drawCircle(x,y,9,accent);continue;}
   if(used>=8)continue;
-  String name=fit(node.name,active?112:76,small);
+  String name=fit(node.name,76,small);
   int w=measure(name,small)+14,l=constrain(x-w/2,4,316-w),t=y-26;
   if(t<52)t=y+10;
   if(t>176)continue;
+  if(tooltip&&focusAt.y>=65&&focusAt.y<=211){
+   int tooltipY=max(52,int(focusAt.y)-53);
+   if(t<tooltipY+36&&t+15>tooltipY&&l<focusAt.x+116&&l+w>focusAt.x-116)continue;
+  }
   bool overlap=false;
   for(int j=0;j<used;j++){
    auto r=labels[j];if(abs(r.y-t)<18&&l<r.x+r.w+3&&l+w+3>r.x)overlap=true;
   }
   if(overlap)continue;
   labels[used++]={l,t,w};
-  panel(l,t,w,15,active?accent:card,6);text(l+7,t+11,name,active?bg:ink,small);
+  panel(l,t,w,15,card,6);text(l+7,t+11,name,ink,small);
  }
  if(hardware.gpsFix()){
   Pixel p=project({hardware.gps.location.lat(),hardware.gps.location.lng()});
@@ -58,11 +123,30 @@ void mapNodes(){
   }
  }
 }
+void mapTooltip(const Peer* peer,bool compact=false){
+ if(!mapPosition(peer))return;
+ auto p=project({peer->latitude,peer->longitude});
+ if(p.x<7||p.x>312||p.y<65||p.y>211)return;
+ String detail=typeText(peer->type)+" · "+pathText(*peer);
+ if(peer->heard)detail+=" · "+String(int(peer->rssi))+" dBm";
+ float metres,bearing;
+ if(!compact&&distanceTo(*peer,metres,bearing))detail+=" · "+distanceText(metres,bearing);
+ detail=fit(detail,210,small);
+ String name=fit(peer->name,194,bold);
+ int w=max(measure(detail,small),measure(name,bold)+16)+20;
+ int x=constrain(int(p.x)-w/2,6,314-w),y=max(52,int(p.y)-53);
+ auto& d=g();
+ d.fillTriangle(p.x-5,y+35,p.x+5,y+35,p.x,y+42,cardHi);
+ panel(x,y,w,36,cardHi,8);
+ d.drawRoundRect(x,y,w,36,8,accent);
+ icon(peer->type==2?IcTower:peer->type==3?IcRoom:IcPerson,x+12,y+12,6,typeColor(peer->type),cardHi);
+ text(x+23,y+15,name,ink,bold);text(x+10,y+29,detail,dim,small);
+}
 void mapHud(bool route=false){
  auto& d=g();
  if(maps.haveCenter)mo::camera::capture(maps.longitude/360,mercatorY(maps.latitude),maps.zoom,maps.visibleTiles);
  bool fix=hardware.gpsFix();
- String name=maps.inArea()?maps.title:internet.online()?"OpenStreetMap":t("Offline map","Офлайн-карта");
+ String name=maps.style!=Maps::Standard?String(providerName()):maps.inArea()?maps.title:internet.online()?"OpenStreetMap":t("Offline map","Офлайн-карта");
  name=fit(name,119,bold);int w=measure(name,bold)+54;
  panel(7,28,w,23,card,11);
  text(16,44,name,ink,bold);d.drawFastVLine(w-21,34,11,line);
@@ -113,26 +197,26 @@ void mapHud(bool route=false){
    text(15,185,state,maps.waiting||maps.fetching?dim:warn,small);
   }
  }
- panel(7,196,98,19,card,8);text(14,209,"© OpenStreetMap",dim,small);
+ panel(7,196,98,19,card,8);text(14,209,maps.isYandex()?"© Яндекс":"© OpenStreetMap",dim,small);
 }
 void mapTools(){
  auto& d=g();
- const Icon icons[]={IcRadio,IcMesh,IcPin,IcFolder,IcWifi,IcPerson};
- const char* keys[]={"A","G","S","L","W","P"};
- String names[]={"A–B · "+t("Link","Связь"),t("Group map","Общая карта"),t("Save view","Сохранить вид"),t("Maps","Карты"),"Wi-Fi",t("Nodes","Узлы")};
+ const Icon icons[]={IcRadio,IcMesh,IcPin,IcFolder,IcWifi,IcPerson,IcFolder,IcScreen};
+ const char* keys[]={"A","G","S","L","W","P","D","V"};
+ String names[]={"A–B · "+t("Link","Связь"),t("Group map","Общая карта"),t("Save view","Сохранить вид"),t("Maps","Карты"),"Wi-Fi",snap?t("Pan map","Двигать карту"):t("Snap to nodes","Выбор узлов"),t("Download","Скачать"),t("Layers","Слои")};
  for(int i=21*320;i<220*320;i++)d.getBuffer()[i]=motion::half(d.getBuffer()[i]);
- mo::dialogAt(7,55,306,161,13);panel(7,55,306,161,bg,13);
- d.fillRoundRect(143,61,34,3,2,faint);
- text(19,80,t("Map","Карта"),ink,bold);
- textRight(299,80,"SD "+String(maps.sdTiles)+"/"+String(maps.viewTiles),maps.sdTiles&&maps.sdTiles==maps.viewTiles?accent:dim,small);
- for(int i=0;i<6;i++){
-  int x=14+(i%2)*148,y=88+i/2*41;bool active=i==groupRow;
+ mo::dialogAt(7,43,306,173,13);panel(7,43,306,173,bg,13);
+ d.fillRoundRect(143,49,34,3,2,faint);
+ text(19,68,t("Map","Карта"),ink,bold);
+ textRight(299,68,"SD "+String(maps.sdTiles)+"/"+String(maps.viewTiles),maps.sdTiles&&maps.sdTiles==maps.viewTiles?accent:dim,small);
+ for(int i=0;i<8;i++){
+  int x=14+(i%2)*148,y=75+i/2*34;bool active=i==groupRow;
   uint16_t fill=active?cardHi:card;
-  panel(x,y,144,37,fill,9);
-  if(active){d.drawRoundRect(x,y,144,37,9,accent);focusCard(x,y,144,37,9);}
-  icon(icons[i],x+15,y+18,7,active?accent:dim,fill);
-  text(x+29,y+23,fit(names[i],94),active?ink:dim);
-  textRight(x+136,y+22,keys[i],accent,small);
+  panel(x,y,144,30,fill,9);
+  if(active){d.drawRoundRect(x,y,144,30,9,accent);focusCard(x,y,144,30,9);}
+  icon(icons[i],x+15,y+15,7,active?accent:dim,fill);
+  text(x+29,y+20,fit(names[i],94),active?ink:dim);
+  textRight(x+136,y+19,keys[i],accent,small);
  }
  footer({{"OK",t("Open","Открыть")},{"<>",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
 }

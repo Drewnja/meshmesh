@@ -11,7 +11,7 @@ uint8_t paeth(int a,int b,int c){int p=a+b-c,pa=abs(p-a),pb=abs(p-b),pc=abs(p-c)
 uint16_t rgb565(unsigned r,unsigned g,unsigned b){return (r&0xf8)<<8|(g&0xfc)<<3|b>>3;}
 unsigned blend(unsigned c,unsigned a,unsigned bg){return (c*a+bg*(255-a)+127)/255;}
 }
-bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error){
+static bool decodePng(const uint8_t* png,size_t size,uint16_t* out,String& error,bool terrain){
   static const uint8_t signature[8]={137,80,78,71,13,10,26,10};
   if(size<45||memcmp(png,signature,8)){error="Not a PNG image";return false;}
   uint32_t width=0,height=0;uint8_t depth=0,type=0;bool header=false,end=false;
@@ -29,6 +29,7 @@ bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error){
   }
   if(!header||!end||!packed){error="Incomplete PNG";return false;}
   if(width!=height||(width!=256&&width!=512)){error="Tile is not 256 or 512 px";return false;}
+  if(terrain && (width!=256 || depth!=8 || (type!=2&&type!=6))){error="Terrain PNG format";return false;}
   unsigned channels=type==0?1:type==2?3:type==3?1:type==4?2:type==6?4:0;
   bool depthOk=depth==8||(depth==16&&type!=3)||((depth==1||depth==2||depth==4)&&(type==0||type==3));
   if(!channels||!depthOk){error="Unsupported PNG colour format";return false;}
@@ -63,9 +64,30 @@ bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error){
       else if(type==0||type==4){unsigned v=sample(0);if(depth<8)v=v*255/maxGray;r=g=b=v;if(type==4)alphaValue=sample(1);}
       else{r=sample(0);g=sample(1);b=sample(2);if(type==6)alphaValue=sample(3);}
       if(alphaValue<255){r=blend(r,alphaValue,bgR);g=blend(g,alphaValue,bgG);b=blend(b,alphaValue,bgB);}
-      row[ox]=rgb565(r,g,b);
+      if(terrain){
+        // Keep the full R/G metre value, not RGB565. The fractional blue
+        // channel is accumulated below before rounding to signed metres.
+        if(alphaValue!=255){ok=false;error="Missing elevation";break;}
+        if((ox&1)&&(y&1)){
+          auto altitude=[&](const uint8_t* line,unsigned col){return int(line[col*channels])*256+line[col*channels+1]-32768;};
+          int sum=altitude(line,x-1)+altitude(line,x)+altitude(prev,x-1)+altitude(prev,x);
+          int fraction=line[x*channels+2]+line[(x-1)*channels+2]+prev[x*channels+2]+prev[(x-1)*channels+2];
+          int metres=int(lroundf((sum+fraction/256.f)*.25f));
+          if(metres< -12000||metres>9000){ok=false;error="Elevation range";break;}
+          size_t i=(y/2*128+ox/2)*4;
+          for(int k=0;k<4;k++)out[i+k]=uint16_t(metres);
+        }
+      }else row[ox]=rgb565(r,g,b);
     }
   }
   free(raw);return ok;
 }
+bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error){
+  return decodePng(png,size,out,error,false);
+}
+#if defined(MM_BOARD_M9)
+bool decodeTerrain(const uint8_t* png,size_t size,uint16_t* out,String& error){
+  return decodePng(png,size,out,error,true);
+}
+#endif
 #endif

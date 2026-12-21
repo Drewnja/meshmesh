@@ -535,3 +535,5 @@ HTTP и USB используют `src/M9FilesHttp.inc`. Сетевой дост�
 Страница `web/m9-files.html` работает напрямую по Wi-Fi и использует общие словари веба. USB — `tools/m9_files.py`
 при открытых «Файлах». Проверки — `tests/m9files_host/run.sh`, `tools/m9_files_web_test.py --selftest`,
 `tools/ui_preview/scenario_files.inc`. Подробности и ограничения — `docs/m9-messenger.md`.
+
+M9 — карта и навигация описаны в `docs/m9-messenger.md`. Сценарий `M9_TRACE_CHECK=1 bash tools/ui_preview/build.sh m9` проверяет выбор узла, TRACE и поиск пути без эфира. Тесты геометрии, высот и компаса — `tests/m9vector_host/run.sh`, `tests/map_host/run.sh`, `tests/navigation_host/run.sh`. Ключ карт вводить только локально по USB без журналирования.

@@ -17,6 +17,9 @@ String loginText(const Peer& p){
  return remoteState(s->login,s->admin?t("logged in as admin","вход: администратор"):t("logged in","вход выполнен"));
 }
 void drawRemote(){
+#if defined(MM_BOARD_M9)
+ visibleNodeAction={};
+#endif
  Peer* p=focusedPeer();if(!p){textCenter(160,110,t("Node was removed","Узел удалён"),dim);footer({{"BACK",t("Nodes","Узлы")}});return;}
  bool server=p->type==2||p->type==3;remote::Session* s=remote::find(p->id);
  avatar(30,44,16,p->id,p->name,p->type);text(54,42,fit(p->name,256,big),ink,big);
@@ -41,16 +44,31 @@ void drawRemote(){
  if(s&&s->replies){text(14,y,t("Replies:","Ответы:"),dim,small);y+=12;for(unsigned i=0;i<s->replies&&y<178;i++,y+=12)text(14,y,fit(s->reply[i],292,small),ink,small);}
  else if(s&&s->command!=remote::Idle)text(14,y,t("Command: ","Команда: ")+remoteState(s->command,""),dim,small);
  RemoteAct acts[4];unsigned n=remoteActs(*p,acts);if(!n){footer({{"BACK",t("Node","Узел")}});return;}remoteAction=constrain(remoteAction,0,int(n)-1);
+#if defined(MM_BOARD_M9)
+ visibleNodeAction={Remote,p->id,remoteAction,acts[remoteAction]};
+#endif
  const String names[]={t("Login","Войти"),t("Status","Статус"),t("Command","Команда"),t("Trace","Трасса")};
  int w=(304-(n-1)*6)/n;for(unsigned i=0;i<n;i++){int x=8+i*(w+6);bool focus=remoteAction==int(i);target(x,184,w,28,i);panel(x,184,w,28,focus?cardHi:card,7);if(focus)ring(x,184,w,28,7);textCenter(x+w/2,202,fit(names[acts[i]],w-8),ink);}
  footer({{"<>",t("Action","Действие")},{"OK",t("Run","Выполнить")},{"BACK",t("Node","Узел")}});
 }
 void remoteRun(){
  Peer* p=focusedPeer();if(!p)return;RemoteAct acts[4];unsigned n=remoteActs(*p,acts);if(!n)return;
- switch(acts[constrain(remoteAction,0,int(n)-1)]){
+ RemoteAct act=acts[constrain(remoteAction,0,int(n)-1)];
+#if defined(MM_BOARD_M9)
+ if(!visibleNodeAction.matches(Remote,p->id,remoteAction,act)){
+  notice(t("Action changed · check and press OK","Действие изменилось · проверьте и нажмите OK"),warn);return;
+ }
+#endif
+ switch(act){
  case RemLogin:remoteEdit=EditPassword;edit="";editing=true;break;
  case RemCommand:remoteEdit=EditCommand;edit="";editing=true;break;
- case RemStatus:{bool sent=remote::status(p->id);notice(sent?t("Status requested","Статус запрошен"):t("Not sent: radio or contact","Не отправлено: радио или контакт"),sent?dim:bad);break;}
+ case RemStatus:{
+#if defined(MM_BOARD_M9)
+  bool sent=remote::statusOnce(p->id);
+#else
+  bool sent=remote::status(p->id);
+#endif
+  notice(sent?t("Status requested","Статус запрошен"):t("Not sent: radio or contact","Не отправлено: радио или контакт"),sent?dim:bad);break;}
  case RemTrace:{bool sent=remote::traceTo(p->id);notice(sent?t("Trace sent","Трассировка отправлена"):t("Not sent: radio or route","Не отправлено: радио или маршрут"),sent?dim:bad);break;}
  }
 }

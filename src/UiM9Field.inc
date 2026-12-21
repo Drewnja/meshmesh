@@ -9,16 +9,9 @@ LinkModel scan;
 int paperRow=0,groupRow=0,antenna=1;
 bool toolsOpen=false;
 uint64_t picked=0;
-void cyclePeer(){
- int current=-1;
- for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==picked)current=i;
- for(unsigned n=1;n<=meshRadio.peerCount;n++){
-  auto& peer=meshRadio.peers[(current+int(n))%meshRadio.peerCount];
-  if(!peer.position||!isfinite(peer.latitude)||!isfinite(peer.longitude)||fabs(peer.latitude)>85.05112878)continue;
-  picked=peer.id;maps.follow=false;maps.center(peer.latitude,peer.longitude);return;
- }
- picked=0;notice(t("This node has not shared GPS","Узел пока не передал GPS"),warn);
-}
+bool snap=false;
+void downloadMenu();
+void layerMenu();
 
 void paperDraw(){
  using namespace gazette;
@@ -105,8 +98,8 @@ void profile(){
  if(link.length>0&&scan.mhz>0)summary+=" · FSPL "+String(atlas::fspl(link.length,scan.mhz),1)+" dB";
  text(11,39,fit(summary,298,small),dim,small);
  if(scan.mode!=LinkModel::Ready){
-  textCenter(160,115,scan.mode==LinkModel::Running?t("Reading map from SD...","Чтение карты с SD..."):
-    scan.mode==LinkModel::Range?"A–B · 100"+t(" m"," м")+" – 50"+t(" km"," км"):t("Load relief on SD","Загрузите рельеф на SD"),ink);
+  textCenter(160,115,scan.mode==LinkModel::Running?(maps.terrainBusy?t("Downloading terrain","Загрузка высот"):t("Reading map from SD...","Чтение карты с SD...")):
+    scan.mode==LinkModel::Range?"A–B · 100"+t(" m"," м")+" – 50"+t(" km"," км"):(internet.online()?t("Elevation unavailable","Нет данных высот"):t("Connect to Wi-Fi","Подключитесь к Wi-Fi")),ink);
   if(scan.mode==LinkModel::Running)spinner(160,82,8,accent,bg);
   footer({{"A","A"},{"B","B"},{"BACK",t("Back","Назад")}});
   return;
@@ -185,8 +178,12 @@ void groupDraw(){
   else footer({{"OK",t("Map","Карта")},{"E",t("Edit","Изменить")},{"DEL",t("Remove","Удалить")},{"BACK",t("Back","Назад")}});
  }
 }
+String providerName();
 #include "UiM9Map.inc"
+#include "UiM9Layers.inc"
+#include "UiM9Trace.inc"
 void mapDraw(){
+ if(overlay!=None){overlayDraw();return;}
  if(mapPathShown){
   mo::cur.mapScene=m9RouteMapVisible()?2:1;
   if(m9RouteMapVisible()){
@@ -197,7 +194,7 @@ void mapDraw(){
  }
  if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing){mo::cur.mapScene=10+gm::mode;groupDraw();return;}
  if(scan.mode>=LinkModel::Running&&!scan.overlay){mo::cur.mapScene=20;profile();return;}
- baseMap();mapNodes();
+ baseMap();mapNodes(picked);
  if(gm::index()<0&&meshRadio.channelCount)gm::channel=meshRadio.channelList[0].id;
  if(groupmap::data)for(unsigned i=0;i<groupmap::data->size;i++){
   auto& o=groupmap::data->items[i];
@@ -218,7 +215,9 @@ void mapDraw(){
  }
  mapHud();
  if(toolsOpen){mapTools();return;}
- footer({{"I/O",t("Zoom","Масштаб")},{"M",t("Menu","Меню")},{"OK",picked?t("Open","Открыть"):t("To GPS","К GPS")},{"P",t("Nodes","Узлы")}});
+ liveDraw();
+ if(snap)mapTooltip(peerOf(picked));
+ footer({{"<>",snap?t("Nodes","Узлы"):t("Pan","Сдвиг")},{"M",t("Menu","Меню")},{"OK",snap?t("Details","Карточка"):t("To GPS","К GPS")},{"P",snap?t("Pan","Сдвиг"):t("Snap","К узлам")}});
 
 }
 bool groupKey(int k){
@@ -254,6 +253,7 @@ bool groupKey(int k){
 bool mapKey(int k){
  if(k==KeyHome||k==KeyMsg||k==KeySet||k==KeyMap)return false;
  if(k>='A'&&k<='Z')k+=32;
+ if(overlayKey(k))return true;
  if(mapPathShown&&m9RouteKey(k))return true;
  // Physical I and O are printed with minus and plus on the M9 keyboard.
  if(k=='i'||k=='o'){
@@ -269,22 +269,32 @@ bool mapKey(int k){
  }
  if(toolsOpen){
   if(k==KeyBack||k=='m'){toolsOpen=false;return true;}
-  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?4:2))%6;
+  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?6:2))%8;
   if(k==KeyLeft||k==KeyRight)groupRow^=1;
-  const char* shortcuts="agslwp";
-  for(int i=0;i<6;i++)if(k==shortcuts[i]){groupRow=i;k=Enter;break;}
+  const char* shortcuts="agslwpdv";
+  for(int i=0;i<8;i++)if(k==shortcuts[i]){groupRow=i;k=Enter;break;}
   if(k!=Enter)return true;
   toolsOpen=false;
-  if(groupRow==5){cyclePeer();return true;}
+  if(groupRow==7){layerMenu();return true;}
+  if(groupRow==6){downloadMenu();return true;}
+  if(groupRow==5){toggleSnap();return true;}
   if(groupRow==4){change(Network);return true;}
   if(groupRow==3){change(Library);return true;}
   if(groupRow==2){bool saved=maps.savePaperView(t("Map","Карта"));notice(saved?t("Done","Готово"):t("Save failed","Ошибка сохранения"),saved?ok:warn);return true;}
   k=groupRow?'g':'a';
  }
  if(gm::mode!=gm::Closed)return groupKey(k);
- if(k=='p'&&(scan.mode<LinkModel::Running||scan.overlay)){cyclePeer();return true;}
- if(k==KeyLeft||k==KeyRight||k==KeyUp||k==KeyDown)picked=0;
  if(scan.mode!=LinkModel::Off){
+  if(k=='p'&&(scan.mode<LinkModel::Running||scan.overlay)){
+   bool after=!picked;
+   for(int pass=0;pass<2;pass++,after=true)for(unsigned i=0;i<meshRadio.peerCount;i++){
+    const Peer& peer=meshRadio.peers[i];
+    if(after&&mapPosition(&peer)){picked=peer.id;centerOnPeer(peer);return true;}
+    if(peer.id==picked)after=true;
+   }
+   notice(t("No nodes with a position","Нет узлов с координатами"),warn);return true;
+  }
+  if(arrowKey(k))picked=0;
   if(k==KeyBack){if(scan.overlay)scan.overlay=false;else scan.close();return true;}
   if(k=='a'||k=='b'){scan.overlay=false;scan.mode=k=='a'?LinkModel::PickA:LinkModel::PickB;maps.follow=false;return true;}
   if(scan.mode>=LinkModel::Running&&!scan.overlay){
@@ -305,20 +315,33 @@ bool mapKey(int k){
   }
   return true;
  }
- if(k==Enter&&picked&&peerOf(picked)){focusNode=picked;change(Node);return true;}
+ if(k=='h'){live=!live;notice("Live Map · "+(live?t("On","Вкл"):t("Off","Выкл")),accent);return true;}
+ if(k=='d'){downloadMenu();return true;}
+ if(k=='v'){layerMenu();return true;}
+ if(k=='p'){toggleSnap();return true;}
+ if(k==' '){snap=false;picked=0;k=Enter;}
+ if(snap&&arrowKey(k)){snapPeer(k,false,picked);return true;}
+ if(snap&&k==Enter){
+  if(!mapPosition(peerOf(picked)))snapPeer(0,false,picked);
+  if(picked){focusNode=picked;change(Node);}
+  return true;
+ }
+ if(k==Enter){maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t("Waiting for GPS fix","Ожидание GPS-позиции"),warn);return true;}
  if(k=='w'){change(Network);return true;}
  if(k=='s'){bool saved=maps.savePaperView(t("Map","Карта"));notice(saved?t("Done","Готово"):t("Save failed","Ошибка сохранения"),saved?ok:warn);return true;}
  if(k=='m'){toolsOpen=true;groupRow=0;return true;}
- if(k=='a'){scan.open();maps.follow=false;return true;}
- if(k=='g'){gm::action(gm::Open);groupRow=0;return true;}
+ if(k=='a'){snap=false;picked=0;scan.open();maps.follow=false;return true;}
+ if(k=='g'){snap=false;picked=0;gm::action(gm::Open);groupRow=0;return true;}
  return false;
 }
 void tick(uint32_t now){
  gazette::tick(now);
  if(page==Map)scan.tick();
  else{
+  overlay=None;
   if(scan.mode!=LinkModel::Off)scan.close();
-  picked=0;toolsOpen=false;gm::mode=gm::Closed;
+  if(page!=Node&&page!=Remote&&page!=TraceView){picked=0;snap=false;}
+  toolsOpen=false;gm::mode=gm::Closed;
  }
 }
 }

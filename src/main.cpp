@@ -269,6 +269,9 @@ void appLoop() {
         for(uint8_t a=1;a<127;a++){Wire.beginTransmission(a);if(!Wire.endTransmission())r+=" 0x"+String(a,HEX);}usbLine(r);}
 #endif
 #if defined(MM_BOARD_M9)
+      else if(command.startsWith("tiles yandex ")){
+        usbLine(internet.setYandex(command.substring(13))?"OK map provider":"ERR map provider");
+      }
       else if(command.startsWith("files "))usbLine(m9share::usb(command.substring(6)));
 #endif
       else if(command.startsWith("uikey ")) {uiKey(strtol(command.substring(6).c_str(),nullptr,0));usbLine("OK UI key");}

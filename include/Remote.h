@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "Board.h"
 // Repeaters and rooms of the mesh from this node's screen and web page (src/Remote.inc in MeshRadio.cpp): login,
 // status, CLI commands and path trace, as the MeshCore apps do. Room posts arrive in the chat history as the
 // room's conversation; posting is an ordinary message to the room. Passwords that logged in are kept
@@ -23,6 +24,30 @@ extern Session sessions[MaxSessions];extern Trace trace;
 Session* find(uint64_t id);
 bool login(uint64_t id,const String& password,bool useSaved=true); // useSaved: an empty password takes the saved one
 bool status(uint64_t id);
+#if defined(MM_BOARD_M9)
+bool statusOnce(uint64_t id);
+// The route builder supplies the complete round trip. MeshCore uses 1, 2 or 4 bytes per trace hash.
+constexpr uint8_t TraceChainMax=12;
+struct ManualTrace {
+  State state=Idle;
+  uint32_t tag=0,started=0,due=0,elapsed=0;
+  uint8_t hops=0,size=0,hashes[(2*TraceChainMax-1)*4]={};
+  int8_t snr[2*TraceChainMax]={};
+};
+struct DiscoveryPath {
+  uint8_t length=0,hashes[64]={}; // MeshCore encoded length (hash size and count)
+};
+struct Discovery {
+  uint64_t id=0;
+  State state=Idle;
+  uint32_t tag=0,due=0;
+  DiscoveryPath outbound,inbound;
+};
+extern ManualTrace manualTrace;
+extern Discovery discovery;
+bool traceRoute(const uint8_t* hashes,uint8_t hops,uint8_t size);
+bool discoverPath(uint64_t id);
+#endif
 bool command(uint64_t id,const String& line); // admin only
 bool traceTo(uint64_t id);
 bool traceable(uint64_t id); // a route through repeaters, or a repeater itself

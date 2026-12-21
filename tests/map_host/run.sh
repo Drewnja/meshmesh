@@ -14,3 +14,8 @@ for board in t5 m9; do
    "$deps/Adafruit GFX Library/src/Adafruit_GFX.cpp" -o artifacts/bin/maps-host-$board
   artifacts/bin/maps-host-$board
 done
+c++ -std=gnu++17 -O1 -DARDUINO=10819 -DARDUINOJSON_ENABLE_PROGMEM=0 \
+ -DARDUINOJSON_ENABLE_ARDUINO_STREAM=0 -DARDUINOJSON_ENABLE_ARDUINO_PRINT=0 \
+ -Itests/map_host -Itools/ui_preview/shim -Iinclude -I"$deps/ArduinoJson/src" \
+ tests/map_host/terrain.cpp src/MapPng.cpp -lz -o artifacts/bin/maps-host-terrain
+artifacts/bin/maps-host-terrain

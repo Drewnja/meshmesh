@@ -52,6 +52,9 @@ namespace remote {
 bool onResponse(const ContactInfo& c,const uint8_t* data,uint8_t len);
 void onCli(const ContactInfo& c,const char* text);
 bool onTrace(const mesh::Packet* packet,uint32_t tag,uint8_t flags,const uint8_t* snrs,const uint8_t* hashes,uint8_t pathLen);
+#if defined(MM_BOARD_M9)
+bool onDiscovery(const ContactInfo& contact,const uint8_t* inPath,uint8_t inLen,const uint8_t* outPath,uint8_t outLen,uint8_t extraType,const uint8_t* extra,uint8_t extraLen);
+#endif
 }
 // Region search (src/RegionSearch.inc): true when the packet answered it.
 namespace regions {
@@ -294,6 +297,9 @@ class MeshCoreBackend:public BaseChatMesh {
  void onTraceRecv(mesh::Packet* packet,uint32_t tag,uint32_t auth,uint8_t flags,const uint8_t* snrs,const uint8_t* hashes,uint8_t pathLen) override{if(!remote::onTrace(packet,tag,flags,snrs,hashes,pathLen))appLink::traced(packet,tag,auth,flags,snrs,hashes,pathLen);}
  // The answer to an app's path discovery reports both paths and is not stored as the route (as in stock MeshCore).
  bool onContactPathRecv(ContactInfo& c,uint8_t* inPath,uint8_t inLen,uint8_t* outPath,uint8_t outLen,uint8_t extraType,uint8_t* extra,uint8_t extraLen) override{
+#if defined(MM_BOARD_M9)
+  if(remote::onDiscovery(c,inPath,inLen,outPath,outLen,extraType,extra,extraLen))return false;
+#endif
   if(appLink::discovered(c,inPath,inLen,outPath,outLen,extraType,extra,extraLen))return false;
   return BaseChatMesh::onContactPathRecv(c,inPath,inLen,outPath,outLen,extraType,extra,extraLen);
  }
