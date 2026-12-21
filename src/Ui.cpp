@@ -578,6 +578,9 @@ void appTiles(AppTile* out){
 // A folder's tile: the names of its shown apps and the sum of their badges (games waiting, new messages).
 AppTile folderTile(uint8_t f,const AppTile* tiles){
  uint8_t in[AppEntriesMax];unsigned n=appsShown(in,f);AppTile t{IcFolder,warn,appsFolderName(f),String(),0};
+#if defined(MM_BOARD_M9)
+ if(t.name==tr("Games","Игры")){t.ic=IcGamepad;t.hue=violet;}
+#endif
  for(unsigned i=0;i<n;i++){t.badge+=tiles[in[i]].badge;if(i<4)t.detail+=String(i?", ":"")+tiles[in[i]].name;}return t;
 }
 // Two rows of three from y 71 (home and a folder); a folder's tile has a tab, as a folder.
@@ -610,7 +613,7 @@ void drawHome(){
 // A folder: its apps in the same grid; folders are arranged on the web page or in the app.
 void drawFolder(){
  AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];int shown=appsShown(order,folderOpen);unsigned badge=0;for(int i=0;i<shown;i++)badge+=tiles[order[i]].badge;
- panel(8,26,304,38,card,8);icon(IcFolder,26,44,9,warn,card);
+ panel(8,26,304,38,card,8);auto folder=folderTile(folderOpen,tiles);icon(folder.ic,26,44,9,folder.hue,card);
  text(44,41,fit(count(shown,"app","apps","приложение","приложения","приложений")+(badge?" · "+String(badge)+t(" waiting"," ждут"):String()),258,bold),ink,bold);
  text(44,56,fit(t("Folders and order: web page or app","Папки и порядок: веб-страница или приложение"),258,small),dim,small);
  if(!shown){textCenter(160,130,t("No apps in this folder","В папке нет приложений"),dim);footer({{"BACK",t("Menu","Меню")}});return;}

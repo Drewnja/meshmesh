@@ -3,14 +3,17 @@
 #include "Board.h"
 
 #if defined(MM_BOARD_M9)
+#include "M9Usage.h"
 namespace m9files {
 
 struct Entry { String name; uint32_t size=0; bool dir=false; };
 struct Listing { Entry items[12]; unsigned count=0; bool more=false; uint64_t total=0,used=0; };
 
 // Call from the app loop (including its UI and HTTP handlers). Paths are
-// absolute within /Files. Directory renames stay within the same parent.
+// absolute from the SD root. Directory renames stay within the same parent.
 bool available();
+bool protectedPath(const String& path);
+bool privatePath(const String& path);
 const char* error();
 bool list(const String& path,unsigned offset,Listing& out);
 bool mkdir(const String& path);

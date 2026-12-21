@@ -10093,5 +10093,45 @@
   "en": "New folder",
   "ru": "Новая папка",
   "text": "Nova pasta"
+ },
+ "4b512d95": {
+  "en": "Documents",
+  "ru": "Документы",
+  "text": "Documentos"
+ },
+ "ed44a1e3": {
+  "en": "Media",
+  "ru": "Медиа",
+  "text": "Mídia"
+ },
+ "c78a796a": {
+  "en": "Archives",
+  "ru": "Архивы",
+  "text": "Arquivos compactados"
+ },
+ "302ececc": {
+  "en": "System",
+  "ru": "Система",
+  "text": "Sistema"
+ },
+ "19a581f8": {
+  "en": "Other",
+  "ru": "Прочее",
+  "text": "Outros"
+ },
+ "82905085": {
+  "en": "Refresh",
+  "ru": "Обновить",
+  "text": "Atualizar"
+ },
+ "965ebcf8": {
+  "en": "Storage",
+  "ru": "Память",
+  "text": "Armazenamento"
+ },
+ "a2268bbe": {
+  "en": "Read only",
+  "ru": "Только чтение",
+  "text": "Somente leitura"
  }
 }

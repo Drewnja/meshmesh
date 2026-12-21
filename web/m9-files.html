@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Файлы</title><script id="i18n">
-// M9 file exchange (/files): the SD folder /Files over the LAN. The same language choice and dictionaries as the
+// M9 file exchange (/files): the SD card (root /SD) over the LAN. The same language choice and dictionaries as the
 // device page (web/index.html): ?lang=, then "mm-lang", then the browser's; Russian is the source text.
 (()=>{const C=['en','ru','uk','es','pt','fr','de','it','pl','tr','zh','ja','ko','ar','id'];let l=null;
 try{l=new URLSearchParams(location.search).get('lang')}catch{}
@@ -75,6 +75,20 @@ header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10p
 .row .sub{display:none;color:var(--dim);font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+#stats{padding:16px;margin-bottom:12px;animation:fade .3s}
+.st-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.donut{width:92px;height:92px;flex:none;position:relative}.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:12;transition:stroke-dasharray .6s var(--ease),stroke-dashoffset .6s var(--ease)}
+.donut b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px}
+.st-nums{flex:1;min-width:180px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.st-nums div{display:flex;flex-direction:column}.st-nums small{color:var(--dim);font-size:12px}.st-nums b{font-size:17px;font-variant-numeric:tabular-nums}
+.st-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line);margin:14px 0 8px}.st-bar i{display:block;height:100%;transition:width .6s var(--ease)}
+.st-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim)}.st-leg span{display:inline-flex;align-items:center;gap:6px}.st-leg i{width:10px;height:10px;border-radius:3px}
+.st-state{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--warn);margin-inline-start:6px}.badge svg.ic{width:14px;height:14px}
+.row.priv .name{color:var(--dim)}
+#modal .card.wide{width:min(720px,100%)}
+#modal pre{margin:0;max-height:60vh;overflow:auto;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
@@ -96,6 +110,8 @@ header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10p
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
 <symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
 </defs></svg>
 <div class="wrap">
@@ -110,7 +126,8 @@ header h1{font-size:20px;margin:0;flex:1;display:flex;align-items:center;gap:10p
 <button class="btn" id="mkdir"><svg class="ic"><use href="#i-newfolder"/></svg><span data-t="mkdir">Создать папку</span></button>
 <button class="btn pri" id="upload"><svg class="ic"><use href="#i-upload"/></svg><span data-t="upload">Загрузить файлы</span></button>
 <button class="icon-btn" id="refresh" data-t="refresh" title="Обновить" aria-label="Обновить"><svg class="ic"><use href="#i-refresh"/></svg></button></div>
-<div class="usage" id="usage" hidden><span id="count"></span><div class="track"><div class="fill" id="usedFill"></div></div><span id="used"></span></div>
+<section class="card" id="stats" hidden></section>
+<div class="usage" id="usage" hidden><span id="count"></span><span class="badge" id="ro" hidden></span></div>
 <div class="card" id="list"></div>
 <input type="file" id="picker" multiple hidden>
 </main></div>
@@ -144,7 +161,7 @@ const jobs=new Set();
 function size(n){if(n==null)return '';const u=['B','KB','MB','GB'];let i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(n<10?1:0):n)+' '+u[i]}
 function toast(t,bad){const e=$('toast');e.textContent=t;e.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className=bad?'bad':'',3200)}
 const join=(d,n)=>(d==='/'?'':d)+'/'+n;
-const ERR=c=>({exists:L('Такое имя уже есть'),not_empty:L('Папка не пуста'),too_big:L('файл больше ожидаемого'),no_sd:L('Нет SD-карты'),full:L('Недостаточно места'),bad_name:L('Неверное имя'),bad_path:L('Неверное имя'),size:L('файл больше ожидаемого'),no_space:L('Недостаточно места')})[c];
+const ERR=c=>({exists:L('Такое имя уже есть'),not_empty:L('Папка не пуста'),too_big:L('файл больше ожидаемого'),no_sd:L('Нет SD-карты'),full:L('Недостаточно места'),bad_name:L('Неверное имя'),bad_path:L('Неверное имя'),protected:L('Только чтение'),private:L('Закрыто'),size:L('файл больше ожидаемого'),no_space:L('Недостаточно места')})[c];
 
 // API: POST JSON /api/files {op,…}. 401 → the login form again; 400 {error}; 403 disabled.
 class ApiError extends Error{constructor(code,st){super(code);this.code=code;this.status=st}}
@@ -163,30 +180,54 @@ $('theme').onclick=()=>{const dark=document.documentElement.dataset.theme?docume
 try{setTheme(localStorage.getItem('mm-files-theme'))}catch{setTheme()}
 
 function logout(msg){auth='';$('app').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('loginErr').textContent=msg||'';$('pass').value='';$('pass').focus()}
-$('logout').onclick=()=>{for(const j of jobs)j.cancel();logout()};
+$('logout').onclick=()=>{clearTimeout(scanT);scan=null;for(const j of jobs)j.cancel();logout()};
 $('login').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('loginErr').textContent='';
  auth='Basic '+btoa(unescape(encodeURIComponent('meshmesh:'+$('pass').value)));
- try{await api('list',{path:'/',offset:0});$('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;go('/')}
+ try{await api('list',{path:'/',offset:0});$('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;go('/');pollUsage(false)}
  catch(x){$('loginErr').textContent=errText(x);if(x.status!==401)auth=''}finally{b.disabled=false}};
 
-function crumbs(){const parts=cwd.split('/').filter(Boolean);let h=`<button data-go="/" title="/Files">${ic('home')}</button>`,p='';
+function crumbs(){const parts=cwd.split('/').filter(Boolean);let h=`<button data-go="/" title="/SD">${ic('home')}<span style="margin-inline-start:4px">SD</span></button>`,p='';
  for(const s of parts){p+='/'+s;h+=`<span class="sep">›</span><button data-go="${esc(p)}">${esc(s)}</button>`}$('crumbs').innerHTML=h}
 $('crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
 
 function kind(n){const x=(n.split('.').pop()||'').toLowerCase();
- return /^(png|jpe?g|gif|webp|bmp|svg)$/.test(x)?'image':/^(txt|md|json|csv|log|ini|cfg|xml|html?|gpx|kml|geojson)$/.test(x)?'text':/^(zip|gz|tar|7z|rar|bin|uf2|mmmap)$/.test(x)?'archive':/^(mp3|wav|ogg|mp4|mov|webm)$/.test(x)?'media':'file'}
+ return /^(png|jpe?g|gif|webp|bmp|svg)$/.test(x)?'image':/^(txt|md|json|csv|log|ini|cfg|conf|xml|gpx|kml|geojson|yaml|yml|toml|nmea)$/.test(x)?'text':/^(html?|xhtml|svgz?)$/.test(x)?'file':/^(zip|gz|tar|7z|rar|bin|uf2|mmmap)$/.test(x)?'archive':/^(mp3|wav|ogg|mp4|mov|webm)$/.test(x)?'media':'file'}
+const RO=()=>roDir;
+function meta(f){return f.dir?(f.size==null?'…':size(f.size)):size(f.size)}
+function flags(f){return (f.private?`<span class="badge" title="${esc(L('Закрыто'))}">${ic('lock')}</span>`:'')+(f.protected&&!f.private?`<span class="badge" title="${esc(L('Только чтение'))}">${ic('shield')}</span>`:'')}
 function render(){
  const L0=$('list');if(!items.length){L0.innerHTML=`<div class="empty">${ic('folder')}<div>${L('Пустая папка')}</div></div>`;return}
- L0.innerHTML=items.map((f,i)=>`<div class="row" style="animation-delay:${Math.min(i,12)*18}ms">
-<button class="open" data-i="${i}"><span class="fi ${f.dir?'dir':'file'}">${ic(f.dir?'folder':kind(f.name))}</span><span class="name">${esc(f.name)}<span class="sub">${f.dir?'':size(f.size)}</span></span></button>
-<span class="meta">${f.dir?'':size(f.size)}</span><span class="acts">
-${f.dir?'':`<button class="icon-btn" data-a="dl" data-i="${i}" title="${esc(L('Сохранить файл'))}" aria-label="${esc(L('Сохранить файл'))}">${ic('download')}</button>`}
-<button class="icon-btn" data-a="ren" data-i="${i}" title="${esc(L('Переименовать'))}" aria-label="${esc(L('Переименовать'))}">${ic('edit')}</button>
-<button class="icon-btn" data-a="del" data-i="${i}" title="${esc(L('Удалить'))}" aria-label="${esc(L('Удалить'))}">${ic('trash')}</button></span></div>`).join('')
+ L0.innerHTML=items.map((f,i)=>`<div class="row${f.private&&!f.dir?' priv':''}" style="animation-delay:${Math.min(i,12)*18}ms">
+<button class="open" data-i="${i}"><span class="fi ${f.dir?'dir':'file'}">${ic(f.dir?'folder':kind(f.name))}</span><span class="name">${esc(f.name)}${flags(f)}<span class="sub">${meta(f)}</span></span></button>
+<span class="meta">${meta(f)}</span><span class="acts">
+${!f.dir&&!f.private&&kind(f.name)==='text'?`<button class="icon-btn" data-a="view" data-i="${i}" title="${esc(L('Просмотр'))}" aria-label="${esc(L('Просмотр'))}">${ic('eye')}</button>`:''}
+${f.dir||f.private?'':`<button class="icon-btn" data-a="dl" data-i="${i}" title="${esc(L('Сохранить файл'))}" aria-label="${esc(L('Сохранить файл'))}">${ic('download')}</button>`}
+${f.protected||RO()?'':`<button class="icon-btn" data-a="ren" data-i="${i}" title="${esc(L('Переименовать'))}" aria-label="${esc(L('Переименовать'))}">${ic('edit')}</button>
+<button class="icon-btn" data-a="del" data-i="${i}" title="${esc(L('Удалить'))}" aria-label="${esc(L('Удалить'))}">${ic('trash')}</button>`}</span></div>`).join('')
  +(more?`<button class="more" id="moreBtn">${L`Показать ещё (${12})`}</button>`:'');
  const m=$('moreBtn');if(m)m.onclick=()=>load(true)}
-function usage(j){$('usage').hidden=false;$('count').textContent=plural(total,'файл','файла','файлов')+(more?' +':'');
- const used=j.used;$('used').textContent=used!=null?size(used)+' / '+size(j.total):'';$('usedFill').style.width=j.total?Math.min(100,used/j.total*100)+'%':'0'}
+function usage(j){$('usage').hidden=false;$('count').textContent=plural(items.filter(f=>!f.dir).length,'файл','файла','файлов')+(more?' +':'');
+ roDir=!!j.protected;$('ro').hidden=!roDir;$('ro').innerHTML=ic('shield')+esc(L('Только чтение'));$('mkdir').disabled=$('upload').disabled=roDir;
+ card.used=j.used;card.total=j.total;drawStats()}
+
+// SD analysis: real used/total from the card, the sum of files and categories from op usage (scanned once on the board;
+// op scan restarts). Polled while it runs; the folder list is reloaded when it finishes so folder sizes appear.
+function categories(){return [['maps',L('Карты'),'#2f7d6f'],['documents',L('Документы'),'#3b82c4'],['media',L('Медиа'),'#c2569b'],['archives',L('Архивы'),'#d08a2c'],['system',L('Система'),'#7b6fd0'],['other',L('Другое'),'#8a93a3']];}
+let roDir=false,card={},scan=null,scanT=0;
+function drawStats(){const e=$('stats');e.hidden=false;const u=card.used,t=card.total,pct=t?Math.min(100,u/t*100):0,C=2*Math.PI*40;
+ const s=scan||{},cat=s.category||{},sum=s.bytes||0,run=!s.done;
+ const segs=categories().map(([k,n,c])=>[k,n,c,+cat[k]||0]),bar=segs.filter(x=>x[3]>0).map(x=>`<i style="width:${sum?x[3]/sum*100:0}%;background:${x[2]}" title="${esc(x[1])} · ${size(x[3])}"></i>`).join('');
+ e.innerHTML=`<div class="st-top"><div class="donut"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="var(--line)"/><circle cx="50" cy="50" r="40" stroke="var(--accent)" stroke-linecap="round" stroke-dasharray="${pct/100*C} ${C}"/></svg><b>${u!=null?Math.round(pct)+'%':'—'}</b></div>
+<div class="st-nums"><div><small>${L('Занято')}</small><b>${u!=null?size(u):'—'}</b><small>${t?'/ '+size(t):''}</small></div>
+<div><small>${L('Файлы')}</small><b>${scan?size(sum):'…'}</b><small>${scan?plural(s.files||0,'файл','файла','файлов'):''}</small></div>
+<div><small>${ic('folder')}</small><b>${scan?s.dirs||0:'…'}</b><small>${scan&&s.skipped?'⚠ '+s.skipped:''}</small></div></div>
+<button class="icon-btn" id="rescan" title="${esc(L('Сканировать'))}" aria-label="${esc(L('Сканировать'))}">${ic(run&&scan?'loader':'refresh',run&&scan?'spin':'')}</button></div>
+<div class="st-bar">${bar}</div><div class="st-leg">${segs.filter(x=>x[3]>0).map(x=>`<span><i style="background:${x[2]}"></i>${esc(x[1])} · ${size(x[3])}</span>`).join('')||`<span class="st-state">${ic('loader','spin')}${L('Загрузка…')}</span>`}</div>`;
+ $('rescan').onclick=()=>pollUsage(true)}
+async function pollUsage(restart){clearTimeout(scanT);const was=scan&&scan.done;
+ try{scan=await api(restart?'scan':'usage',{path:'/'});drawStats();
+  if(!scan.done)scanT=setTimeout(()=>pollUsage(false),1200);else if(!was&&items.some(f=>f.dir&&f.size==null))load(false)}
+ catch(e){if(e.status!==401)scanT=setTimeout(()=>pollUsage(false),5000)}}
 async function load(append){const t=++loading,b=$('refresh');b.firstElementChild.classList.add('spin');
  if(!append)$('list').innerHTML='<div class="skel"></div>'.repeat(3);
  try{const j=await api('list',{path:cwd,offset:append?items.length:0});if(t!==loading)return;
@@ -196,13 +237,14 @@ async function load(append){const t=++loading,b=$('refresh');b.firstElementChild
 function go(p){cwd=p;crumbs();load(false)}
 $('refresh').onclick=()=>load(false);
 $('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const f=items[+b.dataset.i];if(!f)return;const path=join(cwd,f.name);
- if(!b.dataset.a){f.dir?go(path):download(f,path);return}
+ if(!b.dataset.a){f.dir?go(path):f.private?toast(L('Закрыто'),true):kind(f.name)==='text'?preview(f,path):download(f,path);return}
  if(b.dataset.a==='dl')download(f,path);
+ else if(b.dataset.a==='view')preview(f,path);
  else if(b.dataset.a==='ren')ask(L('Переименовать'),f.name,async to=>{await api('rename',{path,to:join(cwd,to)});load(false)});
  else confirmDel(f,path)};
 
 // Dialogs: one input (create, rename) or a confirmation.
-function modal(html,onOk){const m=$('modal'),f=$('modalForm');f.innerHTML=html;m.classList.add('on');
+function modal(html,onOk){const m=$('modal'),f=$('modalForm');f.className='card';f.innerHTML=html;m.classList.add('on');
  const close=()=>{m.classList.remove('on');document.removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
  f.querySelector('[data-cancel]').onclick=close;m.onclick=e=>{if(e.target===m)close()};
  f.onsubmit=async e=>{e.preventDefault();const ok=f.querySelector('[type=submit]');ok.disabled=true;try{await onOk(f);close()}catch(x){if(x.status!==401)f.querySelector('.err').textContent=errText(x);else close()}finally{ok.disabled=false}};
@@ -210,6 +252,14 @@ function modal(html,onOk){const m=$('modal'),f=$('modalForm');f.innerHTML=html;m
 function ask(title,value,fn){modal(`<h3>${esc(title)}</h3><input name="v" value="${esc(value)}" maxlength="64" required autocomplete="off"><div class="err"></div><div class="btns"><button type="button" class="btn" data-cancel>${L('Отмена')}</button><button type="submit" class="btn pri">${ic('check')}${L('Готово')}</button></div>`,
  async f=>{const v=f.v.value.trim();if(!v||/[\/\\]/.test(v)||v==='.'||v==='..')throw new ApiError('bad_name',400);if(v!==value)await fn(v)});
  const i=$('modalForm').v,d=value.lastIndexOf('.');setTimeout(()=>i.setSelectionRange(0,d>0?d:value.length),80)}
+// Text preview: the first 3072 bytes, shown as plain text only (textContent); HTML/SVG are never opened.
+async function preview(f,path){modal(`<h3></h3><pre>${esc(L('Загрузка…'))}</pre><div class="err"></div><div class="btns"><button type="button" class="btn" data-a="dl">${ic('download')}${esc(L('Сохранить файл'))}</button><button type="button" class="btn pri" data-cancel>${L('Закрыть')}</button></div>`,async()=>{});
+ const m=$('modalForm');m.classList.add('wide');m.querySelector('h3').textContent=f.name;const pre=m.querySelector('pre');
+ m.querySelector('[data-a=dl]').onclick=()=>{m.querySelector('[data-cancel]').click();download(f,path)};
+ try{const r=await api('read',{path,offset:0,preview:true});const u=unb64(r.data||'').subarray(0,3072);
+  const t=new TextDecoder('utf-8').decode(u).replace(/[\x00-\x08\x0b\x0e-\x1f\x7f]/g,'·');
+  pre.textContent=t+((r.size??f.size)>u.length?'\n…':'')}
+ catch(e){pre.textContent='';m.querySelector('.err').textContent=errText(e)}}
 function confirmDel(f,path){modal(`<h3>${L('Удалить?')}</h3><p>${ic(f.dir?'folder':'file')} ${esc(f.name)}</p><div class="err"></div><div class="btns"><button type="button" class="btn" data-cancel>${L('Отмена')}</button><button type="submit" class="btn danger">${ic('trash')}${L('Удалить')}</button></div>`,
  async()=>{await api('remove',{path});toast(L('Готово'));load(false)})}
 $('mkdir').onclick=()=>ask(L('Создать папку'),'',async n=>{await api('mkdir',{path:join(cwd,n)});load(false)});

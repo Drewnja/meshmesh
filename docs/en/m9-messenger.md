@@ -18,14 +18,18 @@ In MeshGazette, **C** selects channels. **Left/Right** browse up to seven local 
 
 ## Files on microSD
 
-Open **Files** in the launcher. M9 creates the exchange folder `/Files` on first use if it does not exist. Maps, chat history and system files outside this folder are excluded. The space indicator covers the whole card.
+Open **Files** in the launcher to browse the SD root. Existing uploads remain in `/Files`. A lock marks protected entries. Maps and system directories are protected against edits. File contents in `/meshmesh`, hidden paths and OS directories are private. Enabling sharing grants access to ordinary files across the card.
+
+Press **S** for usage by category and **R** to rescan. The background scan reads metadata up to 32 levels deep. An exclamation mark indicates skipped entries. SD usage includes cluster rounding and directories. The web file manager shows the same breakdown and a plain text preview of the first 3072 bytes.
+
+Over Wi-Fi, M9 caches tiles viewed on the device under `/meshmesh/maps`. Save view bookmarks cached tiles. To prepare a region, use the map area builder in the main web interface or app and select device SD.
 
 - **Up/Down** select an entry. **OK** opens a folder or previews the beginning of a UTF-8 text file (up to 768 bytes and 48 lines). **Back** closes the current dialog or returns to the parent folder.
 - **N** creates a folder, **M** opens actions and **R** refreshes the list. Deletion defaults to Cancel. Only files and empty folders can be deleted.
 - **W** opens network access. When Wi-Fi is off, **OK** opens Connections. Join a home Wi-Fi network or enable the M9 access point. Go back and press **OK** to turn sharing on. On a computer on the same network open the displayed address ending in `/files` and enter the password shown on M9. On the M9 access point the URL is `http://192.168.4.1/files`.
 - The page supports drag and drop, multi-file upload and download. Use a trusted network because HTTP traffic is unencrypted. If both Wi-Fi interfaces are active, both serve the page. **W → OK** turns off sharing. Sharing also ends on reboot, loss of both Wi-Fi interfaces or after 15 minutes without requests.
 
-For USB, open Files on the unlocked M9. Wi-Fi can stay off. Device paths start with `/` relative to `/Files`.
+For USB, open Files on the unlocked M9. Wi-Fi can stay off. Device paths start with `/` at the SD root.
 
 ```sh
 .venv/bin/python tools/m9_files.py ls

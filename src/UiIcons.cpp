@@ -83,6 +83,14 @@ void drawIcon(Adafruit_GFX& d,Icon id,int cx,int cy,int s,uint16_t c,uint16_t ho
  case IcShip:{int deck=cy+q/2;d.fillTriangle(cx-s,deck,cx+s,deck,cx+s*5/8,cy+s*3/4,c);d.fillTriangle(cx-s,deck,cx-s*5/8,cy+s*3/4,cx+s*5/8,cy+s*3/4,c); // a hull, a cabin, a funnel
   d.fillRect(cx-h,cy-q,s*3/4,q+q/2+1,c);d.fillRect(cx+q/2,cy-s*3/4,max(2,s/4),s*3/4,c);if(s>6)d.fillCircle(cx-q,cy,max(1,s/8),hole);break;}
 #endif
+#if defined(MM_BOARD_M9)
+ case IcGamepad:
+  d.fillRoundRect(cx-s,cy-h,2*s+1,s+1,h,c);
+  for(int side:{-1,1})d.fillCircle(cx+side*(s-q),cy+h-w,q,c);
+  d.fillRect(cx-h-q,cy-w,2*q+1,2*w+1,hole);
+  d.fillRect(cx-h-w,cy-q,2*w+1,2*q+1,hole);
+  d.fillCircle(cx+h-w,cy+w,w,hole);d.fillCircle(cx+h+w*2,cy-w,w,hole);break;
+#endif
  case IcFolder:d.fillRoundRect(cx-s,cy-s*5/8,s*3/4+1,s/2,max(1,s/6),c);d.fillRoundRect(cx-s,cy-s*3/8,2*s,s*9/8,max(1,s/5),c);d.drawFastHLine(cx-s+1,cy-s*3/8+max(1,s/6),2*s-2,hole);break;
  case IcKey:d.drawCircle(cx-h,cy,max(2,s*3/8),c);d.drawFastHLine(cx-h+s*3/8,cy,s+1,c);d.drawFastVLine(cx+h,cy,max(2,s/3),c);d.drawFastVLine(cx+s-1,cy,max(2,s/3),c);break;
  default:break; // a game icon left out of this image

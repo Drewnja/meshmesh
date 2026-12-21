@@ -4,22 +4,27 @@
   python3 tools/m9_files_web_test.py [--port 8099]   then open http://127.0.0.1:8099/files?lang=en
   python3 tools/m9_files_web_test.py --selftest      the API contract the page relies on, without a browser
 
-Password: meshmesh. Files live in memory under the virtual SD folder /Files; nothing is written to disk.
+Password: meshmesh. Files live in memory on a virtual SD card (root /SD); nothing is written to disk.
+/meshmesh is protected (no changes), /meshmesh/keys is also private (files not readable).
 """
-import argparse, base64, json, secrets, sys, threading, urllib.request
+import argparse, base64, json, secrets, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX = 64 * 1024 * 1024
-LIST, CHUNK = 12, 4096
+LIST, CHUNK, PREVIEW = 12, 4096, 3072
+CATS = ('maps', 'documents', 'media', 'archives', 'system', 'other')
 AUTH = 'Basic ' + base64.b64encode(b'meshmesh:meshmesh').decode()
 
 
 class Fs:
     def __init__(self):
-        self.dirs = {'/', '/Docs', '/Docs/Old'}
-        self.files = {'/readme.txt': b'MeshMesh files\n', '/Docs/map.png': bytes(30000)}
+        self.dirs = {'/', '/Docs', '/Docs/Old', '/maps', '/meshmesh', '/meshmesh/keys'}
+        self.files = {'/readme.txt': b'MeshMesh files\n<b>not html</b>\n', '/Docs/map.png': bytes(30000),
+                      '/maps/kazan.mmmap': bytes(900000), '/meshmesh/contacts.bin': bytes(5000),
+                      '/meshmesh/keys/node.key': b'secret', '/page.html': b'<script>alert(1)</script>', '/Docs/long.txt': 'строка\n'.encode() * 1500}
+        self.scan = None
         for i in range(15):
             self.files[f'/Docs/note-{i:02}.txt'] = f'note {i}\n'.encode() * (i + 1)
         self.uploads = {}
@@ -44,7 +49,47 @@ class Fs:
         return p in self.dirs or p in self.files
 
     def used(self):
-        return sum(map(len, self.files.values()))
+        return sum(map(len, self.files.values())) + 4 * 1024 * 1024  # FAT, hidden and unreadable data
+
+    @staticmethod
+    def protected(p):
+        return p == '/meshmesh' or p.startswith('/meshmesh/')
+
+    @staticmethod
+    def private(p):
+        return p == '/meshmesh/keys' or p.startswith('/meshmesh/keys/')
+
+    def guard(self, *ps):
+        for p in ps:
+            if p == '/' or self.protected(p):
+                raise ValueError('protected')
+
+    @staticmethod
+    def category(p):
+        x = p.rsplit('.', 1)[-1].lower()
+        if p.startswith('/meshmesh/'):
+            return 'system'
+        if x in ('mmmap', 'mmt1') or p.startswith('/maps/'):
+            return 'maps'
+        if x in ('txt', 'md', 'json', 'csv', 'pdf', 'html'):
+            return 'documents'
+        if x in ('png', 'jpg', 'mp3', 'wav', 'mp4'):
+            return 'media'
+        return 'archives' if x in ('zip', 'gz', 'tar', 'bin', 'uf2') else 'other'
+
+    def dirsize(self, d):
+        return sum(len(b) for f, b in self.files.items() if f.startswith(d + '/'))
+
+    def usage(self, restart):
+        if restart or not self.scan:
+            self.scan = time.monotonic()
+        done = time.monotonic() - self.scan >= 1.5
+        cat = dict.fromkeys(CATS, 0)
+        files = list(self.files.items()) if done else list(self.files.items())[:len(self.files) // 2]
+        for f, b in files:
+            cat[self.category(f)] += len(b)
+        return {'running': not done, 'done': done, 'skipped': 0, 'bytes': sum(cat.values()), 'files': len(files),
+                'dirs': len(self.dirs) - 1, 'category': cat}
 
     def op(self, r):
         o = r.get('op')
@@ -53,18 +98,26 @@ class Fs:
             if p not in self.dirs:
                 raise ValueError('not_found')
             pre = '' if p == '/' else p
-            kids = sorted([{'name': d[len(pre) + 1:], 'size': 0, 'dir': True} for d in self.dirs if d != p and d.rsplit('/', 1)[0] == pre]
-                          + [{'name': f[len(pre) + 1:], 'size': len(b), 'dir': False} for f, b in self.files.items() if f.rsplit('/', 1)[0] == pre],
+            known = self.scan is not None and self.usage(False)['done']
+            fl = lambda q: {'protected': self.protected(q), 'private': self.private(q)}
+            kids = sorted([{'name': d[len(pre) + 1:], 'size': self.dirsize(d) if known else None, 'dir': True, **fl(d)}
+                           for d in self.dirs if d != p and d.rsplit('/', 1)[0] == pre]
+                          + [{'name': f[len(pre) + 1:], 'size': len(b), 'dir': False, **fl(f)} for f, b in self.files.items() if f.rsplit('/', 1)[0] == pre],
                           key=lambda x: (not x['dir'], x['name']))
             off = int(r.get('offset', 0))
-            return {'items': kids[off:off + LIST], 'more': off + LIST < len(kids), 'total': 16*1024**3, 'used': self.used()}
+            return {'items': kids[off:off + LIST], 'more': off + LIST < len(kids), 'total': 16*1024**3, 'used': self.used(),
+                    'protected': self.protected(p)}
+        if o in ('usage', 'scan'):
+            if self.norm(r.get('path', '/')) != '/':
+                raise ValueError('bad_path')
+            return self.usage(o == 'scan')
         if o == 'mkdir':
-            p = self.norm(r.get('path')); self.parent(p)
+            p = self.norm(r.get('path')); self.parent(p); self.guard(p)
             if self.exists(p):
                 raise ValueError('exists')
             self.dirs.add(p); return {'ok': True}
         if o == 'rename':
-            p, to = self.norm(r.get('path')), self.norm(r.get('to')); self.parent(to)
+            p, to = self.norm(r.get('path')), self.norm(r.get('to')); self.parent(to); self.guard(p, to)
             if p == '/' or not self.exists(p):
                 raise ValueError('not_found')
             if self.exists(to):
@@ -78,7 +131,7 @@ class Fs:
                     self.files[to + f[len(p):]] = self.files.pop(f)
             return {'ok': True}
         if o == 'remove':
-            p = self.norm(r.get('path'))
+            p = self.norm(r.get('path')); self.guard(p)
             if p in self.files:
                 del self.files[p]
             elif p in self.dirs and p != '/':
@@ -89,7 +142,7 @@ class Fs:
                 raise ValueError('not_found')
             return {'ok': True}
         if o == 'begin':
-            p = self.norm(r.get('path')); self.parent(p); size = int(r.get('size', -1))
+            p = self.norm(r.get('path')); self.parent(p); self.guard(p); size = int(r.get('size', -1))
             if self.exists(p):
                 raise ValueError('exists')
             if not 0 <= size <= MAX:
@@ -114,8 +167,15 @@ class Fs:
             p = self.norm(r.get('path'))
             if p not in self.files:
                 raise ValueError('not_found')
+            if self.private(p):
+                raise ValueError('private')
             b, off = self.files[p], int(r.get('offset', 0))
-            return {'size': len(b), 'data': base64.b64encode(b[off:off + CHUNK]).decode()}
+            n = CHUNK
+            if r.get('preview'):
+                if off or self.category(p) != 'documents' or p.endswith(('.html', '.htm')):
+                    raise ValueError('bad_path')
+                n = PREVIEW
+            return {'size': len(b), 'data': base64.b64encode(b[off:off + n]).decode()}
         raise ValueError('bad_op')
 
 
@@ -188,7 +248,7 @@ def selftest():
     assert call({'op': 'list', 'path': '/'}, 'Basic eDp4')[0] == 401
     s, j = call({'op': 'list', 'path': '/Docs', 'offset': 0})
     assert s == 200 and len(j['items']) == 12 and j['more'] and j['total'] == 16*1024**3, j
-    assert len(call({'op': 'list', 'path': '/Docs', 'offset': 12})[1]['items']) == 5
+    assert len(call({'op': 'list', 'path': '/Docs', 'offset': 12})[1]['items']) == 6
     data = bytes(range(256)) * 100
     t = call({'op': 'begin', 'path': '/a.bin', 'size': len(data)})[1]['token']
     for off in range(0, len(data), CHUNK):
@@ -206,6 +266,32 @@ def selftest():
     assert call({'op': 'rename', 'path': '/a.bin', 'to': '/New/b.bin'})[0] == 200
     assert call({'op': 'remove', 'path': '/New'}) == (400, {'error': 'not_empty'})
     assert call({'op': 'list', 'path': '/../x'}) == (400, {'error': 'bad_path'})
+    for needle in ('/SD', "'usage'", "'scan'", 'preview:true', '.textContent=t', 'protected', 'private', '3072'):
+        assert needle in page, needle
+    assert 'innerHTML=t' not in page and 'srcdoc' not in page and '<iframe' not in page, 'preview must stay plain text'
+    root = call({'op': 'list', 'path': '/'})[1]
+    assert root['protected'] is False and all(isinstance(x['protected'], bool) and isinstance(x['private'], bool) for x in root['items'])
+    s, u = call({'op': 'usage', 'path': '/'})
+    assert s == 200 and u['running'] and not u['done'] and set(u['category']) == set(CATS), u
+    assert any(x['dir'] and x['size'] is None for x in call({'op': 'list', 'path': '/'})[1]['items'])
+    time.sleep(1.6)
+    u = call({'op': 'usage', 'path': '/'})[1]
+    assert u['done'] and u['bytes'] == sum(u['category'].values()) and u['files'] == 23 and u['dirs'] >= 5, u
+    root = call({'op': 'list', 'path': '/'})[1]
+    assert root['used'] > u['bytes'] and all(isinstance(x['size'], int) for x in root['items']), root
+    assert call({'op': 'scan', 'path': '/'})[1]['running']
+    m = call({'op': 'list', 'path': '/meshmesh'})[1]
+    assert m['protected'] and all(x['protected'] for x in m['items'])
+    assert call({'op': 'remove', 'path': '/meshmesh/contacts.bin'}) == (400, {'error': 'protected'})
+    assert call({'op': 'begin', 'path': '/meshmesh/x.txt', 'size': 1}) == (400, {'error': 'protected'})
+    assert call({'op': 'rename', 'path': '/readme.txt', 'to': '/meshmesh/r.txt'}) == (400, {'error': 'protected'})
+    assert call({'op': 'list', 'path': '/meshmesh/keys'})[0] == 200
+    assert call({'op': 'read', 'path': '/meshmesh/keys/node.key', 'offset': 0}) == (400, {'error': 'private'})
+    pv = call({'op': 'read', 'path': '/Docs/note-14.txt', 'offset': 0, 'preview': True})[1]
+    assert len(base64.b64decode(pv['data'])) == 120 and pv['size'] == 120
+    pv = call({'op': 'read', 'path': '/Docs/long.txt', 'offset': 0, 'preview': True})[1]
+    assert len(base64.b64decode(pv['data'])) == PREVIEW < pv['size']
+    assert call({'op': 'read', 'path': '/page.html', 'offset': 0, 'preview': True})[0] == 400
     srv.shutdown()
     print('PASS m9-files mock API')
 

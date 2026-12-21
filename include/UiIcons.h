@@ -2,8 +2,12 @@
 // Icons drawn with lines and shapes (not font glyphs), so they scale and take state colours. Shared by the
 // M9 interface (Ui.cpp) and the T114 colour screen (UiHires.inc). hole: the colour cut into an icon
 // (its background); shade: the second colour of the compass needle. IcHelp draws only its circle.
+#include "Board.h"
 #include <Adafruit_GFX.h>
 enum Icon {IcChat,IcPin,IcMesh,IcCompass,IcWifi,IcBle,IcGear,IcTower,IcRoom,IcSensor,IcPerson,IcLock,IcMail,IcHash,IcPulse,IcHelp,IcRadio,IcScreen,IcKey,IcRadar,IcCards,IcChess,IcPaw,IcDice,IcPower,IcSend,IcTally,IcCheckers,IcShip,IcFolder
+#if defined(MM_BOARD_M9)
+ ,IcGamepad
+#endif
 #if defined(MM_BOARD_T5)
  ,IcSpectrum,IcPackets,IcKeyboard,IcOrientation,IcLayout
 #endif

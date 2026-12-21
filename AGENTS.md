@@ -530,7 +530,7 @@ littlefs v1) — там код заводской Meshtastic T114 (`foreignCode`
 Маршруты, прокрутка, реакции и управление описаны в `docs/m9-messenger.md`. Проверки — `bash tests/reactions_host.sh`
 и предпросмотр M9 со сценариями `scenario_map_path.inc`, `scenario_scroll.inc`, `scenario_reactions.inc`.
 
-Файлы M9 — только каталог обмена `/Files` на SD. Экран `src/UiM9Files.inc`, хранилище `src/M9Files.cpp`,
+Файлы M9 — корень SD, защита служебных путей в `src/M9Files.cpp`, фоновый обход `src/M9Usage.inc`. Экран `src/UiM9Files.inc`,
 HTTP и USB используют `src/M9FilesHttp.inc`. Сетевой доступ включается на экране, по умолчанию выключен.
 Страница `web/m9-files.html` работает напрямую по Wi-Fi и использует общие словари веба. USB — `tools/m9_files.py`
 при открытых «Файлах». Проверки — `tests/m9files_host/run.sh`, `tools/m9_files_web_test.py --selftest`,

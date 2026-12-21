@@ -14,6 +14,9 @@ Internet internet;
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <esp_heap_caps.h>
+#if defined(MM_BOARD_M9)
+#include <mbedtls/platform.h>
+#endif
 #include <esp_sntp.h>
 #include <esp_wifi.h>
 bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error);
@@ -34,6 +37,14 @@ struct Job {Kind kind;int z,x,y;bool ok;int code;double lat,lon;uint32_t bytes;c
 volatile Phase phase=Idle;Job job;portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 TaskHandle_t worker=nullptr;uint16_t* pixels=nullptr;uint8_t* body=nullptr;
 
+#if defined(MM_BOARD_M9)
+// The SDK defaults to internal RAM. With BLE and Wi-Fi up even a single
+// 16 KiB TLS record may not fit. Only the map worker uses external RAM.
+void* tlsCalloc(size_t count,size_t size){
+  bool mapTask=worker && xTaskGetCurrentTaskHandle()==worker;
+  return heap_caps_calloc(count,size,MALLOC_CAP_8BIT|(mapTask?MALLOC_CAP_SPIRAM:MALLOC_CAP_INTERNAL));
+}
+#endif
 Phase current(){taskENTER_CRITICAL(&guard);Phase p=phase;taskEXIT_CRITICAL(&guard);return p;}
 void setPhase(Phase p){taskENTER_CRITICAL(&guard);phase=p;taskEXIT_CRITICAL(&guard);}
 // Collects a response body in PSRAM; HTTPClient handles chunked encoding.
@@ -53,6 +64,10 @@ bool get(const char* url,Sink& sink,int& code,char* error){
   code=http->GET();
   if(code!=200){
     if(code<0)snprintf(error,64,"%s",HTTPClient::errorToString(code).c_str());else snprintf(error,64,"HTTP %d",code);
+#if defined(MM_BOARD_M9)
+    if(secure&&code<0){char reason[96]={};int rc=tls->lastError(reason,sizeof(reason));
+      if(rc)snprintf(error,64,"TLS %d %.44s",rc,reason);}
+#endif
     http->end();if(code<0){tls->stop();plain->stop();}return false;
   }
   int length=http->getSize();if(length>int(BodyMax)){http->end();strlcpy(error,"Response too large",64);return false;}
@@ -95,6 +110,9 @@ void Internet::begin(){
   else strlcpy(tileTemplate,DefaultTiles,sizeof tileTemplate);
   sntp_set_time_sync_notification_cb(ntpReady);ntpDue=millis()+60000;
 #if !defined(MM_COMPACT)
+#if defined(MM_BOARD_M9)
+  if(psramFound())mbedtls_platform_set_calloc_free(tlsCalloc,heap_caps_free);
+#endif
   pixels=(uint16_t*)heap_caps_malloc(256*256*2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);body=(uint8_t*)heap_caps_malloc(BodyMax,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
   if(!pixels||!body||xTaskCreatePinnedToCore(work,"internet",12288,nullptr,1,&worker,0)!=pdPASS){free(pixels);free(body);pixels=nullptr;body=nullptr;worker=nullptr;error="Internet task RAM";}
@@ -221,6 +239,7 @@ bool Internet::locate(){if(!online()||!idle())return false;job.kind=JobLocate;se
 Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,double& lat,double& lon){
   if(!worker||current()!=Done)return None;
   z=job.z;x=job.x;y=job.y;out=pixels;lat=job.lat;lon=job.lon;bytes+=job.bytes;
+  if(job.ok)error="";
   if(!job.ok){error=job.error;if(job.code==403||job.code==418||job.code==429)backoffUntil=millis()+120000;}
   if(job.kind==JobLocate)return job.ok?Located:LocateFailed;
   if(job.ok)tiles++;else tileErrors++;return job.ok?TileOk:TileFailed;

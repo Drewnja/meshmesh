@@ -107,7 +107,8 @@ void mapHud(bool route=false){
   d.drawFastHLine(start,209,length,accent);for(int x:{start,start+length-1})d.drawFastVLine(x,206,4,accent);
   if(!maps.visibleTiles){
    String state=maps.fetching?t("Downloading map...","Загрузка карты из интернета..."):
-    maps.waiting?t("Reading map from SD...","Чтение карты с SD..."):t("This zoom is not downloaded","Этот масштаб не загружен");
+    maps.waiting?t("Reading map from SD...","Чтение карты с SD..."):
+    internet.online()&&internet.error.length()?String("Wi-Fi · ")+internet.error:t("This zoom is not downloaded","Этот масштаб не загружен");
    state=fit(state,194,small);panel(7,173,measure(state,small)+16,18,card,8);
    text(15,185,state,maps.waiting||maps.fetching?dim:warn,small);
   }

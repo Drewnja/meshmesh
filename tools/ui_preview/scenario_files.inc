@@ -1,6 +1,8 @@
 // Runs inside the M9 motion scenario, on the host-only synthetic SD.
 tile("files");motionRun("files-open",13,3);at("files");
 expect("\"file_share\":false");shot("files");
+motionRun("files-space",'s',3);expect("\"files_layer\":7");shot("files-space");
+key('r');key(0x86);expect("\"files_layer\":0");
 motionRun("files-down",0xb6,3);motionRun("files-actions",'m',3);
 expect("\"files_layer\":1");shot("files-menu");
 motionRun("files-menu-focus",0xb6,3);key(0xb6);key(13);expect("\"files_layer\":4");shot("files-confirm");

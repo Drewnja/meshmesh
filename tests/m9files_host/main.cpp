@@ -22,7 +22,7 @@ int main() {
 
   for(const char* bad: {"", "Files", "/../meshmesh", "/./test", "/.. /meshmesh",
                         "/x/../../meshmesh", "/x//y", "/x/", "/x\\y", "/0:/meshmesh",
-                        "/hidden.", "/space ", "/ leading", "/.private", "/FILEMA~1.TMP",
+                        "/hidden.", "/space ", "/ leading", "/FILEMA~1.TMP",
                         "/99999999.123", "/a/99999999.321/x", "/\xED\xA0\x80", "/\xC0\xAF",
                         "/\xF4\x90\x80\x80", "/\xF0\x9F", "/\t"}) {
     assert(!list(bad,0,listing) && code("bad_path"));
@@ -34,6 +34,12 @@ int main() {
   assert(!m9files::remove("/") && code("bad_path"));
   assert(!m9files::rename("/Documents","/") && code("bad_path"));
 
+  for(const char* locked:{"/MeShMeSh","/.private","/System Volume Information","/maps","/tiles","/Boot"}){
+    assert(!mkdir(locked) && code("protected"));
+    assert(!m9files::rename("/Documents",locked) && code("protected"));
+    assert(!m9files::remove(locked) && code("protected"));
+    String tok; assert(!begin(String(locked)+"/x",1,tok) && code("protected"));
+  }
   assert(mkdir("/Pages"));
   for(unsigned i=0;i<27;++i) assert(mkdir(String("/Pages/")+String(i)));
   std::set<std::string> seen;

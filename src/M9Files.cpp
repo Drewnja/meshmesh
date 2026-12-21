@@ -32,7 +32,7 @@ char mountPoint[]="/tmp/meshmesh-m9files-XXXXXX";
 #else
 constexpr char mountPoint[]="/sd";
 #endif
-constexpr char RootName[]="Files";
+
 
 const char* lastError="";
 bool rootReady=false;
@@ -58,7 +58,7 @@ const char* fsError(const char* fallback="io") {
 }
 
 bool validName(const char* name,size_t n) {
-  if(!n || n>MaxName || name[0]=='.' || name[0]==' ' ||
+  if(!n || n>MaxName || name[0]==' ' ||
      name[n-1]=='.' || name[n-1]==' ' ||
      (n>=sizeof(StagePrefix)-1 && !memcmp(name,StagePrefix,sizeof(StagePrefix)-1))) return false;
   for(size_t i=0;i<n;++i) {
@@ -80,13 +80,13 @@ bool validPath(const String& path) {
   return true;
 }
 
-String rootPath() { return String(mountPoint)+"/"+RootName; }
+String rootPath() { return String(mountPoint); }
 
 bool makePath(const String& path,String& full,bool allowRoot=false) {
   if(!validPath(path) || (!allowRoot && path=="/")) return fail("bad_path");
   if(!available()) return false;
   full=rootPath();
-  const size_t rootLen=sizeof(mountPoint)-1+sizeof(RootName);
+  const size_t rootLen=sizeof(mountPoint)-1;
   if(full.length()!=rootLen || (path!="/" && !full.concat(path))) return fail("io");
   return true;
 }
@@ -132,28 +132,6 @@ bool previewSeed(const String& root) {
   }
   return true;
 }
-#else
-bool canonicalRoot() {
-  // Check that an existing /Files is an actual directory name on the card.
-  // Never allow an imported short directory alias to select the sandbox root.
-  DIR* dir=::opendir(mountPoint);
-  if(!dir) return fail("io");
-  bool found=false;
-  unsigned seen=0;
-  while(seen<MaxScan) {
-    errno=0;
-    const auto* entry=::readdir(dir);
-    if(!entry) break;
-    ++seen;
-    if(strcasecmp(entry->d_name,RootName)==0) {
-      found=true;
-      break;
-    }
-  }
-  const int e=errno;
-  if(::closedir(dir)!=0 || e) return fail("io");
-  return found || fail(seen==MaxScan ? "limit" : "bad_path");
-}
 #endif
 
 bool discard() {
@@ -192,6 +170,29 @@ uint32_t tokenWord() {
 
 }
 
+// Match whole components, including case variants on FAT. Short aliases
+// containing ~ are rejected by validName before any file operation.
+bool privatePath(const String& path) {
+  if(strstr(path.c_str(),"/.")) return true;
+  for(const char* root:{"/meshmesh","/System Volume Information","/$RECYCLE.BIN","/LOST.DIR","/System","/autorun.inf"}){
+    size_t n=strlen(root);
+    if(!strncasecmp(path.c_str(),root,n) && (!path[n] || path[n]=='/')) return true;
+  }
+  return false;
+}
+bool protectedPath(const String& path) {
+  if(privatePath(path)) return true;
+  for(const char* root:{"/maps","/tiles","/boot","/firmware","/firmware.bin","/update.bin"}){
+    size_t n=strlen(root);
+    if(!strncasecmp(path.c_str(),root,n) && (!path[n] || path[n]=='/')) return true;
+  }
+  return false;
+}
+static bool writable(const String& path,String& full){
+  return makePath(path,full) && (!protectedPath(path)||fail("protected"));
+}
+static bool changed(){scanStart();return ok();}
+
 const char* error() { return lastError; }
 
 bool available() {
@@ -210,16 +211,7 @@ bool available() {
   atexit(previewCleanup);
 #endif
   const String root=rootPath();
-  if(root.length()!=sizeof(mountPoint)-1+sizeof(RootName)) return fail("io");
-  struct stat st;
-  if(::stat(root.c_str(),&st)==0) {
-    if(!S_ISDIR(st.st_mode)) return fail("not_dir");
-#if !MM_UI_PREVIEW
-    if(!canonicalRoot()) return false;
-#endif
-  } else {
-    if(errno!=ENOENT || ::mkdir(root.c_str(),0777)!=0) return fail(fsError());
-  }
+  if(root.length()!=sizeof(mountPoint)-1) return fail("io");
 #if MM_UI_PREVIEW
   if(!previewSeed(root)) return false;
 #endif
@@ -282,15 +274,15 @@ bool mkdir(const String& path) {
   tick();
   if(upload.fd>=0) return fail("busy");
   String full;
-  if(!makePath(path,full) || !absent(full)) return false;
-  return ::mkdir(full.c_str(),0777)==0 ? ok() : fail(fsError());
+  if(!writable(path,full) || !absent(full)) return false;
+  return ::mkdir(full.c_str(),0777)==0 ? changed() : fail(fsError());
 }
 
 bool rename(const String& path,const String& to) {
   tick();
   if(upload.fd>=0) return fail("busy");
   String from, dest;
-  if(!makePath(path,from) || !makePath(to,dest)) return false;
+  if(!writable(path,from) || !writable(to,dest)) return false;
   struct stat st;
   if(::stat(from.c_str(),&st)!=0) return fail(fsError());
   // FatFs can move a directory into its own subtree. It also matches paths
@@ -298,17 +290,17 @@ bool rename(const String& path,const String& to) {
   if(S_ISDIR(st.st_mode) && path.substring(0,path.lastIndexOf('/'))!=
                             to.substring(0,to.lastIndexOf('/'))) return fail("bad_path");
   if(!absent(dest)) return false;
-  return ::rename(from.c_str(),dest.c_str())==0 ? ok() : fail(fsError());
+  return ::rename(from.c_str(),dest.c_str())==0 ? changed() : fail(fsError());
 }
 
 bool remove(const String& path) {
   tick();
   if(upload.fd>=0) return fail("busy");
   String full;
-  if(!makePath(path,full)) return false;
+  if(!writable(path,full)) return false;
   struct stat st;
   if(::stat(full.c_str(),&st)!=0) return fail(fsError());
-  if(!S_ISDIR(st.st_mode)) return ::unlink(full.c_str())==0 ? ok() : fail(fsError());
+  if(!S_ISDIR(st.st_mode)) return ::unlink(full.c_str())==0 ? changed() : fail(fsError());
   DIR* dir=::opendir(full.c_str());
   if(!dir) return fail(fsError());
   const struct dirent* item;
@@ -320,7 +312,7 @@ bool remove(const String& path) {
   const int e=errno;
   if(::closedir(dir)!=0 || e) return fail("io");
   if(nonempty) return fail("not_empty");
-  return ::rmdir(full.c_str())==0 ? ok() : fail(fsError());
+  return ::rmdir(full.c_str())==0 ? changed() : fail(fsError());
 }
 
 bool read(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_t& n,uint32_t& size) {
@@ -328,6 +320,7 @@ bool read(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_
   size=0;
   String full;
   if(!makePath(path,full)) return false;
+  if(privatePath(path)) return fail("protected");
   struct stat st;
   if(::stat(full.c_str(),&st)!=0) return fail(fsError());
   if(!S_ISREG(st.st_mode)) return fail("is_dir");
@@ -350,14 +343,16 @@ bool begin(const String& path,uint32_t size,String& token) {
   tick();
   if(upload.fd>=0) { token=""; return fail("busy"); }
   String dest;
-  if(!makePath(path,dest)) { token=""; return false; }
+  if(!writable(path,dest)) { token=""; return false; }
   token="";
   if(size>MaxFile) return fail("limit");
   if(!discard() || !absent(dest)) return false;
   const String parent=dest.substring(0,dest.lastIndexOf('/'));
   struct stat st;
-  if(::stat(parent.c_str(),&st)!=0) return fail(fsError());
-  if(!S_ISDIR(st.st_mode)) return fail("not_dir");
+  if(parent!=mountPoint){
+    if(::stat(parent.c_str(),&st)!=0) return fail(fsError());
+    if(!S_ISDIR(st.st_mode)) return fail("not_dir");
+  }
   uint64_t total=0, used=0;
   if(!storage(total,used)) return false;
   if(total-used<uint64_t(size)+SpaceReserve) return fail("no_space");
@@ -375,7 +370,7 @@ bool begin(const String& path,uint32_t size,String& token) {
     char name[13];
     snprintf(name,sizeof(name),"%s%03u",StagePrefix,unsigned((a+i)%1000));
     String stage=rootPath()+"/"+name;
-    if(stage.length()!=sizeof(mountPoint)-1+sizeof(RootName)+sizeof(name)) break;
+    if(stage.length()!=sizeof(mountPoint)-1+sizeof(name)) break;
     const int fd=::open(stage.c_str(),O_CREAT|O_EXCL|O_WRONLY,0600);
     if(fd>=0) {
       upload.fd=fd;
@@ -419,14 +414,16 @@ bool finish(const String& token) {
   if(!issue && ::rename(upload.stage.c_str(),upload.target.c_str())!=0) issue=fsError();
   if(issue) { discard(); return fail(issue); }
   upload={};
-  return ok();
+  return changed();
 }
 
 void cancel() { if(discard()) ok(); }
 
 void tick() {
+  scanTick();
   if(upload.fd>=0 && uint32_t(millis()-upload.activeAt)>=IdleMs) expire();
 }
 
+#include "M9Usage.inc"
 }
 #endif

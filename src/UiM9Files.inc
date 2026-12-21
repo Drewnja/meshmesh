@@ -1,7 +1,7 @@
-// Device browser for the SD exchange folder. A page is read only after
+// Device browser for the SD card. A page is read only after
 // navigation or a change, never for a frame of a focus animation.
 namespace filesui {
-enum Layer:uint8_t {Browse,Actions,NewFolder,Rename,Confirm,Share,Preview};
+enum Layer:uint8_t {Browse,Actions,NewFolder,Rename,Confirm,Share,Preview,Space};
 Layer layer=Browse;
 m9files::Listing rows;
 String path="/",name,target,lines[48];
@@ -23,8 +23,18 @@ void load(unsigned first,int pick){
  pos=constrain(pick,0,max(0,int(rows.count)-1));revision=m9share::session().revision;
  dirty=true;
 }
-void open(){depth=0;path="/";layer=Browse;load(0,0);}
+void open(){
+ depth=0;path="/";layer=Browse;load(0,0);
+ if(loaded&&!m9files::usage().running)m9files::scanStart();
+}
 void tick(){
+#if MM_UI_PREVIEW
+ m9files::scanTick();
+#endif
+ static bool scanning=false;
+ static uint32_t last=0;
+ bool busy=m9files::usage().running;
+ if(scanning!=busy||(busy&&millis()-last>=250)){dirty=true;last=millis();scanning=busy;}
  bool active=m9share::session().enabled();
  if(active!=lastShare){dirty=true;lastShare=active;}
  if(revision!=m9share::session().revision){
@@ -32,7 +42,7 @@ void tick(){
   load(offset,pos);
   bool found=false;
   for(unsigned i=0;i<rows.count;i++)if(rows.items[i].name==old){pos=i;found=true;break;}
-  if(layer!=Share&&layer!=NewFolder&&layer!=Browse&&(!found||layer==Confirm)){
+  if(layer!=Space&&layer!=Share&&layer!=NewFolder&&layer!=Browse&&(!found||layer==Confirm)){
    layer=Browse;notice(t("Retry","Повторить"),warn);
   }
  }
@@ -64,8 +74,10 @@ String action(int i){
  }
 }
 void enter(){
+ if(!rows.count&&m9files::protectedPath(path)){notice(t("Read only","Только чтение"),warn);return;}
  if(!rows.count){name="";layer=NewFolder;return;}
  auto& e=rows.items[pos];target=join(e.name);
+ if(!e.dir&&m9files::privatePath(target)){notice(t("Read only","Только чтение"),warn);return;}
  if(!e.dir){preview();return;}
  if(depth>=64){failure();return;}
  trail[depth++]=offset+pos;path=target;layer=Browse;load(0,0);
@@ -97,6 +109,7 @@ bool key(int k){
   return true;
  }
  if(k>='A'&&k<='Z')k+=32;
+ if(layer==Space){if(k=='r'){load(offset,pos);if(loaded)m9files::scanStart();}return true;}
  if(layer==Share){
   if(k==Enter){
    auto& service=m9share::session();
@@ -133,6 +146,10 @@ bool key(int k){
  if(k=='w'){layer=Share;return true;}
  if(k=='r'){load(offset,pos);return true;}
  if(!loaded)return true;
+ if(k=='s'){layer=Space;return true;}
+ if((k=='n'&&m9files::protectedPath(path))||(k=='m'&&rows.count&&m9files::protectedPath(join(rows.items[pos].name)))){
+  notice(t("Read only","Только чтение"),warn);return true;
+ }
  if(k=='n'){layer=NewFolder;name="";}
  else if(k==Enter||k==KeyRight)enter();
  else if(k==KeyLeft&&depth)return key(KeyBack);
@@ -147,9 +164,28 @@ bool key(int k){
 }
 void draw(){
  auto& c=g();bool on=m9share::session().enabled();
+ if(layer==Space){
+  mo::cur.fileDepth=depth+1;
+  const auto& u=m9files::usage();
+  String labels[]={t("Maps","Карты"),t("Documents","Документы"),t("Media","Медиа"),t("Archives","Архивы"),t("System","Система"),t("Other","Прочее")};
+  uint16_t colors[]={accent,info,violet,warn,bad,dim};
+  panel(8,25,304,47,card,9);
+  text(18,43,t("Files","Файлы")+" · "+String(u.files)+" · "+bytes(u.bytes),ink,bold);
+  if(u.running)spinner(296,39,6,accent,card);
+  else if(u.skipped)textRight(300,43,"! "+String(u.skipped),warn,small);
+  text(18,61,"SD · "+bytes(rows.used)+" / "+bytes(rows.total),dim,small);
+  for(unsigned i=0;i<6;i++){
+   int y=77+i*23;
+   c.fillCircle(18,y+9,4,colors[i]);text(30,y+14,fit(labels[i],118),ink);
+   panel(151,y+7,68,5,cardHi,2);
+   if(u.category[i])panel(151,y+7,max(2,int(68*u.category[i]/u.bytes)),5,colors[i],2);
+   textRight(304,y+13,bytes(u.category[i]),dim,small);
+  }
+  footer({{"R",t("Refresh","Обновить")},{"BACK",t("Back","Назад")}});return;
+ }
  mo::cur.fileDepth=depth;selected=offset+pos; // expose the scrolling row to the compositor
  panel(8,25,304,34,card,9);icon(IcFolder,24,41,9,accent,card);
- String title=depth?path.substring(path.lastIndexOf('/')+1):String("/Files");
+ String title=depth?path.substring(path.lastIndexOf('/')+1):String("SD /");
  text(41,40,fit(title,189,bold),ink,bold);
  text(41,52,loaded?bytes(rows.used)+" / "+bytes(rows.total):"SD",dim,small);
  if(loaded&&rows.total){
@@ -168,8 +204,11 @@ void draw(){
    c.drawRoundRect(21,y+6,13,17,2,info);
    for(int j=0;j<3;j++)c.drawFastHLine(24,y+10+j*4,j==2?4:7,info);
   }
-  text(44,y+19,fit(e.name,e.dir?238:185),focus?ink:dim);
-  textRight(301,y+18,e.dir?String(">"):bytes(e.size),focus?accent:dim,small);
+  String child=join(e.name);bool locked=m9files::protectedPath(child);
+  if(locked)icon(IcLock,48,y+14,5,dim,fill);
+  text(locked?59:44,y+19,fit(e.name,locked?157:172),focus?ink:dim);
+  uint64_t size=e.size;
+  textRight(301,y+18,!e.dir||m9files::folderSize(child,size)?bytes(size):String("…"),focus?accent:dim,small);
  }
  if(!rows.count){
   icon(loaded?IcFolder:IcHelp,160,103,19,loaded?accent:warn,bg);
@@ -177,7 +216,7 @@ void draw(){
   textCenter(160,169,loaded?"N · "+action(3):"R · "+t("Retry","Повторить"),dim);
  }else scrollbar(offset+first,5,offset+rows.count+(rows.more?1:0),63,153);
  if(layer==Browse){
-  footer({{"OK",rows.count?action(0):action(3)},{"M",t("Menu","Меню")},{"N",action(3)},{"W","LAN"}});return;
+  footer({{"OK",rows.count?action(0):action(3)},{"M",t("Menu","Меню")},{"S",t("Storage","Память")},{"W","LAN"}});return;
  }
  mo::cur.focusCount=0; // the dialog owns focus while the list is dimmed
  for(int i=21*320;i<220*320;i++)c.getBuffer()[i]=motion::half(c.getBuffer()[i]);
@@ -192,13 +231,13 @@ void draw(){
   if(on&&connected){
    text(25,89,fit("http://"+(internet.online()?internet.address():String("192.168.4.1"))+"/files",270),accent);
    icon(IcKey,34,112,7,dim,card);text(52,117,portalPassword(),ink,bold);
-  }else text(25,96,connected?"/Files · HTTP":t("Connect to Wi-Fi","Подключитесь к Wi-Fi"),dim);
+  }else text(25,96,connected?"SD · HTTP":t("Connect to Wi-Fi","Подключитесь к Wi-Fi"),dim);
   text(25,149,fit(t("Auto-off after 15 min idle","Без активности отключится через 15 мин"),270,small),dim,small);
   panel(24,166,272,34,cardHi,9);
   textCenter(160,188,!connected&&!on?"Wi-Fi":on?t("Disable","Выключить"):t("Enable","Включить"),on?warn:accent,bold);
  }else if(layer==Actions){
   auto& e=rows.items[pos];text(24,52,fit(e.name,266,bold),ink,bold);
-  text(24,68,fit(e.dir?String("/Files")+path:bytes(e.size),260,small),dim,small);
+  text(24,68,fit(e.dir?String("SD")+path:bytes(e.size),260,small),dim,small);
   for(int i=0;i<4;i++){int top=77+i*32;
    if(i==choice){panel(22,top,276,30,cardHi,7);c.drawRoundRect(22,top,276,30,7,accent);focusCard(22,top,276,30,7);}
    text(35,top+20,action(i),i==2?bad:i==choice?accent:ink);
