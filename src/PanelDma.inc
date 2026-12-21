@@ -223,3 +223,8 @@ uint32_t Hardware::panelTePeriod()const{return tePeriod;}
 bool Hardware::panelTeReady()const{
  return teMode&&tePeriod>=9000&&tePeriod<=35000&&micros()-teLast<50000;
 }
+
+// ST7789P3 FRCTRL2, normal dot inversion. Keep the stock porch settings.
+void Hardware::panelRefresh(uint8_t code){
+ if(code>=5&&code<=30)display.sendCommand(0xc6,&code,1);
+}

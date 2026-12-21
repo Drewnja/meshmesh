@@ -10653,5 +10653,25 @@
   "en": "Contacts",
   "ru": "Контакты",
   "text": "Contactos"
+ },
+ "b3f61b3f": {
+  "en": "Pages",
+  "ru": "Экраны",
+  "text": "Pantallas"
+ },
+ "8e114b37": {
+  "en": "Grid",
+  "ru": "Сетка",
+  "text": "Cuadrícula"
+ },
+ "e3426aac": {
+  "en": "Fade",
+  "ru": "Затухание",
+  "text": "Fundido"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Prueba de pantalla"
  }
 }

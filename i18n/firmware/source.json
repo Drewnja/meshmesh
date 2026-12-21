@@ -47,7 +47,7 @@
   ],
   "where": [
    "src/Ui.cpp:1193: if(page==Radio){const char* names[]={tr(\"Frequency\",\"Частота\"),tr(\"Bandwidth\",\"Полоса\"),tr(\"Spreading factor\",\"Фактор SF\"),tr(\"Coding rate\",\"Кодирование CR\"),tr(\"TX power\",\"Мощность\"),tr(\"Relay hop limit\",\"Предел ретранс",
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
    "src/UiChannels.inc:140: textCenter(cx,ry+9,region?(regionChoice==c->region?t(\"Region\",\"Регион\"):t(\"Region · OK: save\",\"Регион · OK: сохранить\")):t(\"Invite\",\"Пригласить\"),region&&regionChoice!=c->region?accent:dim,small);"
   ]
  },
@@ -502,7 +502,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1627: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
+   "src/Ui.cpp:1634: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
   ]
  },
  "06b58098": {
@@ -520,7 +520,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "071236e4": {
@@ -623,7 +623,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1379: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
+   "src/Ui.cpp:1386: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
   ]
  },
  "0872084c": {
@@ -688,7 +688,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1632: notice(t(\"OK again removes the contact\",\"Нажмите OK ещё раз для удаления\"),warn);",
+   "src/Ui.cpp:1639: notice(t(\"OK again removes the contact\",\"Нажмите OK ещё раз для удаления\"),warn);",
    "src/UiM9Node.inc:44: text(36,144,fit(t(\"OK again removes the contact\",\"Нажмите OK ещё раз для удаления\"),266),warn);"
   ]
  },
@@ -698,7 +698,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1411: panel(40,y,240,40,card,8);icon(IcMail,62,y+20,9,warn,card);text(80,y+16,count(n,\"new message\",\"new messages\",\"новое сообщение\",\"новых сообщения\",\"новых сообщений\"),ink,bold);"
+   "src/Ui.cpp:1418: panel(40,y,240,40,card,8);icon(IcMail,62,y+20,9,warn,card);text(80,y+16,count(n,\"new message\",\"new messages\",\"новое сообщение\",\"новых сообщения\",\"новых сообщений\"),ink,bold);"
   ]
  },
  "08d8e8c9": {
@@ -751,7 +751,7 @@
   "where": [
    "src/Ui.cpp:999: row(t(\"Compass\",\"Компас\"),!compassUi::available()?t(\"Unavailable\",\"Недоступен\"):navigation.calibrating?String(navigation.progress())+\"%\":navigation.calibrated?t(\"calibrated\",\"откалиброван\"):t(\"needs calibration\",\"нужна к",
    "src/Ui.cpp:1003: row(t(\"Compass\",\"Компас\"),navigation.calibrating?count(navigation.samples,\"sample\",\"samples\",\"отсчёт\",\"отсчёта\",\"отсчётов\"):navigation.calibrated?t(\"calibrated\",\"откалиброван\"):t(\"needs calibration\",\"нужна калибровка\"),n",
-   "src/Ui.cpp:1362: const char* names[]={\"LoRa\",nullptr,\"SD\",\"LittleFS\",\"RTC\",\"GPS / NMEA\",nullptr,\"IMU\"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t(\"Keyboard\",\"Клавиатура\"):t(\"Compass\",\"Компас\");"
+   "src/Ui.cpp:1365: const char* names[]={\"LoRa\",nullptr,\"SD\",\"LittleFS\",\"RTC\",\"GPS / NMEA\",nullptr,\"IMU\"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t(\"Keyboard\",\"Клавиатура\"):t(\"Compass\",\"Компас\");"
   ]
  },
  "0927f7a3": {
@@ -805,7 +805,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1953: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
+   "src/Ui.cpp:1995: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
   ]
  },
  "0ab238b8": {
@@ -850,7 +850,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1818: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
+   "src/Ui.cpp:1860: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
   ]
  },
  "0b300371": {
@@ -1146,7 +1146,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1972: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
+   "src/Ui.cpp:2014: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
   ]
  },
  "0ec65cbb": {
@@ -1210,6 +1210,15 @@
   ],
   "where": [
    "src/UiChannels.inc:164: if(meshRadio.removeChannel(id)){notice(t(\"Left \",\"Покинут: \")+name,ok);change(Threads);}else notice(t(\"Cannot leave while sending\",\"Нельзя во время отправки\"),bad);"
+  ]
+ },
+ "0f282653": {
+  "cells": 11,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/UiM9Lab.inc:17: String title(){return t(\"Display lab\",\"Тест экрана\");}"
   ]
  },
  "0f2f2147": {
@@ -1424,7 +1433,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1412: if(!config.lockDetails)text(80,y+32,t(\"Unlock to read\",\"Разблокируйте, чтобы прочитать\"),dim,small);else if(last)text(80,y+32,fit(t(\"Last from \",\"Последнее от \")+String(last->name),190,small),dim,small);}"
+   "src/Ui.cpp:1419: if(!config.lockDetails)text(80,y+32,t(\"Unlock to read\",\"Разблокируйте, чтобы прочитать\"),dim,small);else if(last)text(80,y+32,fit(t(\"Last from \",\"Последнее от \")+String(last->name),190,small),dim,small);}"
   ]
  },
  "12954097": {
@@ -1511,7 +1520,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1412: if(!config.lockDetails)text(80,y+32,t(\"Unlock to read\",\"Разблокируйте, чтобы прочитать\"),dim,small);else if(last)text(80,y+32,fit(t(\"Last from \",\"Последнее от \")+String(last->name),190,small),dim,small);}"
+   "src/Ui.cpp:1419: if(!config.lockDetails)text(80,y+32,t(\"Unlock to read\",\"Разблокируйте, чтобы прочитать\"),dim,small);else if(last)text(80,y+32,fit(t(\"Last from \",\"Последнее от \")+String(last->name),190,small),dim,small);}"
   ]
  },
  "1313fd04": {
@@ -1835,7 +1844,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1636: deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t(\"Contact removed; its next advert adds it again\",\"Контакт удалён; новое объявление вернёт его\"),ok);change(Nodes,true);}else notice(t(\"Cannot remove while sen"
+   "src/Ui.cpp:1643: deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t(\"Contact removed; its next advert adds it again\",\"Контакт удалён; новое объявление вернёт его\"),ok);change(Nodes,true);}else notice(t(\"Cannot remove while sen"
   ]
  },
  "1778710d": {
@@ -1901,7 +1910,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiChannels.inc:150: else notice(t(\"Region: letters, digits, '-'\",\"Регион: буквы, цифры, '-'\"),bad);",
    "src/UiChannels.inc:168: String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t(\"Region: letters, digits, '-'\",\"Регион: буквы, цифры, '-'\"),bad);return;}"
   ]
@@ -2034,7 +2043,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1954: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
+   "src/Ui.cpp:1996: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
    "src/UiHeltec.cpp:652: case ActPosition:notice(meshRadio.sendPosition()?t(\"Position shared\",\"Позиция передана\"):t(\"Needs a GPS fix\",\"Нужна позиция GPS\"));break;"
   ]
  },
@@ -2054,8 +2063,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1576: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
-   "src/Ui.cpp:1951: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
+   "src/Ui.cpp:1583: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
+   "src/Ui.cpp:1993: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
    "src/UiT5.inc:148: String radio=meshRadio.ready?String(config.frequency,3)+\" SF\"+String(config.sf):t(\"Radio offline\",\"Радио недоступно\");"
   ]
  },
@@ -2226,7 +2235,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1376: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
+   "src/Ui.cpp:1383: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
   ]
  },
  "1c6f82db": {
@@ -2284,7 +2293,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1383: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
+   "src/Ui.cpp:1390: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
   ]
  },
  "1d52b27b": {
@@ -2333,7 +2342,7 @@
   "where": [
    "src/Ui.cpp:532: case Sensors:return t(\"Navigation\",\"Навигация\");case Settings:return t(\"Settings\",\"Настройки\");case Radio:return t(\"Radio\",\"Радио\");case Display:return t(\"Screen & device\",\"Экран и устройство\");case Network:return t(\"Con",
    "src/Ui.cpp:1134: String names[settingsCount]={t(\"Radio\",\"Радио\"),t(\"Screen & device\",\"Экран и устройство\"),t(\"GPS & compass\",\"GPS и компас\"),t(\"Connections\",\"Подключения\"),t(\"Module health\",\"Состояние модулей\"),t(\"Keys & help\",\"Клавиши и",
-   "src/Ui.cpp:1387: keys[6].action=t(\"Module health\",\"Состояние модулей\")+\" / RU/EN\";"
+   "src/Ui.cpp:1394: keys[6].action=t(\"Module health\",\"Состояние модулей\")+\" / RU/EN\";"
   ]
  },
  "1e25191d": {
@@ -2382,7 +2391,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1376: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
+   "src/Ui.cpp:1383: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
   ]
  },
  "1e9b954e": {
@@ -2467,7 +2476,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "1fc5bb4e": {
@@ -2563,7 +2572,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1949: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}",
+   "src/Ui.cpp:1991: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}",
    "src/UiHeltec.cpp:383: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4));break;}"
   ]
  },
@@ -2573,7 +2582,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1435: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
+   "src/Ui.cpp:1442: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
    "src/UiT5.inc:189: if(page==Display&&i==0)hint=\"1-24 UTF-8\"+t(\" bytes\",\" байт\");",
    "src/UiT5.inc:373: label(w-240,tall()?108:44,216,String(s.length())+\"/\"+String(limit)+t(\" bytes\",\" байт\"),small,2);"
   ]
@@ -2584,7 +2593,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1379: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
+   "src/Ui.cpp:1386: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
   ]
  },
  "2084d86f": {
@@ -2650,8 +2659,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1380: {\"LOCK\",t(\"Lock the screen\",\"Заблокировать экран\")}};",
-   "src/Ui.cpp:1388: if(hardware.keyboardAt==0x6d)keys[7].action=t(\"Lock the screen\",\"Заблокировать экран\");"
+   "src/Ui.cpp:1387: {\"LOCK\",t(\"Lock the screen\",\"Заблокировать экран\")}};",
+   "src/Ui.cpp:1395: if(hardware.keyboardAt==0x6d)keys[7].action=t(\"Lock the screen\",\"Заблокировать экран\");"
   ]
  },
  "218c5dac": {
@@ -2670,7 +2679,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1968: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
+   "src/Ui.cpp:2010: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
   ]
  },
  "21df9772": {
@@ -2998,7 +3007,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "26113478": {
@@ -3034,7 +3043,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1911: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
+   "src/Ui.cpp:1953: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
   ]
  },
  "2655c924": {
@@ -3239,7 +3248,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1382: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
+   "src/Ui.cpp:1389: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
   ]
  },
  "28602bcb": {
@@ -3484,7 +3493,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1594: notice(saved?t(\"Settings saved\",\"Настройки сохранены\"):reply,saved?ok:bad);if(saved)change(Settings);}",
+   "src/Ui.cpp:1601: notice(saved?t(\"Settings saved\",\"Настройки сохранены\"):reply,saved?ok:bad);if(saved)change(Settings);}",
    "src/UiHeltec.cpp:390: notice(saved?t(\"Settings saved\",\"Настройки сохранены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4));"
   ]
  },
@@ -3503,7 +3512,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1358: switch(k){case 0:return \"-\";case KeyMsg:return \"MSG\";case KeyHome:return \"HOME\";case KeyAt:return t(\"@ (input language)\",\"@ (язык ввода)\");case KeyAdv:return \"ADV\";case 0x87:return t(\"hold ADV (GPS)\",\"удерж. ADV (GPS)\");"
+   "src/Ui.cpp:1358: switch(k){case 0:return \"-\";case KeyMsg:return \"MSG\";case KeyHome:return \"HOME\";case KeyAt:return t(\"@ (input language)\",\"@ (язык ввода)\");case KeyAdv:return \"ADV\";case 0x87:return t(\"hold ADV (GPS)\",\"удерж. ADV (GPS)\");",
+   "src/UiM9Lab.inc:77: mo::stripeDirection<0?t(\"Left\",\"Влево\"):mo::stripeDirection>0?t(\"Right\",\"Вправо\"):\"320 x 1\","
   ]
  },
  "2b372be5": {
@@ -3589,7 +3599,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1414: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
+   "src/Ui.cpp:1421: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
   ]
  },
  "2bd603d2": {
@@ -3729,7 +3739,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "2d1dce7b": {
@@ -4138,7 +4148,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1627: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
+   "src/Ui.cpp:1634: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
   ]
  },
  "316f0f3e": {
@@ -4183,7 +4193,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1198: if(i==12)return t(\"Animations\",\"Анимации\");"
+   "src/Ui.cpp:1198: if(i==12)return t(\"Animations\",\"Анимации\");",
+   "src/UiM9Lab.inc:87: if(!mo::enabled())status=t(\"Animations\",\"Анимации\")+\"  \"+flag(false);"
   ]
  },
  "326bd72e": {
@@ -4286,7 +4297,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1378: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
+   "src/Ui.cpp:1385: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
   ]
  },
  "336d57a2": {
@@ -4340,7 +4351,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1958: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
+   "src/Ui.cpp:2000: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
   ]
  },
  "339828cc": {
@@ -4498,8 +4509,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
-   "src/Ui.cpp:2099: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
+   "src/Ui.cpp:2141: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
   ]
  },
  "3648955c": {
@@ -4672,8 +4683,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat",
-   "src/Ui.cpp:1378: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat",
+   "src/Ui.cpp:1385: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
   ]
  },
  "390afd4a": {
@@ -4898,7 +4909,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1379: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
+   "src/Ui.cpp:1386: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
   ]
  },
  "3d2ab823": {
@@ -4944,7 +4955,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1958: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na",
+   "src/Ui.cpp:2000: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na",
    "src/UiM9Compass.inc:60: notice(t(\"Calibration saved\",\"Калибровка сохранена\"),ok);"
   ]
  },
@@ -4992,7 +5003,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1636: deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t(\"Contact removed; its next advert adds it again\",\"Контакт удалён; новое объявление вернёт его\"),ok);change(Nodes,true);}else notice(t(\"Cannot remove while sen"
+   "src/Ui.cpp:1643: deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t(\"Contact removed; its next advert adds it again\",\"Контакт удалён; новое объявление вернёт его\"),ok);change(Nodes,true);}else notice(t(\"Cannot remove while sen"
   ]
  },
  "3e4b01da": {
@@ -5138,7 +5149,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "4058de21": {
@@ -5269,7 +5280,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "426f68b9": {
@@ -5603,7 +5614,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
   ]
  },
  "46c2b1d0": {
@@ -5696,8 +5707,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
-   "src/Ui.cpp:2099: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
+   "src/Ui.cpp:2141: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
   ]
  },
  "47db2ee3": {
@@ -5752,7 +5763,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1435: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
+   "src/Ui.cpp:1442: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
    "src/UiT5.inc:330: if(page==Remote)return remoteEdit==EditPassword?t(\"Saved after a successful login\",\"Сохраняется после удачного входа\"):t(\"As in the MeshCore app: ver, get name, neighbors...\",\"Как в приложении MeshCore: ver, get name, ne"
   ]
  },
@@ -5842,9 +5853,9 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1981: if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);return false;}",
-   "src/Ui.cpp:2021: if(t5LatinOnly())notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);else toggleLanguage();return;}",
-   "src/Ui.cpp:2029: if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);}} // the field stays EN, the choice is kept"
+   "src/Ui.cpp:2023: if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);return false;}",
+   "src/Ui.cpp:2063: if(t5LatinOnly())notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);else toggleLanguage();return;}",
+   "src/Ui.cpp:2071: if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);}} // the field stays EN, the choice is kept"
   ]
  },
  "490ebdb3": {
@@ -6016,7 +6027,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "4b2bc280": {
@@ -6086,7 +6097,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1437: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC",
+   "src/Ui.cpp:1444: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC",
    "src/UiDice.inc:377: String diceEditOk(){return diceEditing==EditQuick?t(\"OK: roll   BACK: cancel\",\"OK: бросить   BACK: отменить\"):diceEditing==EditNewFormula||diceEditing==EditHeroNew?t(\"OK: next   BACK: cancel\",\"OK: далее   BACK: отменить\""
   ]
  },
@@ -6165,7 +6176,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1972: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
+   "src/Ui.cpp:2014: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
   ]
  },
  "4d885d93": {
@@ -6446,7 +6457,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1878: }else notice(t(\"Cannot send: empty, full queue or radio\",\"Не отправлено: текст, очередь или радио\"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if("
+   "src/Ui.cpp:1920: }else notice(t(\"Cannot send: empty, full queue or radio\",\"Не отправлено: текст, очередь или радио\"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if("
   ]
  },
  "50371567": {
@@ -6583,7 +6594,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1967: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
+   "src/Ui.cpp:2009: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
   ]
  },
  "5226c78b": {
@@ -6737,7 +6748,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2069: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2111: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "53ed2c15": {
@@ -6823,7 +6834,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1447: String chessTitle(){return chessOpen&&chessOpen->state!=ChessMatch::Free?t(\"Chess · \",\"Шахматы · \")+chessOpen->name:t(\"Chess\",\"Шахматы\");}"
+   "src/Ui.cpp:1454: String chessTitle(){return chessOpen&&chessOpen->state!=ChessMatch::Free?t(\"Chess · \",\"Шахматы · \")+chessOpen->name:t(\"Chess\",\"Шахматы\");}"
   ]
  },
  "5559cf4e": {
@@ -6915,7 +6926,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1575: notice(done?t(\"Radio test: a restart returns the saved one\",\"Тест радио: перезапуск вернёт сохранённое\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);return;"
+   "src/Ui.cpp:1582: notice(done?t(\"Radio test: a restart returns the saved one\",\"Тест радио: перезапуск вернёт сохранённое\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);return;"
   ]
  },
  "570a07aa": {
@@ -7139,7 +7150,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1818: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
+   "src/Ui.cpp:1860: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
   ]
  },
  "5b4bc08f": {
@@ -7205,7 +7216,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
    "src/UiTour.inc:161: if(tourStep==0){panel(8,50,304,44,cardHi,7);text(18,66,t(\"Tournament name\",\"Название турнира\"),dim,small);text(18,84,fit(tourName,280,bold),ink,bold);"
   ]
  },
@@ -7582,7 +7593,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1375: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw"
+   "src/Ui.cpp:1382: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw"
   ]
  },
  "60a11f70": {
@@ -7610,7 +7621,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1383: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
+   "src/Ui.cpp:1390: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
   ]
  },
  "60f6ab26": {
@@ -7628,7 +7639,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1436: else if(pass)text(26,160,t(\"8-63 characters; -> after a letter: capital\",\"8-63 символа; -> после буквы: заглавная\"),faint,small);else if(!key)text(26,160,keyboardRussian?\"RU\":\"EN\",accent,small);"
+   "src/Ui.cpp:1443: else if(pass)text(26,160,t(\"8-63 characters; -> after a letter: capital\",\"8-63 символа; -> после буквы: заглавная\"),faint,small);else if(!key)text(26,160,keyboardRussian?\"RU\":\"EN\",accent,small);"
   ]
  },
  "61133695": {
@@ -7674,8 +7685,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1417: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")}});",
-   "src/Ui.cpp:1419: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});",
+   "src/Ui.cpp:1424: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")}});",
+   "src/Ui.cpp:1426: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});",
    "src/UiT5.inc:494: caption(x+12,cy+44,w-24,t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\"),1);return;"
   ]
  },
@@ -7818,7 +7829,7 @@
   "where": [
    "src/Ui.cpp:653: footer({{\"OK\",t(\"Open\",\"Открыть\")},{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map\",\"Карта\")},{LockKey,t(\"Lock\",\"Блок\")}});",
    "src/Ui.cpp:1358: switch(k){case 0:return \"-\";case KeyMsg:return \"MSG\";case KeyHome:return \"HOME\";case KeyAt:return t(\"@ (input language)\",\"@ (язык ввода)\");case KeyAdv:return \"ADV\";case 0x87:return t(\"hold ADV (GPS)\",\"удерж. ADV (GPS)\");",
-   "src/Ui.cpp:1419: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});"
+   "src/Ui.cpp:1426: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});"
   ]
  },
  "6448a38e": {
@@ -7967,7 +7978,7 @@
   ],
   "where": [
    "src/Ui.cpp:1327: if(r.saved||r.open){if(!r.saved&&!internet.save(r.ssid,\"\")){notice(netError(),bad);return;}internet.connectTo(r.ssid);notice(t(\"Connecting to \",\"Подключение к \")+r.ssid);return;}",
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "67559138": {
@@ -8502,7 +8513,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1358: switch(k){case 0:return \"-\";case KeyMsg:return \"MSG\";case KeyHome:return \"HOME\";case KeyAt:return t(\"@ (input language)\",\"@ (язык ввода)\");case KeyAdv:return \"ADV\";case 0x87:return t(\"hold ADV (GPS)\",\"удерж. ADV (GPS)\");"
+   "src/Ui.cpp:1358: switch(k){case 0:return \"-\";case KeyMsg:return \"MSG\";case KeyHome:return \"HOME\";case KeyAt:return t(\"@ (input language)\",\"@ (язык ввода)\");case KeyAdv:return \"ADV\";case 0x87:return t(\"hold ADV (GPS)\",\"удерж. ADV (GPS)\");",
+   "src/UiM9Lab.inc:77: mo::stripeDirection<0?t(\"Left\",\"Влево\"):mo::stripeDirection>0?t(\"Right\",\"Вправо\"):\"320 x 1\","
   ]
  },
  "6e500ba0": {
@@ -8741,7 +8753,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1446: String tourTitle(){return tourOpen&&tourOpen->state!=tour::Free?String(tourOpen->name):t(\"Tournament\",\"Турнир\");}",
+   "src/Ui.cpp:1453: String tourTitle(){return tourOpen&&tourOpen->state!=tour::Free?String(tourOpen->name):t(\"Tournament\",\"Турнир\");}",
    "src/UiChess.inc:239: else if(m.tour){const tour::Tour* T=tour::net.find(m.tour);panel(x,150,w,22,rgb(0x2e2450),6);text(x+6,165,fit((T?String(T->name):String(t(\"Tournament\",\"Турнир\")))+\" · \"+t(\"R\",\"т\")+String(m.round),w-10,small),violet,small",
    "src/UiTour.inc:56: void tourStartWizard(){tourStep=0;tourRounds=0;tourHoursAt=2;memset(tourPicked,0,sizeof tourPicked);tm v;tourName=t(\"Tournament\",\"Турнир\");if(localTime(time(nullptr),v)){char b[8];snprintf(b,sizeof b,\" %02d.%02d\",v.tm_md"
   ]
@@ -8927,7 +8939,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1399: footer({{\"OK\",t(\"Russian layout\",\"Русская раскладка\")},{\"BACK\",t(\"Settings\",\"Настройки\")}});"
+   "src/Ui.cpp:1406: footer({{\"OK\",t(\"Russian layout\",\"Русская раскладка\")},{\"BACK\",t(\"Settings\",\"Настройки\")}});"
   ]
  },
  "734cec5d": {
@@ -9037,7 +9049,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1435: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
+   "src/Ui.cpp:1442: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
    "src/UiT5.inc:331: if(page==Radio)return t(\"As on repeaters: msk, sao...; empty: none\",\"Как на репитерах: msk, sao...; пусто - нет\");"
   ]
  },
@@ -9084,7 +9096,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1376: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
+   "src/Ui.cpp:1383: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
   ]
  },
  "75a854aa": {
@@ -9339,7 +9351,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1971: armed=0;String r=executeCommand(\"fsformat\");bool done=r.startsWith(\"OK\");if(done)executeCommand(\"restart\");notice(done?t(\"Storage created, restart\",\"Создано, перезапуск\"):r,done?ok:bad);}",
+   "src/Ui.cpp:2013: armed=0;String r=executeCommand(\"fsformat\");bool done=r.startsWith(\"OK\");if(done)executeCommand(\"restart\");notice(done?t(\"Storage created, restart\",\"Создано, перезапуск\"):r,done?ok:bad);}",
    "src/UiHeltec.cpp:615: armed=0;String r=executeCommand(\"fsformat\");if(r.startsWith(\"OK\"))executeCommand(\"restart\");notice(r.startsWith(\"OK\")?t(\"Storage created, restart\",\"Создано, перезапуск\"):r);break;}"
   ]
  },
@@ -9442,7 +9454,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1627: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
+   "src/Ui.cpp:1634: case ActResetPath:{if(meshRadio.busy()){notice(t(\"Radio busy, try again\",\"Радио занято, повторите\"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t(\"Path reset: next message floods\",\"Путь сброшен: следу"
   ]
  },
  "7a1da0b4": {
@@ -9451,7 +9463,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1437: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
+   "src/Ui.cpp:1444: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
   ]
  },
  "7a1df7ee": {
@@ -9478,7 +9490,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1414: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
+   "src/Ui.cpp:1421: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
   ]
  },
  "7a6f342c": {
@@ -9505,8 +9517,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1884: if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZ",
-   "src/Ui.cpp:1954: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
+   "src/Ui.cpp:1926: if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZ",
+   "src/Ui.cpp:1996: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
    "src/UiM9Field.inc:329: if(k==Enter){maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),warn);return true;}"
   ]
  },
@@ -9545,7 +9557,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "7b108998": {
@@ -9582,7 +9594,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1435: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
+   "src/Ui.cpp:1442: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
    "src/UiT5.inc:332: if(page==ChannelInfo)return t(\"As on repeaters: msk, sao...; empty: default\",\"Как на репитерах: msk, sao...; пусто - по умолчанию\");"
   ]
  },
@@ -10040,7 +10052,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
   ]
  },
  "81007c71": {
@@ -10108,7 +10120,8 @@
   ],
   "where": [
    "src/UiSolitaire.inc:215: if(gameHeld>=0)footer({{\"OK\",t(\"Put\",\"Положить\")},{\"SPC\",t(\"Auto\",\"Само\")},{\"BACK\",t(\"Cancel\",\"Отмена\")}});",
-   "src/UiSolitaire.inc:216: else footer({{\"OK\",gameCursor==sol::Stock?t(\"Turn\",\"Сдать\"):t(\"Take\",\"Взять\")},{\"SPC\",t(\"Auto\",\"Само\")},{\"H\",t(\"Keys\",\"Клавиши\")}});"
+   "src/UiSolitaire.inc:216: else footer({{\"OK\",gameCursor==sol::Stock?t(\"Turn\",\"Сдать\"):t(\"Take\",\"Взять\")},{\"SPC\",t(\"Auto\",\"Само\")},{\"H\",t(\"Keys\",\"Клавиши\")}});",
+   "src/UiM9Lab.inc:78: hardware.panelTeMode()?String(\"TE\"):fps()?String(fps()):t(\"Auto\",\"Само\")};"
   ]
  },
  "82433458": {
@@ -10183,7 +10196,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1364: for(int i=0;i<8;i++){int x=8+(i%2)*154,y=25+(i/2)*22;panel(x,y,150,19,card,5);if(state[i]||!monoUi)g().fillCircle(x+11,y+9,4,state[i]?ok:bad);else{g().drawCircle(x+11,y+9,4,bad);g().drawCircle(x+11,y+9,3,bad);}/* mono: a"
+   "src/Ui.cpp:1367: for(int i=0;i<8;i++){int x=8+(i%2)*154,y=25+(i/2)*22;panel(x,y,150,19,card,5);if(state[i]||!monoUi)g().fillCircle(x+11,y+9,4,state[i]?ok:bad);else{g().drawCircle(x+11,y+9,4,bad);g().drawCircle(x+11,y+9,3,bad);}/* mono: a"
   ]
  },
  "83fa412c": {
@@ -10278,8 +10291,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1375: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
-   "src/Ui.cpp:1378: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
+   "src/Ui.cpp:1382: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
+   "src/Ui.cpp:1385: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
   ]
  },
  "850b89a5": {
@@ -10459,8 +10472,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1417: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")}});",
-   "src/Ui.cpp:1419: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});"
+   "src/Ui.cpp:1424: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")}});",
+   "src/Ui.cpp:1426: footer({{\"OK\",chess?t(\"Twice or hold: the game\",\"Дважды или удерж.: партия\"):t(\"Twice or hold: unlock\",\"Дважды или удерж.: вход\")},{LockKey,t(\"Lock\",\"Блок\")}});"
   ]
  },
  "86655252": {
@@ -10746,7 +10759,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1919: else if(page==Library&&library.size()){if(maps.selectArea(library[selected][\"id\"].as<String>()))change(Map);else notice(t(\"Map unavailable\",\"Карта недоступна\"),bad);}"
+   "src/Ui.cpp:1961: else if(page==Library&&library.size()){if(maps.selectArea(library[selected][\"id\"].as<String>()))change(Map);else notice(t(\"Map unavailable\",\"Карта недоступна\"),bad);}"
   ]
  },
  "8b4f535c": {
@@ -11000,6 +11013,15 @@
    "src/Pet.cpp:97: s.cause=g.cause;s.stage=Dead;say(String(s.name)+t(\" is gone\",\" больше нет\"));save(true);"
   ]
  },
+ "8e114b37": {
+  "cells": 5,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/UiM9Lab.inc:13: case 2:return t(\"Grid\",\"Сетка\");"
+  ]
+ },
  "8e2a5ac7": {
   "cells": 8,
   "families": [
@@ -11247,8 +11269,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1892: else notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);",
-   "src/Ui.cpp:2063: if(page==Chat){lastInput=millis();dirty=true;if(!openMessagePath(v.index))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);return;}",
+   "src/Ui.cpp:1934: else notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);",
+   "src/Ui.cpp:2105: if(page==Chat){lastInput=millis();dirty=true;if(!openMessagePath(v.index))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);return;}",
    "src/UiT5.inc:629: else if(!openMessagePath(r.arg))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);"
   ]
  },
@@ -11514,7 +11536,7 @@
   "where": [
    "src/Ui.cpp:532: case Sensors:return t(\"Navigation\",\"Навигация\");case Settings:return t(\"Settings\",\"Настройки\");case Radio:return t(\"Radio\",\"Радио\");case Display:return t(\"Screen & device\",\"Экран и устройство\");case Network:return t(\"Con",
    "src/Ui.cpp:608: {IcGear,dim,t(\"Settings\",\"Настройки\"),t(\"Radio, screen\",\"Радио, экран\"),0}",
-   "src/Ui.cpp:1382: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
+   "src/Ui.cpp:1389: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
   ]
  },
  "95d4f097": {
@@ -11666,7 +11688,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1943: else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"),warn);return;}powerArmed=0;powerOff();}",
+   "src/Ui.cpp:1985: else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"),warn);return;}powerArmed=0;powerOff();}",
    "src/UiHeltec.cpp:679: notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"));"
   ]
  },
@@ -11878,7 +11900,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1552: void toggleLanguage(){keyboardRussian=!keyboardRussian;Preferences p;if(p.begin(\"meshmesh-ui\",false)){p.putBool(\"kb_ru\",keyboardRussian);p.end();}notice(keyboardRussian?t(\"Input: Russian (phonetic)\",\"Ввод: русский (фонет"
+   "src/Ui.cpp:1559: void toggleLanguage(){keyboardRussian=!keyboardRussian;Preferences p;if(p.begin(\"meshmesh-ui\",false)){p.putBool(\"kb_ru\",keyboardRussian);p.end();}notice(keyboardRussian?t(\"Input: Russian (phonetic)\",\"Ввод: русский (фонет"
   ]
  },
  "9a1bc86e": {
@@ -11974,7 +11996,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1967: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
+   "src/Ui.cpp:2009: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
   ]
  },
  "9b52bbc9": {
@@ -12260,7 +12282,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1367: {\"RSSI\",String(int(meshRadio.lastRssi))+\" dBm\"},{\"SNR\",String(meshRadio.lastSnr,1)+\" dB\"},{\"RAM\",String(ESP.getFreeHeap()/1024)+\" K\"},{t(\"Uptime\",\"Работа\"),uptime}};"
+   "src/Ui.cpp:1370: {\"RSSI\",String(int(meshRadio.lastRssi))+\" dBm\"},{\"SNR\",String(meshRadio.lastSnr,1)+\" dB\"},{\"RAM\",String(ESP.getFreeHeap()/1024)+\" K\"},{t(\"Uptime\",\"Работа\"),uptime}};"
   ]
  },
  "9e61ffe9": {
@@ -12366,7 +12388,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1384: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
+   "src/Ui.cpp:1391: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
   ]
  },
  "9ff2e26f": {
@@ -12404,7 +12426,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1437: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
+   "src/Ui.cpp:1444: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
   ]
  },
  "a01dafc9": {
@@ -12441,9 +12463,9 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1575: notice(done?t(\"Radio test: a restart returns the saved one\",\"Тест радио: перезапуск вернёт сохранённое\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);return;",
-   "src/Ui.cpp:1576: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
-   "src/Ui.cpp:1949: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}"
+   "src/Ui.cpp:1582: notice(done?t(\"Radio test: a restart returns the saved one\",\"Тест радио: перезапуск вернёт сохранённое\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);return;",
+   "src/Ui.cpp:1583: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
+   "src/Ui.cpp:1991: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}"
   ]
  },
  "a07143b9": {
@@ -12480,7 +12502,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1945: else if(page==Radio||page==Display){if(selected==settingRows()-1){if(draftChanged())saveDraft();else notice(t(\"Nothing to save\",\"Изменений нет\"),dim);}else if(page==Display&&selected==0){editing=true;edit=draft.name;}",
+   "src/Ui.cpp:1987: else if(page==Radio||page==Display){if(selected==settingRows()-1){if(draftChanged())saveDraft();else notice(t(\"Nothing to save\",\"Изменений нет\"),dim);}else if(page==Display&&selected==0){editing=true;edit=draft.name;}",
    "src/UiHeltec.cpp:387: if(!radioChanged()){radioEdit=false;notice(t(\"Nothing to save\",\"Изменений нет\"));return;}"
   ]
  },
@@ -12624,7 +12646,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1384: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
+   "src/Ui.cpp:1391: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
   ]
  },
  "a2268bbe": {
@@ -12731,7 +12753,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiDice.inc:392: case EditName:if(diceSel<int(count)&&dicer.editRoll(diceSel,dicer.sheet.block[block].formula,edit)){editing=false;notice(t(\"Name saved\",\"Имя сохранено\"),ok);}else bad1(nameError);return;",
    "src/UiDice.inc:397: default:if(dicer.renameCharacter(edit)){editing=false;notice(t(\"Name saved\",\"Имя сохранено\"),ok);}else bad1(nameError);return;"
   ]
@@ -12817,7 +12839,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1912: if(page==Homing&&(key==KeyLeft||key==KeyRight)){radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"),dim);return;}",
+   "src/Ui.cpp:1954: if(page==Homing&&(key==KeyLeft||key==KeyRight)){radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"),dim);return;}",
    "src/UiHeltec.cpp:661: case ActStopHoming:radar.untrack();break;case ActResetPeak:radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"));break;"
   ]
  },
@@ -12902,7 +12924,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1369: text(10,207,t(\"Boot \",\"Загрузка \")+String(config.bootCounter)+t(\" · last key: \",\" · последняя клавиша: \")+keyName(hardware.lastKey),faint,small);"
+   "src/Ui.cpp:1372: text(10,207,t(\"Boot \",\"Загрузка \")+String(config.bootCounter)+t(\" · last key: \",\" · последняя клавиша: \")+keyName(hardware.lastKey),faint,small);"
   ]
  },
  "a632f05f": {
@@ -12939,7 +12961,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "a651a0e2": {
@@ -13155,7 +13177,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
   ]
  },
  "a9bc47f3": {
@@ -13260,7 +13282,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1876: notice(t(\"Message queued\",\"Сообщение в очереди\"));"
+   "src/Ui.cpp:1918: notice(t(\"Message queued\",\"Сообщение в очереди\"));"
   ]
  },
  "aacd4928": {
@@ -13365,7 +13387,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1602: deleteArmed=false;notice(t(\"Action changed · check and press OK\",\"Действие изменилось · проверьте и нажмите OK\"),warn);return;",
+   "src/Ui.cpp:1609: deleteArmed=false;notice(t(\"Action changed · check and press OK\",\"Действие изменилось · проверьте и нажмите OK\"),warn);return;",
    "src/UiRemote.inc:59: notice(t(\"Action changed · check and press OK\",\"Действие изменилось · проверьте и нажмите OK\"),warn);return;"
   ]
  },
@@ -13384,7 +13406,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
   ]
  },
  "ad3ac0ea": {
@@ -13402,7 +13424,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2099: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
+   "src/Ui.cpp:2141: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
   ]
  },
  "ad5eec0a": {
@@ -13411,7 +13433,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1435: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
+   "src/Ui.cpp:1442: textRight(294,160,String(edit.length())+\"/\"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?",
    "src/UiT5.inc:330: if(page==Remote)return remoteEdit==EditPassword?t(\"Saved after a successful login\",\"Сохраняется после удачного входа\"):t(\"As in the MeshCore app: ver, get name, neighbors...\",\"Как в приложении MeshCore: ver, get name, ne"
   ]
  },
@@ -13574,7 +13596,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1366: String cells[][2]={{\"RX\",String(meshRadio.rxCount)},{\"TX\",String(meshRadio.txCount)},{t(\"Relayed\",\"Переслано\"),String(meshRadio.relayed)},{t(\"Rejected\",\"Отклонено\"),String(meshRadio.rejected)},"
+   "src/Ui.cpp:1369: String cells[][2]={{\"RX\",String(meshRadio.rxCount)},{\"TX\",String(meshRadio.txCount)},{t(\"Relayed\",\"Переслано\"),String(meshRadio.relayed)},{t(\"Rejected\",\"Отклонено\"),String(meshRadio.rejected)},"
   ]
  },
  "af7ebae0": {
@@ -13787,6 +13809,15 @@
    "src/UiDice.inc:344: if(dicer.s.characters>=dice::Characters)text(20,200,t(\"6 characters at most: delete one first\",\"Не больше 6 персонажей: сначала удалите одного\"),bad,small);"
   ]
  },
+ "b3f61b3f": {
+  "cells": 6,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/UiM9Lab.inc:11: case 0:return t(\"Pages\",\"Экраны\");"
+  ]
+ },
  "b4184ab6": {
   "cells": 14,
   "families": [
@@ -13820,7 +13851,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1953: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
+   "src/Ui.cpp:1995: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
   ]
  },
  "b478a72f": {
@@ -14035,7 +14066,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1414: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра",
+   "src/Ui.cpp:1421: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра",
    "src/UiHeltec.cpp:838: say(0,21,roleShort(config.role),bold);if(meshRadio.ready)sayRight(128,20,String(config.frequency,3)+t(\" MHz\",\" МГц\"));else sayRight(128,20,hardware.fsOk?t(\"Radio error\",\"Ошибка радио\"):t(\"No storage\",\"Нет хранилища\"));",
    "src/UiHires.inc:155: text(36,58,meshRadio.ready?String(config.frequency,3)+t(\" MHz\",\" МГц\"):t(\"Radio error\",\"Ошибка радио\"),meshRadio.ready?ColDim:ColBad,tiny);"
   ]
@@ -14681,7 +14712,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1612: if(!remote::traceTo(p->id))notice(t(\"Not sent: radio or route\",\"Не отправлено: радио или маршрут\"),bad);",
+   "src/Ui.cpp:1619: if(!remote::traceTo(p->id))notice(t(\"Not sent: radio or route\",\"Не отправлено: радио или маршрут\"),bad);",
    "src/UiRemote.inc:72: case RemTrace:{bool sent=remote::traceTo(p->id);notice(sent?t(\"Trace sent\",\"Трассировка отправлена\"):t(\"Not sent: radio or route\",\"Не отправлено: радио или маршрут\"),sent?dim:bad);break;}"
   ]
  },
@@ -15048,7 +15079,8 @@
   ],
   "where": [
    "src/Ui.cpp:1287: else if(page==Radio&&selected==RowNet){auto& s=netfind::state;footer({{\"OK\",netfind::running()?t(\"Stop\",\"Стоп\"):s.phase==netfind::State::Done&&s.best!=255?t(\"Test\",\"Тест\"):t(\"Search\",\"Искать\")},{\"<>\",t(\"All\",\"Все\")},{\"BA",
-   "src/UiHeltec.cpp:345: case RowPrev:return config.trial.set()?t(\"Test\",\"Тест\"):t(\"Previous\",\"Прежние\");"
+   "src/UiM9Lab.inc:74: const String labels[]={t(\"Test\",\"Тест\"),\"SPI\",\"DMA\",\"LCD\",\"TE\",\"XY\",\"FPS\"};",
+   "src/UiM9Lab.inc:90: footer({{\"T\",t(\"Test\",\"Тест\")},{\"R\",\"40\"},{\"F\",\"80 + DMA\"},{\"BACK\",t(\"Back\",\"Назад\")}});"
   ]
  },
  "c2e7f41f": {
@@ -15103,7 +15135,8 @@
   ],
   "where": [
    "src/UiM9Files.inc:504: if(doc.binary)footer({{\"^v\",t(\"Scroll\",\"Прокрутка\")},{\"<>\",t(\"Page\",\"Страница\")},{\"T/E\",t(\"Start/end\",\"Начало/конец\")},{\"BACK\",t(\"Back\",\"Назад\")}});",
-   "src/UiM9Files.inc:505: else footer({{\"^v\",t(\"Scroll\",\"Прокрутка\")},{\"<>\",t(\"Page\",\"Страница\")},{\"H\",doc.kind==m9text::Hex?t(\"Text\",\"Текст\"):String(\"HEX\")},{\"BACK\",t(\"Back\",\"Назад\")}});"
+   "src/UiM9Files.inc:505: else footer({{\"^v\",t(\"Scroll\",\"Прокрутка\")},{\"<>\",t(\"Page\",\"Страница\")},{\"H\",doc.kind==m9text::Hex?t(\"Text\",\"Текст\"):String(\"HEX\")},{\"BACK\",t(\"Back\",\"Назад\")}});",
+   "src/UiM9Lab.inc:12: case 1:return t(\"Scroll\",\"Прокрутка\");"
   ]
  },
  "c381ffad": {
@@ -15139,7 +15172,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1966: else if(page==Scope){int i=scopeSelected();if(i>=0&&radar.track(i)){scopeManual=true;pingedSamples=radar.samples;change(Homing);}else notice(t(\"No signal selected\",\"Сигнал не выбран\"),warn);}"
+   "src/Ui.cpp:2008: else if(page==Scope){int i=scopeSelected();if(i>=0&&radar.track(i)){scopeManual=true;pingedSamples=radar.samples;change(Homing);}else notice(t(\"No signal selected\",\"Сигнал не выбран\"),warn);}"
   ]
  },
  "c399344e": {
@@ -15157,7 +15190,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1911: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
+   "src/Ui.cpp:1953: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
   ]
  },
  "c43c60c7": {
@@ -15413,7 +15446,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1564: panel(6,24,308,192,cardHi,10);g().drawRoundRect(6,24,308,192,10,line);text(16,42,t(\"Russian input: phonetic\",\"Русский ввод: фонетический\"),ink,bold);"
+   "src/Ui.cpp:1571: panel(6,24,308,192,cardHi,10);g().drawRoundRect(6,24,308,192,10,line);text(16,42,t(\"Russian input: phonetic\",\"Русский ввод: фонетический\"),ink,bold);"
   ]
  },
  "c7a51453": {
@@ -15716,7 +15749,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiT5.inc:329: if(page==NetList)return t(\"Password: 8-63 characters\",\"Пароль: 8-63 символа\");"
   ]
  },
@@ -15777,7 +15810,7 @@
   ],
   "where": [
    "src/Ui.cpp:950: Peer* p=focusedPeer();if(!p){textCenter(160,110,t(\"Node was removed\",\"Узел удалён\"),dim);footer({{\"BACK\",t(\"Nodes\",\"Узлы\")}});return;}",
-   "src/Ui.cpp:1925: else if(focusNode)notice(t(\"Node was removed\",\"Узел удалён\"),warn);",
+   "src/Ui.cpp:1967: else if(focusNode)notice(t(\"Node was removed\",\"Узел удалён\"),warn);",
    "src/UiRemote.inc:23: Peer* p=focusedPeer();if(!p){textCenter(160,110,t(\"Node was removed\",\"Узел удалён\"),dim);footer({{\"BACK\",t(\"Nodes\",\"Узлы\")}});return;}"
   ]
  },
@@ -15934,7 +15967,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1818: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}",
+   "src/Ui.cpp:1860: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}",
    "src/UiHeltec.cpp:645: case ActAdvert:notice(meshRadio.sendHello()?t(\"Node announced\",\"Узел объявлен\"):t(\"Announcement failed\",\"Объявление не отправлено\"));break;"
   ]
  },
@@ -16010,8 +16043,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1572: auto& s=netfind::state;if(config.role!=RoleNormal){notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);return;}",
-   "src/Ui.cpp:1951: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
+   "src/Ui.cpp:1579: auto& s=netfind::state;if(config.role!=RoleNormal){notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);return;}",
+   "src/Ui.cpp:1993: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
    "src/UiChannels.inc:17: case MeshRadio::ChannelUnavailable:return t(\"Not in this mode\",\"Недоступно в этом режиме\");"
   ]
  },
@@ -16344,8 +16377,8 @@
   ],
   "where": [
    "src/Ui.cpp:824: else footer({{\"OK\",t(\"Send\",\"Отпр.\")},{tr(\"2x space\",\"2×пробел\"),\"RU/EN\"},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Layout\",\"Раскладка\")},{\"BACK\",t(\"Back\",\"Назад\")}});",
-   "src/Ui.cpp:1375: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
-   "src/Ui.cpp:1384: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
+   "src/Ui.cpp:1382: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
+   "src/Ui.cpp:1391: {\"OK\",t(\"Open / send; twice or hold: unlock\",\"Открыть / отправить; дважды или удерж.: вход\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: switch RU/EN; Right: capital\",\"в тексте: RU/EN; -> : заглавная\")}};"
   ]
  },
  "d3476267": {
@@ -16391,7 +16424,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1968: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
+   "src/Ui.cpp:2010: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
   ]
  },
  "d3cc0c6b": {
@@ -16474,7 +16507,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1802: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:1844: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "d4637825": {
@@ -16596,7 +16629,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1362: const char* names[]={\"LoRa\",nullptr,\"SD\",\"LittleFS\",\"RTC\",\"GPS / NMEA\",nullptr,\"IMU\"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t(\"Keyboard\",\"Клавиатура\"):t(\"Compass\",\"Компас\");"
+   "src/Ui.cpp:1365: const char* names[]={\"LoRa\",nullptr,\"SD\",\"LittleFS\",\"RTC\",\"GPS / NMEA\",nullptr,\"IMU\"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t(\"Keyboard\",\"Клавиатура\"):t(\"Compass\",\"Компас\");"
   ]
  },
  "d63281b7": {
@@ -16664,8 +16697,8 @@
   ],
   "where": [
    "src/Ui.cpp:374: notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);",
-   "src/Ui.cpp:1778: if(composer.length()+ch.length()>meshRadio.messageLimit(recipient)){notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);return;}",
-   "src/Ui.cpp:1882: if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer"
+   "src/Ui.cpp:1820: if(composer.length()+ch.length()>meshRadio.messageLimit(recipient)){notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);return;}",
+   "src/Ui.cpp:1924: if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer"
   ]
  },
  "d79bbe1b": {
@@ -16771,7 +16804,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag",
    "src/UiTour.inc:157: void tourSteps(){const char* n[4]={tr(\"Name\",\"Название\"),tr(\"Players\",\"Игроки\"),tr(\"Rules\",\"Правила\"),tr(\"Check\",\"Проверка\")};for(int i=0;i<4;i++){int x=8+i*76;bool on=i==tourStep,done=i<tourStep;",
    "src/UiDice.inc:220: case FieldKind:return t(\"Kind\",\"Тип\");case FieldName:return t(\"Name\",\"Название\");case FieldCode:return t(\"Code for formulas\",\"Код для формул\");"
   ]
@@ -16882,7 +16915,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1374: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
+   "src/Ui.cpp:1381: Hint keys[]={{tr(\"Ball, swipe\",\"Шар, свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Click\",\"Нажатие\"),t(\"Open / send\",\"Открыть / отправить\")},{tr(\"Hold ball\",\"Удерж. шар\"),t(\"Unlock; in chat"
   ]
  },
  "daa2d256": {
@@ -16939,7 +16972,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1383: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
+   "src/Ui.cpp:1390: {\"ADV\",t(\"Announce this node; hold: GPS on/off\",\"Объявить узел; удерж.: GPS вкл/выкл\")},{\"@\",t(\"function key, not Sym+@: RU/EN in chat\",\"функц. клавиша (не Sym+@): RU/EN в чате\")},{\"MIC\",t(\"Lock screen (there is no micro"
   ]
  },
  "dba65692": {
@@ -17136,8 +17169,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1375: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
-   "src/Ui.cpp:1379: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
+   "src/Ui.cpp:1382: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
+   "src/Ui.cpp:1386: {tr(\"Hold\",\"Удержание\"),t(\"Unlock the screen\",\"Вход с экрана блокировки\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{\"RU/EN\",t(\"Keyboard key: input language\",\"Клавиша клавиатуры: язык ввода\")}"
   ]
  },
  "dd581e9a": {
@@ -17194,7 +17227,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2099: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message",
+   "src/Ui.cpp:2141: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message",
    "src/UiHeltec.cpp:1159: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
   ]
  },
@@ -17204,7 +17237,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1376: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
+   "src/Ui.cpp:1383: {\"L\",t(\"Map: saved maps\",\"Карта: список карт\")},{\"+ -\",t(\"Map zoom\",\"Масштаб карты\")},{\"P\",t(\"Nodes: show on map\",\"Узлы: показать на карте\")},{\"HOME\",t(\"Menu: DEL until the tiles\",\"Меню: DEL до плиток\")}};"
   ]
  },
  "deefba04": {
@@ -17297,8 +17330,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1938: else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
-   "src/Ui.cpp:1940: }else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);"
+   "src/Ui.cpp:1980: else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
+   "src/Ui.cpp:1982: }else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);"
   ]
  },
  "dfb81104": {
@@ -17509,6 +17542,15 @@
    "src/UiCompose.inc:61: const char* labels[SpecialCount]={kbShift?\"ABC\":\"abc\",layoutNames[(kbLayout+1)%3],tr(\"space\",\"пробел\"),\"<-\",tr(\"Send\",\"Отпр.\")};"
   ]
  },
+ "e3426aac": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/UiM9Lab.inc:14: default:return t(\"Fade\",\"Затухание\");"
+  ]
+ },
  "e349df7c": {
   "cells": 3,
   "families": [
@@ -17572,7 +17614,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1382: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
+   "src/Ui.cpp:1389: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
   ]
  },
  "e448d0c2": {
@@ -17836,7 +17878,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1567: text(16,208,t(\"2x space: RU/EN   Shift or Right after a letter: capital\",\"2×пробел: RU/EN   Shift или -> после буквы: заглавная\"),dim,small);"
+   "src/Ui.cpp:1574: text(16,208,t(\"2x space: RU/EN   Shift or Right after a letter: capital\",\"2×пробел: RU/EN   Shift или -> после буквы: заглавная\"),dim,small);"
   ]
  },
  "e8f1af35": {
@@ -17881,7 +17923,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1437: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
+   "src/Ui.cpp:1444: text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t(\"OK: log in   BACK: cancel\",\"OK: войти   BACK: отменить\"):t(\"OK: send   BACK: cancel\",\"OK: отправить   BAC"
   ]
  },
  "e96df6ee": {
@@ -17890,8 +17932,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1375: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
-   "src/Ui.cpp:1378: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
+   "src/Ui.cpp:1382: {tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},{\"DEL\",t(\"Delete; with no text: back\",\"Удалить; без текста: назад\")},{tr(\"2x space\",\"2×пробел\"),t(\"in text: sw",
+   "src/Ui.cpp:1385: Hint keys[]={{tr(\"Swipe\",\"Свайп\"),t(\"Move: menu, lists, map\",\"Перемещение: меню, списки, карта\")},{tr(\"Tap\",\"Касание\"),t(\"Open; hints below are keys; title: back\",\"Открыть; кнопки внизу; заголовок - назад\")},"
   ]
  },
  "e9774aed": {
@@ -18064,7 +18106,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1366: String cells[][2]={{\"RX\",String(meshRadio.rxCount)},{\"TX\",String(meshRadio.txCount)},{t(\"Relayed\",\"Переслано\"),String(meshRadio.relayed)},{t(\"Rejected\",\"Отклонено\"),String(meshRadio.rejected)},"
+   "src/Ui.cpp:1369: String cells[][2]={{\"RX\",String(meshRadio.rxCount)},{\"TX\",String(meshRadio.txCount)},{t(\"Relayed\",\"Переслано\"),String(meshRadio.relayed)},{t(\"Rejected\",\"Отклонено\"),String(meshRadio.rejected)},"
   ]
  },
  "ebdc7e4d": {
@@ -18300,7 +18342,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2110: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);"
+   "src/Ui.cpp:2152: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);"
   ]
  },
  "ee582c07": {
@@ -18525,7 +18567,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1425: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
+   "src/Ui.cpp:1432: String editingTitle(){if(page==Map)return t(\"Name\",\"Название\");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t(\"Network key · 64 hex\",\"Ключ сети · 64 hex\"):page==ChannelAdd?channelEditTitle():pag"
   ]
  },
  "f133d5b4": {
@@ -18638,7 +18680,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2110: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);",
+   "src/Ui.cpp:2152: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);",
    "src/UiHeltec.cpp:1164: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf));ledAt=now;ledPattern=1;"
   ]
  },
@@ -18657,7 +18699,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1552: void toggleLanguage(){keyboardRussian=!keyboardRussian;Preferences p;if(p.begin(\"meshmesh-ui\",false)){p.putBool(\"kb_ru\",keyboardRussian);p.end();}notice(keyboardRussian?t(\"Input: Russian (phonetic)\",\"Ввод: русский (фонет"
+   "src/Ui.cpp:1559: void toggleLanguage(){keyboardRussian=!keyboardRussian;Preferences p;if(p.begin(\"meshmesh-ui\",false)){p.putBool(\"kb_ru\",keyboardRussian);p.end();}notice(keyboardRussian?t(\"Input: Russian (phonetic)\",\"Ввод: русский (фонет"
   ]
  },
  "f2a6f444": {
@@ -18694,7 +18736,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1414: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
+   "src/Ui.cpp:1421: else if(!chess)textCenter(160,166,meshRadio.ready?(config.role==RoleRepeater?t(\"The repeater keeps relaying\",\"Репитер продолжает пересылку\"):config.role==RoleRoom?t(\"The room keeps serving members\",\"Комната продолжает ра"
   ]
  },
  "f31b24e4": {
@@ -18888,7 +18930,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1370: footer({{\"OK\",hardware.fsOk?t(\"Crypto test + sound\",\"Тест шифрования и звука\"):t(\"Create storage...\",\"Создать хранилище...\")},{\"BACK\",t(\"Back\",\"Назад\")}});",
+   "src/Ui.cpp:1377: {\"OK\",hardware.fsOk?t(\"Crypto test + sound\",\"Тест шифрования и звука\"):t(\"Create storage...\",\"Создать хранилище...\")},{\"BACK\",t(\"Back\",\"Назад\")}});",
    "src/UiHeltec.cpp:553: case ActFormat:return t(\"Create storage...\",\"Создать хранилище...\");"
   ]
  },
@@ -19040,7 +19082,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1958: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
+   "src/Ui.cpp:2000: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
   ]
  },
  "f97b258a": {
@@ -19142,7 +19184,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1968: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
+   "src/Ui.cpp:2010: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
   ]
  },
  "fad010ec": {
@@ -19356,7 +19398,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1369: text(10,207,t(\"Boot \",\"Загрузка \")+String(config.bootCounter)+t(\" · last key: \",\" · последняя клавиша: \")+keyName(hardware.lastKey),faint,small);"
+   "src/Ui.cpp:1372: text(10,207,t(\"Boot \",\"Загрузка \")+String(config.bootCounter)+t(\" · last key: \",\" · последняя клавиша: \")+keyName(hardware.lastKey),faint,small);"
   ]
  },
  "fd2cfcf6": {
@@ -19366,7 +19408,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1947: else if(page==Radio&&selected==RowPrev){if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"),dim);return;}",
+   "src/Ui.cpp:1989: else if(page==Radio&&selected==RowPrev){if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"),dim);return;}",
    "src/UiHeltec.cpp:381: case RowPrev:{if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"));break;}"
   ]
  },
@@ -19470,7 +19512,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1370: footer({{\"OK\",hardware.fsOk?t(\"Crypto test + sound\",\"Тест шифрования и звука\"):t(\"Create storage...\",\"Создать хранилище...\")},{\"BACK\",t(\"Back\",\"Назад\")}});"
+   "src/Ui.cpp:1377: {\"OK\",hardware.fsOk?t(\"Crypto test + sound\",\"Тест шифрования и звука\"):t(\"Create storage...\",\"Создать хранилище...\")},{\"BACK\",t(\"Back\",\"Назад\")}});"
   ]
  },
  "fe92dca2": {
@@ -19545,7 +19587,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1970: static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"),warn);return;}",
+   "src/Ui.cpp:2012: static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"),warn);return;}",
    "src/UiHeltec.cpp:611: if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"));break;}"
   ]
  },
@@ -19555,7 +19597,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:1382: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
+   "src/Ui.cpp:1389: Hint keys[]={{\"MSG\",t(\"Chats\",\"Чаты\")},{\"MAP\",t(\"Map · P snaps to nodes · M for tools\",\"Карта · P выбор узлов · M инструменты\")},{\"HOME\",t(\"Menu\",\"Главное меню\")},{\"BACK\",t(\"Previous screen\",\"Предыдущий экран\")},{\"CTRL\","
   ]
  },
  "ffc12966": {

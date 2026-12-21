@@ -1358,6 +1358,9 @@ String keyName(uint32_t k){
  switch(k){case 0:return "-";case KeyMsg:return "MSG";case KeyHome:return "HOME";case KeyAt:return t("@ (input language)","@ (язык ввода)");case KeyAdv:return "ADV";case 0x87:return t("hold ADV (GPS)","удерж. ADV (GPS)");case KeyMap:return "MAP";case KeyBack:return "BACK";case KeyMic:return hardware.keyboardAt==0x6d?t("Lock","Блок"):"MIC";case KeySet:return "CTRL";case KeyHold:return t("hold OK","удерж. OK");case KeyLeft:return t("Left","Влево");case KeyUp:return t("Up","Вверх");case KeyDown:return t("Down","Вниз");case KeyRight:return t("Right","Вправо");case Enter:return "OK";case Erase:return "DEL";case ' ':return t("space","пробел");}
  char b[16];if(k>32&&k<127)snprintf(b,sizeof b,"'%c'",char(k));else snprintf(b,sizeof b,"0x%02X",unsigned(k));return b;
 }
+#if defined(MM_M9_PANEL_LAB)
+#include "UiM9Lab.inc"
+#endif
 void drawDiagnostics(){
  const char* names[]={"LoRa",nullptr,"SD","LittleFS","RTC","GPS / NMEA",nullptr,"IMU"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t("Keyboard","Клавиатура"):t("Compass","Компас");
  bool state[8];moduleStates(state);
@@ -1367,7 +1370,11 @@ void drawDiagnostics(){
   {"RSSI",String(int(meshRadio.lastRssi))+" dBm"},{"SNR",String(meshRadio.lastSnr,1)+" dB"},{"RAM",String(ESP.getFreeHeap()/1024)+" K"},{t("Uptime","Работа"),uptime}};
  for(int i=0;i<8;i++){int x=16+(i%4)*75,y=134+(i/4)*32;text(x,y,cells[i][0],dim,small);text(x,y+15,cells[i][1],ink,bold);}
  text(10,207,t("Boot ","Загрузка ")+String(config.bootCounter)+t(" · last key: "," · последняя клавиша: ")+keyName(hardware.lastKey),faint,small);
- footer({{"OK",hardware.fsOk?t("Crypto test + sound","Тест шифрования и звука"):t("Create storage...","Создать хранилище...")},{"BACK",t("Back","Назад")}});
+ footer({
+#if defined(MM_M9_PANEL_LAB)
+ {"E",lab::title()},
+#endif
+ {"OK",hardware.fsOk?t("Crypto test + sound","Тест шифрования и звука"):t("Create storage...","Создать хранилище...")},{"BACK",t("Back","Назад")}});
 }
 void drawHelp(){
 #if defined(MM_BOARD_TDECK)
@@ -1700,6 +1707,7 @@ String uiStatus(){
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 #if defined(MM_M9_PANEL_LAB)
 String uiPanelCommand(const String& command) {
+ if(lab::steps&&command!="panel")return "ERR panel busy";
  if(command=="panel dma on" || command=="panel dma off"){
   if(!hardware.panelDma(command=="panel dma on"))return "ERR panel DMA setup "+String(hardware.panelDmaError());
   mo::panelOk=false;dirty=true;
@@ -1710,18 +1718,29 @@ String uiPanelCommand(const String& command) {
  }else if(command=="panel scan rows"||command=="panel scan left"||command=="panel scan right"){
   mo::stripeDirection=command.endsWith("rows")?0:command.endsWith("left")?-1:1;
  }else if(command=="panel te 0"||command=="panel te 1"||command=="panel te 2"){
-  hardware.panelTe(command[9]-'0');
+  lab::pace(0);hardware.panelTe(command[9]-'0');
  }else if(command=="panel pace 0"||command=="panel pace 30"||command=="panel pace 40"||command=="panel pace 50"||command=="panel pace 60"){
   unsigned fps=command.substring(11).toInt();
-  mo::intervalUs=fps?1000000u/fps:0;
-  mo::nextFrameUs=mo::usNow();
+  lab::pace(fps);
+ }else if(command.startsWith("panel hz ")){
+  String arg=command.substring(9);
+  if(String(arg.toInt())!=arg||!lab::refresh(arg.toInt()))return "ERR panel hz 40|50|60|72|75|82|90";
  }else if(command=="panel reset"){
   mo::panelStats={};
   mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
- }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | scan rows|left|right | te 0|1|2 | pace 0|30|40|50|60 | reset]";
+ }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | hz 40|50|60|72|75|82|90 | scan rows|left|right | te 0|1|2 | pace 0|30|40|50|60 | reset]";
 
+ if(command!="panel"&&command!="panel reset"){
+  lab::elapsed=lab::gap=lab::samples=0;lab::redraw=true;
+ }
  const auto& stats=mo::panelStats;
- StaticJsonDocument<512>d;
+ StaticJsonDocument<768>d;
+ d["lcd_hz"]=lab::hz;
+ d["lab"]=lab::active;
+ d["demo"]=lab::demo;
+ d["steps"]=lab::steps;
+ d["demo_fps"]=lab::elapsed?lab::samples*1000000.f/lab::elapsed:0;
+ d["demo_gap_us"]=lab::gap;
  d["scan"]=mo::stripeDirection;
  d["te"]=hardware.panelTeMode();
  d["edges"]=hardware.panelTeEdges();
@@ -1764,6 +1783,13 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
 #endif
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
+#if defined(MM_M9_PANEL_LAB)
+ if(lab::active&&page==Diagnostics){lab::key(key);return;}
+ if((page==Home||page==Diagnostics)&&(key=='e'||key=='E')&&mo::allocate()){
+  lab::fromHome=page==Home;if(lab::fromHome)change(Diagnostics);
+  lab::stop();lab::active=true;return;
+ }
+#endif
 #if !defined(MM_TOUCH_UI)
  if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
@@ -2147,6 +2173,12 @@ void uiTick(){uint32_t now=millis();
 #endif
  ){notice(eventLabel(eventSeen),eventSeen.startsWith("Delivered")?ok:eventSeen.startsWith("No delivery")||eventSeen.startsWith("Radio TX")?bad:accent);}}
  if(toast.length()&&now-toastAt>=3500){toast="";dirty=true;}
+#if defined(MM_M9_PANEL_LAB)
+ if(lab::active){
+  if(page==Diagnostics&&!locked&&!wakeOnly&&!farewell&&!powerOffPending()){lab::tick(now);return;}
+  lab::stop();lab::active=false;
+ }
+#endif
  // The HUD clock, signal and battery change on every page.
  bool animate=!locked&&((page==Game&&gameAnimating())||page==Scope||page==Homing||page==Motion||page==PetView||(page==DiceView&&now-diceRollAt<DiceSpin+150)); // the sweep beam moves every frame
  // The network list refreshes itself while open; a scan briefly pauses traffic.

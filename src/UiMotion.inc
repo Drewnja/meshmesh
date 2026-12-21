@@ -181,14 +181,40 @@ inline const uint16_t* rowPrev(int y){return held[y]?prev+y*W:panel+y*W;} // the
 #endif
 inline uint16_t darken(uint16_t c,uint32_t a){return a?blend(c,0,a):c;}
 
+// Shared by every row and every DMA stripe of a page transition. Only the UI task composes pages.
+struct PageMix {
+ Kind kind=Idle;float progress=-1;
+ int edge=0,shift=0;uint32_t dim=0,opacity=0;
+ void prepare(Kind next,float e){
+  if(next==kind&&e==progress)return;
+  kind=next;progress=e;
+  if(kind==Fade){opacity=alpha(e);return;}
+  opacity=alpha(e<.5f?e*2:e*2-1);
+  float m=kind==Push?e:1-e;
+  edge=lerp(W,0,m);shift=lerp(0,W*3/10,m);dim=alpha(.22f*m);
+ }
+};
+inline uint16_t pageShade(uint16_t c,uint32_t scale){
+ // blend(c,0,32-scale), with one multiply on the separated RGB565 channels.
+ uint32_t f=(c|uint32_t(c)<<16)&0x07E0F81F;
+ uint32_t r=((f*scale)>>5)&0x07E0F81F;
+ return uint16_t(r|(r>>16));
+}
 void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
+ static PageMix mix;
+ mix.prepare(a.kind,e);
  const uint16_t *A=rowA(y),*B=rowB(y);
  if(y<Bar||a.kind==Fade){
   if(!memcmp(A+left,B+left,(right-left)*2)){memcpy(out+left,B+left,(right-left)*2);return;}
-  if(a.kind==Fade){uint32_t k=alpha(e);for(int x=left;x<right;x++)out[x]=blend(A[x],B[x],k);return;}
+  uint32_t k=mix.opacity;
+  if(a.kind==Fade){
+   if(!k||k==32)memcpy(out+left,(k?B:A)+left,(right-left)*2);
+   else for(int x=left;x<right;x++)out[x]=blend(A[x],B[x],k);
+   return;
+  }
   // The status bar: the old title fades into the bar, then the new one out of it (no double title); the parts both
   // pages share (clock, battery, signal) stay.
-  bool first=e<.5f;uint32_t k=alpha(first?e*2:e*2-1);
+  bool first=e<.5f;
   for(int x=left;x<right;x++)out[x]=A[x]==B[x]?B[x]:first?blend(A[x],bar,k):blend(bar,B[x],k);
   return;
  }
@@ -196,12 +222,14 @@ void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
  // push: B enters from the right over A, which drifts 30% to the left and darkens; pop: A leaves to the right
  // and uncovers B, which comes back from 30% to the left.
  const uint16_t *top=push?B:A,*under=push?A:B;
- float m=push?e:1-e; // how far the top page has come in
- int edge=lerp(W,0,m),shift=lerp(0,W*3/10,m);uint32_t dim=alpha(.22f*m); // under[x+shift] is at x (never past W)
+ int edge=mix.edge,shift=mix.shift;uint32_t dim=mix.dim;
  int start=max(left,edge);
  if(start<right)memcpy(out+start,top+start-edge,(right-start)*2);
  int soft=constrain(edge-8,left,right);
- if(dim)for(int x=left;x<soft;x++)out[x]=blend(under[x+shift],0,dim);else if(soft>left)memcpy(out+left,under+left+shift,(soft-left)*2);
+ if(dim){
+  uint32_t scale=32-dim;
+  for(int x=left;x<soft;x++)out[x]=pageShade(under[x+shift],scale);
+ }else if(soft>left)memcpy(out+left,under+left+shift,(soft-left)*2);
  for(int x=soft;x<min(edge,right);x++)out[x]=darken(under[x+shift],min<uint32_t>(32,dim+(edge<W?uint32_t(9-(edge-x)):0))); // a soft shadow along the edge
 }
 void composeUnlock(int y,float e,uint16_t* out){

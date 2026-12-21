@@ -99,6 +99,7 @@ class Hardware {
 #endif
 #if defined(MM_M9_PANEL_LAB)
   void panelTe(uint8_t divisor);
+  void panelRefresh(uint8_t code);
   uint8_t panelTeMode() const;
   uint32_t panelTeEdges() const;
   uint32_t panelTePeriod() const;

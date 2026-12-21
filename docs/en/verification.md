@@ -1259,3 +1259,11 @@ Boot 21 matched the hash of build `37d325d` and the saved settings. USB key even
 Build `f593c5d`, boot 22, downloaded a standard Yandex area at z10–11 and repeated it without additional requests. Overpass requests for uncached geometry encountered HTTP 502 and TLS errors. On `1d0855b`, boot 23, verified the build hash and settings and opened the history.jsonl text viewer via USB key events without exporting contents. With Wi-Fi disabled, two fully cached areas (OSM z15 and Yandex z10–11, two tiles each) entered the library with zero network tiles. Wi-Fi was restored. Cache expiry, other Yandex styles and the full hardware suite remain untested.
 
 In m9_panel_lab, `panel pace 30|40|50|60` sets software frame pacing. `panel pace 0` restores the original timer. Reset statistics before each transition to exclude idle gaps.
+
+### M9 display tests and map provider
+
+In `m9_panel_lab` press E from Home or Diagnostics. Up and Down select a row, Left and Right change it. T repeats the selected test. Each test runs six synthetic transitions. Press 1 for page navigation, 2 for scrolling, 3 for the grid or 4 for fades. Any key stops a run and HOME exits. Tests require animations enabled. FPS counts intervals between transmitted frames within transitions, excluding pauses. Max shows the longest interval.
+
+R restores 40 MHz SPI without DMA or TE. F selects 80 MHz SPI with DMA and TE 1/1. Both use a nominal 60 Hz scan and row transfers. LCD sets FRCTRL2 (`panel hz 40|50|60|72|75|82|90`). TE shows the measured rate. XY selects rows or the direction of vertical DMA strips for full page transitions. A software FPS cap disables TE. Restarting clears these experiments.
+
+M9 stores the map provider and vector region ID in one NVS entry when the layer changes. Choose a layer with V and check the style field in `map info` after reboot.
