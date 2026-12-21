@@ -1248,3 +1248,7 @@ Installed 0.33.0 from `cd71f75`. Verified the build hash and radio settings on b
 ## M9, 21 December 2026 — navigation and local previews
 
 Boot 21 matched the hash of build `37d325d` and the saved settings. USB key events opened chat contacts, the action grid, a text manifest and the MMT1 image viewer. Offline, the standard layer read one of two visible tiles from SD. The checks inspected UI state without visual inspection of the display. Trace Path camera movement and returning from a direct chat passed in preview. No over-the-air trace or full hardware suite was run.
+
+## M9 — layer cache and history
+
+Build `f593c5d`, boot 22, downloaded a standard Yandex area at z10–11 and repeated it without additional requests. Overpass requests for uncached geometry encountered HTTP 502 and TLS errors. On `1d0855b`, boot 23, verified the build hash and settings and opened the history.jsonl text viewer via USB key events without exporting contents. With Wi-Fi disabled, two fully cached areas (OSM z15 and Yandex z10–11, two tiles each) entered the library with zero network tiles. Wi-Fi was restored. Cache expiry, other Yandex styles and the full hardware suite remain untested.
