@@ -1267,3 +1267,7 @@ In `m9_panel_lab` press E from Home or Diagnostics. Up and Down select a row, Le
 R restores 40 MHz SPI without DMA or TE. F selects 80 MHz SPI with DMA and TE 1/1. Both use a nominal 60 Hz scan and row transfers. LCD sets FRCTRL2 (`panel hz 40|50|60|72|75|82|90`). TE shows the measured rate. XY selects rows or the direction of vertical DMA strips for full page transitions. A software FPS cap disables TE. Restarting clears these experiments.
 
 M9 stores the map provider and vector region ID in one NVS entry when the layer changes. Choose a layer with V and check the style field in `map info` after reboot.
+
+M9 V1.1, lab build `d474ed2`. The installed application hash matched the package. Selecting Yandex on boot 27 and issuing restart restored style 3 on boot 28. The original OSM selection was restored after the test. All four visible tiles loaded from SD.
+
+Test 1 measured 19.0 FPS with R and 46.7 FPS with F. In F, scrolling reached 38.0, the grid 47.4 and fading 32.9 FPS. Stop and exit passed. TE measured 39.3/48.9/58.5/69.9/72.8/79.2/86.9 Hz at nominal 40/50/60/72/75/82/90 Hz respectively. Six Home/Chats transitions at 80 MHz with row DMA and TE 1/1 had a median of 46.5 FPS at 60 Hz and 45.8 at 90 Hz. TE 1/2 at 90 Hz produced 43.5 FPS. A software cap of 40 FPS yielded 38.0 FPS across eight transitions with a maximum gap of 31 ms. USB key events drove the UI. No resets or DMA errors occurred during the series on boot 28. Visible tearing, physical keys and over-the-air exchange remain unverified in this run.
