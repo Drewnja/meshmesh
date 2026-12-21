@@ -193,3 +193,33 @@ bool Hardware::panelDmaOn() const { return dmaOn; }
 uint32_t Hardware::panelHz() const { return panelFrequency; }
 uint32_t Hardware::panelDmaChunks() const { return dmaChunks; }
 int Hardware::panelDmaError() const { return dmaError; }
+
+// M9 uses the external serial bridge. Never drive the LCD TE line from the MCU.
+namespace {
+constexpr int PanelTePin=19;
+volatile uint32_t teEdges=0,teLast=0,tePeriod=0;
+uint8_t teMode=0;
+void IRAM_ATTR panelEdge(){
+ uint32_t now=micros();
+ tePeriod=now-teLast;teLast=now;++teEdges;
+}
+}
+void Hardware::panelTe(uint8_t divisor){
+ if(!teMode&&divisor){
+  pinMode(PanelTePin,INPUT);
+  attachInterrupt(digitalPinToInterrupt(PanelTePin),panelEdge,RISING);
+  uint8_t verticalOnly=0;
+  display.sendCommand(0x35,&verticalOnly,1);
+ }else if(teMode&&!divisor){
+  detachInterrupt(digitalPinToInterrupt(PanelTePin));
+  display.sendCommand(0x34);
+  tePeriod=0;
+ }
+ teMode=divisor;
+}
+uint8_t Hardware::panelTeMode()const{return teMode;}
+uint32_t Hardware::panelTeEdges()const{return teEdges;}
+uint32_t Hardware::panelTePeriod()const{return tePeriod;}
+bool Hardware::panelTeReady()const{
+ return teMode&&tePeriod>=9000&&tePeriod<=35000&&micros()-teLast<50000;
+}

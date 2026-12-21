@@ -39,7 +39,7 @@ struct PanelStats {
 };
 PanelStats panelStats;
 // Software pacing only. A deadline must never stall the radio loop.
-uint32_t intervalUs=0,nextFrameUs=0;
+uint32_t intervalUs=0,nextFrameUs=0,frameEdge=0;
 
 #endif
 
@@ -279,6 +279,7 @@ void frame(uint32_t now){
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
 #if defined(MM_M9_PANEL_LAB)
+ frameEdge=hardware.panelTeEdges();
  if(intervalUs){
   int32_t slip=int32_t(began-nextFrameUs);
   nextFrameUs=(slip>=0&&slip<2000?nextFrameUs:began)+intervalUs;
@@ -471,6 +472,11 @@ bool motionBusy(uint32_t now){float s;int r;return mo::a.kind!=mo::Idle||(mo::en
 void motionTick(uint32_t now){
  if(!motionBusy(now))return;
 #if defined(MM_M9_PANEL_LAB)
+ // No spin wait. An absent, noisy or sleeping panel falls back to the timer.
+ if(hardware.panelTeReady()){
+  if(hardware.panelTeEdges()-mo::frameEdge>=hardware.panelTeMode())mo::frame(now);
+  return;
+ }
  if(mo::intervalUs){
   if(int32_t(mo::usNow()-mo::nextFrameUs)>=0)mo::frame(now);
   return;
