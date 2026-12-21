@@ -136,6 +136,7 @@ static void motionScenario(){
  expect("🔥");key(8);expect("\"composer_bytes\":0");
  key(0x86);key('/');for(char c:std::string("bridge"))key(c);
  shot("chat-search");key(13);expect("\"browsing\":true");expect("\"chat_offset\":2");
+ key(0x86);key(0x86);at("threads");expect("\"searching\":true");key(0x86);expect("\"searching\":false");
  key(0x82);tile("gazette");key(13);at("gazette");shot("m9-gazette");key('c');shot("m9-feeds");key(0x86);
  key(0x85);at("map");maps.center(0,-.005);maps.available=true;maps.zoom=15;
  tick();shot("m9-camera");
@@ -153,6 +154,7 @@ static void motionScenario(){
  key(0x82);
  scrollScenario();
  reactionChecks();
+#include "scenario_files.inc"
 #endif
  printf("motion checks passed\n");
 }

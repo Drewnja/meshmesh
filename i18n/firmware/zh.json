@@ -9995,5 +9995,70 @@
   "en": "not in contacts",
   "ru": "нет в контактах",
   "text": "不在联系人中"
+ },
+ "bfdc6e67": {
+  "en": "Files",
+  "ru": "Файлы",
+  "text": "文件"
+ },
+ "a5c5e93b": {
+  "en": "Empty folder",
+  "ru": "Папка пуста",
+  "text": "空文件夹"
+ },
+ "613a351f": {
+  "en": "SD unavailable",
+  "ru": "SD недоступна",
+  "text": "SD 卡不可用"
+ },
+ "4e9a4ab7": {
+  "en": "Network access",
+  "ru": "Доступ по сети",
+  "text": "网络访问"
+ },
+ "1c9a305f": {
+  "en": "Connect to Wi-Fi",
+  "ru": "Подключитесь к Wi-Fi",
+  "text": "请连接 Wi-Fi"
+ },
+ "8ca5f746": {
+  "en": "Auto-off after 15 min idle",
+  "ru": "Без активности отключится через 15 мин",
+  "text": "闲置 15 分钟后自动关闭"
+ },
+ "73729c6c": {
+  "en": "Disable",
+  "ru": "Выключить",
+  "text": "关闭"
+ },
+ "ed461aaf": {
+  "en": "Enable",
+  "ru": "Включить",
+  "text": "开启"
+ },
+ "cb8cb3f9": {
+  "en": "Retry",
+  "ru": "Повторить",
+  "text": "重试"
+ },
+ "f247a26b": {
+  "en": "File operation failed",
+  "ru": "Ошибка операции с файлом",
+  "text": "文件操作失败"
+ },
+ "dc9b9f32": {
+  "en": "Binary file",
+  "ru": "Двоичный файл",
+  "text": "二进制文件"
+ },
+ "adb7e0c2": {
+  "en": "Rename",
+  "ru": "Переименовать",
+  "text": "重命名"
+ },
+ "4eec92ab": {
+  "en": "New folder",
+  "ru": "Новая папка",
+  "text": "新建文件夹"
  }
 }

@@ -282,7 +282,11 @@ String setRole(uint8_t role){
   if(role>=RoleCount)return "ERR role normal|repeater|room";if(role==config.role)return String("OK role ")+roleName(role)+" already running";
   if(!config.saveRole(role))return "ERR role not saved";restartAt=millis()+1500;return String("OK role ")+roleName(role)+"; restarting";
 }
-void restartTick(){if(restartAt&&int32_t(millis()-restartAt)>=0){meshRadio.flush();ESP.restart();}} // contacts saved a moment later are written first
+void restartTick(){if(restartAt&&int32_t(millis()-restartAt)>=0){
+#if defined(MM_BOARD_M9)
+ people::flush();wardrive::flush();
+#endif
+ meshRadio.flush();ESP.restart();}} // contacts saved a moment later are written first
 String executeCommand(const String& input) {
   String line=input;line.trim();
   if(line.startsWith("map "))return maps.command(line);

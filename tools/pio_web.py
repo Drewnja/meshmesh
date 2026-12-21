@@ -50,6 +50,9 @@ def build(env):
         page = f.read()
     header = ['#pragma once\n// Made by tools/pio_web.py: web/index.html and i18n/web, gzip.\n#include <stdint.h>\n#include <stddef.h>\n',
               array('portalPage', packed(page)), 'static const size_t portalPageSize=sizeof(portalPage);\n']
+    if env.subst('$BOARD') == 'meshmesh_m9':
+        with open(os.path.join(root, 'web', 'm9-files.html'), 'rb') as f:
+            header.append(array('portalFiles', packed(f.read())))
     langs = []
     keys, files = dictionaries(root)
     header.append(array('portalKeys', packed(keys)))

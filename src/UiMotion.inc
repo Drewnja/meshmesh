@@ -52,7 +52,7 @@ enum Style:uint8_t{NoFocus,RowFocus,CardFocus};
 struct Frame{
 #if defined(MM_BOARD_M9)
  bool mapLayer=false,mapMove=false,mapFade=false;
- uint8_t mapScene=0;
+ uint8_t mapScene=0,fileDepth=0;
 #endif
  int8_t page=-1;bool locked=false;int selected=0;
  Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
@@ -384,6 +384,10 @@ void decideMotion(uint32_t now){
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
 #if defined(MM_BOARD_M9)
+ if(cur.page==FilesView&&input&&cur.fileDepth!=last.fileDepth){
+  start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
+  a.y0=Bar;a.y1=Foot;return;
+ }
  if(cur.page==Map){
   if(cur.mapScene!=last.mapScene||cur.mapFade||cur.mapMove){
    bool moving=full&&cur.mapMove&&cur.mapScene==last.mapScene;
@@ -398,7 +402,11 @@ void decideMotion(uint32_t now){
   return;
  }
  if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Scroll&&!a.tw.done(now))return; // a key during a page or dialog motion: it goes on over the new B
- if(!input||!full||(!cur.dialog.empty()&&cur.page!=Map))return;
+ if(!input||!full||(!cur.dialog.empty()&&cur.page!=Map
+#if defined(MM_BOARD_M9)
+ &&cur.page!=FilesView
+#endif
+ ))return;
  if(cur.focusCount!=1||last.focusCount!=1||cur.style!=last.style)return;
  if(cur.focus!=last.focus){
   Rect from=last.focus;float v0=0;

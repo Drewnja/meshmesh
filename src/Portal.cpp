@@ -4,6 +4,8 @@
 #include "MeshRadio.h"
 #include "BleDiagnostics.h"
 #include "Maps.h"
+#include "M9Share.h"
+#include <memory>
 #include "Hardware.h"
 #include "Power.h"
 #include "Navigation.h"
@@ -68,6 +70,9 @@ bool authorized() {
   if(server.authenticate("meshmesh",password.c_str()))return true;
   server.send(401,"text/plain","Authentication required");return false;
 }
+#if defined(MM_BOARD_M9)
+#include "M9FilesHttp.inc"
+#endif
 void answer(const String& value,bool success=true) {server.send(success?200:400,"application/json",value);}
 class BleCallbacks:public NimBLECharacteristicCallbacks {
  void onWrite(NimBLECharacteristic* c) override {
@@ -101,6 +106,12 @@ void advertise(){
   a->setAdvertisementData(adv);a->setScanResponseData(scan);
 }
 }
+#if defined(MM_BOARD_M9)
+String m9share::usb(String body){
+ if(!usbReady())return "{\"error\":\"open_files\"}";
+ int status;return fileHttp::request(std::move(body),status,true);
+}
+#endif
 String bleName(){
   // The scan response holds 31 bytes: TX power takes 3, the name header 2, "MeshCore-" with the space and 4 hex
   // digits of the node key 14, leaving 12 for the node name; boards with the same name differ by the digits.
@@ -131,6 +142,9 @@ String connectionCredentials() {
   String result;serializeJson(d,result);return result;
 }
 void portalBegin() {
+#if defined(MM_BOARD_M9)
+  fileHttp::routes();
+#endif
   uint8_t entropy[12];bootloader_random_enable();esp_fill_random(entropy,sizeof(entropy));bootloader_random_disable();
   const char alphabet[]="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   for(int i=0;i<12;i++) password+=alphabet[entropy[i]%32];pinCode=config.blePin;
@@ -225,6 +239,10 @@ void bleToggle() {
 }
 void portalTick() {
   bool serve=wifiOn||internet.online();
+#if defined(MM_BOARD_M9)
+  m9files::tick();
+  if(m9share::session().enabled()&&!serve)m9share::session().stop();
+#endif
   if(serve!=serving){if(serve)server.begin();else server.stop();serving=serve;}
   if(serving)server.handleClient();
   if(wifiOffPending){wifiOffPending=false;if(wifiOn)portalToggle();}

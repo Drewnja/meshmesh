@@ -11,6 +11,7 @@
 #include "GroupMap.h"
 #include "Remote.h"
 #include "Maps.h"
+#include "M9Share.h"
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 #include "RadioAtlas.h"
 #endif
@@ -66,6 +67,9 @@ const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectru
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,"gazette"
 #endif
+#if defined(MM_BOARD_M9)
+ ,"files"
+#endif
  };
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
 namespace {
@@ -73,10 +77,16 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,Gazette
 #endif
+#if defined(MM_BOARD_M9)
+ ,FilesView
+#endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,"gazette"
+#endif
+#if defined(MM_BOARD_M9)
+ ,"files"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -379,11 +389,36 @@ int homeSelected=0,settingsSelected=0,folderSelected=0;
 bool mapPathShown=false;
 int mapChatOffset=0;
 #if !defined(MM_TOUCH_UI)
-namespace inbox {void reset();}
+namespace inbox {void reset();extern bool returnSearch,browsing;extern int window;}
 namespace chatScroll {void reset();}
 #endif
 Page homePage();
+#if defined(MM_BOARD_M9)
+// Keep actual return destinations separate from the motion compositor trail.
+// Contextual detours can nest (nodes -> node -> map -> diagnostics).
+namespace returns {
+ struct Entry {Page from,to;int row,button,offset,window;bool browsing;};
+ Entry stack[10];
+ unsigned count=0;
+ void push(Page to){
+  if(count==10){memmove(stack,stack+1,9*sizeof(Entry));--count;}
+  stack[count++]={page,to,selected,action,chatOffset,inbox::window,inbox::browsing};
+ }
+}
+#endif
 void change(Page next,bool back=false){
+#if defined(MM_BOARD_M9)
+ if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
+ if(!back&&next!=page){
+  if(returns::count&&page==Diagnostics&&returns::stack[returns::count-1].from==next) --returns::count;
+  else if((next==Map&&(page==Node||page==Nodes||page==Chat))||
+     (next==Node&&page==Map)||(next==Diagnostics&&page!=Home&&page!=Folder)||
+     (next==Network&&page==FilesView))returns::push(next);
+ }
+ bool resumeDraft=back&&page==Diagnostics&&(next==Radio||next==Display);
+#else
+ constexpr bool resumeDraft=false;
+#endif
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  // A detour through the library or network settings must preserve the route
  // and its chat offset. Choosing a different area explicitly ends the route.
@@ -407,11 +442,12 @@ void change(Page next,bool back=false){
   else if(dir>0&&next!=page){if(trailLen==sizeof trail){memmove(trail,trail+1,sizeof trail-1);trailLen--;}trail[trailLen++]=uint8_t(page);}
   mo::intent=dir;}
 #endif
- if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(next==Radio||next==Display)draft=config;
+ if(next==Home&&appFolder>=0&&page!=Home&&page!=Folder){uint8_t o[AppEntriesMax];if(appsShown(o,appFolder)){folderOpen=appFolder;next=Folder;back=true;}}if(next==Home)appFolder=-1;playMenu=false;if(page==Folder)folderSelected=selected;if(next==PeopleView)tallyNew=false;if(sharedPage(next)&&!sharedPage(page)&&page!=NetList)subReturn=page;if(page==Home)homeSelected=selected;if(page==Settings)settingsSelected=selected;if(page==Game&&next!=Game)gameLeave();if(next==Game&&page!=Game)gameOpen();if(next==SpectrumView&&page!=SpectrumView)spectrumEnter();if(page==SpectrumView&&next!=SpectrumView)spectrum::close();if(page==PacketsView&&next!=PacketsView)packetClose();if(page==Chat&&next!=Chat)rememberComposer();bool radarPage=next==Scope||next==Homing||next==Motion;if(radarPage&&page!=Scope&&page!=Homing&&page!=Motion)scopeManual=false;if(radarPage)radar.open();else if(!webRadarActive()&&!wardrive::holdsRadar())radar.close();if(radarPage||!webRadarActive())radar.setCsi(next!=Motion?Radar::CsiOff:csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);if(next==Scope)radar.untrack();page=next;selected=back&&next==Home?homeSelected:back&&next==Folder?folderSelected:back&&next==Settings?settingsSelected:0;chatOffset=0;action=0;editing=false;deleteArmed=false;dirty=true;if(!resumeDraft&&(next==Radio||next==Display))draft=config;
 #if MM_MOTION
- motionDraft=mo::mode;
+ if(!resumeDraft)motionDraft=mo::mode;
 #endif
 #if !defined(MM_TOUCH_UI)
+ if(next==Home||next==Folder||next==Settings||(!back&&(next==Threads||next==Chat)))inbox::returnSearch=false;
  inbox::reset();chatScroll::reset();
 #endif
  if(next==Threads)threads();if(next==Chat){composer=restoredComposer();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
@@ -447,6 +483,9 @@ String title(){
  switch(page){
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  case Gazette:return "MeshGazette";
+#if defined(MM_BOARD_M9)
+ case FilesView:return t("Files","Файлы");
+#endif
 #endif
  case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");case Node:{Peer* p=focusedPeer();return p?String(p->name):t("Node","Узел");}
  case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case Remote:return t("Server and route","Сервер и маршрут");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return appsFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
@@ -529,6 +568,9 @@ void appTiles(AppTile* out){
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,{IcMail,ink,"MeshGazette",t("Daily paper","Газета дня"),0}
 #endif
+#if defined(MM_BOARD_M9)
+ ,{IcFolder,warn,t("Files","Файлы"),"SD · LAN",0}
+#endif
  };
  static_assert(sizeof tiles/sizeof *tiles==sizeof uiApps/sizeof *uiApps,"a tile for every app ID");
  for(unsigned i=0;i<uiAppCount;i++)out[i]=tiles[i];
@@ -576,14 +618,24 @@ void drawFolder(){
  footer({{"OK",t("Open","Открыть")},{"<>",t("Select","Выбор")},{"BACK",t("Menu","Меню")}});
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
+#if defined(MM_BOARD_M9)
+namespace filesui {void open();bool key(int);void tick();}
+#endif
 void openApp(uint8_t app,int folder){
  Page pages[]={Threads,QuickView,Nodes,Sensors,Map,Scope,SpectrumView,PacketsView,WardriveView,PeopleView,ChessList,CheckersList,SeaList,PetView,DiceView,Game,Network,Diagnostics,Settings
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  ,Gazette
 #endif
+#if defined(MM_BOARD_M9)
+ ,FilesView
+#endif
  }; // as uiApps
  static_assert(sizeof pages/sizeof *pages==sizeof uiApps/sizeof *uiApps,"a page for every app ID");
- if(app>=uiAppCount)return;if(pages[app]==QuickView){quickReplyTo=0;quickTargets=false;}if(pages[app]==CheckersList||pages[app]==SeaList)duelKind=pages[app]==SeaList?Duel::Sea:Duel::Checkers;change(pages[app]);appFolder=folder;
+ if(app>=uiAppCount)return;
+#if defined(MM_BOARD_M9)
+ if(pages[app]==FilesView)filesui::open();
+#endif
+ if(pages[app]==QuickView){quickReplyTo=0;quickTargets=false;}if(pages[app]==CheckersList||pages[app]==SeaList)duelKind=pages[app]==SeaList?Duel::Sea:Duel::Checkers;change(pages[app]);appFolder=folder;
 }
 bool isRoom(uint64_t id){Peer* p=id&&!channels::isChannel(id)?peerOf(id):nullptr;return p&&p->type==3;} // a MeshCore room server
 String bubbleText(const ChatMessage& m);String chatLeftAction();
@@ -1330,6 +1382,10 @@ static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio|
 #elif defined(MM_BOARD_M9)
 #include "UiM9Field.inc"
 #endif
+#if defined(MM_BOARD_M9)
+String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool spaceSwitch(String&,int);
+#include "UiM9Files.inc"
+#endif
 void draw(){
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
 #if MM_MOTION
@@ -1355,6 +1411,7 @@ void draw(){
  case Gazette:break; // rendered natively above, including from the alternative launcher
 #elif defined(MM_BOARD_M9)
  case Gazette:field::paperDraw();break;
+ case FilesView:filesui::draw();break;
 #endif
  case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:
 #if defined(MM_BOARD_M9)
@@ -1464,6 +1521,9 @@ void runNodeAction(){
 }
 static bool realErase=false; // DEL tapped in the footer: a real delete, also on the T-Deck
 bool uiRadarPage(){return page==Scope||page==Homing||page==Motion;}
+#if defined(MM_BOARD_M9)
+bool m9share::usbReady(){return page==FilesView&&!locked&&!powerOffPending();}
+#endif
 bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
 #if MM_MOTION
@@ -1496,6 +1556,9 @@ String uiStatus(){
  d["motion"]=mo::mode;
 #if !defined(MM_TOUCH_UI)
  if(page==Map){d["atlas_steps"]=field::scan.count;d["atlas_ready"]=field::scan.mode==field::LinkModel::Ready;d["group_mode"]=int(field::gm::mode);}
+ if(page==Threads)d["searching"]=inbox::searching;
+ if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
+ if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
  if(page==Chat){d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
 #endif
 #endif
@@ -1550,7 +1613,11 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
 #endif
 lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
   static uint32_t firstOk=0;bool twice=key==Enter&&firstOk&&millis()-firstOk<1000;firstOk=key==Enter&&!twice?millis():0;
-  if(key==KeyHold||twice){locked=false;int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}if(asleep)return;
+  if(key==KeyHold||twice){locked=false;
+#if defined(MM_BOARD_M9)
+  if(twice)return; // Double OK resumes the interrupted page. Hold opens the featured game.
+#endif
+  int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}if(asleep)return;
 #if defined(MM_TOUCH_UI) && !defined(MM_BOARD_T5) // the T5 strip has BACK: its DEL is the M9 DEL
  // The touch board (T-Deck) has no BACK key: DEL goes back when there is no text here to delete (DEL tapped in the footer stays DEL).
  bool erase=realErase;realErase=false;
@@ -1559,6 +1626,7 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
 #if !defined(MM_TOUCH_UI)
+ if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
  if(page==Chat){
   if(inbox::handle(key))return;
@@ -1627,6 +1695,22 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(page==ServerHome&&(key=='p'||key=='P')){change(PetView);return;} // the pet of a repeater or room
  if(page==ServerHome&&serverKey(key))return;
  if(page==Remote&&remoteKey(key))return;
+#if defined(MM_BOARD_M9)
+ if(key==KeyBack&&page==Motion){change(Scope,true);return;}
+ if(key==KeyBack&&returns::count&&returns::stack[returns::count-1].to==page){
+  auto entry=returns::stack[--returns::count];
+  if(!mapPathShown){
+   change(entry.from,true);
+   if(page!=Nodes)selected=entry.row;
+   action=entry.button;
+   if(page==Chat){chatOffset=entry.offset;inbox::window=entry.window;inbox::browsing=entry.browsing;}
+   return;
+  }
+ }
+ if(key==KeyBack&&page==Chat&&chatReturn==Threads&&inbox::returnSearch){
+  change(Threads,true);inbox::restoreSearch();return;
+ }
+#endif
  if(key==KeyBack&&mapPathShown){
   change(Chat,true);chatOffset=mapChatOffset;
 #if defined(MM_BOARD_M9)
@@ -1823,6 +1907,7 @@ void uiTick(){uint32_t now=millis();
  paperui::gazette::tick(now);
 #elif defined(MM_BOARD_M9)
  field::tick(now);
+ if(page==FilesView&&!locked&&!wakeOnly)filesui::tick();
 #endif
  notifications::Event notification;
  while(notifications::take(notification)){if(notification.kind==notifications::Incoming){

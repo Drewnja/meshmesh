@@ -55,6 +55,11 @@ static uint32_t generation=0,crc=0;static unsigned index=0;HistoryFs* fs=history
  if(!next){next=fs->open("/meshmesh/history.next.jsonl",FILE_WRITE);if(!next)return;generation=historyGeneration;index=0;crc=2166136261u;}
  if(index<historyCount){String row=historyRow(*this,history[index]);if(next.print(row)!=row.length()||next.write(uint8_t('\n'))!=1){next.close();fs->remove("/meshmesh/history.next.jsonl");return;}crc=rowChecksum(crc,row);index++;return;}
  String end="{\"mm_commit\":"+String(index)+",\"crc\":"+String(crc)+"}";bool written=next.print(end)==end.length()&&next.write(uint8_t('\n'))==1;next.close();if(!written){fs->remove("/meshmesh/history.next.jsonl");return;}
+#if defined(MM_BOARD_M9)
+ // Arduino File::close() cannot report a failed buffered write. Check the
+ // count and CRC on the closed file before rotating away the previous log.
+ if(!completedHistory(fs)){fs->remove("/meshmesh/history.next.jsonl");return;}
+#endif
  snapshotReady=true;if(commitSnapshot(fs))compactRequested=false;
 }
 void MeshRadio::persist(const ChatMessage& m) {

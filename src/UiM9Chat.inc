@@ -93,6 +93,10 @@ const char* kbEmojiFor(const String& name){for(const auto& e:kbEmoji)if(name==e.
 bool searching=false;
 String query;
 int hit=0;
+bool returnSearch=false;
+String savedQuery;
+int savedHit=0;
+void restoreSearch(){searching=true;query=savedQuery;hit=savedHit;returnSearch=false;}
 struct Hit {uint64_t id;int index;};
 Hit results[65];
 int search(){
@@ -265,7 +269,8 @@ bool searchKey(int k){
  if(k==KeyUp||k==KeyDown)hit=max(0,hit+(k==KeyDown?1:-1));
  else if(k==Enter){
   int n=search();if(hit>=n)return true;
-  Hit r=results[hit];recipient=r.id;chatReturn=Threads;change(Chat);
+  Hit r=results[hit];savedQuery=query;savedHit=hit;
+  recipient=r.id;chatReturn=Threads;change(Chat);returnSearch=true;
   if(r.index>=0){
    for(int i=int(meshRadio.historyCount)-1;i>r.index;--i)if(belongs(meshRadio.history[i],recipient))++chatOffset;
    browsing=true;window=chatOffset;

@@ -36,6 +36,8 @@ function keys(){
   walk(ast)};
  // web/index.html: the scripts and the markup.
  const html=fs.readFileSync(path.join(ROOT,'web/index.html'),'utf8');
+ const files=fs.readFileSync(path.join(ROOT,'web/m9-files.html'),'utf8');
+ for(const m of files.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))scan(m[1],'web/m9-files.html');
  let markup=html;
  for(const m of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)){scan(m[1],'web/index.html',html.slice(0,m.index+m[0].indexOf('>')+1).split('\n').length-1);markup=markup.replace(m[0],'')}
  markup=markup.replace(/<style[\s\S]*?<\/style>/g,'').replace(/(<textarea[^>]*>)[\s\S]*?(<\/textarea>)/g,'$1$2');

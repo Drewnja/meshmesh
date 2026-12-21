@@ -529,3 +529,9 @@ littlefs v1) — там код заводской Meshtastic T114 (`foreignCode`
 На карте они работают без Sym. Фото раскладки локально в `artifacts/references/thinknode-m9-keyboard.png`.
 Маршруты, прокрутка, реакции и управление описаны в `docs/m9-messenger.md`. Проверки — `bash tests/reactions_host.sh`
 и предпросмотр M9 со сценариями `scenario_map_path.inc`, `scenario_scroll.inc`, `scenario_reactions.inc`.
+
+Файлы M9 — только каталог обмена `/Files` на SD. Экран `src/UiM9Files.inc`, хранилище `src/M9Files.cpp`,
+HTTP и USB используют `src/M9FilesHttp.inc`. Сетевой доступ включается на экране, по умолчанию выключен.
+Страница `web/m9-files.html` работает напрямую по Wi-Fi и использует общие словари веба. USB — `tools/m9_files.py`
+при открытых «Файлах». Проверки — `tests/m9files_host/run.sh`, `tools/m9_files_web_test.py --selftest`,
+`tools/ui_preview/scenario_files.inc`. Подробности и ограничения — `docs/m9-messenger.md`.

@@ -15,3 +15,22 @@ In a draft, **Left/Right** move the cursor. **Right** at the end toggles the las
 On the map, **I** zooms out and **O** zooms in without Sym. Arrows pan. **M** opens tools, **W** opens connections, **P** cycles located nodes and **G** opens the [group map](groupmap.md). Saving a view requires all visible tiles on SD. Press **A** for the radio atlas and **OK** to pick points. The current position supplies the start when available. Press **A** or **B** to pick again. Arrows select an antenna, **I/O** or **−/+** adjust height and **OK** switches between profile and map. Predictions require [elevation tiles](maps-format.md). RX points show independent Wardrive observations.
 
 In MeshGazette, **C** selects channels. **Left/Right** browse up to seven local editions. **Up/Down** select stories or network statistics. **OK** opens the original message if it remains in history.
+
+## Files on microSD
+
+Open **Files** in the launcher. M9 creates the exchange folder `/Files` on first use if it does not exist. Maps, chat history and system files outside this folder are excluded. The space indicator covers the whole card.
+
+- **Up/Down** select an entry. **OK** opens a folder or previews the beginning of a UTF-8 text file (up to 768 bytes and 48 lines). **Back** closes the current dialog or returns to the parent folder.
+- **N** creates a folder, **M** opens actions and **R** refreshes the list. Deletion defaults to Cancel. Only files and empty folders can be deleted.
+- **W** opens network access. When Wi-Fi is off, **OK** opens Connections. Join a home Wi-Fi network or enable the M9 access point. Go back and press **OK** to turn sharing on. On a computer on the same network open the displayed address ending in `/files` and enter the password shown on M9. On the M9 access point the URL is `http://192.168.4.1/files`.
+- The page supports drag and drop, multi-file upload and download. Use a trusted network because HTTP traffic is unencrypted. If both Wi-Fi interfaces are active, both serve the page. **W → OK** turns off sharing. Sharing also ends on reboot, loss of both Wi-Fi interfaces or after 15 minutes without requests.
+
+For USB, open Files on the unlocked M9. Wi-Fi can stay off. Device paths start with `/` relative to `/Files`.
+
+```sh
+.venv/bin/python tools/m9_files.py ls
+.venv/bin/python tools/m9_files.py put notes.txt /notes.txt
+.venv/bin/python tools/m9_files.py get /notes.txt copy.txt
+```
+
+Transfers are limited to 64 MiB per file. Listings use pages of 12 with a 1024-entry scan limit. Names allow 96 bytes and paths 240 bytes of UTF-8. Existing files are never overwritten. Only one upload runs at a time and the final name is assigned on completion. Uploads expire after 30 seconds without data. Power loss during a write can leave a hidden temporary file on the card.

@@ -62,6 +62,7 @@ if [ "$BOARD" = t5 ];then
  eval c++ -std=gnu++17 -O1 -Wall -Wextra $DEF $INC -c "$ROOT/src/TouchKeyboard.cpp" -o "$B/touchkb.o"
  eval c++ -std=gnu++17 -O1 -Wall -Wextra $DEF $INC -c "$ROOT/src/PaperFrame.cpp" -o "$B/paperframe.o"
 fi
+if [ "$BOARD" = m9 ];then eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/M9Files.cpp" -o "$B/files.o";fi
 for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/Crypto/$f.cpp" -o "$B/crypto-$f.o";done
 for f in GroupMap GroupMapRadio;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$ROOT/src/$f.cpp" -o "$B/$f.o";done
 c++ "$B"/*.o -o "$B/preview"
