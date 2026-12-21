@@ -35,9 +35,12 @@ uint16_t rowBuf[W];                // one composed row, on its way to the panel
 struct PanelStats {
  uint32_t frames=0, rows=0, lastRows=0, lastUs=0, maxUs=0, firstAt=0, lastAt=0;
  uint64_t frameUs=0, panelUs=0;
- uint32_t firstDmaChunk=0;
+ uint32_t firstDmaChunk=0,maxGap=0,late=0;
 };
 PanelStats panelStats;
+// Software pacing only. A deadline must never stall the radio loop.
+uint32_t intervalUs=0,nextFrameUs=0;
+
 #endif
 
 struct Rect{
@@ -276,6 +279,10 @@ void frame(uint32_t now){
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
 #if defined(MM_M9_PANEL_LAB)
+ if(intervalUs){
+  int32_t slip=int32_t(began-nextFrameUs);
+  nextFrameUs=(slip>=0&&slip<2000?nextFrameUs:began)+intervalUs;
+ }
  uint32_t panelUs=0;
  auto panelCall=[&](auto write){uint32_t at=usNow();write();panelUs+=usNow()-at;};
 #else
@@ -310,6 +317,11 @@ void frame(uint32_t now){
 #if defined(MM_M9_PANEL_LAB)
  if(sent){
   if(!panelStats.frames)panelStats.firstAt=began;
+  else{
+   uint32_t gap=began-panelStats.lastAt;
+   panelStats.maxGap=max(panelStats.maxGap,gap);
+   if(gap>25000)panelStats.late++;
+  }
   panelStats.lastAt=began;
   panelStats.frames++;
   panelStats.rows+=sent;
@@ -456,4 +468,13 @@ void motionNoToast(){mo::toastShownAt=0;mo::toastBox=mo::Rect();}
 bool motionBusy(uint32_t now){float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)));}
 // The next frame of a motion under way, when uiTick drew nothing this time (one frame per tick: the radio and USB
 // are served between frames).
-void motionTick(uint32_t now){if(motionBusy(now)&&now-mo::lastFrame>=15)mo::frame(now);}
+void motionTick(uint32_t now){
+ if(!motionBusy(now))return;
+#if defined(MM_M9_PANEL_LAB)
+ if(mo::intervalUs){
+  if(int32_t(mo::usNow()-mo::nextFrameUs)>=0)mo::frame(now);
+  return;
+ }
+#endif
+ if(now-mo::lastFrame>=15)mo::frame(now);
+}

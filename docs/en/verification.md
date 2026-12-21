@@ -59,7 +59,7 @@
 ## M9 display DMA and SPI clock experiment
 
 The separate `m9_panel_lab` target boots with the display clock at 40 MHz and DMA disabled. With DMA enabled,
-the compositor can send up to eight rows from one buffer while preparing the next. Each transfer finishes before
+the compositor can send up to four rows from one buffer while preparing the next. Each transfer finishes before
 SPI2 is released for the LR1110 and SD card. All settings reset on reboot. To build and package for `tools/flash.py`:
 
 ```sh
@@ -1252,3 +1252,5 @@ Boot 21 matched the hash of build `37d325d` and the saved settings. USB key even
 ## M9 — layer cache and history
 
 Build `f593c5d`, boot 22, downloaded a standard Yandex area at z10–11 and repeated it without additional requests. Overpass requests for uncached geometry encountered HTTP 502 and TLS errors. On `1d0855b`, boot 23, verified the build hash and settings and opened the history.jsonl text viewer via USB key events without exporting contents. With Wi-Fi disabled, two fully cached areas (OSM z15 and Yandex z10–11, two tiles each) entered the library with zero network tiles. Wi-Fi was restored. Cache expiry, other Yandex styles and the full hardware suite remain untested.
+
+In m9_panel_lab, `panel pace 30|40|50|60` sets software frame pacing. `panel pace 0` restores the original timer. Reset statistics before each transition to exclude idle gaps.

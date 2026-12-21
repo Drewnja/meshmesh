@@ -8,7 +8,8 @@
 #include <soc/spi_struct.h>
 
 namespace {
-constexpr int ChunkPixels = 8 * 320;
+// One DMA descriptor per chunk, 5 KiB total even alongside BLE and TLS.
+constexpr int ChunkPixels = 4 * 320;
 constexpr uint32_t DefaultPanelHz = 40000000;
 constexpr uint32_t FastPanelHz = 80000000;
 

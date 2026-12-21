@@ -1707,13 +1707,20 @@ String uiPanelCommand(const String& command) {
   if(!hardware.panelClock(command=="panel spi 80"?80000000:40000000))
    return "ERR panel SPI setup "+String(hardware.panelDmaError());
   mo::panelOk=false;dirty=true;
+ }else if(command=="panel pace 0"||command=="panel pace 30"||command=="panel pace 40"||command=="panel pace 50"||command=="panel pace 60"){
+  unsigned fps=command.substring(11).toInt();
+  mo::intervalUs=fps?1000000u/fps:0;
+  mo::nextFrameUs=mo::usNow();
  }else if(command=="panel reset"){
   mo::panelStats={};
   mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
- }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | reset]";
+ }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | pace 0|30|40|50|60 | reset]";
 
  const auto& stats=mo::panelStats;
  StaticJsonDocument<512>d;
+ d["period_us"]=mo::intervalUs;
+ d["max_gap_us"]=stats.maxGap;
+ d["gaps_over_25ms"]=stats.late;
  d["spi_hz"]=hardware.panelHz();
  d["dma"]=hardware.panelDmaOn();
  d["dma_error"]=hardware.panelDmaError();
