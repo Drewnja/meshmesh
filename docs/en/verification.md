@@ -1,5 +1,22 @@
 # MeshMesh verification
 
+> **M9 V1.1 · 21 December 2026 · `0e070fb`.** File exchange, navigation and review.
+> Installed over USB and verified the backup, flash digest, running hash and device settings.
+> Boot 15 mounted SD. Using USB key events and the files command, opened the app with sharing off,
+> created a directory, transferred and compared 5379 bytes, renamed the file, removed test data
+> and returned through the sharing dialog to Home without a restart.
+> Built M9, T-Deck, Heltec V4, T114, T5 and t5_qemu. Chinese T114 image 706968 bytes.
+> The host file tests covered UTF-8 paths, paging, empty files, partial writes and timeouts.
+> M9 preview checked action sheets, parent folders, idle timeout, search and return from the map,
+> radio settings diagnostics and CSI. T-Deck and T5 previews, screen and web translations passed.
+> T5 QEMU passed three-node messaging and the screen smoke test.
+> Chrome with a mock backend transferred 16987 bytes in both directions with equal contents
+> at 1200 px (Russian) and 390 px (English). No physical LAN or over-the-air LoRa test.
+>
+> Follow-up items from review include synchronous WebServer timeouts on interrupted HTTP requests,
+> interrupted uploads after a power cut and partial NVS writes. No change was made to the NVS schema.
+> Double OK resumes the interrupted M9 screen. Hold OK still opens a pending game.
+
 > **M9 V1.1, 21 December 2026, `eba9abc`.** Installed standard `m9` 0.33.0 over USB. Verified the full backup,
 > flash contents, running build hash, identity and radio settings. On boots 12 and 14, injected O and I events
 > changed the zoom from 9 to 10 and back to 9. Opened map tools and returned home. The Mac connected
