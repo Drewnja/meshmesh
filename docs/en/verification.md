@@ -1240,3 +1240,7 @@ search, routing, voice and OTA are not available yet.
 Migration, discovery and protocol limitations:
 [meshcore-migration.md](meshcore-migration.md).
 Archive of results for the previous version: [verification-0.2.md](../verification-0.2.md).
+
+## M9, 21 December 2026 — maps and navigation
+
+Installed 0.33.0 from `cd71f75`. Verified the build hash and radio settings on boots 19 and 20. USB key events exercised the Live Map toggle, two online Yandex tiles without SD writes, a single-tile OSM area at z14 and an A–B profile after downloading elevation data. After restart the area opened from SD, Yandex worked without re-entering the key and the profile required no additional elevation download. Builds passed for m9, tdeck, heltec_v4, heltec_t114, t5 and t5_qemu. Ran M9, T-Deck and T5 previews and QEMU mesh_check and screen_smoke. TRACE and path discovery ran in preview. Hardware compass frame rate, rotation, image decoding and over-the-air tracing remain unverified. The full hardware suite was not run.
