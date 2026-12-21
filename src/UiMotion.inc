@@ -38,6 +38,7 @@ struct PanelStats {
  uint32_t firstDmaChunk=0,maxGap=0,late=0;
 };
 PanelStats panelStats;
+int stripeDirection=0;
 // Software pacing only. A deadline must never stall the radio loop.
 uint32_t intervalUs=0,nextFrameUs=0,frameEdge=0;
 
@@ -180,15 +181,15 @@ inline const uint16_t* rowPrev(int y){return held[y]?prev+y*W:panel+y*W;} // the
 #endif
 inline uint16_t darken(uint16_t c,uint32_t a){return a?blend(c,0,a):c;}
 
-void composePage(int y,float e,uint16_t* out){
+void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
  const uint16_t *A=rowA(y),*B=rowB(y);
  if(y<Bar||a.kind==Fade){
-  if(!memcmp(A,B,W*2)){memcpy(out,B,W*2);return;}
-  if(a.kind==Fade){uint32_t k=alpha(e);for(int x=0;x<W;x++)out[x]=blend(A[x],B[x],k);return;}
+  if(!memcmp(A+left,B+left,(right-left)*2)){memcpy(out+left,B+left,(right-left)*2);return;}
+  if(a.kind==Fade){uint32_t k=alpha(e);for(int x=left;x<right;x++)out[x]=blend(A[x],B[x],k);return;}
   // The status bar: the old title fades into the bar, then the new one out of it (no double title); the parts both
   // pages share (clock, battery, signal) stay.
   bool first=e<.5f;uint32_t k=alpha(first?e*2:e*2-1);
-  for(int x=0;x<W;x++)out[x]=A[x]==B[x]?B[x]:first?blend(A[x],bar,k):blend(bar,B[x],k);
+  for(int x=left;x<right;x++)out[x]=A[x]==B[x]?B[x]:first?blend(A[x],bar,k):blend(bar,B[x],k);
   return;
  }
  bool push=a.kind==Push;
@@ -197,10 +198,11 @@ void composePage(int y,float e,uint16_t* out){
  const uint16_t *top=push?B:A,*under=push?A:B;
  float m=push?e:1-e; // how far the top page has come in
  int edge=lerp(W,0,m),shift=lerp(0,W*3/10,m);uint32_t dim=alpha(.22f*m); // under[x+shift] is at x (never past W)
- if(edge<W)memcpy(out+edge,top,(W-edge)*2);
- int soft=max(0,edge-8);
- if(dim)for(int x=0;x<soft;x++)out[x]=blend(under[x+shift],0,dim);else memcpy(out,under+shift,soft*2);
- for(int x=soft;x<edge;x++)out[x]=darken(under[x+shift],min<uint32_t>(32,dim+(edge<W?uint32_t(9-(edge-x)):0))); // a soft shadow along the edge
+ int start=max(left,edge);
+ if(start<right)memcpy(out+start,top+start-edge,(right-start)*2);
+ int soft=constrain(edge-8,left,right);
+ if(dim)for(int x=left;x<soft;x++)out[x]=blend(under[x+shift],0,dim);else if(soft>left)memcpy(out+left,under+left+shift,(soft-left)*2);
+ for(int x=soft;x<min(edge,right);x++)out[x]=darken(under[x+shift],min<uint32_t>(32,dim+(edge<W?uint32_t(9-(edge-x)):0))); // a soft shadow along the edge
 }
 void composeUnlock(int y,float e,uint16_t* out){
  const uint16_t *B=rowB(y);
@@ -290,11 +292,38 @@ void frame(uint32_t now){
  auto panelCall=[](auto write){write();};
 #endif
  auto close=[&](){if(open>=0){panelCall([&]{hardware.panelEnd();});open=-1;}};
+#if defined(MM_M9_PANEL_LAB)
+ // Landscape MADCTL swaps the address axes. Try both gate scan directions.
+ // A 32-pixel strip is an exact divisor of both the screen and the DMA chunk.
+ if(stripeDirection&&hardware.panelDmaOn()&&a.y0==0&&a.y1==H&&
+    (a.kind==Push||a.kind==Pop||a.kind==Fade)){
+  constexpr int band=32;
+  for(int off=0;off<W;off+=band){
+   int x=stripeDirection>0?off:W-off-band;
+   panelCall([&]{hardware.panelBegin(x,0,band,H);});
+   for(int y=0;y<H;y++){
+    composePage(y,e,rowBuf,x,x+band);
+    memcpy(panel+y*W+x,rowBuf+x,band*2);
+    panelCall([&]{hardware.panelRow(rowBuf+x,band);});
+   }
+   panelCall([&]{hardware.panelEnd();});
+  }
+  sent=H;
+ }else
+#endif
  for(int y=0;y<H;y++){
   bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
   const uint16_t* px=rowBuf;
   if(!composed)px=rowB(y);
-  else if(a.kind==Push||a.kind==Pop||a.kind==Fade)composePage(y,e,rowBuf);
+  else if(a.kind==Push||a.kind==Pop||a.kind==Fade){
+   composePage(y,e,rowBuf);
+#if defined(MM_UI_PREVIEW) && defined(MM_BOARD_M9)
+   // A strip boundary can cross the moving shadow. Check every rendered row.
+   uint16_t striped[W];
+   for(int x=W-32;x>=0;x-=32)composePage(y,e,striped,x,x+32);
+   if(memcmp(rowBuf,striped,sizeof striped))abort();
+#endif
+  }
 #if defined(MM_BOARD_M9)
   else if(a.kind==Camera)camera::compose(y,rowBuf);
 #endif
