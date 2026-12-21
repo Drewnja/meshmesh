@@ -1,5 +1,14 @@
 # MeshMesh verification
 
+> **M9 V1.1 · 21 December 2026 · `0a938f1`.** Verified backup, flash digest, running hash and settings.
+> SD failed to mount on boot 16 and mounted after a hardware reset on boot 17.
+> With BLE and Wi-Fi active, the device downloaded four tiles and reported SD 4/4. USB readback
+> of all four MMT1 files from SD verified lengths, headers, CRC and 65,536 pixels per tile.
+> Root listing and usage scan completed with no skipped entries. No private file details recorded.
+> Built M9, T-Deck, Heltec V4, T114 (zh 706968 bytes), T5 and t5_qemu. Passed mesh_check and screen_smoke,
+> M9, T-Deck and T5 previews, POSIX and FatFs tests and language checks. Chrome tested the web file
+> manager against a mock server at 390 and 1200 px. Live LAN and full hardware suite remain untested.
+
 > **M9 V1.1 · 21 December 2026 · `0e070fb`.** File exchange, navigation and review.
 > Installed over USB and verified the backup, flash digest, running hash and device settings.
 > Boot 15 mounted SD. Using USB key events and the files command, opened the app with sharing off,
