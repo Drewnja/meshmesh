@@ -98,6 +98,8 @@ class Maps {
   unsigned offlineCount=0;
   File catalogScan;
   void scanOffline();
+  File checking;uint32_t checkCrc=0,checkExpected=0,checkPixels=0;
+  unsigned areaRetries=0;uint32_t retryTileAt=0;
   int areaZ=0,areaX=0,areaY=0;
   bool stored=false,vectorWrite=false,terrainFailed=false;
   int terrainX=-1,terrainY=-1;

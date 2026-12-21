@@ -32,7 +32,6 @@ bool overlayKey(int k){
   if(k==Enter){
    if(layerRow==7){live=!live;overlay=None;}
    else if(layerRow>=3&&layerRow<=5&&!internet.hasYandex)notice(t("API key required","Нужен ключ API"),warn);
-   else if(layerRow>=3&&layerRow<=5&&!internet.online())notice(t("Connect to Wi-Fi","Подключитесь к Wi-Fi"),warn);
    else if(layerRow==6){overlay=None;change(Library);}
    else if(maps.setStyle(Maps::Style(layerRow)))overlay=None;
    else notice(t("Retry","Повторить"),warn);
@@ -69,7 +68,7 @@ void overlayDraw(){
   for(int i:{x,x+boxSize-1})for(int j:{y,y+boxSize-1})d.fillCircle(i,j,3,color);
   panel(7,23,306,20,card,7);
   float side=boxSize*cos(maps.latitude*atlas::Rad)*40075016.686/(256UL<<maps.zoom);
-  text(15,37,"OSM · "+String(side/1000,2)+t(" km"," км")+" · z"+String(maps.zoom)+"–"+String(deepest),ink,small);
+  text(15,37,(maps.isYandex()?"Яндекс · ":"OSM · ")+String(side/1000,2)+t(" km"," км")+" · z"+String(maps.zoom)+"–"+String(deepest),ink,small);
   textRight(304,37,valid?String(a.count)+" / 400":t("Reduce the area","Уменьшите область"),color,small);
   panel(6,191,308,26,card,8);textCenter(160,208,fit(t("I/O size · Z/X max zoom · arrows move","I/O размер · Z/X зум · стрелки сдвиг"),294,small),ink,small);
   footer({{"OK",t("Download","Скачать")},{"BACK",t("Back","Назад")}});return;
@@ -82,7 +81,7 @@ void overlayDraw(){
    bool active=i==7?live:i==int(maps.style);
    d.drawCircle(23,y+11,5,active?accent:dim);if(active)d.fillCircle(23,y+11,3,accent);
    text(38,y+16,fit(names[i],208),i==layerRow?ink:dim);
-   textRight(299,y+15,i==7?"H":i>=3&&i<=5?(internet.hasYandex?"Wi-Fi":"API"):i==6?"SD":"SD + Wi-Fi",active?accent:dim,small);
+   textRight(299,y+15,i==7?"H":i>=3&&i<=5?(internet.hasYandex?"SD + Wi-Fi":"API"):i==6?"SD":"SD + Wi-Fi",active?accent:dim,small);
   }
   footer({{"OK",t("Select","Выбор")},{"BACK",t("Back","Назад")}});return;
  }

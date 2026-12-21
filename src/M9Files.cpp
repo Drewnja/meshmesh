@@ -180,11 +180,12 @@ bool privatePath(const String& path) {
   }
   return false;
 }
-// Map data may reveal the owner's location. Only the on-device viewer
-// can read the finished tiles and area manifests inside the app directory.
+// The screen may show the active chat log, finished map tiles and area
+// manifests. Network and USB reads always use privatePath() instead.
 bool localReadable(const String& path) {
   if(!privatePath(path)) return true;
   const char* p=path.c_str();
+  if(!strcasecmp(p,"/meshmesh/history.jsonl")) return true;
   if(strncasecmp(p,"/meshmesh/maps/",15)) return false;
   p+=15;
   if(!strcasecmp(p,"area.json")) return true;
@@ -200,7 +201,8 @@ bool localReadable(const String& path) {
     p+=6;
     return strspn(p,hex)==8 && !strcasecmp(p+8,".json");
   }
-  if(!strncasecmp(p,"osm/",4)){
+  if(!strncasecmp(p,"ya",2)&&p[2]>='3'&&p[2]<='5'&&p[3]=='/')p+=4;
+  else if(!strncasecmp(p,"osm/",4)){
     p+=4;
     if(!digits(hex,8,'/')) return false;
   }

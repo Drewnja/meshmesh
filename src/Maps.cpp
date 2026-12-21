@@ -30,6 +30,27 @@ uint32_t u32(const uint8_t* p) {return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t
 void put32(uint8_t* p,uint32_t v) {for(int i=0;i<4;i++)p[i]=v>>(i*8);}
 String path(int z,int x,int y) {return "/meshmesh/maps/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
 #if M9_NETWORK_MAP
+String yaFolder(unsigned style){return "/meshmesh/maps/ya"+String(style);}
+String yaPath(unsigned style,int z,int x,int y){
+  return yaFolder(style)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";
+}
+File yaOpen(unsigned style,int z,int x,int y){
+  String name=yaPath(style,z,x,y);
+  if(!SD.exists(name)&&SD.exists(name+".old"))SD.rename(name+".old",name);
+  File f=SD.open(name);
+  if(!f)return f;
+  time_t now=time(nullptr),stamp=f.getLastWrite();
+  uint8_t h[24];
+  if(now<1735689600||stamp>now+300||now-stamp>=30*86400||
+     f.read(h,24)!=24||memcmp(h,"MMT1",4)||h[4]!=z||u32(h+8)!=uint32_t(x)||
+     u32(h+12)!=uint32_t(y)||!u32(h+16)||u32(h+16)>262144||u32(h+16)%4||
+     f.size()!=24+u32(h+16)||!f.seek(0)){
+    f.close();
+    if(stamp>=1735689600&&now-stamp>=30*86400)SD.remove(name);
+    return File();
+  }
+  return f;
+}
 String vectorRoot(uint32_t id){return "/meshmesh/maps/osm/"+String(id,HEX);}
 String vectorPath(uint32_t id,int z,int x,int y){return vectorRoot(id)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
 #endif
@@ -90,7 +111,7 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   uint8_t h[24];
   bool local=available;
 #if M9_NETWORK_MAP
-  if(isYandex())local=false;
+  if(isYandex()){local=false;if(available)input=yaOpen(style,z,x,y);}
   if(style==Region){
     String target=vectorPath(regionId,z,x,y);
     if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);
@@ -128,7 +149,6 @@ void Maps::tick() {
   cacheTick();netTick();
 #if M9_NETWORK_MAP
   if(catalogScan&&!working()&&!cacheOut&&!output&&loading<0)scanOffline();
-  if(!internet.online()&&isYandex()&&internet.idle())setStyle(Standard);
 #endif
   if(!available||loading<0)return;
   // Bound every storage read and expansion; radio gets a turn between batches.
@@ -358,6 +378,7 @@ bool Maps::savePaperView(const String& name){
   d["version"]=1;d["name"]=label;d["latitude"]=latitude;d["longitude"]=longitude;
 #if M9_NETWORK_MAP
   if(style==Region)d["vector_id"]=regionId;
+  if(isYandex()){d["ya_style"]=unsigned(style);d["attribution"]="© Яндекс";}
 #endif
   d["default_zoom"]=zoom;d["tiles"]=sdTiles;d["paper_view"]=true;
   d.createNestedArray("zooms").add(zoom);
@@ -382,7 +403,9 @@ bool Maps::applyManifest(const String& value,bool persist) {
 #if M9_NETWORK_MAP
   if(!persist){
     uint32_t id=d["vector_id"]|0u;
-    if(!setStyle(id?Region:Standard))return false;
+    unsigned ya=d["ya_style"]|0u;
+    if(ya&&(ya<Yandex||ya>Transit||id))return false;
+    if(!setStyle(ya?Style(ya):id?Region:Standard))return false;
     if(id&&regionId!=id){regionId=id;invalidate();}
   }
 #endif
@@ -461,6 +484,14 @@ void Maps::netTick(){
 #endif
     case Internet::TileOk:
 #if M9_NETWORK_MAP
+      if(isYandex()&&working()&&z!=19){
+        if(stage!=Cancel){
+          cacheBegin(z,x,y,pixels);
+          if(cacheOut)stage=Writing;
+          else{error="SD write";endRegion(Failed);}
+        }
+        internet.release();break;
+      }
       if(z==19){
         if(terrainBusy){cacheBegin(z,x,y,pixels);if(!cacheOut){terrainBusy=false;terrainFailed=true;}}
         internet.release();break;
@@ -474,16 +505,20 @@ void Maps::netTick(){
         memcpy(t.pixels,pixels,Pixels*2);
 #endif
         t.ready=true;t.fetch=t.missing=false;dirty=true;
-        if(available
-#if M9_NETWORK_MAP
-          && !isYandex()
-#endif
-        )cacheBegin(z,x,y,pixels);
+        if(available)cacheBegin(z,x,y,pixels);
         break;
       }
       internet.release();break;
     case Internet::TileFailed:
 #if M9_NETWORK_MAP
+      if(isYandex()&&working()&&z!=19){
+        if(stage!=Cancel){
+          if(areaRetries<2&&internet.error.startsWith("HTTP 5")){
+            retryTileAt=millis()+(1000u<<areaRetries++);
+          }else{error=internet.error;endRegion(Failed);}
+        }
+        internet.release();break;
+      }
       if(z==19){terrainBusy=false;terrainFailed=true;error=internet.error;dirty=true;internet.release();break;}
 #endif
       failed[failedNext]={z,x,y,millis()};failedNext=(failedNext+1)%(sizeof failed/sizeof *failed);
@@ -522,7 +557,9 @@ void Maps::cacheBegin(int z,int x,int y,const uint16_t* pixels){
   if(!freeAt||millis()-freeAt>60000){freeAt=millis();freeBytes=SD.totalBytes()-SD.usedBytes();}
   if(freeBytes<n+65536){error="SD full: web tiles not cached";return;}
 #if M9_NETWORK_MAP
-  if(vectorWrite){
+  if(isYandex()&&z!=19){
+    SD.mkdir(yaFolder(style));SD.mkdir(yaFolder(style)+"/"+String(z));cacheTarget=yaPath(style,z,x,y);
+  }else if(vectorWrite){
     SD.mkdir(vectorRoot(writingId)+"/"+String(z));
     cacheTarget=vectorPath(writingId,z,x,y);
   }else

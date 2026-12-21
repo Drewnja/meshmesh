@@ -8,15 +8,16 @@
 namespace m9vector {
 String query(double s,double w,double n,double e,int z){
   if(!(s>=-90 && s<n && n<=90 && w>=-180 && w<e && e<=180 && z>=0 && z<=22)) return {};
-  char box[96];
-  snprintf(box,sizeof box,"[out:xml][timeout:25][bbox:%.7f,%.7f,%.7f,%.7f];(",s,w,n,e);
+  // Bound server-side resources as well as the response buffer on the device.
+  char box[128];
+  snprintf(box,sizeof box,"[out:xml][timeout:12][maxsize:67108864][bbox:%.7f,%.7f,%.7f,%.7f];(",s,w,n,e);
   String q=box;
   q+=z<13 ? "way[highway~\"^(motorway|trunk|primary|secondary|tertiary)$\"];"
           : "way[highway];";
   q+="way[waterway];way[natural~\"^(water|wood)$\"];way[landuse~\"^(forest|grass|meadow|recreation_ground)$\"];way[leisure=park];way[railway=rail];node[place][name];";
   if(z>=15 && (n-s)*(e-w)<=0.0004) q+="way[building];";
   q+=");out geom qt;";
-  String url="https://overpass-api.de/api/interpreter?data=";
+  String url="https://maps.vk.com/osm/tools/overpass/api/interpreter?data=";
   const char* hex="0123456789ABCDEF";
   for(const char* p=q.c_str();*p;++p){
     if(isalnum(*p)||*p=='.'||*p=='-') url+=*p;

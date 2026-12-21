@@ -18,7 +18,7 @@ In MeshGazette, **C** selects channels. **Left/Right** browse up to seven local 
 
 ## Files on microSD
 
-Open **Files** in the launcher to browse the SD root. Existing uploads remain in `/Files`. A lock marks protected entries. Maps and system directories are protected against edits. On the device you can view MMT1 tiles and area manifests. USB and LAN still restrict reads under `/meshmesh`. Enabling sharing grants access to ordinary files across the card.
+Open **Files** in the launcher to browse the SD root. Existing uploads remain in `/Files`. A lock marks protected entries. Maps and system directories are protected against edits. On the device you can view the active chat log at `/meshmesh/history.jsonl`, MMT1 tiles and area manifests. USB and LAN still restrict reads under `/meshmesh`. Enabling sharing grants access to ordinary files across the card.
 
 Press **S** for usage by category and **R** to rescan. The background scan reads metadata up to 32 levels deep. An exclamation mark indicates skipped entries. SD usage includes cluster rounding and directories. The web file manager shows the same breakdown and a plain text preview of the first 3072 bytes.
 
@@ -41,7 +41,7 @@ Transfers are limited to 64 MiB per file. Listings use pages of 12 with a 1024-e
 
 ## Map and radio
 
-- I/O zoom out and in. V selects OSM, night and monochrome palettes, Yandex or the SD library. Set the Yandex key over USB with `tiles yandex <key>`. Keep this command out of logs. Yandex tiles stay off SD.
+- I/O zoom out and in. V selects OSM, night and monochrome palettes, Yandex or the SD library. Set the Yandex key over USB with `tiles yandex <key>`. Keep this command out of logs. Each Yandex style uses its own SD cache for up to 30 days. D checks cached tiles and downloads missing ones for the selected square.
 - D selects a square. Pan with arrows, resize with I/O and set maximum zoom with Z/X. OK starts the Wi-Fi download, BACK keeps it running and DEL cancels. M9 requests OSM geometry from Overpass and renders up to 400 tiles locally. Responses are limited to 1.5 MiB. Reduce the square in dense areas. Cancellation can leave unlisted files. The elevation profile fetches missing data over Wi-Fi and caches it on SD.
 - P enables node selection with arrows. OK opens details. Management accesses remote repeater or room commands. In Trace Path, OK adds a repeater, U removes the last one, T sends and H shows SNR. F opens separate flood discovery. Press OK to send.
 - H on the map toggles Live Map. It replays local packet log events with illustrative timing. Unknown positions break the line.
@@ -56,4 +56,4 @@ Files displays PNG, baseline JPEG, the first GIF frame, non-RLE BMP, PGM/PPM, QO
 
 Press C in Chats to list people without repeaters or rooms. OK opens a direct chat and Right shows details. Use arrows to navigate the action grid. Receiving an advert adds a contact. ADV in Contacts announces your node. ADV in Chats marks messages as read.
 
-Selecting a Trace Path hop centers the map when its position is known. When Wi-Fi disconnects, Yandex switches to OSM. The device checks the SD cache first, then saved regions at the same zoom. Use D to download OSM for permanent offline use.
+Selecting a Trace Path hop centers the map when its position is known. Offline, Yandex reads its own cache. OSM checks the SD cache first, then saved regions at the same zoom. On Overpass failures the area request can reach maps.vk.com, overpass.private.coffee and overpass-api.de. Use D to download OSM for permanent offline use.

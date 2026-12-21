@@ -10,6 +10,7 @@ Internet internet;
 #include "RootCerts.h"
 #if defined(MM_BOARD_M9)
 #include "M9Vector.h"
+#include <algorithm>
 bool decodeTerrain(const uint8_t*,size_t,uint16_t*,String&);
 #endif
 #include <ArduinoJson.h>
@@ -106,14 +107,33 @@ void work(void*){
       sink.buffer=(uint8_t*)heap_caps_malloc(sink.capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
       if(!sink.buffer)strlcpy(j.error,"Region RAM",64);
       else{
-        j.ok=get(queryUrl.c_str(),sink,j.code,j.error);j.bytes=sink.size;
-        if(!j.ok&&(j.code<0||j.code>=500)){
-          String mirror=queryUrl;
-          mirror.replace("https://overpass-api.de/api/","https://maps.mail.ru/osm/tools/overpass/api/");
-          tls->stop();sink.size=0;sink.overflow=false;j.error[0]=0;
-          j.ok=get(mirror.c_str(),sink,j.code,j.error);j.bytes+=sink.size;
+        // A public instance can reject a small query while its worker queue
+        // is full. Try each independent service at most once, on this task only.
+        const char* const backups[]={"https://overpass.private.coffee/api/","https://overpass-api.de/api/"};
+        const int suffix=queryUrl.indexOf("interpreter?data=");
+        for(unsigned attempt=0;attempt<=sizeof backups/sizeof backups[0];attempt++){
+          String mirror;
+          if(attempt){
+            if(suffix<0)break;
+            mirror=String(backups[attempt-1])+queryUrl.substring(suffix);
+            if(mirror.length()!=strlen(backups[attempt-1])+queryUrl.length()-suffix)break;
+            tls->stop();sink.size=0;sink.overflow=false;j.error[0]=0;
+          }
+          j.ok=get(attempt?mirror.c_str():queryUrl.c_str(),sink,j.code,j.error);
+          j.bytes+=sink.size;
+          if(j.ok){
+            // Some overloaded instances send XHTML or an XML runtime
+            // error with status 200. Only retry these, not a local size limit.
+            auto contains=[&](const char* marker){
+              return std::search(sink.buffer,sink.buffer+sink.size,marker,marker+strlen(marker))!=sink.buffer+sink.size;
+            };
+            bool unavailable=contains("<html")||contains("<remark");
+            String reason;j.ok=m9vector::parse(sink.buffer,sink.size,reason);
+            if(j.ok)break;
+            strlcpy(j.error,reason.c_str(),64);
+            if(!unavailable)break;
+          }else if(j.code>=0&&j.code<500)break; // Includes rate limits and oversized responses.
         }
-        if(j.ok){String reason;j.ok=m9vector::parse(sink.buffer,sink.size,reason);if(!j.ok)strlcpy(j.error,reason.c_str(),64);}
         free(sink.buffer);
       }
     }else if(j.kind==JobRender){m9vector::render(j.z,j.x,j.y,pixels);j.ok=true;}
