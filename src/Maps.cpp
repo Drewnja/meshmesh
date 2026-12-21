@@ -61,7 +61,17 @@ void Maps::begin() {
 #if !defined(MM_COMPACT)
   available=hardware.sdOk;
   // The last view the user chose (or the IP location) opens the map without any preloaded area.
-  Preferences p;if(p.begin("mm-map",true)){double lat=p.getDouble("lat",NAN),lon=p.getDouble("lon",NAN);int z=p.getUChar("z",0);p.end();
+  Preferences p;if(p.begin("mm-map",true)){double lat=p.getDouble("lat",NAN),lon=p.getDouble("lon",NAN);int z=p.getUChar("z",0);
+#if M9_NETWORK_MAP
+    // Internet::begin loads credentials later. Offline tiles need only the style.
+    uint64_t layer=p.getULong64("layer",0);
+    uint8_t kind=uint8_t(layer);
+    uint64_t id=layer>>8;
+    if((kind<=Transit&&!id)||(kind==Region&&id&&id<=UINT32_MAX)){
+      style=Style(kind);regionId=uint32_t(id);internet.style=kind;
+    }
+#endif
+    p.end();
     if(isfinite(lat)&&isfinite(lon)&&fabs(lat)<=85.05112878&&fabs(lon)<=180&&z>=MinZoom&&z<=MaxZoom){latitude=lat;longitude=lon;zoom=z;haveCenter=true;}}
 #endif
   if(!available)return;
@@ -405,8 +415,8 @@ bool Maps::applyManifest(const String& value,bool persist) {
     uint32_t id=d["vector_id"]|0u;
     unsigned ya=d["ya_style"]|0u;
     if(ya&&(ya<Yandex||ya>Transit||id))return false;
-    if(!setStyle(ya?Style(ya):id?Region:Standard))return false;
-    if(id&&regionId!=id){regionId=id;invalidate();}
+    Style osm=style==Night||style==Mono?style:Standard;
+    if(!setStyle(ya?Style(ya):id?Region:osm,id))return false;
   }
 #endif
   if(persist){

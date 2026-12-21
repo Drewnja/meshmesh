@@ -34,7 +34,7 @@ class Maps {
   bool working() const{return (stage>=Query&&stage<=Writing)||stage==Cancel;}
   bool terrainBusy=false;
 #if defined(ARDUINO_ARCH_ESP32)
-  bool setStyle(Style next);
+  bool setStyle(Style next,uint32_t id=0);
   bool download(const M9Area& box);
   void cancelRegion(){if(working())stage=Cancel;}
 #else

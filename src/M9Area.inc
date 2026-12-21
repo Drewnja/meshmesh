@@ -1,10 +1,19 @@
 // Worker jobs own the geometry and raster buffers until result()/release().
 // The main loop is the only SD writer. A region enters the library only
 // after its last tile was successfully renamed.
-bool Maps::setStyle(Style next){
- if(next==style)return true;
+bool Maps::setStyle(Style next,uint32_t id){
+ if(next==Region&&!id)return false;
+ if(next==style&&(next!=Region||regionId==id))return true;
  if(working()||output||cacheOut||terrainBusy||(!internet.idle()&&internet.online()))return false;
  if(next>=Yandex&&next<=Transit&&!internet.hasYandex)return false;
+ // One NVS entry per explicit change, independent of the delayed camera save.
+ Preferences p;
+ if(!p.begin("mm-map",false))return false;
+ uint64_t layer=(uint64_t(next==Region?id:0)<<8)|uint8_t(next);
+ bool stored=p.putULong64("layer",layer)==sizeof layer;
+ p.end();
+ if(!stored)return false;
+ regionId=next==Region?id:0;
  style=next;internet.style=unsigned(next);
  invalidate();for(auto& f:failed)f={};dirty=true;error="";
  return true;
@@ -42,8 +51,9 @@ bool Maps::regionTick(){
       error="SD catalog";endRegion(Failed);
     }else{
       catalogScan.close();offlineCount=0;catalogScan=SD.open("/meshmesh/maps/areas");
-      if(!isYandex()&&!checkOsm)regionId=writingId;
-      endRegion(Finished);if(!isYandex())setStyle(checkOsm?Standard:Region);invalidate();
+      endRegion(Finished);
+      if(!isYandex()&&(!checkOsm||style==Region)&&!setStyle(checkOsm?Standard:Region,writingId))error="Map layer";
+      invalidate();
       title=label;tileCount=completed;readBounds(d.as<JsonVariantConst>());
     }
     return true;
