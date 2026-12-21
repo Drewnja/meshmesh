@@ -57,3 +57,5 @@ Files displays PNG, baseline JPEG, the first GIF frame, non-RLE BMP, PGM/PPM, QO
 Press C in Chats to list people without repeaters or rooms. OK opens a direct chat and Right shows details. Use arrows to navigate the action grid. Receiving an advert adds a contact. ADV in Contacts announces your node. ADV in Chats marks messages as read.
 
 Selecting a Trace Path hop centers the map when its position is known. Offline, Yandex reads its own cache. OSM checks the SD cache first, then saved regions at the same zoom. On Overpass failures the area request can reach maps.vk.com, overpass.private.coffee and overpass-api.de. Use D to download OSM for permanent offline use.
+
+D checks all requested zoom levels on SD. Fully cached squares can be added to the library without Wi-Fi. If OSM tiles are missing, M9 requests geometry for the full area from Overpass.

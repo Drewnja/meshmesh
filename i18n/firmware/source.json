@@ -1605,7 +1605,7 @@
   ],
   "where": [
    "src/UiM9Map.inc:206: String names[]={\"A–B · \"+t(\"Link\",\"Связь\"),t(\"Group map\",\"Общая карта\"),t(\"Save view\",\"Сохранить вид\"),t(\"Maps\",\"Карты\"),\"Wi-Fi\",snap?t(\"Pan map\",\"Двигать карту\"):t(\"Snap to nodes\",\"Выбор узлов\"),t(\"Download\",\"Скачать\"),",
-   "src/UiM9Layers.inc:75: footer({{\"OK\",t(\"Download\",\"Скачать\")},{\"BACK\",t(\"Back\",\"Назад\")}});return;"
+   "src/UiM9Layers.inc:73: footer({{\"OK\",t(\"Download\",\"Скачать\")},{\"BACK\",t(\"Back\",\"Назад\")}});return;"
   ]
  },
  "14acee03": {
@@ -2246,7 +2246,7 @@
   "where": [
    "src/UiM9Field.inc:102: scan.mode==LinkModel::Range?\"A–B · 100\"+t(\" m\",\" м\")+\" – 50\"+t(\" km\",\" км\"):(internet.online()?t(\"Elevation unavailable\",\"Нет данных высот\"):t(\"Connect to Wi-Fi\",\"Подключитесь к Wi-Fi\")),ink);",
    "src/UiM9Files.inc:585: }else text(25,96,connected?\"SD · HTTP\":t(\"Connect to Wi-Fi\",\"Подключитесь к Wi-Fi\"),dim);",
-   "src/UiM9Layers.inc:35: else if(layerRow>=3&&layerRow<=5&&!internet.online())notice(t(\"Connect to Wi-Fi\",\"Подключитесь к Wi-Fi\"),warn);"
+   "src/UiM9Layers.inc:88: String state=maps.stage==Maps::Finished?t(\"Done\",\"Готово\"):maps.stage==Maps::Failed?(maps.error==\"Wi-Fi\"?t(\"Connect to Wi-Fi\",\"Подключитесь к Wi-Fi\"):maps.error):"
   ]
  },
  "1c9aa5a1": {
@@ -2302,7 +2302,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:328: case Scanning:return tr(\"Scanning...\",\"Поиск сетей...\");"
+   "src/Internet.cpp:348: case Scanning:return tr(\"Scanning...\",\"Поиск сетей...\");"
   ]
  },
  "1d9fe078": {
@@ -2781,7 +2781,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Layers.inc:74: panel(6,191,308,26,card,8);textCenter(160,208,fit(t(\"I/O size · Z/X max zoom · arrows move\",\"I/O размер · Z/X зум · стрелки сдвиг\"),294,small),ink,small);"
+   "src/UiM9Layers.inc:72: panel(6,191,308,26,card,8);textCenter(160,208,fit(t(\"I/O size · Z/X max zoom · arrows move\",\"I/O размер · Z/X зум · стрелки сдвиг\"),294,small),ink,small);"
   ]
  },
  "236f8008": {
@@ -3570,7 +3570,7 @@
   ],
   "where": [
    "src/UiM9Layers.inc:9: case Maps::Transit:return \"Яндекс · \"+t(\"Transit\",\"Транспорт\");",
-   "src/UiM9Layers.inc:79: \"Яндекс · \"+t(\"Map\",\"Карта\"),\"Яндекс · \"+t(\"Driving\",\"Авто\"),\"Яндекс · \"+t(\"Transit\",\"Транспорт\"),\"OSM · SD\",\"Live Map\"};"
+   "src/UiM9Layers.inc:77: \"Яндекс · \"+t(\"Map\",\"Карта\"),\"Яндекс · \"+t(\"Driving\",\"Авто\"),\"Яндекс · \"+t(\"Transit\",\"Транспорт\"),\"OSM · SD\",\"Live Map\"};"
   ]
  },
  "2bbcf764": {
@@ -5979,7 +5979,7 @@
   ],
   "where": [
    "src/Ui.cpp:1318: const char* map[][2]={{\"Wrong password or refused: \",\"Неверный пароль или отказ: \"},{\"No answer from \",\"Нет ответа от \"},{\"No saved network in range\",\"Сохранённых сетей рядом нет\"},{\"Connection lost\",\"Связь с сетью потер",
-   "src/Internet.cpp:331: default:return savedCount()?tr(\"No saved network in range\",\"Сохранённых сетей рядом нет\"):tr(\"Choose a network\",\"Выберите сеть\");"
+   "src/Internet.cpp:351: default:return savedCount()?tr(\"No saved network in range\",\"Сохранённых сетей рядом нет\"):tr(\"Choose a network\",\"Выберите сеть\");"
   ]
  },
  "4af576cc": {
@@ -6944,7 +6944,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:327: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
+   "src/Internet.cpp:347: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
   ]
  },
  "579004bc": {
@@ -7058,7 +7058,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:329: case Connecting:return tr(\"Connecting: \",\"Подключение: \")+ssid;"
+   "src/Internet.cpp:349: case Connecting:return tr(\"Connecting: \",\"Подключение: \")+ssid;"
   ]
  },
  "59702ada": {
@@ -9165,7 +9165,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Layers.inc:97: text(26,160,fit(maps.working()?t(\"Back keeps downloading\",\"Назад — продолжить в фоне\"):t(\"Maps\",\"Карты\"),260),dim);"
+   "src/UiM9Layers.inc:95: text(26,160,fit(maps.working()?t(\"Back keeps downloading\",\"Назад — продолжить в фоне\"):t(\"Maps\",\"Карты\"),260),dim);"
   ]
  },
  "767dd86f": {
@@ -11647,7 +11647,7 @@
   ],
   "where": [
    "src/UiM9Layers.inc:13: case Maps::Mono:return \"OSM · \"+t(\"Monochrome\",\"Монохром\");",
-   "src/UiM9Layers.inc:78: String names[]={\"OpenStreetMap\",\"OSM · \"+t(\"Night\",\"Ночь\"),\"OSM · \"+t(\"Monochrome\",\"Монохром\"),"
+   "src/UiM9Layers.inc:76: String names[]={\"OpenStreetMap\",\"OSM · \"+t(\"Night\",\"Ночь\"),\"OSM · \"+t(\"Monochrome\",\"Монохром\"),"
   ]
  },
  "975cd7a6": {
@@ -13174,7 +13174,7 @@
   ],
   "where": [
    "src/UiM9Layers.inc:8: case Maps::Driving:return \"Яндекс · \"+t(\"Driving\",\"Авто\");",
-   "src/UiM9Layers.inc:79: \"Яндекс · \"+t(\"Map\",\"Карта\"),\"Яндекс · \"+t(\"Driving\",\"Авто\"),\"Яндекс · \"+t(\"Transit\",\"Транспорт\"),\"OSM · SD\",\"Live Map\"};"
+   "src/UiM9Layers.inc:77: \"Яндекс · \"+t(\"Map\",\"Карта\"),\"Яндекс · \"+t(\"Driving\",\"Авто\"),\"Яндекс · \"+t(\"Transit\",\"Транспорт\"),\"OSM · SD\",\"Live Map\"};"
   ]
  },
  "a9dbc28c": {
@@ -14268,7 +14268,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Layers.inc:91: maps.stage==Maps::Cancel?t(\"Cancel\",\"Отмена\"):maps.stage==Maps::Query?\"OpenStreetMap · Overpass\":t(\"Saving to SD\",\"Запись на SD\");"
+   "src/UiM9Layers.inc:89: maps.stage==Maps::Cancel?t(\"Cancel\",\"Отмена\"):maps.stage==Maps::Query?\"OpenStreetMap · Overpass\":t(\"Saving to SD\",\"Запись на SD\");"
   ]
  },
  "baaea3e0": {
@@ -14386,7 +14386,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:327: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
+   "src/Internet.cpp:347: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
   ]
  },
  "bc5fcbef": {
@@ -15659,7 +15659,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:327: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
+   "src/Internet.cpp:347: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
   ]
  },
  "cb2c63e1": {
@@ -15707,7 +15707,7 @@
   "where": [
    "src/UiM9Files.inc:290: layer=Browse;notice(t(\"Retry\",\"Повторить\"),warn);",
    "src/UiM9Files.inc:561: textCenter(160,169,loaded?(m9files::protectedPath(path)?t(\"Read only\",\"Только чтение\"):\"N · \"+action(3)):\"R · \"+t(\"Retry\",\"Повторить\"),dim);",
-   "src/UiM9Layers.inc:38: else notice(t(\"Retry\",\"Повторить\"),warn);"
+   "src/UiM9Layers.inc:37: else notice(t(\"Retry\",\"Повторить\"),warn);"
   ]
  },
  "cb8d0572": {
@@ -16382,7 +16382,7 @@
   ],
   "where": [
    "src/Ui.cpp:594: {IcPin,ok,t(\"Map\",\"Карта\"),maps.title.length()&&maps.available?maps.title:internet.online()?t(\"Online map\",\"Онлайн-карта\"):!maps.available?t(\"No SD card\",\"Нет SD-карты\"):t(\"No maps yet\",\"Карт пока нет\"),0},",
-   "src/UiM9Layers.inc:47: else if(!maps.available)notice(t(\"No SD card\",\"Нет SD-карты\"),warn);"
+   "src/UiM9Layers.inc:46: else if(!maps.available)notice(t(\"No SD card\",\"Нет SD-карты\"),warn);"
   ]
  },
  "d3c484a4": {
@@ -17768,7 +17768,7 @@
    "shared"
   ],
   "where": [
-   "src/Internet.cpp:331: default:return savedCount()?tr(\"No saved network in range\",\"Сохранённых сетей рядом нет\"):tr(\"Choose a network\",\"Выберите сеть\");"
+   "src/Internet.cpp:351: default:return savedCount()?tr(\"No saved network in range\",\"Сохранённых сетей рядом нет\"):tr(\"Choose a network\",\"Выберите сеть\");"
   ]
  },
  "e800e802": {
@@ -19395,7 +19395,7 @@
   ],
   "where": [
    "src/UiM9Layers.inc:12: case Maps::Night:return \"OSM · \"+t(\"Night\",\"Ночь\");",
-   "src/UiM9Layers.inc:78: String names[]={\"OpenStreetMap\",\"OSM · \"+t(\"Night\",\"Ночь\"),\"OSM · \"+t(\"Monochrome\",\"Монохром\"),"
+   "src/UiM9Layers.inc:76: String names[]={\"OpenStreetMap\",\"OSM · \"+t(\"Night\",\"Ночь\"),\"OSM · \"+t(\"Monochrome\",\"Монохром\"),"
   ]
  },
  "fde903f8": {
@@ -19442,8 +19442,8 @@
    "full"
   ],
   "where": [
-   "src/UiM9Layers.inc:46: if(!a.square(maps.latitude,maps.longitude,maps.zoom,boxSize,deepest))notice(t(\"Reduce the area\",\"Уменьшите область\"),warn);",
-   "src/UiM9Layers.inc:73: textRight(304,37,valid?String(a.count)+\" / 400\":t(\"Reduce the area\",\"Уменьшите область\"),color,small);"
+   "src/UiM9Layers.inc:45: if(!a.square(maps.latitude,maps.longitude,maps.zoom,boxSize,deepest))notice(t(\"Reduce the area\",\"Уменьшите область\"),warn);",
+   "src/UiM9Layers.inc:71: textRight(304,37,valid?String(a.count)+\" / 400\":t(\"Reduce the area\",\"Уменьшите область\"),color,small);"
   ]
  },
  "fe77b785": {

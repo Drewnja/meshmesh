@@ -44,7 +44,6 @@ bool overlayKey(int k){
    M9Area a;
    if(!a.square(maps.latitude,maps.longitude,maps.zoom,boxSize,deepest))notice(t("Reduce the area","Уменьшите область"),warn);
    else if(!maps.available)notice(t("No SD card","Нет SD-карты"),warn);
-   else if(!internet.online())notice(t("Connect to Wi-Fi","Подключитесь к Wi-Fi"),warn);
    else if(maps.download(a))overlay=Progress;
    else notice(t("Retry","Повторить"),warn);
   }
@@ -86,7 +85,7 @@ void overlayDraw(){
   footer({{"OK",t("Select","Выбор")},{"BACK",t("Back","Назад")}});return;
  }
  panel(12,48,296,141,card,12);
- String state=maps.stage==Maps::Finished?t("Done","Готово"):maps.stage==Maps::Failed?maps.error:
+ String state=maps.stage==Maps::Finished?t("Done","Готово"):maps.stage==Maps::Failed?(maps.error=="Wi-Fi"?t("Connect to Wi-Fi","Подключитесь к Wi-Fi"):maps.error):
   maps.stage==Maps::Cancel?t("Cancel","Отмена"):maps.stage==Maps::Query?"OpenStreetMap · Overpass":t("Saving to SD","Запись на SD");
  text(26,76,fit(state,263,bold),ink,bold);
  text(26,107,"z"+String(maps.area.first)+"–"+String(maps.area.last),dim);

@@ -98,6 +98,7 @@ class Maps {
   unsigned offlineCount=0;
   File catalogScan;
   void scanOffline();
+  bool checkOsm=false;
   File checking;uint32_t checkCrc=0,checkExpected=0,checkPixels=0;
   unsigned areaRetries=0;uint32_t retryTileAt=0;
   int areaZ=0,areaX=0,areaY=0;
