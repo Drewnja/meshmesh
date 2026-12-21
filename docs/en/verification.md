@@ -75,7 +75,12 @@ After switching, wait for the redraw, reset the counters, and repeat the same tr
 (including copies into DMA buffers and waits), and `compose_us` is the remaining compositor time.
 `frame_span_us` measures the time between the start of the first and last frames sent. Compare row and frame counts
 and watch the transitions on the display. Repeat with real LoRa messages and acknowledgments, then check SD map reads.
-These modes have yet to run on an M9.
+
+M9 V1.1, lab build `490e241`, boot 24. GPIO19 measured about 17.09 ms per TE pulse after TEON. Median refresh over six Home/Chats transitions was 18.7 fps at 40 MHz and 25.4 at 80 MHz, or 27.8 and 41.8 respectively with DMA. Frame start intervals cannot establish whether tearing is visible. `panel te 0|1|2` disables gating or allows frames after one or two pulses. `panel scan rows|left|right` compares rows and vertical bands for full-screen DMA transitions. All settings are temporary.
+
+On `c17014d`, boot 25, 80 MHz DMA, six transitions per mode. Waiting for two pulses gave 29.1 fps for leftward bands, 29.2 rightward and 30.1 for rows. Rows with one pulse gave 42.8 fps with a maximum gap of 31 ms. The panel period was 17.08 ms. Frame start can lag the edge, so gating does not guarantee writing during blanking. Three SD tiles were read with no DMA errors or restarts. The largest internal free block after testing was 7668 bytes. No LoRa packets arrived during this interval. BLE exchange and the full hardware suite remain untested.
+
+To repeat the fast mode on the lab build use `panel spi 80`, `panel dma on`, `panel scan rows`, `panel te 1`. Restarting restores 40 MHz without DMA or TE. These commands are absent in the regular m9 target.
 
 > **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
 > `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast
@@ -1254,5 +1259,3 @@ Boot 21 matched the hash of build `37d325d` and the saved settings. USB key even
 Build `f593c5d`, boot 22, downloaded a standard Yandex area at z10–11 and repeated it without additional requests. Overpass requests for uncached geometry encountered HTTP 502 and TLS errors. On `1d0855b`, boot 23, verified the build hash and settings and opened the history.jsonl text viewer via USB key events without exporting contents. With Wi-Fi disabled, two fully cached areas (OSM z15 and Yandex z10–11, two tiles each) entered the library with zero network tiles. Wi-Fi was restored. Cache expiry, other Yandex styles and the full hardware suite remain untested.
 
 In m9_panel_lab, `panel pace 30|40|50|60` sets software frame pacing. `panel pace 0` restores the original timer. Reset statistics before each transition to exclude idle gaps.
-
-M9 V1.1, lab build `490e241`, boot 24. GPIO19 measured about 17.09 ms per TE pulse after TEON. Median refresh over six Home/Chats transitions was 18.7 fps at 40 MHz and 25.4 at 80 MHz, or 27.8 and 41.8 respectively with DMA. Frame start intervals cannot establish whether tearing is visible. `panel te 0|1|2` disables gating or allows frames after one or two pulses. `panel scan rows|left|right` compares rows and vertical bands for full-screen DMA transitions. All settings are temporary.
