@@ -180,6 +180,32 @@ bool privatePath(const String& path) {
   }
   return false;
 }
+// Map data may reveal the owner's location. Only the on-device viewer
+// can read the finished tiles and area manifests inside the app directory.
+bool localReadable(const String& path) {
+  if(!privatePath(path)) return true;
+  const char* p=path.c_str();
+  if(strncasecmp(p,"/meshmesh/maps/",15)) return false;
+  p+=15;
+  if(!strcasecmp(p,"area.json")) return true;
+  auto digits=[&](const char* alphabet,size_t max,char separator){
+    size_t n=strspn(p,alphabet);
+    if(!n || n>max || p[n]!=separator) return false;
+    p+=n+1;
+    return true;
+  };
+  constexpr auto hex="0123456789abcdefABCDEF";
+  constexpr auto dec="0123456789";
+  if(!strncasecmp(p,"areas/",6)){
+    p+=6;
+    return strspn(p,hex)==8 && !strcasecmp(p+8,".json");
+  }
+  if(!strncasecmp(p,"osm/",4)){
+    p+=4;
+    if(!digits(hex,8,'/')) return false;
+  }
+  return digits(dec,2,'/') && digits(dec,6,'_') && digits(dec,6,'.') && !strcasecmp(p,"mmt");
+}
 bool protectedPath(const String& path) {
   if(privatePath(path)) return true;
   for(const char* root:{"/maps","/tiles","/boot","/firmware","/firmware.bin","/update.bin"}){
@@ -315,12 +341,12 @@ bool remove(const String& path) {
   return ::rmdir(full.c_str())==0 ? changed() : fail(fsError());
 }
 
-bool read(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_t& n,uint32_t& size) {
+static bool readFile(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_t& n,uint32_t& size,bool local) {
   n=0;
   size=0;
   String full;
   if(!makePath(path,full)) return false;
-  if(privatePath(path)) return fail("protected");
+  if(local ? !localReadable(path) : privatePath(path)) return fail("protected");
   struct stat st;
   if(::stat(full.c_str(),&st)!=0) return fail(fsError());
   if(!S_ISREG(st.st_mode)) return fail("is_dir");
@@ -337,6 +363,13 @@ bool read(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_
   if(got<0 || size_t(got)!=want || closed!=0) return fail("io");
   n=want;
   return ok();
+}
+
+bool read(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_t& n,uint32_t& size) {
+  return readFile(path,offset,data,capacity,n,size,false);
+}
+bool readLocal(const String& path,uint32_t offset,uint8_t* data,size_t capacity,size_t& n,uint32_t& size) {
+  return readFile(path,offset,data,capacity,n,size,true);
 }
 
 bool begin(const String& path,uint32_t size,String& token) {

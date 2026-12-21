@@ -9,6 +9,18 @@ void nodeSignal(int x,const char* label,const String& value,float level,uint16_t
  }
 }
 
+// Same wrap and partial last row as the launcher. Keep columns aligned.
+int nodeColumns(int count){return (count+1)/2;}
+void moveNodeAction(int key,int count){
+ int cols=nodeColumns(count);
+ action=constrain(action,0,count-1);
+ int row=action/cols,col=action%cols,n=min(cols,count-row*cols);
+ if(key==KeyLeft)col=(col+n-1)%n;
+ else if(key==KeyRight)col=(col+1)%n;
+ else row=1-row;
+ action=min(row*cols+col,count-1);
+}
+
 void drawNode(){
  Peer* peer=focusedPeer();
  if(!peer){
@@ -26,15 +38,21 @@ void drawNode(){
  nodeSignal(164,"SNR",p.heard?String(p.snr,1)+" dB":"–",constrain((p.snr+20)/32,0.f,1.f),snrColor(int8_t(constrain(p.snr*4,-127.f,127.f))),p.heard);
 
  panel(8,121,304,37,card,9);
- icon(IcMesh,23,134,6,accent,card);
- String path=p.pathLength==255?t("Flood · no saved route","Флуд · путь не сохранён"):pathText(p);
- text(35,137,fit(path,132,small),ink,small);
- textRight(301,137,meshRadio.idText(p.id),dim,small);
- float metres,bearing;
- String place=distanceTo(p,metres,bearing)?distanceText(metres,bearing):p.position?
-   String(p.latitude,5)+", "+String(p.longitude,5):t("Position not shared","Позиция не передана");
- icon(IcPin,23,149,5,ok,card);
- text(35,152,fit(place,263,small),dim,small);
+ if(deleteArmed){
+  // A bottom toast would hide the selected button and its confirmation.
+  icon(IcPerson,23,139,7,warn,card);
+  text(36,144,fit(t("OK again removes the contact","Нажмите OK ещё раз для удаления"),266),warn);
+ }else{
+  icon(IcMesh,23,134,6,accent,card);
+  String path=p.pathLength==255?t("Flood · no saved route","Флуд · путь не сохранён"):pathText(p);
+  text(35,137,fit(path,132,small),ink,small);
+  textRight(301,137,meshRadio.idText(p.id),dim,small);
+  float metres,bearing;
+  String place=distanceTo(p,metres,bearing)?distanceText(metres,bearing):p.position?
+    String(p.latitude,5)+", "+String(p.longitude,5):t("Position not shared","Позиция не передана");
+  icon(IcPin,23,149,5,ok,card);
+  text(35,152,fit(place,263,small),dim,small);
+ }
 
  const String names[]={p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),
   t("Reset path","Сброс пути"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить"),
@@ -44,15 +62,16 @@ void drawNode(){
  action=constrain(action,0,int(n)-1);
  visibleNodeAction={Node,p.id,action,acts[action]};
  for(unsigned i=0;i<n;i++){
-  unsigned per=(n+1)/2,row=i/per,col=i%per,inRow=min(per,n-row*per);
-  int width=(304-(inRow-1)*4)/inRow,x=8+col*(width+4),y=162+row*27;
+  int per=nodeColumns(n),row=i/per,col=i%per;
+  int width=(304-(per-1)*4)/per,x=8+col*(width+4),y=162+row*27;
   bool active=action==int(i),danger=acts[i]==ActForget;
   uint16_t fill=active?(danger&&deleteArmed?bad:cardHi):card;
   panel(x,y,width,24,fill,6);
-  if(active){ring(x,y,width,24,6,danger?bad:accent);if(!danger)focusCard(x,y,width,24,6);}
-  icon(icons[acts[i]],x+9,y+12,5,active?accent:dim,fill);
-  text(x+17,y+16,fit(names[acts[i]],width-19,small),danger&&!active?bad:ink,small);
+  // Keep the moving ring in the compositor's accent colour on every action.
+  if(active){ring(x,y,width,24,6);focusCard(x,y,width,24,6);}
+  icon(icons[acts[i]],x+9,y+12,5,danger?(active&&deleteArmed?ink:bad):active?accent:dim,fill);
+  text(x+17,y+16,fit(names[acts[i]],width-19,small),danger&&!deleteArmed?bad:ink,small);
  }
- footer({{"<>",t("Action","Действие")},{"OK",t("Open","Открыть")},{"BACK",t("Back","Назад")}});
+ footer({{"<>",t("Action","Действие")},{"OK",deleteArmed?t("Forget","Удалить"):t("Open","Открыть")},{"BACK",t("Back","Назад")}});
  if(playMenu)drawPlayMenu(p);
 }

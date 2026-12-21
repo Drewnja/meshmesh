@@ -3,6 +3,13 @@
   auto require=[](bool pass,const char* label){if(!pass){printf("FAIL %s: %s\n",label,uiStatus().c_str());exit(1);}};
   auto has=[](const char* value){return uiStatus().indexOf(value)>=0;};
   auto on=[](const char* page){return uiStatus().indexOf(String("\"page\":\"")+page+"\"")>=0;};
+  key(0x81);key('c');
+  unsigned people=0;
+  for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].type==1)++people;
+  require(on("nodes")&&has("\"contacts_only\":true")&&has((String("\"visible_nodes\":")+String(people)).c_str()),"only chat contacts");
+  shot("check-contacts");key(13);require(on("chat"),"write directly to contact");
+  key(0x86);require(on("nodes"),"return to contacts");
+  key(0x86);require(on("threads"),"return to chats");
   for(unsigned i=0;i<meshRadio.peerCount;i++)meshRadio.peers[i].position=false;
   for(unsigned i:{0u,1u,4u}){
    auto& p=meshRadio.peers[i];p.position=true;p.latitude=hardware.gps.location.lat();p.longitude=hardware.gps.location.lng()+0.002f*(i==4?2:i);
@@ -27,14 +34,18 @@
   require(remote::legacyTraceCalls==traces,"a stale admin command cannot send a different remote operation");
   session->admin=true;fakeMillis+=4000;tick();
   key(0x86);require(on("node"),"management BACK returns to the card");
-  key(0xb4);key(13);
+  key(0xb4);require(has("\"action\":2"),"left wraps in first row");
+  key(0xb6);require(has("\"action\":4"),"down clamps in shorter row");
+  key(0xb7);require(has("\"action\":3"),"right wraps in second row");
+  key(0xb5);require(has("\"action\":0"),"up stays in column");
+  key(0xb6);key(0xb7);key(13);
   require(on("trace")&&remote::discovery.state==remote::Idle,"opening Discover Path sends nothing");
   key(13);require(remote::discovery.state==remote::Waiting&&remote::discovery.id==r1.id,"Enter sends one flood request");
   key(13);require(remote::discovery.state==remote::Waiting,"no competing flood while waiting");
   remote::discovery.state=remote::Done;
   remote::discovery.outbound.length=65;memcpy(remote::discovery.outbound.hashes,r2.publicKey,2);
   remote::discovery.inbound.length=1;remote::discovery.inbound.hashes[0]=0xfa;
-  key(0xb7);shot("check-discovery-out");key(0xb6);key(0xb7);shot("check-discovery-in");
+  key(0xb7);require(fabs(maps.longitude-r2.longitude)<0.00001,"discovery follows the resolved hop");shot("check-discovery-out");key(0xb6);key(0xb7);shot("check-discovery-in");
   require(meshRadio.historyCount==history&&meshRadio.delivered==delivered,"flood diagnostics never create message delivery");
   key(0x86);require(on("node"),"BACK to node");
   key(0x86);require(on("map")&&has("\"map_snap\":true"),"BACK restores snap");
@@ -55,7 +66,14 @@
   shot("check-trace-wait");
   remote::manualTrace.state=remote::Done;remote::manualTrace.elapsed=1462;
   for(unsigned i=0;i<=tr.hops;i++)remote::manualTrace.snr[i]=12-i*4;
-  key('H');key(0xb7);shot("check-trace-snr");
+  key('H');require(fabs(maps.longitude-r1.longitude)<0.00001,"SNR starts on the first repeater");
+  for(int i=0;i<30;i++){fakeMillis+=16;uiTick();}
+  uiKey(0xb7);fakeMillis+=48;uiTick();
+  extern bool uiMotionBusy();
+  require(uiMotionBusy(),"hop selection animates the camera");
+  tick();require(fabs(maps.longitude-r2.longitude)<0.00001,"SNR follows the next repeater");shot("check-trace-snr");
+  key(0xb7);require(fabs(maps.longitude-r1.longitude)<0.00001,"SNR follows the return route");
+  key(0xb7);require(fabs(maps.longitude-hardware.gps.location.lng())<0.00001,"last SNR centers the device");
   key('H');key('E');key('F');key(13);
   require(remote::discovery.state==remote::Waiting,"separate discovery starts from the builder");
   remote::discovery.outbound.length=12;remote::discovery.state=remote::Done;

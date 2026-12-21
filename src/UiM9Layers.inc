@@ -32,6 +32,7 @@ bool overlayKey(int k){
   if(k==Enter){
    if(layerRow==7){live=!live;overlay=None;}
    else if(layerRow>=3&&layerRow<=5&&!internet.hasYandex)notice(t("API key required","Нужен ключ API"),warn);
+   else if(layerRow>=3&&layerRow<=5&&!internet.online())notice(t("Connect to Wi-Fi","Подключитесь к Wi-Fi"),warn);
    else if(layerRow==6){overlay=None;change(Library);}
    else if(maps.setStyle(Maps::Style(layerRow)))overlay=None;
    else notice(t("Retry","Повторить"),warn);

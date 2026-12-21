@@ -115,7 +115,7 @@ struct Doc{
   got=0;uint32_t len=length();if(off>=len)return true;cap=min(cap,size_t(len-off));
   if(mem){memcpy(buf,mem+off,cap);got=cap;return true;}
   while(got<cap){size_t n=0;uint32_t total=0;
-   if(!m9files::read(path,off+got,buf+got,cap-got,n,total)){failed=true;return false;}
+   if(!m9files::readLocal(path,off+got,buf+got,cap-got,n,total)){failed=true;return false;}
    if(total!=size||!n){changed=true;return false;}
    got+=n;}
   return true;

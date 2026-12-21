@@ -93,6 +93,11 @@ class Maps {
   bool wasOnline=false,viewChanged=false;uint32_t viewChangedAt=0,locateAt=0;
 #if defined(MM_BOARD_M9) && defined(ARDUINO_ARCH_ESP32)
   uint32_t regionId=0,writingId=0;
+  struct OfflineArea {uint32_t id;double west,north,east,south;int first,last;};
+  OfflineArea offline[24];
+  unsigned offlineCount=0;
+  File catalogScan;
+  void scanOffline();
   int areaZ=0,areaX=0,areaY=0;
   bool stored=false,vectorWrite=false,terrainFailed=false;
   int terrainX=-1,terrainY=-1;

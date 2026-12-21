@@ -157,7 +157,13 @@ static void scenario(){
  for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
  for(char ch:std::string("Privet! Kak dela? 5to novogo @ 5"))key(ch);key(0xb7);shot("compose");key(0xa3);shot("layout");key(0x86);key(0x86);key(0x86);
  key(0x85);shot("map");key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
- key(0x82);key(0xb7);key(0xb7);key(13);shot("nodes");key(13);shot("node");key(0xb7);key(0xb7);key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
+ key(0x82);key(0xb7);key(0xb7);key(13);shot("nodes");key(13);shot("node");
+#if defined(MM_BOARD_M9)
+ motionRun("node-down",0xb6,4);motionRun("node-forget-focus",0xb7,4);
+#else
+ key(0xb7);key(0xb7);key(0xb7);
+#endif
+ key(13);shot("node-forget");key(0x86);key(0x86);
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
  key(0x82);key(0xb7);key(0xb7);key(13);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);

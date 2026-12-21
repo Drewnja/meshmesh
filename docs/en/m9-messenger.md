@@ -18,13 +18,13 @@ In MeshGazette, **C** selects channels. **Left/Right** browse up to seven local 
 
 ## Files on microSD
 
-Open **Files** in the launcher to browse the SD root. Existing uploads remain in `/Files`. A lock marks protected entries. Maps and system directories are protected against edits. File contents in `/meshmesh`, hidden paths and OS directories are private. Enabling sharing grants access to ordinary files across the card.
+Open **Files** in the launcher to browse the SD root. Existing uploads remain in `/Files`. A lock marks protected entries. Maps and system directories are protected against edits. On the device you can view MMT1 tiles and area manifests. USB and LAN still restrict reads under `/meshmesh`. Enabling sharing grants access to ordinary files across the card.
 
 Press **S** for usage by category and **R** to rescan. The background scan reads metadata up to 32 levels deep. An exclamation mark indicates skipped entries. SD usage includes cluster rounding and directories. The web file manager shows the same breakdown and a plain text preview of the first 3072 bytes.
 
 Over Wi-Fi, M9 caches tiles viewed on the device under `/meshmesh/maps`. Save view bookmarks cached tiles. To prepare a region, use the map area builder in the main web interface or app and select device SD.
 
-- **Up/Down** select an entry. **OK** opens a folder or previews the beginning of a UTF-8 text file (up to 768 bytes and 48 lines). **Back** closes the current dialog or returns to the parent folder.
+- **Up/Down** select an entry. **OK** opens a folder or previews a file. **Back** closes the current dialog or returns to the parent folder.
 - **N** creates a folder, **M** opens actions and **R** refreshes the list. Deletion defaults to Cancel. Only files and empty folders can be deleted.
 - **W** opens network access. When Wi-Fi is off, **OK** opens Connections. Join a home Wi-Fi network or enable the M9 access point. Go back and press **OK** to turn sharing on. On a computer on the same network open the displayed address ending in `/files` and enter the password shown on M9. On the M9 access point the URL is `http://192.168.4.1/files`.
 - The page supports drag and drop, multi-file upload and download. Use a trusted network because HTTP traffic is unencrypted. If both Wi-Fi interfaces are active, both serve the page. **W → OK** turns off sharing. Sharing also ends on reboot, loss of both Wi-Fi interfaces or after 15 minutes without requests.
@@ -51,3 +51,9 @@ Transfers are limited to 64 MiB per file. Listings use pages of 12 with a 1024-e
 To calibrate, keep the unit flat and turn it slowly through a full circle. When the ring fills, press OK. BACK retains the old calibration.
 
 Files displays PNG, baseline JPEG, the first GIF frame, non-RLE BMP, PGM/PPM, QOI and MMT1 up to 4 MiB. I/O zoom. In text, arrows scroll lines and pages, T/E jump to the beginning and end, and H toggles hex. The index covers up to 65,536 lines. Secret masking is heuristic.
+
+## Contacts and offline maps
+
+Press C in Chats to list people without repeaters or rooms. OK opens a direct chat and Right shows details. Use arrows to navigate the action grid. Receiving an advert adds a contact. ADV in Contacts announces your node. ADV in Chats marks messages as read.
+
+Selecting a Trace Path hop centers the map when its position is known. When Wi-Fi disconnects, Yandex switches to OSM. The device checks the SD cache first, then saved regions at the same zoom. Use D to download OSM for permanent offline use.

@@ -90,6 +90,7 @@ void statusPanel(const String& label,const String& value,uint16_t color){
 
 // Trace supports 1-, 2- and 4-byte hashes. Use the smallest width that identifies
 // each selected repeater among the known repeaters and rooms.
+void fitManual();
 bool sendTrace(){
  const Peer* route[ChainMax];
  for(unsigned i=0;i<count;i++){
@@ -108,29 +109,47 @@ bool sendTrace(){
   for(unsigned i=0;i<hops;i++)memcpy(hashes+i*size,route[i<count?i:hops-1-i]->publicKey,size);
   if(!remote::traceRoute(hashes,hops,size))return false;
   sentTrace=true;editingRoute=false;review=false;resultRow=0;
-  Bounds bounds;
-  bounds.add(own());
-  for(unsigned i=0;i<count;i++)bounds.add(node(route[i]));
-  bounds.show();
+  fitManual();
   return true;
  }
  return false;
 }
+void centerStop(const Stop& stop){
+ if(!stop.located)return;
+ maps.follow=false;
+ maps.center(stop.lat,stop.lon);
+}
+void fitManual(){
+ Bounds bounds;
+ bounds.add(own());
+ for(unsigned i=0;i<count;i++)bounds.add(node(meshRadio.findContact(chain[i])));
+ bounds.show();
+}
+// The last SNR sample belongs to this receiver, after the mirrored return leg.
+Stop manualStop(){
+ const auto& trace=remote::manualTrace;
+ if(!count||trace.hops!=2*count-1||resultRow>trace.hops)return {};
+ if(resultRow==trace.hops)return own();
+ unsigned index=resultRow<count?resultRow:trace.hops-1-resultRow;
+ return node(meshRadio.findContact(chain[index]));
+}
 void drawManual(){
  const auto& trace=remote::manualTrace;
  auto state=sentTrace?trace.state:remote::Idle;
- baseMap();mapNodes(focus,true);
+ bool inspecting=review&&state==remote::Done&&count&&trace.hops==2*count-1&&trace.hops<sizeof trace.snr;
+ if(inspecting)resultRow=min(resultRow,unsigned(trace.hops));
+ Stop stop=inspecting?manualStop():Stop{};
+ baseMap();mapNodes(editingRoute?focus:0,true);
  Stop previous=own();
  for(unsigned i=0;i<count;i++){
   Stop next=node(meshRadio.findContact(chain[i]));
   drawLeg(previous,next,state!=remote::Done,mapRoute);
   previous=next;
  }
- for(unsigned i=0;i<count;i++)marker(node(meshRadio.findContact(chain[i])),i+1,mapRoute,chain[i]==focus);
+ for(unsigned i=0;i<count;i++)marker(node(meshRadio.findContact(chain[i])),i+1,mapRoute,editingRoute&&chain[i]==focus);
+ if(inspecting)marker(stop,stop.own?0:resultRow<count?resultRow+1:trace.hops-resultRow,mapRoute,true);
  mapHud(true);
- if(review&&state==remote::Done&&count&&trace.hops==2*count-1&&trace.hops<sizeof trace.snr){
-  resultRow=min(resultRow,unsigned(trace.hops));
-  Stop stop=resultRow==trace.hops?own():node(meshRadio.findContact(chain[resultRow<count?resultRow:trace.hops-1-resultRow]));
+ if(inspecting){
   String leg=resultRow<count?t("Out","Туда"):t("Back","Обратно");
   statusPanel(leg+" · "+String(resultRow+1)+"/"+String(trace.hops+1)+" · "+stopName(stop),
               "SNR "+String(trace.snr[resultRow]/4.0f,2)+" dB · "+String(trace.elapsed)+" ms",ok);
@@ -195,8 +214,8 @@ void drawDiscovery(){
   auto stop=routeStop(path,resultRow,review);
   String leg=review?t("Back","Обратно"):t("Out","Туда");
   String summary=leg+" · "+String(resultRow+1)+"/"+String(hops(path)+2)+" · "+stopName(stop);
-  statusPanel(summary,stop.located?t("Path received via flood","Путь получен флудом"):t("No position for this stop","Для этой точки нет координат"),review?info:mapRoute);
   mapHud(true);
+  statusPanel(summary,stop.located?t("Path received via flood","Путь получен флудом"):t("No position for this stop","Для этой точки нет координат"),review?info:mapRoute);
   footer({{"<>",t("Hops","Переходы")},{"^v",t("Direction","Направление")},{"T",t("Retry flood","Повторить")},{"I/O",t("Zoom","Масштаб")}});
   return;
  }
@@ -220,7 +239,7 @@ bool key(int key){
    if(auto* peer=meshRadio.findContact(focus);mapPosition(peer))centerOnPeer(*peer);
    return true;
   }
-  if(!destination&&review){review=false;return true;}
+  if(!destination&&review){review=false;fitManual();return true;}
   return false;
  }
  if(key=='i'||key=='o'||key=='+'||key=='='||key=='-'){
@@ -238,15 +257,24 @@ bool key(int key){
    auto& path=review?found.inbound:found.outbound;
    if(key==KeyLeft&&resultRow)resultRow--;
    if(key==KeyRight&&resultRow<hops(path)+1)resultRow++;
+   if(arrowKey(key)){
+    if(fitPending){fitPending=false;fitDiscovery();}
+    centerStop(routeStop(path,resultRow,review));
+   }
   }
   return true;
  }
  auto state=sentTrace?remote::manualTrace.state:remote::Idle;
  if(state==remote::Waiting)return true;
- if(key=='h'&&state==remote::Done){review=!review;return true;}
+ if(key=='h'&&state==remote::Done&&!editingRoute){
+  review=!review;
+  if(review)centerStop(manualStop());else fitManual();
+  return true;
+ }
  if(review){
   if(key==KeyLeft&&resultRow)resultRow--;
   if(key==KeyRight&&resultRow<remote::manualTrace.hops)resultRow++;
+  if(arrowKey(key))centerStop(manualStop());
   return true;
  }
  if(key=='t'){

@@ -61,6 +61,23 @@ int main() {
 
   const String file="/Pages/Данные.bin";
   String token, other;
+  {
+  uint8_t buf[8];size_t n;uint32_t size;
+  // The host SD has no map cache: only a local read should reach stat().
+  for(const char* item:{"/meshmesh/maps/area.json","/meshmesh/maps/areas/09acb123.json",
+                        "/MeshMesh/MAPS/14/123_456.MMT","/meshmesh/maps/osm/a19/18/220000_120000.mmt"}){
+    assert(!readLocal(item,0,buf,sizeof(buf),n,size) && code("not_found"));
+    assert(!read(item,0,buf,sizeof(buf),n,size) && code("protected"));
+    assert(!m9files::remove(item) && code("protected"));
+    assert(!m9files::rename(item,"/copy") && code("protected"));
+    assert(!begin(item,1,other) && code("protected"));
+  }
+  for(const char* item:{"/meshmesh/history.jsonl","/meshmesh/maps/keys.json",
+                        "/meshmesh/maps/areas/identity.json","/meshmesh/maps/1/1_1.mmt.part",
+                        "/meshmesh/maps/.private/1_1.mmt","/System Volume Information/a.txt"}){
+    assert(!readLocal(item,0,buf,sizeof(buf),n,size) && code("protected"));
+  }
+  }
   const uint8_t bytes[]={0,128,255};
   assert(!begin("/missing/bad",0,token) && code("not_found") && !token.length());
   assert(!begin("/file",UINT32_MAX,token) && code("limit"));

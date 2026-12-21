@@ -388,7 +388,7 @@ void decideMotion(uint32_t now){
   start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
   a.y0=Bar;a.y1=Foot;return;
  }
- if(cur.page==Map){
+ if(cur.page==Map||cur.page==TraceView){
   if(cur.mapScene!=last.mapScene||cur.mapFade||cur.mapMove){
    bool moving=full&&cur.mapMove&&cur.mapScene==last.mapScene;
    start(moving?Camera:Fade,now,moving?(camera::dz?280:215):135);

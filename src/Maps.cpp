@@ -46,6 +46,9 @@ void Maps::begin() {
   if(!available)return;
   SD.mkdir("/meshmesh");SD.mkdir("/meshmesh/maps");
   SD.mkdir("/meshmesh/maps/areas");
+#if M9_NETWORK_MAP
+  catalogScan=SD.open("/meshmesh/maps/areas");
+#endif
   if(!SD.exists("/meshmesh/maps/area.json")&&SD.exists("/meshmesh/maps/area.json.old"))SD.rename("/meshmesh/maps/area.json.old","/meshmesh/maps/area.json");
   File f=SD.open("/meshmesh/maps/area.json");
   if(f) {DynamicJsonDocument d(2048);if(!deserializeJson(d,f)) {double lat=d["latitude"]|0.0,lon=d["longitude"]|0.0;int z=d["default_zoom"]|15;if(isfinite(lat)&&isfinite(lon)&&fabs(lat)<=85.05112878&&fabs(lon)<=180&&z>=MinZoom&&z<=MaxZoom){if(!haveCenter){latitude=lat;longitude=lon;haveCenter=true;zoom=z;}title=d["name"]|"Offline map";tileCount=d["tiles"]|0;readBounds(d.as<JsonVariantConst>());}}f.close();}
@@ -95,6 +98,18 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   }
 #endif
   if(local){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
+#if M9_NETWORK_MAP
+  // Prefer complete OSM cache tiles. Only consult published vector areas on a miss.
+  if(local&&!input&&!internet.online()){
+    for(unsigned i=offlineCount;i>0;--i){
+      auto& a=offline[i-1];
+      if(z<a.first||z>a.last||x+1<=a.west*count||x>=a.east*count||
+         y+1<=a.north*count||y>=a.south*count)continue;
+      input=SD.open(vectorPath(a.id,z,x,y));
+      if(input)break;
+    }
+  }
+#endif
   if(!input || input.read(h,24)!=24 || memcmp(h,"MMT1",4) || h[4]!=z || u32(h+8)!=uint32_t(x) || u32(h+12)!=uint32_t(y) || !u32(h+16) || u32(h+16)>Pixels*4 || u32(h+16)%4 || input.size()!=24+u32(h+16)) {
     if(input)input.close();
 #if M9_NETWORK_MAP
@@ -111,6 +126,10 @@ void Maps::tick() {
   if(follow && hardware.gpsFix()&&millis()-gpsAt>2000) {gpsAt=millis();center(hardware.gps.location.lat(),hardware.gps.location.lng());}
   if(viewChanged&&millis()-viewChangedAt>10000)saveView();
   cacheTick();netTick();
+#if M9_NETWORK_MAP
+  if(catalogScan&&!working()&&!cacheOut&&!output&&loading<0)scanOffline();
+  if(!internet.online()&&isYandex()&&internet.idle())setStyle(Standard);
+#endif
   if(!available||loading<0)return;
   // Bound every storage read and expansion; radio gets a turn between batches.
   uint8_t data[512];unsigned size=min(uint32_t(sizeof(data)),fileSize-readSize);
@@ -416,7 +435,13 @@ String Maps::command(const String& line) {
 void Maps::netTick(){
 #if !defined(MM_COMPACT)
   bool on=internet.online();
-  if(on!=wasOnline){wasOnline=on;for(auto& t:tiles){if(on&&t.missing)t.z=-1;if(!on&&t.fetch){t.fetch=false;t.missing=true;}}dirty=true;}
+  if(on!=wasOnline){wasOnline=on;for(auto& t:tiles){if(on&&t.missing)t.z=-1;
+#if M9_NETWORK_MAP
+    if(!on&&(t.missing||t.fetch)){t.fetch=false;t.z=-1;}
+#else
+    if(!on&&t.fetch){t.fetch=false;t.missing=true;}
+#endif
+  }dirty=true;}
   if(!cacheOut){
     int z,x,y;const uint16_t* pixels;double lat,lon;
     switch(internet.result(z,x,y,pixels,lat,lon)){

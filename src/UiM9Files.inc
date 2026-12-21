@@ -124,7 +124,7 @@ void seekTick(){
  int i=pos+pic.seek;
  for(;i>=0&&i<int(rows.count);i+=pic.seek){
   auto& e=rows.items[i];String p=join(e.name);
-  if(!e.dir&&imageName(p)&&!m9files::privatePath(p)&&!privateName(p)){pos=i;pic.seek=0;target=p;picOpen(p,e.size);return;}
+  if(!e.dir&&imageName(p)&&m9files::localReadable(p)&&!privateName(p)){pos=i;pic.seek=0;target=p;picOpen(p,e.size);return;}
  }
  bool edge=pic.seek<0?!offset:!rows.more;
  if(edge||++pic.seekPages>64||!loaded){ // nothing more: return to the image we came from
@@ -140,7 +140,7 @@ void picTick(){
   uint32_t size=pic.size();
   if(pic.loaded<size){ // One 4 KiB read per loop on the shared display/LoRa SPI bus.
    size_t n=0;uint32_t total=0;
-   if(!m9files::read(pic.path,pic.loaded,pic.blob->data+pic.loaded,size-pic.loaded,n,total)){picFail("read");return;}
+   if(!m9files::readLocal(pic.path,pic.loaded,pic.blob->data+pic.loaded,size-pic.loaded,n,total)){picFail("read");return;}
    if(total!=size||!n){picFail("changed");return;}
    pic.loaded+=n;
   }
@@ -236,7 +236,7 @@ void closeView(){doc.close();picClose();jumpEnd=false;}
 void reopenView(){
  String p=layer==Image?pic.path:doc.path;bool hex=layer==Preview&&doc.kind==m9text::Hex&&!doc.binary;
  size_t n=0;uint32_t size=0;
- if(!m9files::read(p,0,nullptr,0,n,size)){closeView();layer=Browse;notice(t("File removed","Файл удалён"),warn);return;}
+ if(!m9files::readLocal(p,0,nullptr,0,n,size)){closeView();layer=Browse;notice(t("File removed","Файл удалён"),warn);return;}
  if(layer==Image){picOpen(p,size);}
  else{textOpen(p,size);if(hex){doc.kind=m9text::Hex;m9img::release(doc.segs);doc.segs=nullptr;textRefresh();}}
  notice(t("File changed","Файл изменён"),warn);
@@ -292,9 +292,9 @@ void tick(){
  }
 }
 void preview(){
- if(privateName(target)){notice(t("Private file","Личный файл"),warn);return;}
+ if(!m9files::localReadable(target)||privateName(target)){notice(t("Private file","Личный файл"),warn);return;}
  size_t n=0;uint32_t size=0;uint8_t head[8]={};
- if(!m9files::read(target,0,head,sizeof head,n,size)){failure();return;}
+ if(!m9files::readLocal(target,0,head,sizeof head,n,size)){failure();return;}
  bool image=imageName(target)||(n>=4&&(!memcmp(head,"\x89PNG",4)||(head[0]==0xff&&head[1]==0xd8&&head[2]==0xff)||!memcmp(head,"GIF8",4)||!memcmp(head,"qoif",4)||!memcmp(head,"MMT1",4)));
  if(image){if(picOpen(target,size))layer=Image;return;}
  textOpen(target,size);
@@ -311,7 +311,6 @@ void enter(){
  if(!rows.count&&m9files::protectedPath(path)){notice(t("Read only","Только чтение"),warn);return;}
  if(!rows.count){name="";layer=NewFolder;return;}
  auto& e=rows.items[pos];target=join(e.name);
- if(!e.dir&&m9files::privatePath(target)){notice(t("Read only","Только чтение"),warn);return;}
  if(!e.dir){preview();return;}
  if(depth>=64){failure();return;}
  trail[depth++]=offset+pos;path=target;layer=Browse;load(0,0);
@@ -414,7 +413,8 @@ bool key(int k){
  if(k=='r'){load(offset,pos);return true;}
  if(!loaded)return true;
  if(k=='s'){layer=Space;return true;}
- if((k=='n'&&m9files::protectedPath(path))||(k=='m'&&rows.count&&m9files::protectedPath(join(rows.items[pos].name)))){
+ if(k=='m'&&rows.count&&m9files::protectedPath(join(rows.items[pos].name))){enter();return true;}
+ if(k=='n'&&m9files::protectedPath(path)){
   notice(t("Read only","Только чтение"),warn);return true;
  }
  if(k=='n'){layer=NewFolder;name="";}
@@ -548,7 +548,7 @@ void draw(){
    c.drawRoundRect(21,y+6,13,17,2,imageName(join(e.name))?violet:info);
    for(int j=0;j<3;j++)c.drawFastHLine(24,y+10+j*4,j==2?4:7,info);
   }
-  String child=join(e.name);bool locked=m9files::protectedPath(child);
+  String child=join(e.name);bool locked=!e.dir&&(!m9files::localReadable(child)||privateName(child));
   if(locked)icon(IcLock,48,y+14,5,dim,fill);
   else if(!e.dir&&imageName(child)){c.fillRect(24,y+15,7,5,violet);c.fillCircle(30,y+10,2,warn);}
   text(locked?59:44,y+19,fit(e.name,locked?157:172),focus?ink:dim);
@@ -558,9 +558,15 @@ void draw(){
  if(!rows.count){
   icon(loaded?IcFolder:IcHelp,160,103,19,loaded?accent:warn,bg);
   textCenter(160,146,loaded?t("Empty folder","Папка пуста"):t("SD unavailable","SD недоступна"),ink,bold);
-  textCenter(160,169,loaded?"N · "+action(3):"R · "+t("Retry","Повторить"),dim);
+  textCenter(160,169,loaded?(m9files::protectedPath(path)?t("Read only","Только чтение"):"N · "+action(3)):"R · "+t("Retry","Повторить"),dim);
  }else scrollbar(offset+first,5,offset+rows.count+(rows.more?1:0),63,153);
  if(layer==Browse){
+  if(!rows.count&&m9files::protectedPath(path)){
+   footer({{"BACK",t("Back","Назад")},{"S",t("Storage","Память")},{"W","LAN"}});return;
+  }
+  if(rows.count&&m9files::protectedPath(join(rows.items[pos].name))){
+   footer({{"OK",action(0)},{"R",t("Refresh","Обновить")},{"S",t("Storage","Память")},{"W","LAN"}});return;
+  }
   footer({{"OK",rows.count?action(0):action(3)},{"M",t("Menu","Меню")},{"S",t("Storage","Память")},{"W","LAN"}});return;
  }
  mo::cur.focusCount=0; // the dialog owns focus while the list is dimmed

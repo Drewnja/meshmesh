@@ -10648,5 +10648,10 @@
   "en": "unknown",
   "ru": "неизвестен",
   "text": "inconnu"
+ },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contacts"
  }
 }

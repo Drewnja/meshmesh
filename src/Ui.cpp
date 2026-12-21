@@ -127,6 +127,9 @@ struct ReadMark{uint64_t id;uint32_t at;} marks[65];unsigned markCount=0;
 DynamicJsonDocument library(8192);
 uint64_t conversations[65];unsigned conversationCount=1;
 unsigned nodeOrder[MAX_CONTACTS],nodeTotal=0;
+#if defined(MM_BOARD_M9)
+bool contactsOnly=false;
+#endif
 
 // Palette: neutral dark surfaces, colour reserved for focus and state.
 constexpr uint16_t rgb(uint32_t v){return ((v>>8)&0xf800)|((v>>5)&0x07e0)|((v>>3)&0x1f);}
@@ -197,6 +200,9 @@ unsigned wrap(const String& s,String* rows,unsigned maxRows,int px,const Face& f
  if(row.length()&&count<maxRows)rows[count++]=row;return count;
 }
 #define t(en,ru) String(tr(en,ru)) // a macro: tr() keys its translation at compile time (I18n.h)
+#if defined(MM_BOARD_M9)
+String contactsLabel(){return t("Contacts","Контакты");}
+#endif
 String flag(bool v){return v?t("On","Вкл"):t("Off","Выкл");}
 String count(unsigned n,const char* one,const char* many,const char* ru1,const char* ru2,const char* ru5){return plural(n,one,many,ru1,ru2,ru5);}
 void notice(const String& value,uint16_t color=accent){toast=value;toastAt=millis();toastColor=color;dirty=true;}
@@ -378,7 +384,14 @@ void rememberComposer(){int chosen=-1;for(int i=0;i<16;i++)if(drafts[i].recipien
 String restoredComposer(){for(auto& d:drafts)if(d.recipient==recipient)return d.text;return "";}
 // Nodes: most recently heard first; focus follows the node, not its row.
 void sortNodes(){
- nodeTotal=meshRadio.peerCount;for(unsigned i=0;i<nodeTotal;i++)nodeOrder[i]=i;uint32_t now=millis();
+ nodeTotal=0;
+ for(unsigned i=0;i<meshRadio.peerCount;i++){
+#if defined(MM_BOARD_M9)
+  if(contactsOnly&&meshRadio.peers[i].type!=1)continue;
+#endif
+  nodeOrder[nodeTotal++]=i;
+ }
+ uint32_t now=millis();
  auto before=[&](const Peer& a,const Peer& b){if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen;};
  for(unsigned i=1;i<nodeTotal;i++)for(unsigned j=i;j>0&&before(meshRadio.peers[nodeOrder[j]],meshRadio.peers[nodeOrder[j-1]]);j--)std::swap(nodeOrder[j],nodeOrder[j-1]);
  if(!nodeTotal){selected=0;return;}
@@ -420,11 +433,12 @@ namespace returns {
 #endif
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
+ if(next==Nodes&&!back)contactsOnly=page==Threads;
  if(next!=page)visibleNodeAction={};
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
  if(!back&&next!=page){
   if(returns::count&&page==Diagnostics&&returns::stack[returns::count-1].from==next) --returns::count;
-  else if((next==Map&&(page==Node||page==Nodes||page==Chat))||
+  else if((next==Nodes&&page==Threads)||(next==Map&&(page==Node||page==Nodes||page==Chat))||
      (next==Node&&page==Map)||(next==TraceView&&page==Node)||(next==Diagnostics&&page!=Home&&page!=Folder)||
      (next==Network&&page==FilesView))returns::push(next);
  }
@@ -502,7 +516,11 @@ String title(){
  case Remote:{auto* p=focusedPeer();return p&&(p->type==2||p->type==3)?t("Node access","Управление узлом"):t("Saved route","Сохранённый путь");}
 #endif
 #endif
- case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:return t("Nodes","Узлы");
+ case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:
+#if defined(MM_BOARD_M9)
+ if(contactsOnly)return contactsLabel();
+#endif
+ return t("Nodes","Узлы");
  case Node:
 #if !defined(MM_BOARD_M9)
   if(Peer* p=focusedPeer())return p->name;
@@ -694,7 +712,7 @@ void drawThreads(){
  }
  scrollbar(first,4,conversationCount,24,190);
 #if defined(MM_BOARD_M9)
- footer({{"OK",t("Open","Открыть")},{"/",t("Search","Искать")},{"ADV",t("Read all","Прочитать всё")}});
+ footer({{"OK",t("Open","Открыть")},{"/",t("Search","Искать")},{"C",contactsLabel()},{"ADV",t("Read all","Прочитать всё")}});
 #else
  if(channels::isChannel(conversations[selected]))footer({{"OK",t("Open","Открыть")},{"<>",t("Channel","Канал")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
  else footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"ADV",t("Read all","Прочитать всё")},{"HOME",t("Menu","Меню")}});
@@ -882,6 +900,12 @@ void drawNodes(){
   text(56,y+36,fit(detail,250,small),typeColor(p.type)==accent?dim:typeColor(p.type),small);
  }
  scrollbar(first,4,nodeTotal,24,190);
+#if defined(MM_BOARD_M9)
+ if(contactsOnly){
+  footer({{"OK",t("Message","Написать")},{">",t("Details","Карточка")},{"ADV",t("Announce","Объявить")}});
+  return;
+ }
+#endif
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
 }
 enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay,ActDiscover};
@@ -1602,8 +1626,14 @@ void runNodeAction(){
   break;
  case ActResetPath:{if(meshRadio.busy()){notice(t("Radio busy, try again","Радио занято, повторите"),warn);break;}bool reset=meshRadio.resetPath(p->id);notice(reset?t("Path reset: next message floods","Путь сброшен: следующее сообщение пойдёт flood"):t("Path reset failed","Не удалось сбросить путь"),reset?ok:bad);break;}
  case ActForget:
-  if(!deleteArmed){deleteArmed=true;notice(t("OK again removes the contact","Нажмите OK ещё раз для удаления"),warn);break;}
-  deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t("Contact removed; its next advert adds it again","Контакт удалён; новое объявление вернёт его"),ok);change(Nodes);}else notice(t("Cannot remove while sending","Нельзя удалить во время отправки"),bad);break;
+  if(!deleteArmed){
+   deleteArmed=true;
+#if !defined(MM_BOARD_M9)
+   notice(t("OK again removes the contact","Нажмите OK ещё раз для удаления"),warn);
+#endif
+   break;
+  }
+  deleteArmed=false;if(meshRadio.removeContact(p->id)){notice(t("Contact removed; its next advert adds it again","Контакт удалён; новое объявление вернёт его"),ok);change(Nodes,true);}else notice(t("Cannot remove while sending","Нельзя удалить во время отправки"),bad);break;
  }
 }
 }
@@ -1649,6 +1679,7 @@ String uiStatus(){
   else{d["trace_chain"]=field::traceui::count;d["trace_state"]=int(field::traceui::sentTrace?remote::manualTrace.state:remote::Idle);}
  }
  if(page==Threads)d["searching"]=inbox::searching;
+ if(page==Nodes){d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
  if(page==Chat){d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
@@ -1720,6 +1751,15 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
 #if !defined(MM_TOUCH_UI)
  if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
+ if(page==Threads&&(key=='c'||key=='C')){focusNode=0;change(Nodes);return;}
+ if(page==Nodes&&contactsOnly&&(key==KeyRight||key==Enter)){
+  auto* peer=focusedPeer();
+  if(nodeTotal&&peer&&peer->type==1){
+   if(key==KeyRight)change(Node);
+   else{recipient=peer->id;chatReturn=Nodes;composer="";change(Chat);}
+  }
+  return;
+ }
  if(page==Chat){
   if(inbox::handle(key))return;
   if(!inbox::browsing&&(key==9||key==KeyAdv)&&inbox::completeMention())return;
@@ -1854,7 +1894,14 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
   return;
  }
  if((page==Home||page==Folder)&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){uint8_t order[AppEntriesMax];int tileCount=page==Folder?appsShown(order,folderOpen):appsShown(order),tileRows=(tileCount+tileColumns-1)/tileColumns;if(!tileCount)return;selected=constrain(selected,0,tileCount-1);int col=selected%tileColumns,row=selected/tileColumns,n=min(tileColumns,tileCount-row*tileColumns);if(key==KeyLeft)col=(col+n-1)%n;if(key==KeyRight)col=(col+1)%n;if(key==KeyUp)row=(row+tileRows-1)%tileRows;if(key==KeyDown)row=(row+1)%tileRows;selected=min(row*tileColumns+col,tileCount-1);return;}
- if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];int n=nodeActions(*p,acts);action=(action+(key==KeyLeft||key==KeyUp?-1:1)+n)%n;return;}
+ if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];int n=nodeActions(*p,acts);
+#if defined(MM_BOARD_M9)
+  moveNodeAction(key,n);
+#else
+  action=(action+(key==KeyLeft||key==KeyUp?-1:1)+n)%n;
+#endif
+  return;
+ }
  if(page==SpectrumView&&spectrumKey(key))return;
  if(page==Sensors&&(key==KeyLeft||key==KeyRight)){selected=(selected+(key==KeyLeft?2:1))%3;return;}
  if(page==WardriveView&&wardriveKey(key))return;

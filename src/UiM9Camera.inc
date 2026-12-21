@@ -57,7 +57,7 @@ void capture(double u,double v,int zoom,unsigned tiles){
  if(!layer)return;
  cur.mapLayer=true;
  View next{u,v,zoom,uint8_t(tiles)};
- if(last.mapLayer&&last.page==Map&&last.dialog.empty()&&mode==Full){
+ if(last.mapLayer&&last.page==page&&last.dialog.empty()&&mode==Full){
   double world=256.0*(1UL<<view.zoom);
   int x=lround(remainder(u-view.u,1.)*world),y=lround((v-view.v)*world);
   int z=zoom-view.zoom;
