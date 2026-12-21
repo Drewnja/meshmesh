@@ -1244,3 +1244,7 @@ Archive of results for the previous version: [verification-0.2.md](../verificati
 ## M9, 21 December 2026 — maps and navigation
 
 Installed 0.33.0 from `cd71f75`. Verified the build hash and radio settings on boots 19 and 20. USB key events exercised the Live Map toggle, two online Yandex tiles without SD writes, a single-tile OSM area at z14 and an A–B profile after downloading elevation data. After restart the area opened from SD, Yandex worked without re-entering the key and the profile required no additional elevation download. Builds passed for m9, tdeck, heltec_v4, heltec_t114, t5 and t5_qemu. Ran M9, T-Deck and T5 previews and QEMU mesh_check and screen_smoke. TRACE and path discovery ran in preview. Hardware compass frame rate, rotation, image decoding and over-the-air tracing remain unverified. The full hardware suite was not run.
+
+## M9, 21 December 2026 — navigation and local previews
+
+Boot 21 matched the hash of build `37d325d` and the saved settings. USB key events opened chat contacts, the action grid, a text manifest and the MMT1 image viewer. Offline, the standard layer read one of two visible tiles from SD. The checks inspected UI state without visual inspection of the display. Trace Path camera movement and returning from a direct chat passed in preview. No over-the-air trace or full hardware suite was run.
