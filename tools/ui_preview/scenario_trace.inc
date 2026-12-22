@@ -51,7 +51,18 @@
   key(0x86);require(on("map")&&has("\"map_snap\":true"),"BACK restores snap");
   key('p');double before=maps.longitude;key(0xb7);
   require(has("\"map_snap\":false")&&maps.longitude>before,"arrows pan outside snap");
-  key('m');key('V');shot("check-map-layers");key(0x86);key('m');key('D');shot("check-map-download");key(0x86);
+  // Synthetic overlapping cache, SD and network reads. The preview
+  // draws fictional streets without starting the storage worker.
+  tick(); // settle the pan before exercising the stationary HUD
+  maps.viewTiles=6;maps.ramTiles=1;maps.fromSdTiles=1;maps.netTiles=1;
+  maps.sdTiles=2;maps.sdReading=true;maps.fetching=2;maps.lastSdMs=96;maps.lastNetMs=478;
+  shot("check-map-sources");
+  maps.sdReading=false;maps.fetching=0;maps.fromSdTiles=5;maps.netTiles=0;maps.sdTiles=6;
+  shot("check-map-cached");
+  maps.ramTiles=0;maps.fromSdTiles=0;maps.netTiles=6;maps.sdTiles=2;
+  shot("check-map-web");
+  key('m');shot("check-map-times");key('V');shot("check-map-layers");key(0x86);key('m');key('D');shot("check-map-download");key(0x86);
+  maps.viewTiles=maps.sdTiles=maps.netTiles=maps.lastSdMs=maps.lastNetMs=0;
   strlcpy(config.apps,"trace",sizeof config.apps);key(0x82);key(13);
   require(on("trace")&&remote::manualTrace.state==remote::Idle,"Trace Path launches without radio");
   maps.center(r1.latitude,r1.longitude);key(0xb4);key(13);key(0xb7);key(13);

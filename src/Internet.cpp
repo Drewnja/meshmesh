@@ -41,7 +41,11 @@ enum Kind {JobTile,JobLocate,JobQuery,JobRender};
 #if defined(MM_BOARD_M9)
 String yandexKey,queryUrl;
 #endif
-struct Job {Kind kind;int z,x,y;bool ok;int code;double lat,lon;uint32_t bytes;char error[64];char url[256];};
+struct Job {Kind kind;int z,x,y;bool ok;int code;double lat,lon;uint32_t bytes;char error[64];char url[256];
+#if defined(MM_BOARD_M9)
+  uint32_t httpMs,decodeMs;bool reused;
+#endif
+};
 volatile Phase phase=Idle;Job job;portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 TaskHandle_t worker=nullptr;uint16_t* pixels=nullptr;uint8_t* body=nullptr;
 
@@ -55,7 +59,7 @@ void* tlsCalloc(size_t count,size_t size){
 #endif
 Phase current(){taskENTER_CRITICAL(&guard);Phase p=phase;taskEXIT_CRITICAL(&guard);return p;}
 void setPhase(Phase p){taskENTER_CRITICAL(&guard);phase=p;taskEXIT_CRITICAL(&guard);}
-// Collects a response body in PSRAM; HTTPClient handles chunked encoding.
+// Collects a response body in bounded PSRAM storage.
 class Sink:public Stream{
  public:
   size_t size=0;bool overflow=false;
@@ -64,25 +68,63 @@ class Sink:public Stream{
   size_t write(uint8_t c) override{return write(&c,1);}
   int available() override{return 0;}int read() override{return -1;}int peek() override{return -1;}void flush() override{}
 };
-WiFiClientSecure* tls=nullptr;WiFiClient* plain=nullptr;HTTPClient* http=nullptr;bool lastSecure=true;
-bool get(const char* url,Sink& sink,int& code,char* error){
+#if defined(MM_BOARD_M9)
+#include "M9TileClient.inc"
+#else
+using TileClient=HTTPClient;
+#endif
+WiFiClientSecure* tls=nullptr;WiFiClient* plain=nullptr;TileClient* http=nullptr;bool lastSecure=true;
+bool get(const char* url,Sink& sink,int& code,char* error,bool* reused=nullptr){
   bool secure=!strncmp(url,"https://",8);
   if(secure!=lastSecure){http->end();tls->stop();plain->stop();lastSecure=secure;}
+#if defined(MM_BOARD_M9)
+  http->prepare();
+#endif
   if(!(secure?http->begin(*tls,url):http->begin(*plain,url))){strlcpy(error,"Bad URL",64);code=0;return false;}
+#if defined(MM_BOARD_M9)
+  http->checkPort();
+#endif
   http->setUserAgent(Agent);http->setConnectTimeout(10000);http->setTimeout(strstr(url,"/interpreter?")?32000:12000);
+#if defined(MM_BOARD_M9)
+  if(reused)*reused=http->connected();
+#endif
   code=http->GET();
+#if defined(MM_BOARD_M9)
+  // Idle keep-alive sockets can close between the liveness probe and GET.
+  // Retry one idempotent tile request only if no response headers arrived.
+  if(reused&&*reused&&(code==HTTPC_ERROR_CONNECTION_LOST||code==HTTPC_ERROR_SEND_HEADER_FAILED)){
+    tls->stop();plain->stop();*reused=false;
+    code=http->GET();
+  }
+#endif
   if(code!=200){
     if(code<0)snprintf(error,64,"%s",HTTPClient::errorToString(code).c_str());else snprintf(error,64,"HTTP %d",code);
 #if defined(MM_BOARD_M9)
     if(secure&&code<0){char reason[96]={};int rc=tls->lastError(reason,sizeof(reason));
       if(rc)snprintf(error,64,"TLS %d %.44s",rc,reason);}
+    // An unread error body must not leak into the next keep-alive response.
+    if(code>=0){tls->stop();plain->stop();}
 #endif
     http->end();if(code<0){tls->stop();plain->stop();}return false;
   }
-  int length=http->getSize();if(length>int(sink.capacity)){http->end();strlcpy(error,"Response too large",64);return false;}
-  int got=http->writeToStream(&sink);http->end();
-  if(got<0||sink.overflow||(length>0&&got!=length)){snprintf(error,64,"Transfer error %d",got);tls->stop();plain->stop();return false;}
-  return true;
+  int length=http->getSize();
+  if(length>int(sink.capacity)){
+#if defined(MM_BOARD_M9)
+    tls->stop();plain->stop();
+#endif
+    http->end();strlcpy(error,"Response too large",64);return false;
+  }
+#if defined(MM_BOARD_M9)
+  int got=http->receive(sink);
+#else
+  int got=http->writeToStream(&sink);
+#endif
+  // Discard the socket before end() can retain a partial response.
+  if(got<0||sink.overflow||(length>=0&&got!=length)){
+    snprintf(error,64,"Transfer error %d",got);
+    tls->stop();plain->stop();http->end();return false;
+  }
+  http->end();return true;
 }
 double number(JsonVariantConst v){return v.is<const char*>()?atof(v.as<const char*>()):v.as<double>();}
 bool locateBy(const char* url,Job& j){
@@ -94,11 +136,14 @@ bool locateBy(const char* url,Job& j){
   return true;
 }
 void work(void*){
-  tls=new WiFiClientSecure();plain=new WiFiClient();http=new HTTPClient();
+  tls=new WiFiClientSecure();plain=new WiFiClient();http=new TileClient();
   tls->setCACert(rootCertificates);tls->setHandshakeTimeout(15);http->setReuse(true);
   for(;;){
     ulTaskNotifyTake(pdTRUE,portMAX_DELAY);if(current()!=Busy)continue;
     Job j=job;j.ok=false;j.code=0;j.bytes=0;j.error[0]=0;
+#if defined(MM_BOARD_M9)
+    j.httpMs=j.decodeMs=0;j.reused=false;
+#endif
     // Certificate validity needs the date; NTP normally sets it within seconds.
     if(j.kind!=JobRender&&time(nullptr)<1735689600)strlcpy(j.error,"Clock not set",64);
 #if defined(MM_BOARD_M9)
@@ -139,13 +184,27 @@ void work(void*){
     }else if(j.kind==JobRender){m9vector::render(j.z,j.x,j.y,pixels);j.ok=true;}
 #endif
     else if(j.kind==JobTile){
-      Sink sink;j.ok=get(j.url,sink,j.code,j.error);j.bytes=sink.size;
+      Sink sink;
+#if defined(MM_BOARD_M9)
+      uint32_t started=millis();
+      j.ok=get(j.url,sink,j.code,j.error,&j.reused);
+      j.httpMs=millis()-started;
+      started=millis();
+#else
+      j.ok=get(j.url,sink,j.code,j.error);
+#endif
+      j.bytes=sink.size;
       if(j.ok){String reason;
 #if defined(MM_BOARD_M9)
         if(j.z==19)j.ok=decodeTerrain(body,sink.size,pixels,reason);
         else
 #endif
-        j.ok=decodePngTile(body,sink.size,pixels,reason);if(!j.ok)strlcpy(j.error,reason.c_str(),64);}
+        j.ok=decodePngTile(body,sink.size,pixels,reason);
+#if defined(MM_BOARD_M9)
+        j.decodeMs=millis()-started;
+#endif
+        if(!j.ok)strlcpy(j.error,reason.c_str(),64);
+      }
     }
     else j.ok=locateBy("https://get.geojs.io/v1/ip/geo.json",j)||locateBy("https://ipapi.co/json/",j);
     job=j;setPhase(Done);
@@ -328,6 +387,10 @@ Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,doub
   if(job.kind==JobQuery)return job.ok?VectorOk:VectorFailed;
   if(job.kind==JobRender)return job.ok?RenderOk:VectorFailed;
   if(job.kind==JobLocate)return job.ok?Located:LocateFailed;
+#if defined(MM_BOARD_M9)
+  tileHttpMs=job.httpMs;tileDecodeMs=job.decodeMs;tileBytes=job.bytes;
+  tileHttpCode=job.code;tileReused=job.reused;
+#endif
   if(job.ok)tiles++;else tileErrors++;return job.ok?TileOk:TileFailed;
 }
 void Internet::release(){if(current()==Done)setPhase(Idle);}

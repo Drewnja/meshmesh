@@ -16,6 +16,7 @@ static bool decodePng(const uint8_t* png,size_t size,uint16_t* out,String& error
   if(size<45||memcmp(png,signature,8)){error="Not a PNG image";return false;}
   uint32_t width=0,height=0;uint8_t depth=0,type=0;bool header=false,end=false;
   uint8_t palette[256][3]={},alpha[256];memset(alpha,255,sizeof alpha);size_t packed=0;
+  const uint8_t* single=nullptr;
   for(size_t at=8;at+12<=size;){
     uint32_t length=be32(png+at);const uint8_t* kind=png+at+4;const uint8_t* body=png+at+8;
     if(length>size-at-12){error="Truncated PNG";return false;}
@@ -23,7 +24,7 @@ static bool decodePng(const uint8_t* png,size_t size,uint16_t* out,String& error
       if(body[10]||body[11]||body[12]){error="Interlaced PNG";return false;}header=true;}
     else if(!memcmp(kind,"PLTE",4))for(unsigned i=0;i<length/3&&i<256;i++)memcpy(palette[i],body+i*3,3);
     else if(!memcmp(kind,"tRNS",4)&&type==3)for(unsigned i=0;i<length&&i<256;i++)alpha[i]=body[i];
-    else if(!memcmp(kind,"IDAT",4))packed+=length;
+    else if(!memcmp(kind,"IDAT",4)&&length){single=packed?nullptr:body;packed+=length;}
     else if(!memcmp(kind,"IEND",4)){end=true;break;}
     at+=12+length;
   }
@@ -34,33 +35,51 @@ static bool decodePng(const uint8_t* png,size_t size,uint16_t* out,String& error
   bool depthOk=depth==8||(depth==16&&type!=3)||((depth==1||depth==2||depth==4)&&(type==0||type==3));
   if(!channels||!depthOk){error="Unsupported PNG colour format";return false;}
   unsigned bits=channels*depth,stride=(width*bits+7)/8,step=max(1u,bits/8);size_t rawSize=size_t(height)*(stride+1);
-  uint8_t* idat=(uint8_t*)heap_caps_malloc(packed,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  // Most tiles contain one contiguous zlib stream. Borrow it directly
+  // from the worker until decoding finishes. Only gather split IDATs.
+  uint8_t* idat=single?nullptr:(uint8_t*)heap_caps_malloc(packed,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   uint8_t* raw=(uint8_t*)heap_caps_malloc(rawSize,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   auto* codec=(tinfl_decompressor*)heap_caps_malloc(sizeof(tinfl_decompressor),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
-  bool ok=idat&&raw&&codec;if(!ok)error="PNG RAM allocation";
-  if(ok){
+  bool ok=(single||idat)&&raw&&codec;if(!ok)error="PNG RAM allocation";
+  if(ok&&idat){
     size_t n=0;for(size_t at=8;at+12<=size;){uint32_t length=be32(png+at);if(!memcmp(png+at+4,"IDAT",4)){memcpy(idat+n,png+at+8,length);n+=length;}if(!memcmp(png+at+4,"IEND",4))break;at+=12+length;}
+  }
+  if(ok){
     tinfl_init(codec);size_t inSize=packed,outSize=rawSize;
-    tinfl_status status=tinfl_decompress(codec,idat,&inSize,raw,raw,&outSize,TINFL_FLAG_PARSE_ZLIB_HEADER|TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
+    tinfl_status status=tinfl_decompress(codec,single?single:idat,&inSize,raw,raw,&outSize,TINFL_FLAG_PARSE_ZLIB_HEADER|TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF);
     ok=status==TINFL_STATUS_DONE&&outSize==rawSize;if(!ok)error="Damaged PNG data";
   }
   free(idat);free(codec);
   const unsigned scale=width/256,bgR=0xe0,bgG=0xe4,bgB=0xe0,maxGray=(1u<<min<unsigned>(depth,8))-1;
+  // Indexed map tiles have at most 256 distinct colours. Convert and
+  // composite each palette entry once instead of for all 65,536 pixels.
+  uint16_t indexed[256];
+  if(ok&&type==3)for(unsigned i=0;i<256;i++){
+    unsigned a=alpha[i];
+    indexed[i]=rgb565(blend(palette[i][0],a,bgR),blend(palette[i][1],a,bgG),blend(palette[i][2],a,bgB));
+  }
   for(uint32_t y=0;ok&&y<height;y++){
     uint8_t* line=raw+y*(stride+1)+1;const uint8_t* prev=y?line-(stride+1):nullptr;uint8_t filter=line[-1];
     if(filter>4){ok=false;error="Bad PNG filter";break;}
-    for(unsigned i=0;i<stride;i++){
+    // Filter 0 is already the complete scanline, common on indexed tiles.
+    if(filter==1){for(unsigned i=step;i<stride;i++)line[i]+=line[i-step];}
+    else if(filter==2){if(prev)for(unsigned i=0;i<stride;i++)line[i]+=prev[i];}
+    else if(filter)for(unsigned i=0;i<stride;i++){
       unsigned a=i>=step?line[i-step]:0,b=prev?prev[i]:0,c=prev&&i>=step?prev[i-step]:0;
-      line[i]+=filter==1?a:filter==2?b:filter==3?(a+b)>>1:filter==4?paeth(a,b,c):0;
+      line[i]+=filter==3?(a+b)>>1:paeth(a,b,c);
     }
     if(y%scale)continue;
     uint16_t* row=out+(y/scale)*256;
+    if(type==3&&depth==8){
+      for(unsigned ox=0;ox<256;ox++)row[ox]=indexed[line[ox*scale]];
+      continue;
+    }
     for(unsigned ox=0;ox<256;ox++){
       unsigned x=ox*scale;auto sample=[&](unsigned ch)->unsigned{
         if(depth==8)return line[x*channels+ch];if(depth==16)return line[(x*channels+ch)*2];
         unsigned bit=x*depth;return (line[bit/8]>>(8-depth-bit%8))&maxGray;};
       unsigned r,g,b,alphaValue=255;
-      if(type==3){unsigned i=sample(0);r=palette[i][0];g=palette[i][1];b=palette[i][2];alphaValue=alpha[i];}
+      if(type==3){row[ox]=indexed[sample(0)];continue;}
       else if(type==0||type==4){unsigned v=sample(0);if(depth<8)v=v*255/maxGray;r=g=b=v;if(type==4)alphaValue=sample(1);}
       else{r=sample(0);g=sample(1);b=sample(2);if(type==6)alphaValue=sample(3);}
       if(alphaValue<255){r=blend(r,alphaValue,bgR);g=blend(g,alphaValue,bgG);b=blend(b,alphaValue,bgB);}

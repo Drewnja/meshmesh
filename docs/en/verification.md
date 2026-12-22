@@ -1283,3 +1283,7 @@ On the lab build press **E → F → B** from Home. F selects 80 MHz, DMA, TE 1/
 P95 is the 95th percentile of intervals between transmitted frames, rounded up to milliseconds and capped at 80+. The target for steady 50 FPS is 20 ms. Max is the worst interval. After B the USB `panel` arrays `fps`, `p95`, `max_ms` and `sent` report the three modes in order, with sent measured in pixels. Use `panel render 0|1|2` to select a mode. A DMA failure cancels comparison.
 
 The clock in `M9_PANEL_CHECK=1 bash tools/ui_preview/build.sh m9 OUT` is simulated. With a fixed 20 ms step M2 reduced pixel traffic relative to M0 by 18.3% for navigation, 8.4% for scrolling, 2.6% for the grid and 13.1% for fades. Every frame matched pixel for pixel. Stop, Back, timer selection and cancellation on DMA loss passed. Actual FPS, tearing, SD and radio load still need hardware verification.
+
+### M9 map queue
+
+In `bash tests/map_host/run.sh` four maximum-size 256 KiB MMT1 tiles completed in 260 loop passes without intermediate draw calls. Each tile used one open pass and 64 reads of 4096 bytes. Allocation failure falls back to 512-byte reads. Checks cover CRC, RAM reuse, map edges and 114 HTTP framing, timeout and size cases. On M9 compare `map perf` for a new Wi-Fi view, after a restart offline and on reopening the map. The 500–1000 ms per tile target requires device measurements.

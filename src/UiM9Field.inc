@@ -335,6 +335,10 @@ bool mapKey(int k){
  return false;
 }
 void tick(uint32_t now){
+ static bool wasViewing=false;
+ bool viewing=page==Map||page==TraceView;
+ if(wasViewing&&!viewing)maps.leaveView();
+ wasViewing=viewing;
  gazette::tick(now);
  if(page==Map)scan.tick();
  else{

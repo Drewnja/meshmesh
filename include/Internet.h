@@ -42,6 +42,10 @@ class Internet {
   bool queryVector(const String& url);
   bool renderVector(int z,int x,int y);
   bool setYandex(const String& key);
+  // Most recently completed network tile, including failed attempts.
+  uint32_t tileHttpMs=0,tileDecodeMs=0,tileBytes=0;
+  int tileHttpCode=0;
+  bool tileReused=false;
   bool hasYandex=false;
   unsigned style=0;
 #endif

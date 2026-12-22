@@ -19,3 +19,5 @@ c++ -std=gnu++17 -O1 -DARDUINO=10819 -DARDUINOJSON_ENABLE_PROGMEM=0 \
  -Itests/map_host -Itools/ui_preview/shim -Iinclude -I"$deps/ArduinoJson/src" \
  tests/map_host/terrain.cpp src/MapPng.cpp -lz -o artifacts/bin/maps-host-terrain
 artifacts/bin/maps-host-terrain
+c++ -std=gnu++17 -O1 -Wall tests/map_host/http.cpp -o artifacts/bin/maps-host-http
+artifacts/bin/maps-host-http

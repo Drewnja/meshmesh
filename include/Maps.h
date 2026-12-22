@@ -47,6 +47,12 @@ class Maps {
   void begin();void tick();void draw(int x,int y,int w,int h);
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   unsigned viewTiles=0,sdTiles=0;
+#if defined(MM_BOARD_M9)
+  unsigned ramTiles=0,fromSdTiles=0,netTiles=0;
+  bool sdReading=false,waitingClock=false,networkPaused=false;
+  void leaveView(){viewTimed=false;++viewFrame;wantedCount=0;sdReading=false;}
+  uint32_t lastSdMs=0,lastNetMs=0;
+#endif
   bool heightAt(double lat,double lon,float& height);void resetHeights();
   bool canSavePaperView() const;
   bool savePaperView(const String& name);
@@ -83,7 +89,24 @@ class Maps {
   static constexpr int TileSlots=6;
 #endif
 #endif
-  struct Tile {int z=-1,x=-1,y=-1;Pixel* pixels=nullptr;uint32_t stamp=0,used=0;bool ready=false,missing=false,fetch=false,saved=false;} tiles[TileSlots];
+#if defined(MM_BOARD_M9)
+  enum Origin:uint8_t {Memory,Card,Network};
+  struct Wanted {int x,y;unsigned area;};
+  Wanted wanted[6];
+  unsigned wantedCount=0;
+  uint32_t viewFrame=0,sdStarted=0,netStarted=0,sdBytes=0,sdDecodeUs=0,decodeWorking=0;
+  bool viewTimed=false;
+  int boundsX=0,boundsY=0,lastX=0,lastY=0,timedZoom=-1;
+  uint32_t startedView=0,firstDraw=UINT32_MAX,completeDraw=UINT32_MAX;
+  uint8_t* sdBuffer=nullptr;
+  void pumpView();
+#endif
+  struct Tile {
+#if defined(MM_BOARD_M9)
+    Origin origin=Memory;
+    uint32_t seen=0;
+#endif
+    int z=-1,x=-1,y=-1;Pixel* pixels=nullptr;uint32_t stamp=0,used=0;bool ready=false,missing=false,fetch=false,saved=false;} tiles[TileSlots];
   uint32_t useCounter=0;
   int cacheZ=-1,cacheX=0,cacheY=0;
   struct Failed {int z=-1,x=-1,y=-1;uint32_t at=0;} failed[TileSlots>16?TileSlots:16];unsigned failedNext=0;

@@ -22,7 +22,16 @@
 #include <Mm1Packet.h>
 Maps maps;
 uint32_t mapCrc(uint32_t crc,const uint8_t* bytes,size_t size) {
+#if defined(MM_BOARD_M9)
+  // Reflected CRC-32, two lookups per byte. Same running value as MMT1.
+  static constexpr uint32_t lut[16]={0,0x1db71064,0x3b6e20c8,0x26d930ac,
+    0x76dc4190,0x6b6b51f4,0x4db26158,0x5005713c,0xedb88320,0xf00f9344,
+    0xd6d6a3e8,0xcb61b38c,0x9b64c2b0,0x86d3d2d4,0xa00ae278,0xbdbdf21c};
+  while(size--){crc^=*bytes++;crc=(crc>>4)^lut[crc&15];crc=(crc>>4)^lut[crc&15];}
+  return crc;
+#else
   while(size--) {crc^=*bytes++;for(int b=0;b<8;b++)crc=(crc>>1)^((crc&1)?0xedb88320:0);}return crc;
+#endif
 }
 namespace {
 const uint32_t Pixels=256*256;
@@ -30,21 +39,22 @@ uint32_t u32(const uint8_t* p) {return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t
 void put32(uint8_t* p,uint32_t v) {for(int i=0;i<4;i++)p[i]=v>>(i*8);}
 String path(int z,int x,int y) {return "/meshmesh/maps/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
 #if M9_NETWORK_MAP
+File cachedFile(const String& name){
+  File f=SD.open(name);
+  if(!f&&SD.exists(name+".old")&&!SD.exists(name)&&SD.rename(name+".old",name))f=SD.open(name);
+  return f;
+}
 String yaFolder(unsigned style){return "/meshmesh/maps/ya"+String(style);}
 String yaPath(unsigned style,int z,int x,int y){
   return yaFolder(style)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";
 }
 File yaOpen(unsigned style,int z,int x,int y){
   String name=yaPath(style,z,x,y);
-  if(!SD.exists(name)&&SD.exists(name+".old"))SD.rename(name+".old",name);
-  File f=SD.open(name);
+  File f=cachedFile(name);
   if(!f)return f;
   time_t now=time(nullptr),stamp=f.getLastWrite();
-  uint8_t h[24];
-  if(now<1735689600||stamp>now+300||now-stamp>=30*86400||
-     f.read(h,24)!=24||memcmp(h,"MMT1",4)||h[4]!=z||u32(h+8)!=uint32_t(x)||
-     u32(h+12)!=uint32_t(y)||!u32(h+16)||u32(h+16)>262144||u32(h+16)%4||
-     f.size()!=24+u32(h+16)||!f.seek(0)){
+  // Both readers validate the header and payload. Don't read it twice.
+  if(now<1735689600||stamp>now+300||now-stamp>=30*86400){
     f.close();
     if(stamp>=1735689600&&now-stamp>=30*86400)SD.remove(name);
     return File();
@@ -100,6 +110,9 @@ bool Maps::recentlyFailed(int z,int x,int y){for(auto& f:failed)if(f.z==z&&f.x==
 void Maps::invalidate() {
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
   viewTiles=sdTiles=0;resetHeights();
+#if defined(MM_BOARD_M9)
+  ramTiles=fromSdTiles=netTiles=wantedCount=0;sdReading=viewTimed=false;
+#endif
 #endif
   if(input)input.close();loading=-1;for(auto& t:tiles) {t.z=-1;t.ready=t.missing=t.fetch=false;}dirty=true;}
 Maps::Tile* Maps::request(int z,int x,int y) {
@@ -116,6 +129,9 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   int chosen=-1;for(int i=0;i<TileSlots;i++)if(tiles[i].z<0){chosen=i;break;}
   if(chosen<0)for(int i=0;i<TileSlots;i++)if(chosen<0||int32_t(tiles[i].used-tiles[chosen].used)<0)chosen=i;
   Tile& t=tiles[chosen];t.z=z;t.x=x;t.y=y;t.stamp=millis();t.used=++useCounter;t.ready=t.missing=t.fetch=t.saved=false;
+#if defined(MM_BOARD_M9)
+  t.seen=viewFrame;t.origin=Memory;
+#endif
   if(!t.pixels)t.pixels=(Pixel*)heap_caps_malloc(Pixels*sizeof(Pixel),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   if(!t.pixels) {t.missing=true;error="Map RAM allocation";return &t;}
   uint8_t h[24];
@@ -124,11 +140,12 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   if(isYandex()){local=false;if(available)input=yaOpen(style,z,x,y);}
   if(style==Region){
     String target=vectorPath(regionId,z,x,y);
-    if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);
-    local=false;if(SD.exists(target))input=SD.open(target);
+    local=false;if(available)input=cachedFile(target);
   }
-#endif
+  if(local)input=cachedFile(path(z,x,y));
+#else
   if(local){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
+#endif
 #if M9_NETWORK_MAP
   // Prefer complete OSM cache tiles. Only consult published vector areas on a miss.
   if(local&&!input&&!internet.online()){
@@ -136,7 +153,7 @@ Maps::Tile* Maps::request(int z,int x,int y) {
       auto& a=offline[i-1];
       if(z<a.first||z>a.last||x+1<=a.west*count||x>=a.east*count||
          y+1<=a.north*count||y>=a.south*count)continue;
-      input=SD.open(vectorPath(a.id,z,x,y));
+      input=cachedFile(vectorPath(a.id,z,x,y));
       if(input)break;
     }
   }
@@ -151,20 +168,52 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   }
   fileSize=u32(h+16);expectedCrc=u32(h+20);readSize=loadedPixels=0;readCrc=0xffffffff;loading=chosen;return &t;
 }
+#if defined(MM_BOARD_M9)
+// Opening one file is a separate loop pass. A completion starts the next
+// visible tile without waiting for a spinner redraw or camera animation.
+void Maps::pumpView(){
+  if(loading>=0||output||!wantedCount||zoom!=viewZoom)return;
+  Wanted q=wanted[--wantedCount];
+  sdStarted=millis();
+  Tile* t=request(viewZoom,q.x,q.y);
+  if(t)t->seen=viewFrame;
+  sdReading=available&&(loading>=0||wantedCount);
+  if(loading<0)dirty=true;
+}
+#endif
 void Maps::tick() {
   if(output && millis()-writeAt>30000) {uploadCancel();error="Map upload timed out";}
   static uint32_t gpsAt=0;
   if(follow && hardware.gpsFix()&&millis()-gpsAt>2000) {gpsAt=millis();center(hardware.gps.location.lat(),hardware.gps.location.lng());}
   if(viewChanged&&millis()-viewChangedAt>10000)saveView();
-  cacheTick();netTick();
+  cacheTick();
+#if defined(MM_BOARD_M9)
+  bool opening=loading<0&&wantedCount&&!output&&zoom==viewZoom;
+  if(opening)pumpView();
+#endif
+  netTick();
+#if defined(MM_BOARD_M9)
+  if(opening)return;
+#endif
 #if M9_NETWORK_MAP
   if(catalogScan&&!working()&&!cacheOut&&!output&&loading<0)scanOffline();
 #endif
   if(!available||loading<0)return;
   // Bound every storage read and expansion; radio gets a turn between batches.
+#if defined(MM_BOARD_M9)
+  if(!sdBuffer)sdBuffer=(uint8_t*)heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  uint8_t fallback[512];
+  uint8_t* data=sdBuffer?sdBuffer:fallback;
+  unsigned size=min(sdBuffer?4096u:512u,fileSize-readSize);
+#else
   uint8_t data[512];unsigned size=min(uint32_t(sizeof(data)),fileSize-readSize);
+#endif
   if(!size)return;
   int got=input.read(data,size);bool bad=got!=int(size);
+#if M9_NETWORK_MAP
+  uint32_t decodeStart=micros();
+  if(!readSize)decodeWorking=0;
+#endif
   if(!bad) {
     readCrc=mapCrc(readCrc,data,size);readSize+=size;
     for(unsigned i=0;i<size;i+=4) {unsigned n=data[i]|unsigned(data[i+1])<<8;uint16_t color=data[i+2]|uint16_t(data[i+3])<<8;
@@ -177,23 +226,66 @@ void Maps::tick() {
 #endif
     }
   }
+#if M9_NETWORK_MAP
+  decodeWorking+=micros()-decodeStart;
+#endif
   if(bad || readSize==fileSize) {
     Tile& t=tiles[loading];t.ready=!bad&&loadedPixels==Pixels&&(readCrc^0xffffffff)==expectedCrc;t.missing=!t.ready;t.saved=t.ready;
+#if defined(MM_BOARD_M9)
+    sdReading=wantedCount!=0;
+    if(t.ready){lastSdMs=millis()-sdStarted;sdBytes=fileSize;sdDecodeUs=decodeWorking;t.origin=Card;}
+#endif
     if(!t.ready)error="Damaged map tile";input.close();loading=-1;dirty=true;
   }
 }
 void Maps::draw(int x,int y,int w,int h) {
   visibleTiles=fetching=0;waiting=false;
 #if defined(MM_BOARD_M9)
-  viewTiles=sdTiles=0;
+  viewTiles=sdTiles=ramTiles=fromSdTiles=netTiles=wantedCount=0;
+  ++viewFrame;
   viewLat=latitude;viewLon=longitude;viewZoom=zoom;viewWidth=w;viewHeight=h;
 #endif
-  if(!haveCenter || (!available&&!internet.online()))return;
-  int left=floor(px(longitude,zoom)-w/2),top=floor(py(latitude,zoom)-h/2);
-  for(int ty=int(floor(double(top)/256));ty<=int(floor(double(top+h-1)/256));ty++)for(int tx=int(floor(double(left)/256));tx<=int(floor(double(left+w-1)/256));tx++) {
-    Tile* t=request(zoom,tx,ty);int sx=max(left,tx*256),sy=max(top,ty*256),ex=min(left+w,(tx+1)*256),ey=min(top+h,(ty+1)*256);
 #if defined(MM_BOARD_M9)
-    ++viewTiles;if(t&&t->ready&&t->saved)++sdTiles;
+  sdReading=false;
+  if(!haveCenter){viewTimed=false;return;} // a RAM tile remains usable after Wi-Fi disconnects
+#else
+  if(!haveCenter || (!available&&!internet.online()))return;
+#endif
+  int left=floor(px(longitude,zoom)-w/2),top=floor(py(latitude,zoom)-h/2);
+#if defined(MM_BOARD_M9)
+  // Restart only when the tile set changes. GPS jitter within it doesn't
+  // reset the clock. These timings end at canvas composition, before SPI.
+  int lx=floor(double(left)/256),ly=floor(double(top)/256);
+  int rx=floor(double(left+w-1)/256),ry=floor(double(top+h-1)/256);
+  if(!viewTimed||zoom!=timedZoom||lx!=boundsX||ly!=boundsY||rx!=lastX||ry!=lastY){
+    timedZoom=zoom;boundsX=lx;boundsY=ly;lastX=rx;lastY=ry;
+    viewTimed=true;startedView=millis();firstDraw=completeDraw=UINT32_MAX;
+  }
+#endif
+  for(int ty=int(floor(double(top)/256));ty<=int(floor(double(top+h-1)/256));ty++)for(int tx=int(floor(double(left)/256));tx<=int(floor(double(left+w-1)/256));tx++) {
+    int sx=max(left,tx*256),sy=max(top,ty*256),ex=min(left+w,(tx+1)*256),ey=min(top+h,(ty+1)*256);
+#if defined(MM_BOARD_M9)
+    int scale=1<<zoom;
+    if(ty<0||ty>=scale)continue;
+    int wrapped=(tx+scale)%scale;
+    Tile* t=nullptr;
+    for(auto& slot:tiles)if(slot.z==zoom&&slot.x==wrapped&&slot.y==ty){
+      t=request(zoom,wrapped,ty);
+      if(t->ready&&viewFrame-t->seen>1)t->origin=Memory;
+      t->seen=viewFrame;break;
+    }
+    if(!t&&wantedCount<6){
+      unsigned area=unsigned((ex-sx)*(ey-sy)),i=wantedCount++;
+      while(i&&wanted[i-1].area>area){wanted[i]=wanted[i-1];--i;}
+      wanted[i]={wrapped,ty,area};
+    }
+    ++viewTiles;
+    if(t&&t->ready){
+      if(t->saved)++sdTiles;
+      if(t->origin==Card)++fromSdTiles;else if(t->origin==Network)++netTiles;else ++ramTiles;
+    }
+#else
+    Tile* t=request(zoom,tx,ty);
 #endif
     if(t&&t->ready){
       visibleTiles++;
@@ -214,7 +306,7 @@ void Maps::draw(int x,int y,int w,int h) {
       // Reproject only previously validated neighbours from RAM while loading.
       // Never count this preview as a real tile for the SD bookmark.
       for(const auto& old:tiles){
-        if(!old.ready||!old.pixels)continue;
+        if(wrapped!=tx||!old.ready||!old.pixels)continue;
         int dz=zoom-old.z;
         if(dz==1&&old.x==tx/2&&old.y==ty/2){
           for(int row=sy;row<ey;row++){
@@ -241,6 +333,11 @@ void Maps::draw(int x,int y,int w,int h) {
     if(!t||(!t->ready&&!t->missing))waiting=true;
     if(t&&t->fetch)fetching++;
   }
+#if defined(MM_BOARD_M9)
+  sdReading=available&&(loading>=0||wantedCount);
+  if(visibleTiles&&firstDraw==UINT32_MAX)firstDraw=millis()-startedView;
+  if(visibleTiles&&visibleTiles==viewTiles&&completeDraw==UINT32_MAX)completeDraw=millis()-startedView;
+#endif
 }
 #if defined(MM_BOARD_T5)
 void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
@@ -282,7 +379,17 @@ void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
 }
 #endif
 String Maps::info() {
-  StaticJsonDocument<1024> d;d["available"]=available;d["tiles"]=tileCount;d["name"]=title;d["latitude"]=latitude;d["longitude"]=longitude;d["center"]=haveCenter;d["zoom"]=zoom;d["follow"]=follow;d["uploading"]=bool(output);d["received"]=writeSize;d["expected"]=uploadSize;d["error"]=error;d["compressed_upload"]=true;d["online"]=internet.online();d["fetching"]=fetching;d["located"]=located;d["min_zoom"]=MinZoom;d["max_zoom"]=MaxZoom;
+#if M9_NETWORK_MAP
+  StaticJsonDocument<1536> d;
+  d["ram_tiles"]=ramTiles;d["from_sd_tiles"]=fromSdTiles;d["net_tiles"]=netTiles;
+  d["waiting_clock"]=waitingClock;d["paused"]=networkPaused;
+  d["sd_reading"]=sdReading;d["sd_ms"]=lastSdMs;d["sd_bytes"]=sdBytes;d["sd_decode_us"]=sdDecodeUs;
+  d["net_ms"]=lastNetMs;d["http_ms"]=internet.tileHttpMs;d["decode_ms"]=internet.tileDecodeMs;
+  d["http_code"]=internet.tileHttpCode;d["http_bytes"]=internet.tileBytes;d["reused"]=internet.tileReused;
+#else
+  StaticJsonDocument<1024> d;
+#endif
+  d["available"]=available;d["tiles"]=tileCount;d["name"]=title;d["latitude"]=latitude;d["longitude"]=longitude;d["center"]=haveCenter;d["zoom"]=zoom;d["follow"]=follow;d["uploading"]=bool(output);d["received"]=writeSize;d["expected"]=uploadSize;d["error"]=error;d["compressed_upload"]=true;d["online"]=internet.online();d["fetching"]=fetching;d["located"]=located;d["min_zoom"]=MinZoom;d["max_zoom"]=MaxZoom;
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
 #if M9_NETWORK_MAP
   d["style"]=int(style);d["region_stage"]=int(stage);d["region_done"]=completed;d["region_count"]=area.count;d["terrain_busy"]=terrainBusy;
@@ -432,6 +539,20 @@ String Maps::areas(){DynamicJsonDocument d(8192);JsonArray list=d.to<JsonArray>(
 bool Maps::selectArea(const String& id){if(id.length()!=8)return false;for(char c:id)if(!isxdigit(c))return false;File f=SD.open("/meshmesh/maps/areas/"+id+".json");if(!f)return false;String value=f.readString();f.close();return applyManifest(value,false);}
 String Maps::command(const String& line) {
   if(line=="map info")return info();
+#if defined(MM_BOARD_M9)
+  // No SD space query, coordinates, keys or tile URLs during measurements.
+  if(line=="map perf"){
+    StaticJsonDocument<JSON_OBJECT_SIZE(24)> d;
+    d["view"]=viewTiles;d["ram"]=ramTiles;d["sd"]=fromSdTiles;d["wifi"]=netTiles;
+    d["saved"]=sdTiles;d["reading"]=sdReading;d["fetching"]=fetching;
+    d["sd_ms"]=lastSdMs;d["sd_decode_us"]=sdDecodeUs;d["sd_bytes"]=sdBytes;
+    d["net_ms"]=lastNetMs;d["http_ms"]=internet.tileHttpMs;d["png_ms"]=internet.tileDecodeMs;
+    d["http_code"]=internet.tileHttpCode;d["bytes"]=internet.tileBytes;d["reuse"]=internet.tileReused;
+    if(viewTimed&&firstDraw!=UINT32_MAX)d["first_ms"]=firstDraw;
+    if(viewTimed&&completeDraw!=UINT32_MAX)d["full_ms"]=completeDraw;
+    String result;serializeJson(d,result);return result;
+  }
+#endif
   if(line=="map areas")return areas();
   // Forget the view: GPS or, online, the IP location centres the map again.
   if(line=="map locate"){haveCenter=false;located=false;locateAt=0;follow=true;dirty=true;return internet.online()?"OK locating by IP":"OK waiting for GPS or internet";}
@@ -468,6 +589,12 @@ String Maps::command(const String& line) {
 void Maps::netTick(){
 #if !defined(MM_COMPACT)
   bool on=internet.online();
+#if M9_NETWORK_MAP
+  bool clock=on&&time(nullptr)<1735689600,paused=on&&internet.backingOff();
+  if(waitingClock!=clock||networkPaused!=paused){
+    waitingClock=clock;networkPaused=paused;dirty=true;
+  }
+#endif
   if(on!=wasOnline){wasOnline=on;for(auto& t:tiles){if(on&&t.missing)t.z=-1;
 #if M9_NETWORK_MAP
     if(!on&&(t.missing||t.fetch)){t.fetch=false;t.z=-1;}
@@ -514,6 +641,9 @@ void Maps::netTick(){
 #else
         memcpy(t.pixels,pixels,Pixels*2);
 #endif
+#if defined(MM_BOARD_M9)
+        t.origin=Network;lastNetMs=millis()-netStarted;
+#endif
         t.ready=true;t.fetch=t.missing=false;dirty=true;
         if(available)cacheBegin(z,x,y,pixels);
         break;
@@ -548,11 +678,25 @@ void Maps::netTick(){
   if(!on||!internet.idle())return;
 #if M9_NETWORK_MAP
   if(style==Region)return;
+  // Don't put good tiles in the minute-long failure cache before NTP.
+  if(waitingClock||networkPaused)return;
 #endif
   if(!haveCenter){if(!locateAt||millis()-locateAt>300000){locateAt=millis();internet.locate();}return;}
   Tile* next=nullptr;
+#if defined(MM_BOARD_M9)
+  for(auto& t:tiles)if(t.fetch&&t.z==zoom&&t.seen==viewFrame&&millis()-t.stamp<3000&&
+      (!next||int32_t(t.stamp-next->stamp)<0))next=&t;
+  if(next){
+    if(internet.fetchTile(next->z,next->x,next->y))netStarted=millis();
+    else{
+      failed[failedNext]={next->z,next->x,next->y,millis()};failedNext=(failedNext+1)%(sizeof failed/sizeof *failed);
+      next->fetch=false;next->missing=true;dirty=true;error="Tile source unavailable";
+    }
+  }
+#else
   for(auto& t:tiles)if(t.fetch&&t.z==zoom&&millis()-t.stamp<3000&&(!next||int32_t(t.stamp-next->stamp)>0))next=&t;
   if(next)internet.fetchTile(next->z,next->x,next->y);
+#endif
 #endif
 }
 void Maps::cacheBegin(int z,int x,int y,const uint16_t* pixels){
@@ -673,8 +817,8 @@ bool Maps::heightAt(double lat,double lon,float& height){
 #if M9_NETWORK_MAP
     else if(internet.online()&&!working()){
       if(terrainFailed&&tx==terrainX&&ty==terrainY){g.x=g.y=-1;terrainFailed=false;return true;}
-      if(internet.backingOff())return true;
       g.x=g.y=-1;
+      if(internet.backingOff())return true;
       if(!cacheOut&&internet.idle()&&internet.fetchTile(19,tx,ty)){
         terrainX=tx;terrainY=ty;terrainBusy=true;terrainFailed=false;dirty=true;
       }

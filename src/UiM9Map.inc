@@ -142,16 +142,73 @@ void mapTooltip(const Peer* peer,bool compact=false){
  icon(peer->type==2?IcTower:peer->type==3?IcRoom:IcPerson,x+12,y+12,6,typeColor(peer->type),cardHi);
  text(x+23,y+15,name,ink,bold);text(x+10,y+29,detail,dim,small);
 }
+// Source counts refer only to exact visible tiles. A stretched neighbouring
+// zoom is a placeholder, and an SD copy of a network tile is not a second hit.
+String tileTime(uint32_t ms){
+ if(!ms)return "";
+ return ms<1000?String(ms)+" ms":String(ms/1000.f,ms<10000?2:1)+" s";
+}
+void mapSources(){
+ if(!maps.viewTiles)return;
+ const unsigned counts[]={maps.ramTiles,maps.fromSdTiles,maps.netTiles};
+ const uint16_t colors[]={violet,ok,info};
+ const char* labels[]={"RAM","SD","Wi-Fi"};
+ int sources=0;
+ for(unsigned n:counts)if(n)++sources;
+ if(!sources)return;
+ // The space between the attribution and scale is 122 px at minimum.
+ int width=0;
+ String values[3];
+ for(int i=0;i<3;i++)if(counts[i]){
+  values[i]=String(labels[i])+" "+String(counts[i]);
+  if(sources==1)values[i]+="/"+String(maps.viewTiles);
+  width+=measure(values[i],small)+8;
+ }
+ String time=sources==1?tileTime(counts[1]?maps.lastSdMs:counts[2]?maps.lastNetMs:0):String();
+ if(time.length())width+=measure(time,small)+8;
+ width+=4;
+ int x=166-width/2;
+ panel(x,196,width,19,card,8);
+ x+=6;
+ for(int i=0;i<3;i++)if(counts[i]){
+  text(x,209,values[i],colors[i],small);
+  x+=measure(values[i],small)+8;
+ }
+ if(time.length())text(x,209,time,ink,small);
+}
 void mapHud(bool route=false){
  auto& d=g();
  if(maps.haveCenter)mo::camera::capture(maps.longitude/360,mercatorY(maps.latitude),maps.zoom,maps.visibleTiles);
  bool fix=hardware.gpsFix();
  String name=maps.style!=Maps::Standard?String(providerName()):maps.inArea()?maps.title:internet.online()?"OpenStreetMap":t("Offline map","Офлайн-карта");
- name=fit(name,119,bold);int w=measure(name,bold)+54;
+ bool paused=maps.fetching&&(maps.waitingClock||maps.networkPaused);
+ bool loading=maps.haveCenter&&maps.viewTiles&&(maps.waiting||maps.fetching||maps.sdReading);
+ String progress;
+ unsigned ready=maps.ramTiles+maps.fromSdTiles+maps.netTiles;
+ if(loading){
+  if(maps.sdReading)progress="SD";
+  if(maps.fetching){
+   if(maps.sdReading)progress+="+";
+   progress+=maps.waitingClock?"NTP":maps.networkPaused?"Wi-Fi II":"Wi-Fi";
+  }
+  if(progress.length())progress+=" ";
+  progress+=String(ready)+"/"+String(maps.viewTiles);
+ }
+ int pw=loading?measure(progress,small)+28:0;
+ name=fit(name,loading?min(119,138-pw):119,bold);int w=measure(name,bold)+54;
  panel(7,28,w,23,card,11);
  text(16,44,name,ink,bold);d.drawFastVLine(w-21,34,11,line);
  textRight(w-1,43,"z"+String(maps.zoom),accent,small);
- if(maps.waiting||maps.fetching)spinner(w+20,39,6,accent,card);
+ if(loading){
+  int x=w+12;
+  panel(x,28,pw,23,card,10);
+  uint16_t color=maps.fetching?info:maps.sdReading?ok:accent;
+  if(paused&&!maps.sdReading)text(x+9,43,"!",warn,small);
+  else spinner(x+11,39,5,color,card);
+  text(x+20,41,progress,ink,small);
+  d.drawFastHLine(x+20,45,pw-28,line);
+  if(ready)d.drawFastHLine(x+20,45,(pw-28)*min(ready,unsigned(maps.viewTiles))/maps.viewTiles,color);
+ }
  String gps=!config.gps?t("GPS off","GPS выкл"):fix?"GPS "+String(hardware.gps.satellites.value()):
    hardware.clockConflict?t("GPS: old date","GPS: старая дата"):t("GPS: searching","GPS: поиск");
  gps=fit(gps,82,small);int gw=measure(gps,small)+22;
@@ -189,12 +246,13 @@ void mapHud(bool route=false){
   panel(313-bw,191,bw,24,card,8);textCenter(313-bw/2,202,scale,ink,small);
   int start=313-(bw+length)/2;
   d.drawFastHLine(start,209,length,accent);for(int x:{start,start+length-1})d.drawFastVLine(x,206,4,accent);
-  if(!maps.visibleTiles){
-   String state=maps.fetching?t("Downloading map...","Загрузка карты из интернета..."):
-    maps.waiting?t("Reading map from SD...","Чтение карты с SD..."):
-    internet.online()&&internet.error.length()?String("Wi-Fi · ")+internet.error:t("This zoom is not downloaded","Этот масштаб не загружен");
+  mapSources();
+  if((!maps.visibleTiles&&!loading)||(paused&&!maps.sdReading)){
+   String state=internet.online()&&internet.error.length()?String("Wi-Fi · ")+internet.error:t("This zoom is not downloaded","Этот масштаб не загружен");
+   if(maps.waitingClock)state=t("Clock not set","Время не установлено");
+   else if(maps.isYandex()&&!internet.hasYandex)state=t("API key required","Нужен ключ API");
    state=fit(state,194,small);panel(7,173,measure(state,small)+16,18,card,8);
-   text(15,185,state,maps.waiting||maps.fetching?dim:warn,small);
+   text(15,185,state,warn,small);
   }
  }
  panel(7,196,98,19,card,8);text(14,209,maps.isYandex()?"© Яндекс":"© OpenStreetMap",dim,small);
@@ -207,7 +265,9 @@ void mapTools(){
  for(int i=21*320;i<220*320;i++)d.getBuffer()[i]=motion::half(d.getBuffer()[i]);
  mo::dialogAt(7,43,306,173,13);panel(7,43,306,173,bg,13);
  d.fillRoundRect(143,49,34,3,2,faint);
- text(19,68,t("Map","Карта"),ink,bold);
+ text(19,68,fit(t("Map","Карта"),72,bold),ink,bold);
+ if(maps.lastSdMs)text(98,68,"SD "+tileTime(maps.lastSdMs),ok,small);
+ if(maps.lastNetMs)text(164,68,"Wi-Fi "+tileTime(maps.lastNetMs),info,small);
  textRight(299,68,"SD "+String(maps.sdTiles)+"/"+String(maps.viewTiles),maps.sdTiles&&maps.sdTiles==maps.viewTiles?accent:dim,small);
  for(int i=0;i<8;i++){
   int x=14+(i%2)*148,y=75+i/2*34;bool active=i==groupRow;

@@ -76,7 +76,9 @@ void capture(double u,double v,int zoom,unsigned tiles){
     }else cur.mapFade=true;
    }else memcpy(shown+Bar*W,layer,Rows*W*2);
    dx=x;dy=y;dz=z;cur.mapMove=!cur.mapFade;
-  }else if(x||y||z||next.tiles>view.tiles)cur.mapFade=true;
+  }else if(x||y||z)cur.mapFade=true;
+  // A tile arriving at a stationary camera is already aligned. Let the
+  // row diff publish it without fading the entire viewport per tile.
  }
  view=next;
  memcpy(layer,g().getBuffer()+Bar*W,Rows*W*2);

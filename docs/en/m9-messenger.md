@@ -59,3 +59,11 @@ Press C in Chats to list people without repeaters or rooms. OK opens a direct ch
 Selecting a Trace Path hop centers the map when its position is known. Offline, Yandex reads its own cache. OSM checks the SD cache first, then saved regions at the same zoom. On Overpass failures the area request can reach maps.vk.com, overpass.private.coffee and overpass-api.de. Use D to download OSM for permanent offline use.
 
 D checks all requested zoom levels on SD. Fully cached squares can be added to the library without Wi-Fi. If OSM tiles are missing, M9 requests geometry for the full area from Overpass.
+
+### Map tile sources
+
+The top of the M9 map shows progress for tiles at the requested zoom. For example, `SD+Wi-Fi 3/6` means that three out of six tiles are ready and both sources are in use. Scaled placeholders from adjacent zoom levels do not count as ready.
+
+The bottom shows where visible tiles came from. **RAM** indicates tiles already in memory, **SD** indicates local reads and **Wi-Fi** indicates network downloads. A downloaded tile keeps its Wi-Fi label after being cached on SD until the view changes. Press **M** for the most recent SD and network timings. The separate SD fraction counts tiles already saved on the card. NTP indicates that HTTPS is waiting for the clock.
+
+Use `map perf` over USB. The `sd_ms` and `net_ms` values measure the last successful tile read or download until ready in memory. The `http_ms` and `png_ms` values refer to the latest tile request, including failures. The `first_ms` and `full_ms` values appear when the first exact tile and the full set are drawn on the canvas. They include queue and redraw delays up to LCD transfer. Timing restarts when the tile set changes. This command skips SD space queries and omits coordinates, URLs and keys.

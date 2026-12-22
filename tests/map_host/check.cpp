@@ -34,8 +34,12 @@ int main(){
   Maps m;m.begin();m.follow=false;m.center(0,0);m.zoom=12;
   internet.state=Internet::Online;
   auto frame=[&](){m.draw(0,20,320,200);now+=5;m.tick();};
-  for(int i=0;i<100;i++)frame();
-  assert(m.sdTiles==4&&m.visibleTiles==4);
+  assert((mapCrc(0xffffffff,(const uint8_t*)"123456789",9)^0xffffffff)==0xcbf43926);
+  frame();
+  // One draw schedules the whole view. No redraw or spinner is required.
+  for(int i=0;i<100;i++){now+=5;m.tick();}
+  frame();
+  assert(m.sdTiles==4&&m.visibleTiles==4&&m.netTiles==4&&!m.fromSdTiles&&!m.ramTiles);
   std::vector<uint16_t> before(panel.getBuffer(),panel.getBuffer()+320*240);
   // No network or SD tiles at the requested zoom. Compare with pixels
   // from the last real frame, including all four tile quadrants.
@@ -52,7 +56,51 @@ int main(){
       if(y<20||y>=220)assert(panel.getBuffer()[320*y+x]==0xface);
     }
   }
+  m.zoom=12;frame();
+  assert(m.ramTiles==4&&!m.netTiles&&!m.fromSdTiles&&m.sdTiles==4);
+  assert(!memcmp(before.data()+320*20,panel.getBuffer()+320*20,320*200*2));
   puts("PASS M9 cached zoom in/out, clipping and SD coverage");
+
+  auto& files=previewFs::files();
+  assert(files.size()==4);
+  // Max-size MMT1: 65536 alternating single-pixel runs in each tile.
+  for(auto& f:files){
+    auto& bytes=f.second;
+    bytes.resize(24+262144);
+    for(unsigned i=24;i<bytes.size();i+=4){
+      bytes[i]=1;bytes[i+1]=0;bytes[i+2]=uint8_t(i/4);bytes[i+3]=0;
+    }
+    uint32_t length=262144,crc=mapCrc(0xffffffff,(uint8_t*)bytes.data()+24,length)^0xffffffff;
+    memcpy(&bytes[16],&length,4);memcpy(&bytes[20],&crc,4);
+  }
+  Maps cold;cold.begin();cold.follow=false;cold.center(0,0);cold.zoom=12;
+  cold.draw(0,20,320,200);
+  assert(!cold.visibleTiles&&cold.sdReading);
+  unsigned loops=0;
+  while(cold.sdReading&&loops<300){now+=5;cold.tick();loops++;}
+  cold.draw(0,20,320,200);
+  assert(loops<=260&&cold.fromSdTiles==4&&!cold.ramTiles&&!cold.netTiles&&cold.canSavePaperView());
+  StaticJsonDocument<1024> perf;
+  assert(!deserializeJson(perf,cold.command("map perf")));
+  assert(perf["sd"]==4&&perf["full_ms"]==1300&&perf["sd_ms"]==320&&!perf.containsKey("latitude"));
+  cold.leaveView();cold.draw(0,20,320,200);
+  assert(cold.ramTiles==4&&!cold.fromSdTiles&&cold.sdTiles==4);
+  assert(!deserializeJson(perf,cold.command("map perf"))&&perf["full_ms"]==0);
+  printf("PASS four max-size tiles without redraw in %u loop passes\n",loops);
+  files.begin()->second.back()^=1;
+  Maps bad;bad.begin();bad.center(0,0);bad.zoom=12;
+  bad.draw(0,20,320,200);
+  for(int i=0;i<265;i++){now+=5;bad.tick();}
+  bad.draw(0,20,320,200);
+  assert(bad.fromSdTiles==3&&!bad.canSavePaperView()&&!bad.waiting);
+  puts("PASS M9 bad CRC excluded");
+
+  Maps seam;seam.begin();seam.center(0,180);seam.zoom=12;
+  seam.draw(0,20,320,200);
+  for(int i=0;i<10;i++)seam.tick();
+  seam.draw(0,20,320,200);
+  assert(!seam.waiting&&seam.viewTiles==4);
+  puts("PASS M9 antimeridian has no permanent pending tiles");
 }
 #else
 namespace t5screen {uint8_t gray(uint16_t c,bool){return uint8_t(c);}}
