@@ -40,6 +40,8 @@ struct PanelDevice {
   spi_device_handle_t handle = nullptr;
   SpiState state;
   bool cached = false;
+  bool vectorSwap = false;
+  bool acquired = false;
 };
 
 PanelDevice devices[2];
@@ -60,6 +62,55 @@ void pollingPixelClock() {
   if (panelFrequency == FastPanelHz) GPSPI2.clock.val = spiFrequencyToClockDiv(FastPanelHz);
 }
 
+// ESP32-S3 PIE loads/stores require 16-byte alignment. Separate low and high
+// bytes of 16 RGB565 pixels, then interleave them in reverse byte order.
+// The Xtensa compiler doesn't allocate q registers; FreeRTOS saves q0..q7.
+inline void swapPixels(uint16_t* out, const uint16_t* src, int count, bool vectorSwap) {
+  const uintptr_t alignment = uintptr_t(out) | uintptr_t(src);
+#if CONFIG_IDF_TARGET_ESP32S3
+  if (vectorSwap && !(alignment & 15)) {
+    while (count >= 16) {
+      asm volatile(
+        "ee.vld.128.ip q0, %0, 16\n"
+        "ee.vld.128.ip q1, %0, 16\n"
+        "ee.vunzip.8 q0, q1\n"
+        "ee.vzip.8 q1, q0\n"
+        "ee.vst.128.ip q1, %1, 16\n"
+        "ee.vst.128.ip q0, %1, 16\n"
+        : "+&a"(src), "+&a"(out) : : "memory");
+      count -= 16;
+    }
+  }
+#endif
+  if (!(alignment & 3)) {
+    auto* dst = static_cast<uint16_t*>(__builtin_assume_aligned(out, 4));
+    auto* in = static_cast<const uint16_t*>(__builtin_assume_aligned(src, 4));
+    for (; count >= 2; count -= 2, dst += 2, in += 2) {
+      uint32_t pair;
+      memcpy(&pair, in, sizeof pair);
+      pair = ((pair & 0x00ff00ffu) << 8) | ((pair >> 8) & 0x00ff00ffu);
+      memcpy(dst, &pair, sizeof pair);
+    }
+    out = dst;
+    src = in;
+  }
+  while (count-- > 0) *out++ = __builtin_bswap16(*src++);
+}
+
+bool checkVectorSwap(uint16_t* scratch) {
+  if (uintptr_t(scratch) & 15) return false;
+  for (int i = 0; i < 32; ++i) {
+    scratch[i] = 0xa000 + i * 0x101;
+    scratch[32+i] = 0;
+  }
+  swapPixels(scratch + 32, scratch, 32, true);
+  for (int i = 0; i < 32; ++i) {
+    uint16_t original = 0xa000 + i * 0x101;
+    if (scratch[i] != original || scratch[32+i] != __builtin_bswap16(original)) return false;
+  }
+  return true;
+}
+
 esp_err_t prepareDma(uint32_t hz) {
   auto& device = panelDevice(hz);
   if (device.handle) return ESP_OK;
@@ -70,7 +121,7 @@ esp_err_t prepareDma(uint32_t hz) {
   bool newBus = false;
   esp_err_t result = ESP_OK;
   if (!buffers) {
-    buffers = static_cast<uint16_t*>(heap_caps_malloc(2 * ChunkPixels * sizeof(uint16_t),
+    buffers = static_cast<uint16_t*>(heap_caps_aligned_alloc(16, 2 * ChunkPixels * sizeof(uint16_t),
                                                     MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
     if (!buffers) {
       result = ESP_ERR_NO_MEM;
@@ -91,6 +142,7 @@ esp_err_t prepareDma(uint32_t hz) {
     config.queue_size = 1;
     config.flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_NO_DUMMY;
     result = spi_bus_add_device(SPI2_HOST, &config, &device.handle);
+    if (result == ESP_OK) device.vectorSwap = checkVectorSwap(buffers);
   }
   if (result != ESP_OK && !devices[0].handle && !devices[1].handle) {
     if (newBus) spi_bus_free(SPI2_HOST);
@@ -126,7 +178,14 @@ void sendChunk(Adafruit_ST7789& panel) {
   transfer = {};
   transfer.length = pending * 16;
   transfer.tx_buffer = pixels;
-  dmaError = spi_device_polling_start(device.handle, &transfer, portMAX_DELAY);
+  // Hold IDF's bus lock across chunks in the same LCD window only. Arduino
+  // owns the outer transaction throughout, including the fallback path.
+  dmaError = ESP_OK;
+  if (first && uiPanelRenderer()) {
+    dmaError = spi_device_acquire_bus(device.handle, portMAX_DELAY);
+    device.acquired = dmaError == ESP_OK;
+  }
+  if (dmaError == ESP_OK) dmaError = spi_device_polling_start(device.handle, &transfer, portMAX_DELAY);
   if (dmaError == ESP_OK) {
     inFlight = true;
     ++dmaChunks;
@@ -134,6 +193,10 @@ void sendChunk(Adafruit_ST7789& panel) {
   } else {
     // All earlier chunks have completed. Send the unsent, byte-swapped chunk and
     // finish the rest of the window using the Arduino path.
+    if (device.acquired) {
+      spi_device_release_bus(device.handle);
+      device.acquired = false;
+    }
     arduinoState.restore();
     dmaOn = false;
     pollingPixelClock();
@@ -158,7 +221,8 @@ void Hardware::panelRow(const uint16_t* pixels, int width) {
     return;
   }
   auto* out = buffers + bufferIndex * ChunkPixels + pending;
-  for (int x = 0; x < width; ++x) out[x] = __builtin_bswap16(pixels[x]);
+  if (uiPanelRenderer()) swapPixels(out, pixels, width, panelDevice(panelFrequency).vectorSwap);
+  else for (int x = 0; x < width; ++x) out[x] = __builtin_bswap16(pixels[x]);
   pending += width;
   if (pending == ChunkPixels) sendChunk(display);
 }
@@ -166,6 +230,11 @@ void Hardware::panelRow(const uint16_t* pixels, int width) {
 void Hardware::panelEnd() {
   if (dmaOn && pending) sendChunk(display);
   finishChunk();
+  auto& device = panelDevice(panelFrequency);
+  if (device.acquired) {
+    spi_device_release_bus(device.handle);
+    device.acquired = false;
+  }
   if (dmaOn || panelFrequency == FastPanelHz) arduinoState.restore();
   display.endWrite();
 }
@@ -190,6 +259,7 @@ bool Hardware::panelClock(uint32_t hz) {
 }
 
 bool Hardware::panelDmaOn() const { return dmaOn; }
+bool Hardware::panelVectorReady() const { return panelDevice(panelFrequency).vectorSwap; }
 uint32_t Hardware::panelHz() const { return panelFrequency; }
 uint32_t Hardware::panelDmaChunks() const { return dmaChunks; }
 int Hardware::panelDmaError() const { return dmaError; }

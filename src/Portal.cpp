@@ -244,7 +244,14 @@ void portalTick() {
   if(m9share::session().enabled()&&!serve)m9share::session().stop();
 #endif
   if(serve!=serving){if(serve)server.begin();else server.stop();serving=serve;}
-  if(serving)server.handleClient();
+  if(serving){
+#if defined(MM_M9_PANEL_LAB)
+    // Arduino WebServer otherwise sleeps one tick on every empty accept.
+    // Power.cpp already yields to the scheduler between frames.
+    server.enableDelay(!uiPanelAnimating());
+#endif
+    server.handleClient();
+  }
   if(wifiOffPending){wifiOffPending=false;if(wifiOn)portalToggle();}
   if(webRadar&&millis()-webRadarAt>10000)webRadarRelease(); // the page was closed or the phone left
   if(commands && !bleResponse.length() && !bleHistory) {

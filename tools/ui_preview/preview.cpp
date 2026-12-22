@@ -71,9 +71,34 @@ void Hardware::flush(){} // shots read the compact canvas directly
 // save the frames between two pages (MOTION=DIR).
 uint16_t previewPanel[320*240];static int panelX,panelY,panelW,panelH,panelRowAt;uint32_t panelPixels=0;
 void Hardware::flush(){memcpy(previewPanel,canvas->getBuffer(),sizeof previewPanel);panelPixels+=320*240;}
-void Hardware::panelBegin(int x,int y,int w,int h){panelX=x;panelY=y;panelW=w;panelH=h;panelRowAt=0;}
-void Hardware::panelRow(const uint16_t* px,int w){if(panelRowAt<panelH)memcpy(previewPanel+(panelY+panelRowAt)*320+panelX,px,min(w,panelW)*2);panelRowAt++;panelPixels+=w;}
-void Hardware::panelEnd(){}
+void Hardware::panelBegin(int x,int y,int w,int h){
+ if(x<0||y<0||w<=0||h<=0||x+w>320||y+h>240)abort();
+ panelX=x;panelY=y;panelW=w;panelH=h;panelRowAt=0;
+}
+void Hardware::panelRow(const uint16_t* px,int w){
+ if(panelRowAt>=panelH||w!=panelW)abort();
+ memcpy(previewPanel+(panelY+panelRowAt)*320+panelX,px,w*2);panelRowAt++;panelPixels+=w;
+}
+void Hardware::panelEnd(){panelH=0;}
+#if defined(MM_M9_PANEL_LAB)
+// Fake edges every 20 ms. This checks scheduling and pixel output, never device FPS.
+static uint32_t panelClockHz=40000000;
+static bool panelDmaMock=false;
+static uint8_t panelSync=0;
+void Hardware::panelRefresh(uint8_t code){if(code<5||code>30)abort();}
+void Hardware::panelTe(uint8_t mode){panelSync=mode;}
+uint8_t Hardware::panelTeMode()const{return panelSync;}
+uint32_t Hardware::panelTeEdges()const{return fakeMillis/20;}
+uint32_t Hardware::panelTePeriod()const{return panelSync?20000:0;}
+bool Hardware::panelTeReady()const{return panelSync!=0;}
+bool Hardware::panelDma(bool on){panelDmaMock=on;return true;}
+bool Hardware::panelClock(uint32_t hz){panelClockHz=hz;return true;}
+bool Hardware::panelVectorReady()const{return false;}
+bool Hardware::panelDmaOn()const{return panelDmaMock;}
+uint32_t Hardware::panelHz()const{return panelClockHz;}
+uint32_t Hardware::panelDmaChunks()const{return 0;}
+int Hardware::panelDmaError()const{return 0;}
+#endif
 #endif
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}
 void Hardware::line(int y,const String& v,uint16_t color){text(

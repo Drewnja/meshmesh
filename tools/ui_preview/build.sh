@@ -13,6 +13,8 @@ LIB=$ROOT/.pio/libdeps/m9
 GFX="$LIB/Adafruit GFX Library";if [ -d "$GFX/src" ];then GFX="$GFX/src";fi
 BOARD=${1:-m9};OUT=${2:-$ROOT/artifacts/ui-preview};mkdir -p "$OUT"
 DEF="-DARDUINO=10819 -DMM_UI_PREVIEW=1 -DARDUINOJSON_ENABLE_PROGMEM=0 -DARDUINOJSON_ENABLE_ARDUINO_STREAM=0 -DARDUINOJSON_ENABLE_ARDUINO_PRINT=0 -DARDUINOJSON_ENABLE_STD_STRING=0 -DARDUINOJSON_ENABLE_STD_STREAM=0"
+# M9_PANEL_CHECK=1 runs the engineering build with a simulated panel clock.
+if [ "$BOARD" = m9 ] && [ "${M9_PANEL_CHECK:-0}" = 1 ];then DEF="$DEF -DMM_M9_PANEL_LAB=1";fi
 SRC=$ROOT/src/Ui.cpp
 if [ "$BOARD" = tdeck ];then DEF="$DEF -DMM_BOARD_TDECK=1";fi
 if [ "$BOARD" = t5 ];then DEF="$DEF -DMM_BOARD_T5=1";fi

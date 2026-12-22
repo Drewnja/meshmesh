@@ -1271,3 +1271,15 @@ M9 stores the map provider and vector region ID in one NVS entry when the layer 
 M9 V1.1, lab build `d474ed2`. The installed application hash matched the package. Selecting Yandex on boot 27 and issuing restart restored style 3 on boot 28. The original OSM selection was restored after the test. All four visible tiles loaded from SD.
 
 Test 1 measured 19.0 FPS with R and 46.7 FPS with F. In F, scrolling reached 38.0, the grid 47.4 and fading 32.9 FPS. Stop and exit passed. TE measured 39.3/48.9/58.5/69.9/72.8/79.2/86.9 Hz at nominal 40/50/60/72/75/82/90 Hz respectively. Six Home/Chats transitions at 80 MHz with row DMA and TE 1/1 had a median of 46.5 FPS at 60 Hz and 45.8 at 90 Hz. TE 1/2 at 90 Hz produced 43.5 FPS. A software cap of 40 FPS yielded 38.0 FPS across eight transitions with a maximum gap of 31 ms. USB key events drove the UI. No resets or DMA errors occurred during the series on boot 28. Visible tearing, physical keys and over-the-air exchange remain unverified in this run.
+
+### M9 display comparison targeting 50 FPS
+
+On the lab build press **E → F → B** from Home. F selects 80 MHz, DMA, TE 1/1, LCD 60 Hz and M1. G uses a 50 FPS timer with TE off. B runs the selected scene through M0, M1 and M2 with the same display settings, then restores the original mode on completion or cancellation. BACK closes the table. M cycles modes for normal UI use. R restores the baseline. Restarting clears the settings.
+
+- M0 keeps the previous row transfers and loop delays.
+- M1 accelerates DMA pixel preparation, holds the IDF bus lock for a single window, shortens inter-frame delays and speeds up scrolling. The vector byte swap runs a self-test with a 32-bit fallback.
+- M2 also skips unchanged row margins. Leave XY at 320 × 1 for this test. Vertical strips bypass margin detection during full page transitions.
+
+P95 is the 95th percentile of intervals between transmitted frames, rounded up to milliseconds and capped at 80+. The target for steady 50 FPS is 20 ms. Max is the worst interval. After B the USB `panel` arrays `fps`, `p95`, `max_ms` and `sent` report the three modes in order, with sent measured in pixels. Use `panel render 0|1|2` to select a mode. A DMA failure cancels comparison.
+
+The clock in `M9_PANEL_CHECK=1 bash tools/ui_preview/build.sh m9 OUT` is simulated. With a fixed 20 ms step M2 reduced pixel traffic relative to M0 by 18.3% for navigation, 8.4% for scrolling, 2.6% for the grid and 13.1% for fades. Every frame matched pixel for pixel. Stop, Back, timer selection and cancellation on DMA loss passed. Actual FPS, tearing, SD and radio load still need hardware verification.

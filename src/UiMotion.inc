@@ -30,15 +30,20 @@ bool held[H],panelOk=false;        // panelOk: panel[] is known (the first frame
 bool failed=false,inputFrame=false,final=false; // final: the farewell / power-off frame, never animated
 int8_t intent=0;                   // change() during a key: +1 forward (push), -1 back (pop), 2 sideways fade
 uint32_t lastFrame=0,frames=0,frameMs=0,sentRows=0;
-uint16_t rowBuf[W];                // one composed row, on its way to the panel
+alignas(16) uint16_t rowBuf[W];                // one composed row, on its way to the panel
 #if defined(MM_M9_PANEL_LAB)
 struct PanelStats {
  uint32_t frames=0, rows=0, lastRows=0, lastUs=0, maxUs=0, firstAt=0, lastAt=0;
- uint64_t frameUs=0, panelUs=0;
+ uint64_t frameUs=0, panelUs=0, pixels=0;
  uint32_t firstDmaChunk=0,maxGap=0,late=0;
 };
 PanelStats panelStats;
 int stripeDirection=0;
+uint8_t renderer=0;  // 0 original rows, 1 fast composition, 2 adaptive window
+uint32_t framePixels=0;
+uint16_t gapCounts[81]={};
+bool sampling=false;
+
 // Software pacing only. A deadline must never stall the radio loop.
 uint32_t intervalUs=0,nextFrameUs=0,frameEdge=0;
 
@@ -209,6 +214,23 @@ void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
   uint32_t k=mix.opacity;
   if(a.kind==Fade){
    if(!k||k==32)memcpy(out+left,(k?B:A)+left,(right-left)*2);
+#if defined(MM_M9_PANEL_LAB)
+   else if(renderer){
+    // Identical and flat 8-pixel runs are common in icons, backgrounds and cards.
+    for(int x=left;x<right;){
+     if(right-x>=8){
+      if(!memcmp(A+x,B+x,16)){memcpy(out+x,A+x,16);x+=8;continue;}
+      if(!memcmp(A+x,A+x+1,14)&&!memcmp(B+x,B+x+1,14)){
+       uint16_t c=blend(A[x],B[x],k);
+       for(int n=0;n<8;n++)out[x++]=c;
+       continue;
+      }
+     }
+     int end=min(x+8,right);
+     for(;x<end;x++)out[x]=blend(A[x],B[x],k);
+    }
+   }
+#endif
    else for(int x=left;x<right;x++)out[x]=blend(A[x],B[x],k);
    return;
   }
@@ -242,6 +264,12 @@ void composeUnlock(int y,float e,uint16_t* out){
 // Rows: the highlight slides. Cards: the ring slides while the old card's fill dims and the new one's lights up.
 void composeGlide(int y,float e,uint16_t* out){
  const uint16_t* B=rowB(y);const Rect& f=a.to;
+#if defined(MM_M9_PANEL_LAB)
+ if(renderer){
+  memcpy(out,B,W*2);
+  if(y>=f.y&&y<f.bottom())for(int x=max(0,int(f.x));x<min(W,f.x+f.w);x++)out[x]=plain(B[x],x,y,f,a.style,a.radius);
+ }else
+#endif
  if(y>=f.y&&y<f.bottom())for(int x=0;x<W;x++)out[x]=plain(B[x],x,y,f,a.style,a.radius);else memcpy(out,B,W*2);
  if(a.style==CardFocus){float k=min(1.f,max(0.f,e));fill(out,y,a.left,a.radius,alpha(1-k));fill(out,y,a.to,a.radius,alpha(k));}
  lit(out,y,lerpRect(a.from,a.to,e),a.style,a.radius);
@@ -253,6 +281,13 @@ void composeScroll(int y,float e,uint16_t* out){
  const uint16_t* src;int sy;bool fromB=true;
  if(a.dir>0){if(v<a.pitch){sy=a.top+v;src=rowA(sy);fromB=false;}else{sy=a.top+v-a.pitch;src=rowB(sy);}}
  else{if(v<span){sy=a.top+v;src=rowB(sy);}else{sy=a.top+v-a.pitch;src=rowA(sy);fromB=false;}}
+#if defined(MM_M9_PANEL_LAB)
+ if(renderer){
+  memcpy(out,src,314*2);
+  if(fromB&&sy>=a.to.y&&sy<a.to.bottom())
+   for(int x=max(0,int(a.to.x));x<min(314,a.to.x+a.to.w);x++)out[x]=plain(src[x],x,sy,a.to,a.style,a.radius);
+ }else
+#endif
  for(int x=0;x<314;x++)out[x]=fromB?plain(src[x],x,sy,a.to,a.style,a.radius):src[x];
  memcpy(out+314,B+314,(W-314)*2); // the scroll bar is B's
  if(a.style==CardFocus)fill(out,y,a.to,a.radius,32);
@@ -309,10 +344,15 @@ void frame(uint32_t now){
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
 #if defined(MM_M9_PANEL_LAB)
+ int x0=0,x1=W,windows=0,narrow=0;
+ framePixels=0;
  frameEdge=hardware.panelTeEdges();
  if(intervalUs){
   int32_t slip=int32_t(began-nextFrameUs);
-  nextFrameUs=(slip>=0&&slip<2000?nextFrameUs:began)+intervalUs;
+  // Keep the 50 FPS phase across scheduler jitter, but never repay a
+  // missed deadline with a burst of frames.
+  int32_t tolerance=renderer?int32_t(intervalUs/5):2000;
+  nextFrameUs=(slip>=0&&slip<tolerance?nextFrameUs:began)+intervalUs;
  }
  uint32_t panelUs=0;
  auto panelCall=[&](auto write){uint32_t at=usNow();write();panelUs+=usNow()-at;};
@@ -336,7 +376,7 @@ void frame(uint32_t now){
    }
    panelCall([&]{hardware.panelEnd();});
   }
-  sent=H;
+  sent=H;framePixels=W*H;
  }else
 #endif
  for(int y=0;y<H;y++){
@@ -362,6 +402,31 @@ void frame(uint32_t now){
   else composeToast(y,show,rise,rowBuf);
   uint16_t* p=panel+y*W;
   if(panelOk&&!memcmp(p,px,W*2)){close();continue;} // already there (unchanged, or a part at rest)
+#if defined(MM_M9_PANEL_LAB)
+  if(renderer==2&&panelOk){
+   // Find unchanged margins in 16-pixel blocks. Keep a window open
+   // across rows even when the changed span subsequently shrinks.
+   int l=0,r=W;
+   while(l+16<r&&!memcmp(p+l,px+l,32))l+=16;
+   while(r-16>l&&!memcmp(p+r-16,px+r-16,32))r-=16;
+   // Reopen only when several consecutive lines justify a narrower
+   // transfer. One isolated glyph must not fragment an entire window.
+   narrow=(open>=0&&x1-x0-(r-l)>=96)?narrow+1:0;
+   if(open>=0&&(l<x0||r>x1||(windows<24&&narrow>=3)))close();
+   if(open<0){
+    // Pad moving edges and cap re-addressing on irregular artwork.
+    narrow=0;x0=max(0,l-16);x1=min(W,r+16);
+    if(++windows>24||x1-x0>=W-48){x0=0;x1=W;}
+   }
+   memcpy(p+l,px+l,(r-l)*2);
+   panelCall([&]{
+    if(open<0){open=y;hardware.panelBegin(x0,y,x1-x0,H-y);}
+    hardware.panelRow(px+x0,x1-x0);
+   });
+   framePixels+=x1-x0;sent++;continue;
+  }
+  framePixels+=W;
+#endif
   memcpy(p,px,W*2);
   panelCall([&]{
    if(open<0){open=y;hardware.panelBegin(0,y,W,H-y);} // the window runs to the bottom; the rows stop where it closes
@@ -377,10 +442,12 @@ void frame(uint32_t now){
   if(!panelStats.frames)panelStats.firstAt=began;
   else{
    uint32_t gap=began-panelStats.lastAt;
+   if(sampling)++gapCounts[min<uint32_t>(80,(gap+999)/1000)];
    panelStats.maxGap=max(panelStats.maxGap,gap);
    if(gap>25000)panelStats.late++;
   }
   panelStats.lastAt=began;
+  panelStats.pixels+=framePixels;
   panelStats.frames++;
   panelStats.rows+=sent;
   panelStats.lastRows=sent;

@@ -3,6 +3,23 @@ namespace lab {
 bool fromHome=false,active=false,redraw=false;
 uint8_t row=0,demo=0,steps=0,hz=60;
 uint32_t due=0,elapsed=0,gap=0,samples=0;
+struct Result{uint16_t fps10,max10,p95;uint32_t sent;};
+Result runs[3]={};
+bool comparing=false,results=false,startedDma=false;
+uint8_t original=0;
+uint32_t pixels=0;
+void clearMetrics(){
+ elapsed=gap=samples=pixels=0;results=false;
+ memset(mo::gapCounts,0,sizeof mo::gapCounts);
+}
+uint16_t percentile(){
+ uint32_t count=0;
+ for(unsigned i=0;i<81;i++){
+  count+=mo::gapCounts[i];
+  if(count*100>=samples*95)return i;
+ }
+ return 80;
+}
 constexpr uint8_t rates[]={40,50,60,72,75,82,90};
 constexpr uint8_t codes[]={30,21,15,10,9,7,5};
 constexpr uint8_t limits[]={0,30,40,50,60};
@@ -31,6 +48,7 @@ void pace(int limit){
  if(limit)hardware.panelTe(0);
 }
 void preset(bool fast){
+ mo::renderer=fast?1:0;
  hardware.panelDma(false);
  hardware.panelClock(fast?80000000:40000000);
  if(fast)hardware.panelDma(true);
@@ -49,7 +67,9 @@ void adjust(int dir){
  }
 }
 void stop(){
- if(steps)elapsed=gap=samples=0;
+ if(comparing)mo::renderer=original;
+ comparing=mo::sampling=false;
+ if(steps||results)clearMetrics();
  steps=0;mo::a.kind=mo::Idle;mo::inputFrame=false;mo::last=mo::Frame();
  motionNoToast();redraw=true;
 }
@@ -57,23 +77,52 @@ void key(int k){
  if(k>='A'&&k<='Z')k+='a'-'A';
  if(steps){stop();if(k!=KeyHome)return;}
  redraw=true;
+ if(results){
+  clearMetrics();
+  if(k==KeyBack)return;
+ }
  if(k==KeyBack||k==KeyHome){stop();active=false;if(k==KeyHome||fromHome)change(Home,true);return;}
  if(k==KeyUp||k==KeyDown)row=(row+(k==KeyUp?6:1))%7;
- else if(k==KeyLeft||k==KeyRight||(k==Enter&&row)){elapsed=gap=samples=0;adjust(k==KeyLeft?-1:1);}
- else if(k=='r'||k=='f'){elapsed=gap=samples=0;preset(k=='f');}
- else if(k=='t'||k==Enter||(k>='1'&&k<='4')){
+ else if(k==KeyLeft||k==KeyRight||(k==Enter&&row)){clearMetrics();adjust(k==KeyLeft?-1:1);}
+ else if(k=='r'||k=='f'||k=='g'){
+  clearMetrics();preset(k!='r');
+  if(k=='g')pace(50);
+ }
+ else if(k=='m'){clearMetrics();mo::renderer=(mo::renderer+1)%3;}
+ else if(k=='b'||k=='t'||k==Enter||(k>='1'&&k<='4')){
   if(k>='1'&&k<='4')demo=k-'1';
-  if(mo::enabled()){steps=6;due=millis();elapsed=gap=samples=0;}
+  if(mo::enabled()){
+   clearMetrics();comparing=k=='b';startedDma=hardware.panelDmaOn();
+   if(comparing){original=mo::renderer;mo::renderer=0;}
+   steps=6;due=millis();
+  }
  }
 }
 void menu(){
  g().fillScreen(bg);
- text(12,18,title(),ink,bold);
+ text(12,18,fit(title(),134,bold),ink,bold);
+ text(154,18,"M"+String(int(mo::renderer)),accent,bold);
+ if(results){
+  textRight(306,18,fit(name(),110,small),dim,small);
+  text(87,51,"FPS",dim,small);text(164,51,"P95 ms",dim,small);text(246,51,"max ms",dim,small);
+  for(int i=0;i<3;i++){
+   int y=59+i*43;
+   panel(8,y,304,39,i==original?cardHi:card);
+   text(18,y+25,"M"+String(i),accent,bold);
+   textRight(124,y+25,String(runs[i].fps10/10.f,1),ink,bold);
+   textRight(201,y+25,runs[i].p95==80?String("80+"):String(runs[i].p95),ink,bold);
+   textRight(295,y+25,String(runs[i].max10/10.f,1),ink,bold);
+  }
+  String scan=mo::stripeDirection<0?"<":mo::stripeDirection>0?">":"=";
+  textCenter(160,206,String(hardware.panelHz()/1000000)+" MHz"+(startedDma?" DMA":"")+"   LCD "+String(hz)+" Hz   TE "+String(hardware.panelTeMode())+"   XY "+scan,dim,small);
+  footer({{"B",t("Test","Тест")},{"BACK",t("Back","Назад")}});
+  return;
+ }
  uint32_t period=hardware.panelTePeriod();
  textRight(307,18,hardware.panelTeReady()&&period?"TE "+String(1000000.f/period,1)+" Hz":"TE --",accent,small);
  const String labels[]={t("Test","Тест"),"SPI","DMA","LCD","TE","XY","FPS"};
  const String values[]={name(),String(hardware.panelHz()/1000000)+" MHz",flag(hardware.panelDmaOn()),
-  String(hz)+" Hz",hardware.panelTeMode()?String("1 / ")+hardware.panelTeMode():flag(false),
+  String(hz)+" Hz",hardware.panelTeMode()?String("1 / ")+String(hardware.panelTeMode()):flag(false),
   mo::stripeDirection<0?t("Left","Влево"):mo::stripeDirection>0?t("Right","Вправо"):"320 x 1",
   hardware.panelTeMode()?String("TE"):fps()?String(fps()):t("Auto","Само")};
  for(int i=0;i<7;i++){
@@ -83,11 +132,11 @@ void menu(){
   textRight(302,y+16,fit(values[i],184,body),i==row?accent:ink,body);
  }
  panel(6,190,308,26,card);
- String status=elapsed?String(samples*1000000.f/elapsed,1)+" FPS    max "+String(gap/1000.f,1)+" ms":"1 - 4   /   T";
+ String status=elapsed?String(samples*1000000.f/elapsed,1)+" FPS    max "+String(gap/1000.f,1)+" ms":"1 - 4    T    G 50 FPS";
  if(!mo::enabled())status=t("Animations","Анимации")+"  "+flag(false);
  if(hardware.panelDmaError())status="DMA ! "+String(hardware.panelDmaError());
  textCenter(160,208,status,ink,bold);
- footer({{"T",t("Test","Тест")},{"R","40"},{"F","80 + DMA"},{"BACK",t("Back","Назад")}});
+ footer({{"T",t("Test","Тест")},{"B","0/1/2"},{"M","0-2"},{"R","40"},{"F","80"}});
 }
 void scene(bool b){
  if(demo==2){
@@ -121,13 +170,24 @@ void scene(bool b){
 }
 void tick(uint32_t now){
  mo::inputFrame=false;
- if(steps&&!mo::enabled())stop();
+ if(steps&&(!mo::enabled()||startedDma!=hardware.panelDmaOn()))stop();
  if(steps&&mo::a.kind!=mo::Idle){
   motionTick(now);
+  if(startedDma!=hardware.panelDmaOn()){stop();return;}
   if(mo::a.kind==mo::Idle){
    const auto& s=mo::panelStats;
    if(s.frames>1){samples+=s.frames-1;elapsed+=s.lastAt-s.firstAt;gap=max(gap,s.maxGap);}
+   pixels+=s.pixels;mo::sampling=false;
    --steps;redraw=true;due=millis()+95;
+   if(!steps&&comparing){
+    runs[mo::renderer]={uint16_t(elapsed?uint64_t(samples)*10000000/elapsed:0),
+      uint16_t(min<uint32_t>(65535,gap/100)),percentile(),pixels};
+    if(mo::renderer<2){
+     ++mo::renderer;clearMetrics();steps=6;
+    }else{
+     mo::renderer=original;comparing=false;results=true;
+    }
+   }
   }
   return;
  }
@@ -144,7 +204,7 @@ void tick(uint32_t now){
   if(demo==1){
    mo::a.top=mo::a.y0=32;mo::a.y1=236;mo::a.slots=6;mo::a.pitch=34;mo::a.dir=forward?1:-1;
   }
-  mo::panelStats={};mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
+  mo::sampling=true;mo::panelStats={};mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
   mo::hold(now);mo::frame(now);
  }else{
   menu();mo::hold(now);mo::frame(now);due=now+600;redraw=false;

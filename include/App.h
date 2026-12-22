@@ -47,6 +47,8 @@ void uiErase();
 #endif
 String uiStatus();
 #if defined(MM_M9_PANEL_LAB)
+uint8_t uiPanelRenderer();
+bool uiPanelAnimating();
 String uiPanelCommand(const String& command);
 #endif
 void portalBegin();void portalTick();void portalToggle();bool portalActive();String portalPassword();

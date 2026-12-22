@@ -1706,9 +1706,13 @@ String uiStatus(){
 #endif
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 #if defined(MM_M9_PANEL_LAB)
+uint8_t uiPanelRenderer(){return mo::renderer;}
+bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
 String uiPanelCommand(const String& command) {
  if(lab::steps&&command!="panel")return "ERR panel busy";
- if(command=="panel dma on" || command=="panel dma off"){
+ if(command=="panel render 0"||command=="panel render 1"||command=="panel render 2"){
+  mo::renderer=command[13]-'0';
+ }else if(command=="panel dma on" || command=="panel dma off"){
   if(!hardware.panelDma(command=="panel dma on"))return "ERR panel DMA setup "+String(hardware.panelDmaError());
   mo::panelOk=false;dirty=true;
  }else if(command=="panel spi 40" || command=="panel spi 80"){
@@ -1728,13 +1732,25 @@ String uiPanelCommand(const String& command) {
  }else if(command=="panel reset"){
   mo::panelStats={};
   mo::panelStats.firstDmaChunk=hardware.panelDmaChunks();
- }else if(command!="panel")return "ERR panel [dma on|off | spi 40|80 | hz 40|50|60|72|75|82|90 | scan rows|left|right | te 0|1|2 | pace 0|30|40|50|60 | reset]";
+ }else if(command!="panel")return "ERR panel [render 0|1|2 | dma on|off | spi 40|80 | hz 40|50|60|72|75|82|90 | scan rows|left|right | te 0|1|2 | pace 0|30|40|50|60 | reset]";
 
  if(command!="panel"&&command!="panel reset"){
-  lab::elapsed=lab::gap=lab::samples=0;lab::redraw=true;
+  lab::clearMetrics();lab::redraw=true;
  }
  const auto& stats=mo::panelStats;
- StaticJsonDocument<768>d;
+ StaticJsonDocument<JSON_OBJECT_SIZE(40)+4*JSON_ARRAY_SIZE(3)>d;
+ d["render"]=mo::renderer;
+ d["simd_ready"]=hardware.panelVectorReady();
+ d["compare"]=lab::comparing;
+ d["demo_renderer"]=lab::results?2:mo::renderer;
+ d["demo_p95_ms"]=lab::percentile();
+ d["demo_pixels"]=lab::pixels;
+ if(lab::results){
+  for(const auto& r:lab::runs){
+   d["sent"].add(r.sent);d["fps"].add(r.fps10/10.f);d["p95"].add(r.p95);d["max_ms"].add(r.max10/10.f);
+  }
+ }
+ d["pixels"]=stats.pixels;
  d["lcd_hz"]=lab::hz;
  d["lab"]=lab::active;
  d["demo"]=lab::demo;
@@ -1762,6 +1778,7 @@ String uiPanelCommand(const String& command) {
  d["panel_us"]=stats.panelUs;
  d["compose_us"]=stats.frameUs-stats.panelUs;
  d["frame_span_us"]=stats.lastAt-stats.firstAt;
+ if(d.overflowed())return "ERR panel metrics overflow";
  String reply;serializeJson(d,reply);return reply;
 }
 #endif

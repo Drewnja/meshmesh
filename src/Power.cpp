@@ -54,7 +54,23 @@ void waitForRadio(bool usbIdle){
   if(!idleTask)idleTask=xTaskGetCurrentTaskHandle();
   if(!usbIdle||!uiScreenOff()||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
      millis()-inputAt<1000||digitalRead(pins::radioIrq)==HIGH){
-    ulTaskNotifyTake(pdTRUE,0);delay(2);return;
+    ulTaskNotifyTake(pdTRUE,0);
+#if defined(MM_M9_PANEL_LAB)
+    if(uiPanelAnimating()){
+      // Start the next radio/USB pass immediately after a long frame.
+      // Short passes (e.g. waiting for TE) still block one tick. Give
+      // IDLE a turn even under sustained full-screen animation.
+      static uint32_t previous=0,lastBlock=0;
+      uint32_t now=millis(),elapsed=now-previous;
+      previous=now;
+      if(elapsed<5||now-lastBlock>=48){
+        lastBlock=now;
+        vTaskDelay(1);
+      }else taskYIELD();
+      return;
+    }
+#endif
+    delay(2);return;
   }
   // Block the task, rather than putting the CPU to sleep from application context.
   // BLE and USB tasks remain runnable; RX/TX IRQs release this wait immediately.

@@ -104,6 +104,7 @@ class Hardware {
   uint32_t panelTeEdges() const;
   uint32_t panelTePeriod() const;
   bool panelTeReady() const;
+  bool panelVectorReady() const;
   bool panelDma(bool enable);
   bool panelClock(uint32_t hz);
   bool panelDmaOn() const;
