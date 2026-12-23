@@ -1,4 +1,4 @@
-// M9 panel experiment, included only by Hardware.cpp in the m9_panel_lab build.
+// M9 display driver, included by Hardware.cpp.
 // SPI2 is shared by the Arduino SPI stack (display, LR1110 and SD) and the IDF DMA driver.
 // Keep the Arduino transaction locked, finish DMA before deasserting LCD CS, then restore
 // the peripheral registers. The pin routing stays with Arduino. This follows the ESP32-S3

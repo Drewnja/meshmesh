@@ -1660,7 +1660,11 @@ bool uiMotionBusy(){
 }
 #endif
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
-void uiBegin(){Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
+void uiBegin(){
+#if defined(MM_M9_PANEL_LAB)
+ lab::preset(true);
+#endif
+ Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
 #if MM_MOTION
  mo::mode=min<uint8_t>(p.getUChar("motion",mo::Full),mo::Full);
 #endif
@@ -1802,8 +1806,7 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(layoutHelp){layoutHelp=false;return;}
 #if defined(MM_M9_PANEL_LAB)
  if(lab::active&&page==Diagnostics){lab::key(key);return;}
- if((page==Home||page==Diagnostics)&&(key=='e'||key=='E')&&mo::allocate()){
-  lab::fromHome=page==Home;if(lab::fromHome)change(Diagnostics);
+ if(page==Diagnostics&&(key=='e'||key=='E')&&mo::allocate()){
   lab::stop();lab::active=true;return;
  }
 #endif

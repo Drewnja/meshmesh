@@ -7,7 +7,12 @@ static void panelScenario(){
   check(result.startsWith("{"),s.c_str());
   return result;
  };
- key(0x82);key('e');key('g');
+ key(0x82);key('e');
+ check(command("").indexOf("\"lab\":false")>=0,"no engineering shortcut on Home");
+ check(hardware.panelDmaOn()&&hardware.panelHz()==80000000&&hardware.panelTeMode()==1&&
+       command("").indexOf("\"scan\":1")>=0&&command("").indexOf("\"render\":1")>=0&&
+       command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
+ key(0x83);key('e');key('g');
  check(command("").indexOf("\"period_us\":20000")>=0&&!hardware.panelTeMode(),"50 FPS timer");
  key('m');check(command("").indexOf("\"render\":2")>=0,"adaptive preset");
  key('r');check(!hardware.panelDmaOn()&&hardware.panelHz()==40000000,"restore");
@@ -82,6 +87,7 @@ static void panelScenario(){
  hardware.panelDma(true);
  key('t');fakeMillis+=120;uiTick();check(uiMotionBusy(),"replay");
  key(0x86);check(!uiMotionBusy()&&command("").indexOf("\"lab\":true")>=0,"stop");
+ key(0x86);check(command("").indexOf("\"lab\":false")>=0,"exit to diagnostics");
  key(0x86);check(uiStatus().indexOf("\"page\":\"home\"")>=0,"back");
  for(int mode=0;mode<3;mode++){
   command(" render "+String(mode));

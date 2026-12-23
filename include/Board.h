@@ -132,6 +132,9 @@
 #define MM_NO_BATTERY_GUARD 1
 #else
 #define MM_BOARD_M9 1
+#if !defined(MM_UI_PREVIEW) && !defined(MM_M9_PANEL_LAB)
+#define MM_M9_PANEL_LAB 1
+#endif
 #define MM_BOARD_ID "m9"
 #define MM_BOARD_NAME "ThinkNode M9"
 #define MM_NODE_NAME "M9"

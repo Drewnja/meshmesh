@@ -1,6 +1,6 @@
-// Engineering build only. Draw synthetic frames without navigating or touching the inbox.
+// M9 display diagnostics. Draw synthetic frames without navigating or touching the inbox.
 namespace lab {
-bool fromHome=false,active=false,redraw=false;
+bool active=false,redraw=false;
 uint8_t row=0,demo=0,steps=0,hz=60;
 uint32_t due=0,elapsed=0,gap=0,samples=0;
 struct Result{uint16_t fps10,max10,p95;uint32_t sent;};
@@ -51,9 +51,11 @@ void preset(bool fast){
  mo::renderer=fast?1:0;
  hardware.panelDma(false);
  hardware.panelClock(fast?80000000:40000000);
- if(fast)hardware.panelDma(true);
+ if(fast&&!hardware.panelDma(true)){
+  hardware.panelClock(40000000);mo::renderer=0;fast=false;
+ }
  refresh(60);pace(0);hardware.panelTe(fast?1:0);
- mo::stripeDirection=0;mo::panelOk=false;
+ mo::stripeDirection=fast?1:0;mo::panelOk=false;
 }
 void adjust(int dir){
  switch(row){
@@ -81,7 +83,7 @@ void key(int k){
   clearMetrics();
   if(k==KeyBack)return;
  }
- if(k==KeyBack||k==KeyHome){stop();active=false;if(k==KeyHome||fromHome)change(Home,true);return;}
+ if(k==KeyBack||k==KeyHome){stop();active=false;if(k==KeyHome)change(Home,true);return;}
  if(k==KeyUp||k==KeyDown)row=(row+(k==KeyUp?6:1))%7;
  else if(k==KeyLeft||k==KeyRight||(k==Enter&&row)){clearMetrics();adjust(k==KeyLeft?-1:1);}
  else if(k=='r'||k=='f'||k=='g'){

@@ -66,13 +66,13 @@
 
 ## M9 display DMA and SPI clock experiment
 
-The separate `m9_panel_lab` target boots with the display clock at 40 MHz and DMA disabled. With DMA enabled,
+Both `m9` and `m9_panel_lab` boot with M1, DMA at 80 MHz, LCD 60 Hz, TE 1/1 and XY Right. If DMA initialization fails, the driver falls back to 40 MHz without DMA or TE. With DMA enabled,
 the compositor can send up to four rows from one buffer while preparing the next. Each transfer finishes before
 SPI2 is released for the LR1110 and SD card. All settings reset on reboot. To build and package for `tools/flash.py`:
 
 ```sh
-.venv/bin/pio run -e m9_panel_lab
-.venv/bin/python tools/package.py m9 --panel-lab
+.venv/bin/pio run -e m9
+.venv/bin/python tools/package.py m9
 ```
 
 USB commands via `tools/device.py` are `panel dma on` / `panel dma off`, `panel spi 40` / `panel spi 80`,
@@ -88,7 +88,7 @@ M9 V1.1, lab build `490e241`, boot 24. GPIO19 measured about 17.09 ms per TE pul
 
 On `c17014d`, boot 25, 80 MHz DMA, six transitions per mode. Waiting for two pulses gave 29.1 fps for leftward bands, 29.2 rightward and 30.1 for rows. Rows with one pulse gave 42.8 fps with a maximum gap of 31 ms. The panel period was 17.08 ms. Frame start can lag the edge, so gating does not guarantee writing during blanking. Three SD tiles were read with no DMA errors or restarts. The largest internal free block after testing was 7668 bytes. No LoRa packets arrived during this interval. BLE exchange and the full hardware suite remain untested.
 
-To repeat the fast mode on the lab build use `panel spi 80`, `panel dma on`, `panel scan rows`, `panel te 1`. Restarting restores 40 MHz without DMA or TE. These commands are absent in the regular m9 target.
+Open Settings → Diagnostics → E. F restores the startup preset. Use `panel scan rows` to compare row transfers with Right.
 
 > **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
 > `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast
@@ -1270,9 +1270,9 @@ In m9_panel_lab, `panel pace 30|40|50|60` sets software frame pacing. `panel pac
 
 ### M9 display tests and map provider
 
-In `m9_panel_lab` press E from Home or Diagnostics. Up and Down select a row, Left and Right change it. T repeats the selected test. Each test runs six synthetic transitions. Press 1 for page navigation, 2 for scrolling, 3 for the grid or 4 for fades. Any key stops a run and HOME exits. Tests require animations enabled. FPS counts intervals between transmitted frames within transitions, excluding pauses. Max shows the longest interval.
+Press E in M9 Diagnostics. Up and Down select a row, Left and Right change it. T repeats the selected test. Each test runs six synthetic transitions. Press 1 for page navigation, 2 for scrolling, 3 for the grid or 4 for fades. Any key stops a run and HOME exits. Tests require animations enabled. FPS counts intervals between transmitted frames within transitions, excluding pauses. Max shows the longest interval.
 
-R restores 40 MHz SPI without DMA or TE. F selects 80 MHz SPI with DMA and TE 1/1. Both use a nominal 60 Hz scan and row transfers. LCD sets FRCTRL2 (`panel hz 40|50|60|72|75|82|90`). TE shows the measured rate. XY selects rows or the direction of vertical DMA strips for full page transitions. A software FPS cap disables TE. Restarting clears these experiments.
+R restores 40 MHz SPI without DMA or TE. F selects 80 MHz SPI with DMA and TE 1/1. Both use a nominal 60 Hz scan. R sends rows, F sends strips from left to right. LCD sets FRCTRL2 (`panel hz 40|50|60|72|75|82|90`). TE shows the measured rate. XY selects rows or the direction of vertical DMA strips for full page transitions. A software FPS cap disables TE. Restarting clears these experiments.
 
 M9 stores the map provider and vector region ID in one NVS entry when the layer changes. Choose a layer with V and check the style field in `map info` after reboot.
 
@@ -1282,7 +1282,7 @@ Test 1 measured 19.0 FPS with R and 46.7 FPS with F. In F, scrolling reached 38.
 
 ### M9 display comparison targeting 50 FPS
 
-On the lab build press **E → F → B** from Home. F selects 80 MHz, DMA, TE 1/1, LCD 60 Hz and M1. G uses a 50 FPS timer with TE off. B runs the selected scene through M0, M1 and M2 with the same display settings, then restores the original mode on completion or cancellation. BACK closes the table. M cycles modes for normal UI use. R restores the baseline. Restarting clears the settings.
+In M9 Diagnostics press **E → F → B**. F selects 80 MHz, DMA, TE 1/1, LCD 60 Hz and M1. G uses a 50 FPS timer with TE off. B runs the selected scene through M0, M1 and M2 with the same display settings, then restores the original mode on completion or cancellation. BACK closes the table. M cycles modes for normal UI use. R restores the baseline. Restarting clears the settings.
 
 - M0 keeps the previous row transfers and loop delays.
 - M1 accelerates DMA pixel preparation, holds the IDF bus lock for a single window, shortens inter-frame delays and speeds up scrolling. The vector byte swap runs a self-test with a 32-bit fallback.
