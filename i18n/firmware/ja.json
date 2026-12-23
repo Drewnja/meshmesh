@@ -1159,6 +1159,26 @@
   "ru": "Батарея садится",
   "text": "電池残量が少ない"
  },
+ "8c87b0a8": {
+  "en": "Play with ",
+  "ru": "Играть с ",
+  "text": "対戦: "
+ },
+ "54326f87": {
+  "en": "Rated or friendly",
+  "ru": "На рейтинг или товарищеская",
+  "text": "レート戦か親善対局"
+ },
+ "fc82f8da": {
+  "en": "Russian draughts",
+  "ru": "Русские шашки",
+  "text": "ロシア式チェッカー"
+ },
+ "e6106db4": {
+  "en": "Ten ships each",
+  "ru": "По десять кораблей",
+  "text": "各10隻の艦隊"
+ },
  "6cfcb203": {
   "en": "Choose",
   "ru": "Выбрать",
@@ -3175,6 +3195,11 @@
   "ru": "Карта недоступна",
   "text": "地図を使用できません"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "連絡先"
+ },
  "dfaaae87": {
   "en": "Settings not saved",
   "ru": "Настройки не сохранены",
@@ -3190,11 +3215,6 @@
   "ru": "Изменений нет",
   "text": "保存する変更なし"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "連絡先"
- },
  "fd2cfcf6": {
   "en": "No previous settings",
   "ru": "Прежних настроек нет",
@@ -3204,6 +3224,16 @@
   "en": "Radio settings changed",
   "ru": "Настройки радио изменены",
   "text": "無線設定を変更しました"
+ },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "オン"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "オフ"
  },
  "0a9fb2e4": {
   "en": "Internet over Wi-Fi is off in this mode",
@@ -3239,16 +3269,6 @@
   "en": "No signal selected",
   "ru": "Сигнал не выбран",
   "text": "信号が未選択"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "オン"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "オフ"
  },
  "51fd901e": {
   "en": "Calibrating: keep the area still for 10 s",
@@ -3764,16 +3784,6 @@
   "ru": "Репитер",
   "text": "リピーター"
  },
- "6a4fb7b4": {
-  "en": "Internet",
-  "ru": "Интернет",
-  "text": "インターネット"
- },
- "d6404c3c": {
-  "en": "All off",
-  "ru": "Всё выключено",
-  "text": "すべてオフ"
- },
  "2aef0bab": {
   "en": {
    "one": "new",
@@ -3889,6 +3899,16 @@
   "en": "Solitaire",
   "ru": "Косынка",
   "text": "ソリティア"
+ },
+ "6a4fb7b4": {
+  "en": "Internet",
+  "ru": "Интернет",
+  "text": "インターネット"
+ },
+ "d6404c3c": {
+  "en": "All off",
+  "ru": "Всё выключено",
+  "text": "すべてオフ"
  },
  "d3cc0c6b": {
   "en": "Connect",
@@ -4287,35 +4307,10 @@
   "ru": "Объявить",
   "text": "アドバート"
  },
- "5ba2fc9a": {
-  "en": "Saved nodes",
-  "ru": "Сохранённые узлы",
-  "text": "保存したノード"
- },
  "10322163": {
   "en": "On map",
   "ru": "На карте",
   "text": "地図で表示"
- },
- "8c87b0a8": {
-  "en": "Play with ",
-  "ru": "Играть с ",
-  "text": "対戦: "
- },
- "54326f87": {
-  "en": "Rated or friendly",
-  "ru": "На рейтинг или товарищеская",
-  "text": "レート戦か親善対局"
- },
- "fc82f8da": {
-  "en": "Russian draughts",
-  "ru": "Русские шашки",
-  "text": "ロシア式チェッカー"
- },
- "e6106db4": {
-  "en": "Ten ships each",
-  "ru": "По десять кораблей",
-  "text": "各10隻の艦隊"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8353,6 +8348,16 @@
   "ru": "Калибровка отменена",
   "text": "校正を中止しました"
  },
+ "1aeb8495": {
+  "en": "People",
+  "ru": "Люди",
+  "text": "ユーザー"
+ },
+ "bbcb3d2c": {
+  "en": "Rooms",
+  "ru": "Комнаты",
+  "text": "ルーム"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -8718,11 +8723,6 @@
   "ru": "Позиция не передана",
   "text": "位置情報は未共有"
  },
- "64a36de5": {
-  "en": "To contacts",
-  "ru": "В контакты",
-  "text": "連絡先へ"
- },
  "12954097": {
   "en": "Node access",
   "ru": "Управление",
@@ -8737,6 +8737,11 @@
   "en": "Discover path",
   "ru": "Поиск пути",
   "text": "経路探索"
+ },
+ "64a36de5": {
+  "en": "To contacts",
+  "ru": "В контакты",
+  "text": "連絡先へ"
  },
  "efdfb967": {
   "en": " via repeaters",
@@ -8882,21 +8887,6 @@
   "ru": "нет в контактах",
   "text": "連絡先に未登録"
  },
- "d3af91ef": {
-  "en": "Reading the SD card",
-  "ru": "Чтение SD-карты",
-  "text": "SDカードを読み込み中"
- },
- "c26da382": {
-  "en": "No other nodes yet",
-  "ru": "Других узлов пока нет",
-  "text": "他のノードはまだありません"
- },
- "59d7a83a": {
-  "en": "Filter",
-  "ru": "Фильтр",
-  "text": "絞り込み"
- },
  "252d1378": {
   "en": "All places hold chats: forget a contact first",
   "ru": "Все места заняты чатами: удалите контакт",
@@ -8906,21 +8896,6 @@
   "en": "Node was not restored",
   "ru": "Узел не восстановлен",
   "text": "ノードを復元できません"
- },
- "ae304a13": {
-  "en": "Node is in the contacts again",
-  "ru": "Узел снова в контактах",
-  "text": "ノードを連絡先に戻しました"
- },
- "1aeb8495": {
-  "en": "People",
-  "ru": "Люди",
-  "text": "ユーザー"
- },
- "bbcb3d2c": {
-  "en": "Rooms",
-  "ru": "Комнаты",
-  "text": "ルーム"
  },
  "4f338a8a": {
   "en": "Not saved: storage error",

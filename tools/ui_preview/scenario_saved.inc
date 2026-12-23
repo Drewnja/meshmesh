@@ -48,27 +48,31 @@
   require(node&&!meshRadio.findContact(id),"arrows select a saved node");
   require(fabs(maps.latitude-node->lat/1e6)<0.00002&&fabs(maps.longitude-node->lon/1e6)<0.00002,"the map is centred on it");
   shot("saved-map-pick");
-  key(13);require(on("node")&&savedCard(),"OK opens the saved card");shot("saved-card");
+  key(13);require(on("node")&&savedCard()&&!meshRadio.findContact(id),"OK opens a full card from the map");shot("saved-card");
   key(0x86);require(on("map")&&picked()==id,"BACK keeps the selection");
-  key(13);key(13);
-  require(meshRadio.findContact(id)&&meshRadio.peerCount==active+1&&!savedCard(),"OK makes it a contact again");shot("saved-restored");
-  key(0x86);require(on("map")&&picked()==id,"the restored node stays selected");
+  require(meshRadio.peerCount==active,"viewing does not evict anyone");
 
-  // The list, with nodes that never shared a position.
-  key(0x82);strlcpy(config.apps,"nodes",sizeof config.apps);key(13);require(on("nodes")&&has("\"saved_nodes\":false"),"Nodes shows the contacts");shot("saved-nodes");
-  key('s');require(has("\"saved_nodes\":true"),"S opens the saved nodes");shot("saved-list");
-  key(0xb7);key(0xb6);key(0xb6);shot("saved-list-people");
-  key(13);require(on("node")&&savedCard(),"the card opens from the list");shot("saved-card-chat");
-  unsigned before=nodebook::count();
-  key(0xb6);key(0xb7);key(13);require(nodebook::count()==before,"one OK does not delete");shot("saved-card-delete");
-  key(13);require(nodebook::count()==before-1&&on("nodes")&&has("\"saved_nodes\":true"),"the second one does and returns to the list");
-  key(0x86);require(on("nodes")&&has("\"saved_nodes\":false"),"BACK shows the contacts");
+  key(0x82);strlcpy(config.apps,"nodes",sizeof config.apps);key(13);
+  require(on("nodes")&&has(String("\"visible_nodes\":")+String(nodebook::count())),"active and saved listed once");shot("saved-nodes");
+  key(0xb7);require(has("\"node_filter\":1"),"people filter");shot("saved-list-people");
+  for(int i=0;i<20&&!savedCard();i++)key(0xb6);
+  require(savedCard(),"a saved person is selectable");
+  auto selection=[](){String s=uiStatus();int a=s.indexOf("\"selected_node\":\"");return s.substring(a+17,a+33);};
+  String who=selection();
+  key(13);require(on("node")&&savedCard()&&selection()==who,"full card from list");shot("saved-card-chat");
+  key(0x86);require(on("nodes")&&selection()==who,"focus survives viewing");
+  key(0x81);key('c');key(0xb5);
+  require(on("nodes")&&savedCard(),"saved people also in contacts");
+  who=selection();key(13);require(on("chat")&&!meshRadio.findContact(strtoull(who.c_str(),nullptr,16)),"open DM directly");
+  key(0x86);require(on("nodes")&&selection()==who,"DM returns to selected person");
+  key(0x86);require(on("threads"),"one back to chat list");
+  active=meshRadio.peerCount;
 
   // The trace builder may use a saved repeater; nothing is sent by choosing one.
   strlcpy(config.apps,"trace",sizeof config.apps);key(0x82);key(13);
   require(on("trace")&&remote::manualTrace.state==remote::Idle,"trace opens");
   maps.zoom=14;key(0xb7);key(13);key(0xb7);key(13);require(has("\"trace_chain\":2"),"two repeaters chosen");shot("saved-trace");
-  require(meshRadio.peerCount==active+1,"choosing does not change the contacts");
+  require(meshRadio.peerCount==active,"choosing does not change the contacts");
 
   // Drawing cost with thousands of nodes on the host: a guard against accidental quadratic work.
   key(0x85);maps.zoom=9;maps.center(lat,lon);

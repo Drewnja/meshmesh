@@ -112,6 +112,12 @@ int main(){
  air();CHECK(world::aired==before+1&&drain().empty()&&!one.sync());CHECK(meshRadio.history[meshRadio.historyCount-1].app&&meshRadio.history[meshRadio.historyCount-1].sentStamp==1800001234);
  sent=ask(Bytes("\x02\0\0",3)+le(1800001235)+roomKey+"post from app");CHECK(sent.size()==1&&sent[0][0]==RespSent);air();CHECK(!one.sync());
  {ChatMessage m=meshRadio.history[meshRadio.historyCount-1];CHECK(m.app);appLink::ownMessage(m,m.sentStamp);CHECK(!one.sync());}
+ // A unique directory prefix works even outside the companion list.
+ nodebook::Node saved{};saved.type=1;memset(saved.key,0x55,32);nodebook::catalogue.push_back(saved);
+ Bytes dirRequest=Bytes("\x02\0\0",3)+le(1800001277)+Bytes(6,0x55)+"directory";
+ CHECK(!meshRadio.contact(saved.id()));CHECK(ask(dirRequest).at(0)[0]==RespSent);air();
+ saved.key[7]++;nodebook::catalogue.push_back(saved);
+ CHECK(ask(dirRequest).at(0)[0]==RespErr);nodebook::catalogue.clear();
  // The link goes after a frame was sent: MC1 gets it again and recognises it; nothing is lost.
  appLink::contactMessage(anna,&heard,1800000200,"lost link");appLink::contactMessage(anna,&heard,1800000201,"after");drain();
  CHECK(one.take());disconnected(LinkBle);wait(1);wait(2500);restart();unsigned repeats=one.repeats;one.connect();CHECK(one.sync()==2&&one.repeats==repeats+1&&one.has("after"));

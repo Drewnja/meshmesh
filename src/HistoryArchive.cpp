@@ -548,6 +548,22 @@ bool read(uint64_t chat,uint32_t first,unsigned n,ChatMessage* rows,bool* valid,
   return true;
 }
 
+void ChatCursor::close(){
+  if(dir)::closedir(static_cast<DIR*>(dir));
+  dir=nullptr;
+}
+ChatCursor::Result ChatCursor::next(uint64_t& chat,uint32_t& records){
+  if(!ready()){close();return Error;}
+  if(!dir)dir=::opendir(sdPath("history").c_str());
+  if(!dir)return Error;
+  errno=0;const auto* entry=::readdir(static_cast<DIR*>(dir));
+  if(!entry){auto result=errno?Error:End;close();return result;}
+  if(strlen(entry->d_name)!=16+sizeof(Suffix)-1)return Skip;
+  char* end=nullptr;chat=strtoull(entry->d_name,&end,16);
+  if(end!=entry->d_name+16||strcasecmp(end,Suffix))return Skip;
+  return count(chat,records)?File:Unreadable;
+}
+
 // --- The window ---
 View view;
 bool View::open(uint64_t chat,const ChatMessage* around){
@@ -556,7 +572,12 @@ bool View::open(uint64_t chat,const ChatMessage* around){
   rows=static_cast<ChatMessage*>(p);id=chat;anchored=around;if(around)anchor=*around;
   state=Locate;opening=true;changes++;return true;
 }
+bool View::openAt(uint64_t chat,uint32_t index){
+  if(index==UINT32_MAX||!open(chat))return false;
+  position=index;return true;
+}
 void View::close(){
+  position=UINT32_MAX;
   if(rows){free(rows);changes++;}
   rows=nullptr;state=Idle;used=want=0;low=high=records=0;error=anchored=opening=false;
 }
@@ -569,6 +590,10 @@ void View::tick(){
     Tail* t=&tailOf(id);if(!t->opened){failure();return;}
     if(anchored){Result r=loadTail(*t);if(r==Fail){if(cardReads())t->ready=true;else failure();}if(r!=Done)return;} // unreadable: open at the end
     records=t->count;low=high=records;
+    if(position!=UINT32_MAX){
+      if(position>=records){failure();return;}
+      low=high=min(records,position+1+Step/2);
+    }
     if(anchored){const auto& s=slotOf(keyOf(anchor));if(s.key&&s.index<records)low=high=min(records,s.index+1+Step/2);}
     state=low?Older:Idle;opening=low>0;want=2*Step;changes++;return;
   }

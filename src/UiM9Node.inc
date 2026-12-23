@@ -59,23 +59,14 @@ void drawNode(){
  }
 
  String names[NodeActionsMax];Icon icons[NodeActionsMax];bool dangers[NodeActionsMax]={};unsigned n;
- if(saved){
-  const String labels[]={t("To contacts","В контакты"),p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить")};
-  const Icon images[]={IcPerson,IcChat,IcPin,IcPerson};
-  savedui::Action acts[4];n=savedui::actions(*saved,acts);
-  action=constrain(action,0,int(n)-1);
-  visibleNodeAction={Node,p.id,action,100+acts[action]};
-  for(unsigned i=0;i<n;i++){names[i]=labels[acts[i]];icons[i]=images[acts[i]];dangers[i]=acts[i]==savedui::Forget;}
- }else{
  const String labels[]={p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),
   t("Reset path","Сброс пути"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить"),
-  t("Node access","Управление"),t("Saved route","По пути"),t("Play","Играть"),t("Discover path","Поиск пути")};
- const Icon images[]={IcChat,IcPin,IcMesh,IcPerson,IcKey,IcRadio,IcGamepad,IcRadar};
+  t("Node access","Управление"),t("Saved route","По пути"),t("Play","Играть"),t("Discover path","Поиск пути"),t("To contacts","В контакты")};
+ const Icon images[]={IcChat,IcPin,IcMesh,IcPerson,IcKey,IcRadio,IcGamepad,IcRadar,IcPerson};
  NodeAction acts[NodeActionsMax];n=nodeActions(p,acts);
  action=constrain(action,0,int(n)-1);
  visibleNodeAction={Node,p.id,action,acts[action]};
  for(unsigned i=0;i<n;i++){names[i]=labels[acts[i]];icons[i]=images[acts[i]];dangers[i]=acts[i]==ActForget;}
- }
  for(unsigned i=0;i<n;i++){
   int per=nodeColumns(n),row=i/per,col=i%per;
   int width=(304-(per-1)*4)/per,x=8+col*(width+4),y=162+row*27;

@@ -88,50 +88,7 @@ const KbEmoji kbEmoji[]={
 const char* kbEmojiFor(const String& name){for(const auto& e:kbEmoji)if(name==e.name)return e.text;return nullptr;}
 
 
-// Results reference the live history for one draw only. Resolve the match again
-// before opening it, since arrivals can rotate the history between two keys.
-bool searching=false;
-String query;
-int hit=0;
-bool returnSearch=false;
-String savedQuery;
-int savedHit=0;
-void restoreSearch(){searching=true;query=savedQuery;hit=savedHit;returnSearch=false;}
-struct Hit {uint64_t id;int index;};
-Hit results[65];
-int search(){
- int n=0;
- if(!query.length())return 0;
- for(int i=int(meshRadio.historyCount)-1;i>=0&&n<65;--i){
-  auto& m=meshRadio.history[i];
-  if(attached(m))continue;
-  uint64_t id=channels::isChannel(m.destination)||m.outgoing?m.destination:m.source;
-  if(channels::isChannel(id)&&!meshRadio.channel(id))continue;
-  if(kbMatch(bubbleText(m),query)||kbMatch(m.name,query))results[n++]={id,i};
- }
- for(unsigned i=0;i<conversationCount&&n<65;i++){
-  auto id=conversations[i];
-  if(id&&kbMatch(nameOf(id),query))results[n++]={id,-1};
- }
- return n;
-}
-void drawSearch(){
- int n=search();hit=constrain(hit,0,max(0,n-1));
- panel(8,25,304,29,card,7);
- text(16,44,fit(query.length()?query:t("Search","Искать"),235),query.length()?ink:dim);
- textRight(304,44,String(n),accent,small);
- int first=max(0,hit-2);
- for(int i=first;i<n&&i<first+3;i++){
-  int y=59+(i-first)*52;auto r=results[i];listRow(y,49,i==hit);
-  text(18,y+18,fit(nameOf(r.id),214,bold),ink,bold);
-  if(r.index>=0){
-   auto& m=meshRadio.history[r.index];String body=bubbleText(m);body.replace("\n"," ");
-   textRight(301,y+18,timeText(m.timestamp),dim,small);
-   text(18,y+38,fit(body,283),dim);
-  }else text(18,y+38,meshRadio.idText(r.id),dim,small);
- }
- footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
-}
+#include "UiM9Search.inc"
 enum Sheet {Closed,Profile,MessageInfo};
 Sheet sheet=Closed;
 int choice=0,detailLine=0;
@@ -275,27 +232,58 @@ void quote(){
  composer=reply;sheet=Closed;browsing=false;tail=0;chatOffset=0;
 }
 bool searchKey(int k){
+ using namespace lookup;
  if(!searching){
   if(k!='/')return false;
-  searching=true;hit=0;query="";return true;
+  clear();searching=true;hit=0;query="";return true;
  }
- if(k==KeyBack){searching=false;return true;}
+ if(k==KeyBack){searching=false;clear();return true;}
  if(k==KeyHome||k==KeyMap||k==KeyMsg||k==KeySet)return false;
- if(k==KeyUp||k==KeyDown)hit=max(0,hit+(k==KeyDown?1:-1));
- else if(k==Enter){
-  int n=search();if(hit>=n)return true;
-  Hit r=results[hit];savedQuery=query;savedHit=hit;
-  recipient=r.id;chatReturn=Threads;change(Chat);returnSearch=true;
-  if(r.index>=0){
-   for(int i=int(meshRadio.historyCount)-1;i>r.index;--i)if(belongs(meshRadio.history[i],recipient))++chatOffset;
-   browsing=true;window=chatOffset;
+ if(k==KeyDown){
+  if(hit+1<used)hit++;
+  else if(more){hit=0;nextPage();}
+ }else if(k==KeyUp){
+  if(hit)hit--;
+  else if(base){hit=Limit-1;begin(base-Limit,false);}
+ }else if(k==Enter){
+  if(hit>=used)return true;
+  auto& r=data->rows[hit];
+  int offset=0;
+  if(!r.title&&r.index==UINT32_MAX){
+   int i=int(meshRadio.historyCount)-1;
+   for(;i>=0;i--){
+    auto& m=meshRadio.history[i];if(archive::same(m,r.message))break;
+    if(belongs(m,r.id))offset++;
+   }
+   if(i<0){hit=0;begin();return true;}
+  }
+  pauseScan();recipient=r.id;chatReturn=Threads;change(Chat);returnSearch=true;
+  if(!r.title){
+   if(r.index!=UINT32_MAX){
+    if(!archive::view.openAt(r.id,r.index)){change(Threads,true);restoreSearch();notice(t("Read error","Ошибка чтения"),warn);return true;}
+    target=r.index;
+   }
+   browsing=true;window=chatOffset=offset;
   }
  }else{
   if(k==Erase&&query.length())query.remove(meshmesh::previousCharacter(query.c_str(),query.length()));
   if(k>=32&&k<127&&query.length()<32)query+=char(k);
-  hit=0;
+  hit=0;begin();
  }
  return true;
+}
+void locateResult(){
+ auto& v=archive::view;
+ if(lookup::target==UINT32_MAX)return;
+ uint32_t wanted=lookup::target;lookup::target=UINT32_MAX;
+ int offset=0;
+ for(int i=int(v.size())-1;i>=0;i--){
+  if(v.indexAt(i)==wanted&&archive::same(v.at(i),lookup::data->rows[hit].message)&&belongs(v.at(i),recipient)){
+   chatScroll::reset();browsing=true;window=chatOffset=offset;return;
+  }
+  if(belongs(v.at(i),recipient))offset++;
+ }
+ change(Threads,true);restoreSearch();notice(t("Read error","Ошибка чтения"),warn);
 }
 bool completeMention(){
  int at=-1;
@@ -325,7 +313,7 @@ void shortcode(){
  }
  if(composer.length()<meshRadio.messageLimit(recipient))composer+=':';
 }
-void reset(){searching=false;query="";sheet=Closed;browsing=false;window=pending=0;tail=0;mo::chatStep=0;}
+void reset(){searching=false;lookup::target=UINT32_MAX;sheet=Closed;browsing=false;window=pending=0;tail=0;mo::chatStep=0;}
 void profile(){
  sheet=Profile;choice=mode(recipient);
  toast="";

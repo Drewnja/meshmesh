@@ -358,7 +358,24 @@ void flush(){
 unsigned slots(){return used;}
 const Node* at(unsigned i){return i<used&&node(i).kind==Live?&node(i):nullptr;}
 const Node* find(const uint8_t key[32]){int i=slotOf(key,32);return i<0?nullptr:at(i);}
-const Node* find(uint64_t id){uint8_t key[8];for(int i=7;i>=0;i--,id>>=8)key[i]=uint8_t(id);int i=slotOf(key,8);return i<0?nullptr:at(i);}
+int liveSlot(uint64_t id){uint8_t key[8];for(int i=7;i>=0;i--,id>>=8)key[i]=uint8_t(id);int i=slotOf(key,8);return i>=0&&at(i)?i:-1;}
+const Node* find(uint64_t id){int i=liveSlot(id);return i<0?nullptr:at(i);}
+bool persisted(const uint8_t key[32]){
+ if(!store||phase!=Idle||failed||broken)return false;
+ int i=slotOf(key,32);
+ return i>=0&&at(i)&&!(state(i)&(Unsaved|Held));
+}
+unsigned senders(uint8_t prefix,uint16_t*& indices){
+ static uint16_t* matches=nullptr;
+ if(!matches&&used)matches=static_cast<uint16_t*>(grab(Max*sizeof(uint16_t)));
+ indices=matches;if(!matches)return 0;
+ unsigned n=0;
+ for(unsigned i=0;i<used;i++){
+  const auto& r=node(i);
+  if(r.kind==Live&&r.key[0]==prefix&&(r.type==1||r.type==3))matches[n++]=i;
+ }
+ return n;
+}
 unsigned count(){return live;}
 uint32_t revision(){return changes;}
 const Spot* spotAt(unsigned i){return i<used&&node(i).kind==Live&&node(i).positioned()?&place(i):nullptr;}

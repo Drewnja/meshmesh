@@ -25,9 +25,9 @@ static void reboot(){boot();for(int i=0;i<400000&&status().loading;i++){now+=5;t
 static void wipe(){SD=fs::FS();LittleFS=fs::FS();hardware.sdOk=hardware.fsOk=true;boot();settle();CHECK(!count());}
 
 static void basics(){
- wipe();CHECK(hear(1));CHECK(hear(2,1));CHECK(count()==2&&status().unsaved==2&&status().card);
+ wipe();CHECK(hear(1));CHECK(!persisted(key(1).b));CHECK(hear(2,1));CHECK(count()==2&&status().unsaved==2&&status().card);
  auto* n=find(id(1));CHECK(n&&n==find(key(1).b)&&!strcmp(n->name,"Node 1")&&n->type==2&&n->pathLength==0x42&&n->path[3]==1&&n->snr==21&&n->rssi==-90&&n->seen&&n->first);
- settle();reboot();CHECK(count()==2);n=find(id(1));CHECK(n&&n->pathLength==0x42&&n->hops==3&&n->flags&FlagSignal);
+ settle();reboot();CHECK(count()==2&&persisted(key(1).b));n=find(id(1));CHECK(n&&n->pathLength==0x42&&n->hops==3&&n->flags&FlagSignal);
  // A replayed or older advert does not move or rename a node, a newer one does; a missing position keeps the old.
  uint32_t seen=n->seen;int32_t lat=n->lat;
  hear(1,2,50,"Replay",9000);n=find(id(1));CHECK(!strcmp(n->name,"Node 1")&&n->lat==lat&&n->seen>=seen);
@@ -121,7 +121,7 @@ static void fallback(){
  hear(9999,1);settle();hardware.sdOk=true;reboot();CHECK(count()>=MaxInternal&&find(id(0))&&find(id(9999))&&status().card);
  settle();run(10000);CHECK(!LittleFS.exists("/meshmesh/nodes.bin"));reboot();CHECK(find(id(0))&&find(id(9999)));
  // No storage and too little memory: a list for the session, never a crash.
- hardware.sdOk=hardware.fsOk=false;boot();CHECK(hear(1)&&count()==1&&forget(id(1))&&!count());flush();
+ hardware.sdOk=hardware.fsOk=false;boot();CHECK(hear(1)&&!persisted(key(1).b)&&count()==1&&forget(id(1))&&!count());flush();
  boot();fakePsram=(768<<10)+20000;for(unsigned i=0;i<500;i++)hear(i);CHECK(count()>0&&count()<=128);fakePsram=8<<20;
 }
 static void early(){
@@ -140,4 +140,5 @@ static void geometry(){
  CHECK(spot(85.05112878,0).y<100&&spot(-85.05112878,0).y>UINT32_MAX-100&&spot(0,0).x==0x80000000u);
  Node n;n.lat=90000000;n.lon=1;CHECK(!n.positioned());n.lat=0;n.lon=0;CHECK(!n.positioned());
 }
-int main(){basics();puts("basics");thousands();puts("thousands");cuts();puts("cuts");damage();puts("damage");fallback();puts("fallback");early();puts("early");geometry();puts("node catalogue passed");}
+#include "radio.inc"
+int main(){extendedRadio();puts("extended radio catalogue");basics();puts("basics");thousands();puts("thousands");cuts();puts("cuts");damage();puts("damage");fallback();puts("fallback");early();puts("early");geometry();puts("node catalogue passed");}

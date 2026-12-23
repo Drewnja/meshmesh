@@ -30,12 +30,23 @@ bool count(uint64_t chat,uint32_t& total);
 // One SD read: up to ReadMax records from `first`; rows[i] is the record first+i. A damaged one: valid[i]=false.
 bool read(uint64_t chat,uint32_t first,unsigned n,ChatMessage* rows,bool* valid,unsigned& got);
 
+// Directory iterator owned by one incremental reader. Each step visits at most one entry.
+class ChatCursor {
+ public:
+  enum Result {File,Skip,Unreadable,End,Error};
+  Result next(uint64_t& chat,uint32_t& records);
+  void close();
+ private:
+  void* dir=nullptr;
+};
+
 // A window of at most Capacity consecutive archived messages of one chat, in PSRAM while open.
 class View {
  public:
   static constexpr unsigned Capacity=64,Step=16;
   // Around `anchor` (a row of MeshRadio::history), or at the newest message. false: the archive is not ready.
   bool open(uint64_t chat,const ChatMessage* anchor=nullptr);
+  bool openAt(uint64_t chat,uint32_t index);
   void close();
   void tick();                                      // at most one SD read
   bool older();bool newer();                        // ask for Step more; false: at the end, or still loading
@@ -54,6 +65,7 @@ class View {
  private:
   enum State:uint8_t {Idle,Locate,Older,Newer} state=Idle;
   ChatMessage* rows=nullptr;ChatMessage anchor;
+  uint32_t position=UINT32_MAX;
   uint32_t numbers[Capacity+ReadMax]={};
   uint64_t id=0;uint32_t low=0,high=0,records=0,changes=0;
   unsigned used=0,want=0;bool anchored=false,error=false,opening=false;

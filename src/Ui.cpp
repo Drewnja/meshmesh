@@ -134,7 +134,10 @@ struct ComposerDraft{uint64_t recipient=0;String text;uint32_t touched=0;} draft
 struct ReadMark{uint64_t id;uint32_t at;} marks[65];unsigned markCount=0;
 DynamicJsonDocument library(8192);
 uint64_t conversations[65];unsigned conversationCount=1;
-unsigned nodeOrder[MAX_CONTACTS],nodeTotal=0;
+unsigned nodeTotal=0;
+#if !defined(MM_BOARD_M9)
+unsigned nodeOrder[MAX_CONTACTS];
+#endif
 #if defined(MM_BOARD_M9)
 bool contactsOnly=false;
 #endif
@@ -327,7 +330,11 @@ unsigned channelRows=1;
 void threads(){conversationCount=0;for(unsigned i=0;i<meshRadio.channelCount;i++)conversations[conversationCount++]=meshRadio.channelList[i].id;conversations[conversationCount++]=0;channelRows=conversationCount;
  for(int i=int(meshRadio.historyCount)-1;i>=0;i--){auto& m=meshRadio.history[i];if(channels::isChannel(m.destination))continue;uint64_t id=m.outgoing?m.destination:m.source;bool found=false;for(unsigned j=channelRows;j<conversationCount;j++)if(conversations[j]==id)found=true;if(!found&&conversationCount<65)conversations[conversationCount++]=id;}}
 Peer* peerOf(uint64_t id){for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)return &meshRadio.peers[i];return nullptr;}
-String nameOf(uint64_t id){if(channels::isChannel(id)){const channels::Channel* c=meshRadio.channel(id);return c?String(c->name):t("Channel","Канал");}if(Peer* p=peerOf(id))return p->name;for(int i=meshRadio.historyCount-1;i>=0;i--)if(meshRadio.history[i].source==id)return meshRadio.history[i].name;return meshRadio.idText(id);}
+String nameOf(uint64_t id){if(channels::isChannel(id)){const channels::Channel* c=meshRadio.channel(id);return c?String(c->name):t("Channel","Канал");}if(Peer* p=peerOf(id))return p->name;
+#if defined(MM_BOARD_M9)
+ if(auto* n=nodebook::find(id))return n->name;
+#endif
+ for(int i=meshRadio.historyCount-1;i>=0;i--)if(meshRadio.history[i].source==id)return meshRadio.history[i].name;return meshRadio.idText(id);}
 String readKey(uint64_t id){if(id==meshmesh::Broadcast)return "all";char b[15]={};unsigned n=0;do{b[n++]="0123456789abcdefghijklmnopqrstuvwxyz"[id%36];id/=36;}while(id);String key="r";while(n)key+=b[--n];return key;}
 // Read marks: one file in MeshMesh storage (NVS is small); a mark an older firmware left in NVS is read
 // once and removed when that chat is read again. Without the storage they stay in NVS.
@@ -405,12 +412,12 @@ bool channelReply(int offset){
 void rememberComposer(){int chosen=-1;for(int i=0;i<16;i++)if(drafts[i].recipient==recipient){chosen=i;break;}if(chosen<0)for(int i=0;i<16;i++)if(!drafts[i].recipient){chosen=i;break;}if(chosen<0){chosen=0;for(int i=1;i<16;i++)if(drafts[i].touched<drafts[chosen].touched)chosen=i;}drafts[chosen].recipient=recipient;drafts[chosen].text=composer;drafts[chosen].touched=millis();}
 String restoredComposer(){for(auto& d:drafts)if(d.recipient==recipient)return d.text;return "";}
 // Nodes: most recently heard first; focus follows the node, not its row.
+#if defined(MM_BOARD_M9)
+#include "UiM9Directory.inc"
+#else
 void sortNodes(){
  nodeTotal=0;
  for(unsigned i=0;i<meshRadio.peerCount;i++){
-#if defined(MM_BOARD_M9)
-  if(contactsOnly&&meshRadio.peers[i].type!=1)continue;
-#endif
   nodeOrder[nodeTotal++]=i;
  }
  uint32_t now=millis();
@@ -420,9 +427,12 @@ void sortNodes(){
  for(unsigned i=0;i<nodeTotal;i++)if(meshRadio.peers[nodeOrder[i]].id==focusNode){selected=i;return;}
  selected=constrain(selected,0,int(nodeTotal)-1);focusNode=meshRadio.peers[nodeOrder[selected]].id;
 }
+uint64_t nodeIdAt(unsigned i){return meshRadio.peers[nodeOrder[i]].id;}
+#endif
 Peer* focusedPeer(){return peerOf(focusNode);}
 #if defined(MM_BOARD_M9)
-namespace savedui {extern bool listed;void draw();}
+bool restoreNode(uint64_t id);
+String savedAge(const nodebook::Node& n);
 const Peer* anyPeer(uint64_t id); // UiM9Saved.inc
 namespace field::traceui {void open(uint64_t id);String title();}
 namespace field {extern bool snap;extern uint64_t picked;bool mapPosition(const Peer*);void centerOnPeer(const Peer&);}
@@ -465,7 +475,8 @@ void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
  // Preserve the SD window across route details, including a return via Back.
  if(next!=Map&&next!=Diagnostics&&!(back&&next==Chat))archive::view.close();
- if(next==Nodes&&!back){contactsOnly=page==Threads;savedui::listed=false;}
+ if(next==Nodes&&!back){contactsOnly=page==Threads;directory::kind=contactsOnly?1:0;focusNode=0;}
+ if(next==Nodes)directory::refresh=true;
  if(next!=page)visibleNodeAction={};
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
  if(!back&&next!=page){
@@ -935,15 +946,22 @@ void drawLibrary(){
  scrollbar(first,4,total,24,190);footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Map","Карта")}});
 }
 void drawNodes(){
-#if defined(MM_BOARD_M9)
- if(savedui::listed){savedui::draw();return;}
-#endif
  sortNodes();
  if(!nodeTotal){icon(IcMesh,160,86,16,faint);textCenter(160,126,t("No nodes discovered yet","Узлы пока не обнаружены"),ink);textCenter(160,144,t("ADV sends your announcement","ADV отправит ваше объявление"),dim,small);}
  int first=max(0,selected-3);uint32_t now=millis();
  for(unsigned i=first;i<nodeTotal&&i<unsigned(first+4);i++){
-  auto& p=meshRadio.peers[nodeOrder[i]];int y=24+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
-  String age=p.heard?ago(now-p.seen):t("saved","сохранён");textRight(306,y+18,age,p.heard&&now-p.seen<1800000?ok:dim,small);
+#if defined(MM_BOARD_M9)
+  auto* peer=anyPeer(nodeIdAt(i));if(!peer)continue;
+  const auto& p=*peer;
+#else
+  auto& p=meshRadio.peers[nodeOrder[i]];
+#endif
+  int y=24+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
+  String age=p.heard?ago(now-p.seen):t("saved","сохранён");
+#if defined(MM_BOARD_M9)
+  if(!p.heard)if(auto* n=nodebook::find(p.id)){auto a=savedAge(*n);if(a.length())age=a;}
+#endif
+  textRight(306,y+18,age,p.heard&&now-p.seen<1800000?ok:dim,small);
   if(monoUi&&p.heard&&now-p.seen<1800000)g().drawFastHLine(306-measure(age,small),y+21,measure(age,small),ok); // heard in 30 min: underlined
   if(p.heard)bars(286-measure(age,small),y+18,snrLevel(p.snr),ok);
   text(56,y+18,fit(p.name,200-measure(age,small),bold),ink,bold);
@@ -959,13 +977,24 @@ void drawNodes(){
  }
 #endif
 #if defined(MM_BOARD_M9)
- footer({{"OK",t("Details","Карточка")},{"S",t("Saved nodes","Сохранённые узлы")},{"P",t("On map","На карте")}});
+ footer({{"OK",t("Details","Карточка")},{"<>",directory::filterName()},{"P",t("On map","На карте")}});
 #else
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
 #endif
 }
-enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay,ActDiscover};
-constexpr unsigned NodeActionsMax=7;
+enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay,ActDiscover
+#if defined(MM_BOARD_M9)
+ ,ActRestore
+#endif
+};
+constexpr unsigned NodeActionsMax=8;
+const Peer* cardPeer(){
+#if defined(MM_BOARD_M9)
+ return anyPeer(focusNode);
+#else
+ return focusedPeer();
+#endif
+}
 // A room's posts open as its chat; a repeater or room has its server page, a chat node behind repeaters a trace.
 // A chat node can be invited to a game ("Play": chess, checkers, sea battle).
 unsigned nodeActions(const Peer& p,NodeAction* out){
@@ -982,6 +1011,7 @@ unsigned nodeActions(const Peer& p,NodeAction* out){
  out[n++]=ActForget;
 #if defined(MM_BOARD_M9)
  out[n++]=ActDiscover;
+ if(!peerOf(p.id))out[n++]=ActRestore;
 #endif
  return n;
 }
@@ -1676,17 +1706,22 @@ notice(saved?t("Settings saved","Настройки сохранены"):reply,s
 void gpsToggle(){config.gps=!config.gps;config.save();hardware.setGps(config.gps);draft.gps=config.gps;notice("GPS: "+flag(config.gps),config.gps?ok:dim);}
 void playChoose(){Peer* p=focusedPeer();playMenu=false;if(!p)return;if(playSel==0){openPick(ChessPick,p->id);return;}duelKind=playSel==2?Duel::Sea:Duel::Checkers;openPick(DuelPick,p->id);}
 void runNodeAction(){
-#if defined(MM_BOARD_M9)
- if(savedui::shown()){savedui::run();return;}
-#endif
- Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];unsigned n=nodeActions(*p,acts);NodeAction a=acts[constrain(action,0,int(n)-1)];
+ const Peer* p=cardPeer();if(!p)return;NodeAction acts[NodeActionsMax];unsigned n=nodeActions(*p,acts);NodeAction a=acts[constrain(action,0,int(n)-1)];
 #if defined(MM_BOARD_M9)
  if(!visibleNodeAction.matches(Node,p->id,action,a)){
   deleteArmed=false;notice(t("Action changed · check and press OK","Действие изменилось · проверьте и нажмите OK"),warn);return;
  }
+ if(a==ActRestore){deleteArmed=false;if(restoreNode(p->id))action=0;return;}
+ if(a!=ActWrite&&a!=ActMap&&a!=ActForget&&a!=ActResetPath&&a!=ActDiscover&&!peerOf(p->id)){
+  if(!restoreNode(p->id))return;
+  p=focusedPeer();if(!p)return;
+ }
 #endif
  if(a!=ActForget)deleteArmed=false;
  switch(a){
+#if defined(MM_BOARD_M9)
+ case ActRestore:break;
+#endif
  case ActWrite:recipient=p->id;chatReturn=Node;composer="";change(Chat);break;
  case ActServer:remoteAction=0;change(Remote);break;
  case ActPlay:playMenu=true;playSel=0;break;
@@ -1783,8 +1818,8 @@ String uiStatus(){
   if(field::traceui::destination){d["discover_node"]=meshRadio.idText(field::traceui::destination);d["discover_state"]=int(remote::discovery.id==field::traceui::destination?remote::discovery.state:remote::Idle);}
   else{d["trace_chain"]=field::traceui::count;d["trace_state"]=int(field::traceui::sentTrace?remote::manualTrace.state:remote::Idle);}
  }
- if(page==Threads)d["searching"]=inbox::searching;
- if(page==Nodes){d["saved_nodes"]=savedui::listed;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
+ if(page==Threads){d["searching"]=inbox::searching;if(inbox::searching){d["matches"]=inbox::lookup::base+inbox::lookup::used;d["scanning"]=inbox::lookup::running;}}
+ if(page==Nodes){d["saved_nodes"]=true;d["node_filter"]=directory::kind;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==TonesView)tonesui::status(d);
 #if defined(MM_M9_PANEL_LAB)
@@ -1929,19 +1964,23 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
  if(page==Threads&&(key=='c'||key=='C')){focusNode=0;change(Nodes);return;}
- if(page==Nodes&&savedui::key(key))return;
- if(page==Node&&savedui::shown()&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){
-  deleteArmed=false;moveNodeAction(key,savedui::actionCount());return;
+ if(page==Nodes&&!contactsOnly&&(key==KeyLeft||key==KeyRight)){
+  directory::kind=(directory::kind+(key==KeyLeft?3:1))%4;
+  directory::refresh=true;selected=0;focusNode=0;sortNodes();return;
  }
  if(page==Nodes&&contactsOnly&&(key==KeyRight||key==Enter)){
-  auto* peer=focusedPeer();
+  auto* peer=anyPeer(focusNode);
   if(nodeTotal&&peer&&peer->type==1){
    if(key==KeyRight)change(Node);
-   else{recipient=peer->id;chatReturn=Nodes;composer="";change(Chat);}
+   else{recipient=focusNode;chatReturn=Nodes;composer="";change(Chat);}
   }
   return;
  }
  if(page==Chat){
+  if(inbox::lookup::target!=UINT32_MAX){
+   if(key==KeyBack){change(Threads,true);inbox::restoreSearch();}
+   return;
+  }
   if(inbox::handle(key))return;
   if(!inbox::browsing&&(key==9||key==KeyAdv)&&inbox::completeMention())return;
   if(!inbox::browsing&&!inbox::tail&&key==':'){inbox::shortcode();return;}
@@ -2079,7 +2118,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   return;
  }
  if((page==Home||page==Folder)&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){uint8_t order[AppEntriesMax];int tileCount=page==Folder?appsShown(order,folderOpen):appsShown(order),tileRows=(tileCount+tileColumns-1)/tileColumns;if(!tileCount)return;selected=constrain(selected,0,tileCount-1);int col=selected%tileColumns,row=selected/tileColumns,n=min(tileColumns,tileCount-row*tileColumns);if(key==KeyLeft)col=(col+n-1)%n;if(key==KeyRight)col=(col+1)%n;if(key==KeyUp)row=(row+tileRows-1)%tileRows;if(key==KeyDown)row=(row+1)%tileRows;selected=min(row*tileColumns+col,tileCount-1);return;}
- if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];int n=nodeActions(*p,acts);
+ if(page==Node&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){const Peer* p=cardPeer();if(!p)return;NodeAction acts[NodeActionsMax];int n=nodeActions(*p,acts);
 #if defined(MM_BOARD_M9)
   moveNodeAction(key,n);
 #else
@@ -2096,7 +2135,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t("This board is now the beacon","Эта плата — маяк"):t("This board is now the sensor","Эта плата — приёмник"));return;}
  if(page==Homing&&(key==KeyLeft||key==KeyRight)){radar.resetPeak();notice(t("Peak reset","Пик сброшен"),dim);return;}
  if(page==SpectrumView&&spectrumKey(key))return;
- if(key==KeyUp||key==KeyDown){if(page==Threads)threads();if(page==Nodes)sortNodes();int total=page==Threads?conversationCount:page==ChannelAdd?addRows():page==Nodes?nodeTotal:page==Settings?settingsCount:page==Radio||page==Display?settingRows():page==Network?4:page==NetList?1+int(netCount()):page==Sensors?3:page==Library?int(library.size()):1;selected=total?(selected+(key==KeyUp?-1:1)+total)%total:0;if(page==Nodes&&nodeTotal)focusNode=meshRadio.peers[nodeOrder[selected]].id;return;}
+ if(key==KeyUp||key==KeyDown){if(page==Threads)threads();if(page==Nodes)sortNodes();int total=page==Threads?conversationCount:page==ChannelAdd?addRows():page==Nodes?nodeTotal:page==Settings?settingsCount:page==Radio||page==Display?settingRows():page==Network?4:page==NetList?1+int(netCount()):page==Sensors?3:page==Library?int(library.size()):1;selected=total?(selected+(key==KeyUp?-1:1)+total)%total:0;if(page==Nodes&&nodeTotal)focusNode=nodeIdAt(selected);return;}
  if((page==Radio||page==Display)&&(key==KeyLeft||key==KeyRight)){alter(key==KeyLeft?-1:1);return;}
  if(key!=Enter&&key!=KeyHold)return;
  if(page==Home||page==Folder){uint8_t order[AppEntriesMax];int n=page==Folder?appsShown(order,folderOpen):appsShown(order);if(selected<0||selected>=n)return;uint8_t e=order[selected];
@@ -2106,10 +2145,10 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  else if(page==ChannelAdd)channelAddEnter();
  else if(page==Nodes){
 #if defined(MM_BOARD_M9)
-  if(focusedPeer())change(Node);
+  if(anyPeer(focusNode))change(Node);
   else if(focusNode)notice(t("Node was removed","Узел удалён"),warn);
 #else
-  if(nodeTotal){focusNode=meshRadio.peers[nodeOrder[selected]].id;change(Node);}
+  if(nodeTotal){focusNode=nodeIdAt(selected);change(Node);}
 #endif
  }
  else if(page==Node)runNodeAction();
@@ -2253,7 +2292,7 @@ void uiTouch(char gesture,int x,int y){
   if(page==Node){if(playMenu)playSel=v.index;else action=v.index;uiKey(Enter);return;}
   bool confirm=page==Radio||page==Display||page==ServerHome||page==RolePick||page==ChessPick||page==DuelPick;
   if(confirm&&selected!=v.index){selected=v.index;dirty=true;lastInput=millis();return;}
-  selected=v.index;if(page==Nodes&&nodeTotal)focusNode=meshRadio.peers[nodeOrder[selected]].id;uiKey(Enter);return;}
+  selected=v.index;if(page==Nodes&&nodeTotal)focusNode=nodeIdAt(selected);uiKey(Enter);return;}
 }
 String eventLabel(const String& value){if(value.startsWith("New message from "))return tr("New message from ","Сообщение от ")+value.substring(17);if(value.startsWith("Delivered to "))return tr("Delivered to ","Доставлено: ")+value.substring(13);if(value=="Queued: waiting for delivery")return tr("Queued: waiting for delivery","Ожидание подтверждения");if(value=="Queued: broadcast")return tr("Queued: broadcast","Сообщение в общем чате отправляется");if(value=="No delivery ACK")return tr("No delivery ACK","Получатель не подтвердил доставку");if(config.lang!=LangEn&&(value.startsWith("Radio TX error")||value.startsWith("TX failed")))return tr("Radio TX error","Ошибка передачи по радио");return value;}
 void uiTick(){uint32_t now=millis();
@@ -2264,6 +2303,9 @@ void uiTick(){uint32_t now=millis();
 #elif defined(MM_BOARD_M9)
  tonesui::tick(page==TonesView&&!locked&&!wakeOnly&&!powerOffPending());
  field::tick(now);
+ if(page==Threads&&inbox::searching){
+  if(!locked&&!wakeOnly)inbox::lookup::tick();else if(inbox::lookup::running)inbox::lookup::pauseScan();
+ }else if(!inbox::returnSearch&&inbox::lookup::data)inbox::lookup::clear();
  if(page==Chat&&!locked&&!wakeOnly){
   auto& v=archive::view;
   if(!inbox::browsing&&inbox::sheet==inbox::Closed&&v.active()&&liveChatRows()){
@@ -2273,7 +2315,9 @@ void uiTick(){uint32_t now=millis();
    v.tick();
    if(!v.loading()){
     dirty=true;
-    if(v.failed()||!v.size()){
+    if(inbox::lookup::target!=UINT32_MAX){
+     inbox::locateResult();
+    }else if(v.failed()||!v.size()){
      if(v.failed())notice(t("Read error","Ошибка чтения"),warn);
      v.close();chatScroll::reset();chatOffset=0;inbox::browsing=false;
     }

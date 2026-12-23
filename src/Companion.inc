@@ -347,12 +347,24 @@ struct CompanionCore {
  // A direct message of the app: one attempt with its timestamp and attempt byte; the app retries itself.
  void sendText(const uint8_t* frame,size_t len){
   uint8_t type=frame[1],attempt=frame[2];uint32_t stamp;memcpy(&stamp,frame+3,4);
-  ContactInfo* c=core()->lookupContactByPubKey(frame+7,6);if(!c){err(ErrNotFound);return;}
+  ContactInfo* c=core()->lookupContactByPubKey(frame+7,6);
+#if MM_NODEBOOK
+  if(type==TextPlain){
+   const nodebook::Node* match=nullptr;
+   for(unsigned i=0;i<nodebook::slots();i++){
+    auto* n=nodebook::at(i);if(!n||memcmp(n->key,frame+7,6))continue;
+    if(match||(c&&memcmp(c->id.pub_key,n->key,32))){err(ErrIllegalArg);return;}
+    match=n;
+   }
+   if(!c&&match)c=core()->messageContact(match->id());
+  }
+#endif
+  if(!c){err(ErrNotFound);return;}
   if(type!=TextPlain&&type!=TextCli){err(ErrUnsupported);return;}
   const char* text=(const char*)frame+13;size_t size=len-13;
   if(!size||size>MAX_TEXT_LEN||memchr(text,0,size)||!meshmesh::validUtf8((const uint8_t*)text,size)){err(ErrIllegalArg);return;}
   auto& r=meshRadio;uint64_t to=aliasOf(c->id.pub_key);Peer* p=r.contact(to);
-  if(!r.ready||!config.bootCounter||!p){err(ErrBadState);return;}
+  if(!r.ready||!config.bootCounter||(!p&&type!=TextPlain)){err(ErrBadState);return;}
   // A CLI command to a repeater or room: one packet with this node's time (the server's replay check), no ACK.
   if(type==TextCli){char line[MAX_TEXT_LEN+1];memcpy(line,text,size);line[size]=0;uint32_t timeout;
    sentReply(core()->sendCommandData(*c,coreRtc.getCurrentTimeUnique(),attempt,line,timeout),0,timeout);return;}

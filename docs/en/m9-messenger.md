@@ -78,9 +78,13 @@ After four idle seconds the saver dims to 40% of the selected brightness. It cap
 
 ## Saved nodes and archive
 
-Press **S** in **Nodes**. The catalogue holds up to 4096 nodes on SD or 512 in internal storage without a card. Hollow map markers indicate nodes outside the 100 active MeshCore contacts. Open a node card to reactivate it.
+**Nodes** combines active contacts and catalogue entries. Press **←/→** to switch between all nodes, people, repeaters and rooms. Press **C** in **Chats** to go straight to people. The catalogue holds up to 4096 nodes on SD or 512 in internal storage without a card.
 
-Scroll up past recent messages to load older ones. **SD** indicates the archive position. **Back** returns to the latest messages. Chat list search covers recent history. RAM holds 64 recent records and a window of up to 64 archived records while open. The background import can recover only records still in the old logs.
+Viewing a card or conversation leaves the standard 100-entry companion table intact. M9 also uses people and rooms from the loaded catalogue to receive and send direct messages. Packet handling uses memory, and SD preserves the catalogue across boots. Sending via a short companion prefix requires an unambiguous match. Repeater management, games and some other actions still need a main table slot. Use **To contacts** to add a node manually. When full, M9 can replace an unused repeater whose key and route are safely stored. The catalogue cannot retain routes longer than 24 bytes. Messages without a route use flood.
+
+Press **/** in **Chats**. Search shows recent matches immediately, then checks the SD archive eight records at a time. Search by text or name, including transliteration. Each chat is scanned newest first. Left channels and reaction records are skipped. The ellipsis means scanning is in progress. A **+** beside the count means you can scroll down past the last row for more results. **SD !** indicates incomplete archive results. **OK** opens the matching message in context. Press **Back** to return to recent messages and again to return to the results.
+
+Scroll up past recent messages to load older ones. **SD** indicates the archive position. **Back** returns to the latest messages. RAM holds 64 recent records and a window of up to 64 archived records while open. The background import can recover only records still in the old logs.
 
 The SD card holds the catalogue in `/meshmesh/nodes.bin` and chats in `/meshmesh/history/*.mha` at 512 bytes per message. These are plaintext private data. The web file manager blocks access. Without SD, internal storage buffers messages until full. Check `archive_sd`, `archive_spooled`, `archive_full`, `archive_dropped` and `archive_set_aside` in `status`. The last counter tracks damaged files retained separately for recovery.
 

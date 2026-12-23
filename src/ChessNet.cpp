@@ -7,6 +7,7 @@
 #include "ChessSync.h"
 #include "Config.h"
 #include "MeshRadio.h"
+#include "NodeBook.h"
 #include "Hardware.h"
 #include <ArduinoJson.h>
 #include <time.h>
@@ -177,7 +178,11 @@ bool ChessNet::receive(uint64_t from,const char* name,const char* text){
     m=slot();
     if(!m){meshRadio.sendGame(String(Tag)+String(c).substring(0,4)+" no",from);event=String(name)+tr(": challenge refused, no free board",": вызов отклонён, нет свободной доски");events++;dirty=true;return true;}
     *m=ChessMatch();m->peer=from;m->id=id;strlcpy(m->name,name,sizeof m->name);m->mine=b[0]=='w'?Black:White;m->state=ChessMatch::Invited;m->started=unixNow();m->game.reset();
-    m->rated=!strcmp(f,"r");for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==from)memcpy(m->peerKey,meshRadio.peers[i].publicKey,32);
+    m->rated=!strcmp(f,"r");
+#if MM_NODEBOOK
+    if(auto* n=nodebook::find(from))memcpy(m->peerKey,n->key,32);
+#endif
+    for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==from)memcpy(m->peerKey,meshRadio.peers[i].publicKey,32);
     news(*m,String(name)+tr(" challenges you to chess"," вызывает на партию в шахматы"));hardware.ping(1320,120);changed(*m);return true;
   }
   if(!m){event=tr("Chess: move for an unknown game","Шахматы: ход в неизвестной партии");events++;dirty=true;return true;}

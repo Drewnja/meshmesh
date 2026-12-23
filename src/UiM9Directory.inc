@@ -1,0 +1,56 @@
+// One navigation index over the catalogue and any live contacts not yet in it.
+// Rows hold slots, never pointers into storage. The stable selection is an ID.
+namespace directory {
+uint8_t kind=0;
+bool refresh=true;
+String filterName(){return kind==1?t("People","Люди"):kind==2?t("Repeaters","Репитеры"):kind==3?t("Rooms","Комнаты"):t("All","Все");}
+struct Row{uint32_t seen;uint16_t slot;};
+constexpr unsigned Live=nodebook::Max;
+Row* rows=nullptr;
+Row fallback[MAX_CONTACTS];
+}
+uint64_t nodeIdAt(unsigned i){
+ using namespace directory;
+ if(i>=nodeTotal)return 0;
+ unsigned slot=rows[i].slot;
+ if(slot>=Live)return slot-Live<meshRadio.peerCount?meshRadio.peers[slot-Live].id:0;
+ auto* n=nodebook::at(slot);return n?n->id():0;
+}
+void sortNodes(){
+ using namespace directory;
+ static uint32_t rev=0;
+ static unsigned active=0;
+ if(refresh||rev!=nodebook::revision()||active!=meshRadio.peerCount||meshRadio.dirty){
+  rev=nodebook::revision();active=meshRadio.peerCount;refresh=false;
+  if(!rows||rows==fallback)rows=new(std::nothrow) Row[Live+MAX_CONTACTS];
+  nodeTotal=0;
+  if(rows){
+   for(unsigned i=0;i<nodebook::slots();i++){
+    auto* n=nodebook::at(i);
+    if(n&&(!kind||n->type==kind))rows[nodeTotal++]={n->seen,uint16_t(i)};
+   }
+  }else rows=fallback;
+  unsigned catalogRows=nodeTotal;
+  uint32_t now=millis(),epoch=uint32_t(time(nullptr));
+  for(unsigned i=0;i<active;i++){
+   auto& p=meshRadio.peers[i];
+   if(kind&&p.type!=kind)continue;
+   uint32_t age=(now-p.seen)/1000;
+   int slot=rows==fallback?-1:nodebook::liveSlot(p.id);
+   if(slot>=0){
+    // Catalogue rows are still in slot order here.
+    auto* row=std::lower_bound(rows,rows+catalogRows,slot,[](Row r,int i){return r.slot<i;});
+    if(p.heard&&row!=rows+catalogRows&&row->slot==slot)row->seen=max(epoch,age+1)-age;
+    continue;
+   }
+   rows[nodeTotal++]={p.heard?max(epoch,age+1)-age:0u,uint16_t(Live+i)};
+  }
+  std::sort(rows,rows+nodeTotal,[](Row a,Row b){return a.seen!=b.seen?a.seen>b.seen:a.slot<b.slot;});
+ }
+ if(!nodeTotal){selected=0;focusNode=0;return;}
+ if(focusNode){
+  if(selected>=0&&nodeIdAt(selected)==focusNode)return;
+  for(unsigned i=0;i<nodeTotal;i++)if(nodeIdAt(i)==focusNode){selected=i;return;}
+ }
+ selected=constrain(selected,0,int(nodeTotal)-1);focusNode=nodeIdAt(selected);
+}

@@ -1159,6 +1159,26 @@
   "ru": "Батарея садится",
   "text": "Batteria scarica"
  },
+ "8c87b0a8": {
+  "en": "Play with ",
+  "ru": "Играть с ",
+  "text": "Gioca con "
+ },
+ "54326f87": {
+  "en": "Rated or friendly",
+  "ru": "На рейтинг или товарищеская",
+  "text": "Con ELO o amichevole"
+ },
+ "fc82f8da": {
+  "en": "Russian draughts",
+  "ru": "Русские шашки",
+  "text": "Dama russa"
+ },
+ "e6106db4": {
+  "en": "Ten ships each",
+  "ru": "По десять кораблей",
+  "text": "Dieci navi a testa"
+ },
  "6cfcb203": {
   "en": "Choose",
   "ru": "Выбрать",
@@ -3184,6 +3204,11 @@
   "ru": "Карта недоступна",
   "text": "Mappa non disponibile"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contatti"
+ },
  "dfaaae87": {
   "en": "Settings not saved",
   "ru": "Настройки не сохранены",
@@ -3199,11 +3224,6 @@
   "ru": "Изменений нет",
   "text": "Niente da salvare"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Contatti"
- },
  "fd2cfcf6": {
   "en": "No previous settings",
   "ru": "Прежних настроек нет",
@@ -3213,6 +3233,16 @@
   "en": "Radio settings changed",
   "ru": "Настройки радио изменены",
   "text": "Impostazioni radio cambiate"
+ },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "On"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Off"
  },
  "0a9fb2e4": {
   "en": "Internet over Wi-Fi is off in this mode",
@@ -3248,16 +3278,6 @@
   "en": "No signal selected",
   "ru": "Сигнал не выбран",
   "text": "Nessun segnale scelto"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "On"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Off"
  },
  "51fd901e": {
   "en": "Calibrating: keep the area still for 10 s",
@@ -3774,16 +3794,6 @@
   "ru": "Репитер",
   "text": "Ripetitore"
  },
- "6a4fb7b4": {
-  "en": "Internet",
-  "ru": "Интернет",
-  "text": "Internet"
- },
- "d6404c3c": {
-  "en": "All off",
-  "ru": "Всё выключено",
-  "text": "Tutto spento"
- },
  "2aef0bab": {
   "en": {
    "one": "new",
@@ -3903,6 +3913,16 @@
   "en": "Solitaire",
   "ru": "Косынка",
   "text": "Solitario"
+ },
+ "6a4fb7b4": {
+  "en": "Internet",
+  "ru": "Интернет",
+  "text": "Internet"
+ },
+ "d6404c3c": {
+  "en": "All off",
+  "ru": "Всё выключено",
+  "text": "Tutto spento"
  },
  "d3cc0c6b": {
   "en": "Connect",
@@ -4304,35 +4324,10 @@
   "ru": "Объявить",
   "text": "Annuncia"
  },
- "5ba2fc9a": {
-  "en": "Saved nodes",
-  "ru": "Сохранённые узлы",
-  "text": "Nodi salvati"
- },
  "10322163": {
   "en": "On map",
   "ru": "На карте",
   "text": "Mappa"
- },
- "8c87b0a8": {
-  "en": "Play with ",
-  "ru": "Играть с ",
-  "text": "Gioca con "
- },
- "54326f87": {
-  "en": "Rated or friendly",
-  "ru": "На рейтинг или товарищеская",
-  "text": "Con ELO o amichevole"
- },
- "fc82f8da": {
-  "en": "Russian draughts",
-  "ru": "Русские шашки",
-  "text": "Dama russa"
- },
- "e6106db4": {
-  "en": "Ten ships each",
-  "ru": "По десять кораблей",
-  "text": "Dieci navi a testa"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8379,6 +8374,16 @@
   "ru": "Калибровка отменена",
   "text": "Calibrazione annullata"
  },
+ "1aeb8495": {
+  "en": "People",
+  "ru": "Люди",
+  "text": "Persone"
+ },
+ "bbcb3d2c": {
+  "en": "Rooms",
+  "ru": "Комнаты",
+  "text": "Stanze"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -8744,11 +8749,6 @@
   "ru": "Позиция не передана",
   "text": "Posizione non condivisa"
  },
- "64a36de5": {
-  "en": "To contacts",
-  "ru": "В контакты",
-  "text": "Ai contatti"
- },
  "12954097": {
   "en": "Node access",
   "ru": "Управление",
@@ -8763,6 +8763,11 @@
   "en": "Discover path",
   "ru": "Поиск пути",
   "text": "Cerca percorso"
+ },
+ "64a36de5": {
+  "en": "To contacts",
+  "ru": "В контакты",
+  "text": "Ai contatti"
  },
  "efdfb967": {
   "en": " via repeaters",
@@ -8909,21 +8914,6 @@
   "ru": "нет в контактах",
   "text": "fuori rubrica"
  },
- "d3af91ef": {
-  "en": "Reading the SD card",
-  "ru": "Чтение SD-карты",
-  "text": "Lettura della scheda SD"
- },
- "c26da382": {
-  "en": "No other nodes yet",
-  "ru": "Других узлов пока нет",
-  "text": "Ancora nessun altro nodo"
- },
- "59d7a83a": {
-  "en": "Filter",
-  "ru": "Фильтр",
-  "text": "Filtro"
- },
  "252d1378": {
   "en": "All places hold chats: forget a contact first",
   "ru": "Все места заняты чатами: удалите контакт",
@@ -8933,21 +8923,6 @@
   "en": "Node was not restored",
   "ru": "Узел не восстановлен",
   "text": "Nodo non ripristinato"
- },
- "ae304a13": {
-  "en": "Node is in the contacts again",
-  "ru": "Узел снова в контактах",
-  "text": "Il nodo è di nuovo nei contatti"
- },
- "1aeb8495": {
-  "en": "People",
-  "ru": "Люди",
-  "text": "Persone"
- },
- "bbcb3d2c": {
-  "en": "Rooms",
-  "ru": "Комнаты",
-  "text": "Stanze"
  },
  "4f338a8a": {
   "en": "Not saved: storage error",

@@ -45,6 +45,11 @@ unsigned slots();
 const Node* at(unsigned slot);      // nullptr: a free slot
 const Node* find(uint64_t id);
 const Node* find(const uint8_t key[32]);
+int liveSlot(uint64_t id);
+bool persisted(const uint8_t key[32]); // backed by a committed record, not just a pending RAM update
+// Full list of people and rooms sharing the one-byte MeshCore sender prefix.
+// A single synchronous packet dispatch owns the returned slot indices.
+unsigned senders(uint8_t prefix,uint16_t*& indices);
 unsigned count();
 uint32_t revision();                // changes with any visible change
 // Repeaters and rooms whose key starts with this hash; `first`: one of them.

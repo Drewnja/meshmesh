@@ -254,6 +254,12 @@ void BaseChatMesh::onPeerDataRecv(mesh::Packet* packet, uint8_t type, int sender
 
   ContactInfo& from = contacts[i];
 
+#if defined(ESP32)
+  dispatchContactData(from, packet, type, secret, data, len);
+}
+
+void BaseChatMesh::dispatchContactData(ContactInfo& from, mesh::Packet* packet, uint8_t type, const uint8_t* secret, uint8_t* data, size_t len) {
+#endif
   if (type == PAYLOAD_TYPE_TXT_MSG && len > 5) {
     uint32_t timestamp;
     memcpy(&timestamp, data, 4);  // timestamp (by sender's RTC clock - which could be wrong)

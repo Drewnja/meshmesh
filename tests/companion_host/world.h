@@ -50,6 +50,7 @@ struct {unsigned getOutboundTotal(){return 0;}} corePool;
 struct Settings {char name[25]="M9 Test",region[31]={};uint8_t regionKey[16]={};uint32_t bootCounter=3;bool gps=false,relay=false;float frequency=868,bandwidth=62;uint8_t sf=8,cr=6,power=14,pathHash=2;void save(){}} config;
 struct {bool fsOk=true;uint16_t batteryMv=4000;struct {struct {double lat(){return 0;}double lng(){return 0;}} location;} gps;bool gpsFix(){return false;}bool setUtc(uint32_t t,const char*,bool){coreRtc.now=t;return true;}} hardware;
 struct MeshCoreBackend {
+ ContactInfo* messageContact(uint64_t);
  mesh::Identity self_id;std::vector<ContactInfo> table;uint32_t contactsDue=0;
  int getNumContacts() const{return table.size();}
  bool getContactByIdx(uint32_t i,ContactInfo& c){if(i>=table.size())return false;c=table[i];return true;}
@@ -100,7 +101,14 @@ inline uint32_t blePin(){return 123456;}
 
 #include "NodeBook.h"
 namespace nodebook {
-inline unsigned slots(){return 0;}
+inline std::vector<Node> catalogue;
+inline unsigned slots(){return catalogue.size();}
 inline Status status(){return {};}
-inline const Node* at(unsigned){return nullptr;}
+inline const Node* at(unsigned i){return i<slots()?&catalogue[i]:nullptr;}
+}
+
+inline ContactInfo* MeshCoreBackend::messageContact(uint64_t id){
+ static ContactInfo c;
+ for(auto& n:nodebook::catalogue)if(n.id()==id){memcpy(c.id.pub_key,n.key,32);c.type=n.type;return &c;}
+ return nullptr;
 }
