@@ -4,6 +4,10 @@
 #include "Wardrive.h"
 #include "BlobStore.h"
 #include "M9Storage.h"
+#if defined(MM_BOARD_M9)
+#include "WardriveTrips.h"
+#include "M9Coverage.h"
+#endif
 #include "Config.h"
 #include "MeshRadio.h"
 #include "App.h"
@@ -18,6 +22,9 @@ Settings settings;
 namespace {
 constexpr uint32_t Magic=0x4d4d5701;
 constexpr uint8_t TypeAdvert=4; // MeshCore PAYLOAD_TYPE_ADVERT
+#if defined(MM_BOARD_M9)
+constexpr uint8_t TypeControl=11; // PAYLOAD_TYPE_CONTROL: discovery
+#endif
 constexpr uint32_t PhoneValid=30000,PingWindow=30000,QueueLimit=60000,Batch=30000;
 #if defined(MM_NRF52)
 constexpr unsigned PointCap=256,NetCap=1,RecentMax=48,NetSeen=1; // 100 KB of storage holds the history too
@@ -38,25 +45,45 @@ template<class T,size_t N> T* heapTable(){
 template<class T> struct Log {
  const char* path;const char* old;unsigned cap;T* const waiting=heapTable<T,16>();
  unsigned pending=0;uint32_t current=0,previous=0,firstAt=0,lost=0;
+#if defined(MM_BOARD_M9)
+ uint32_t base=0; // records of the files already removed
+#endif
  Log(const char* p,const char* o,unsigned c):path(p),old(o),cap(c){}
  static uint32_t bytes(const char* p){if(!LittleFS.exists(p))return 0;File f=LittleFS.open(p,FILE_READ);if(!f)return 0;uint32_t n=f.size();f.close();return n;}
- bool rotate(){if(LittleFS.exists(old)&&!LittleFS.remove(old))return false;if(!LittleFS.rename(path,old))return false;previous=current;current=0;return true;}
+ bool rotate(){if(LittleFS.exists(old)&&!LittleFS.remove(old))return false;
+#if defined(MM_BOARD_M9)
+  base+=previous;previous=0;
+#endif
+  if(!LittleFS.rename(path,old))return false;previous=current;current=0;return true;}
  void begin(){if(!hardware.fsOk)return;uint32_t n=bytes(path);current=n/sizeof(T);previous=bytes(old)/sizeof(T);if(n%sizeof(T))rotate();}
  void add(const T& r){if(pending==16)write();if(pending==16){lost++;return;}if(!pending)firstAt=millis();waiting[pending++]=r;}
  void write(){
   if(!pending)return;unsigned n=pending;pending=0;if(!hardware.fsOk){lost+=n;return;}
   if(current>=cap&&!rotate()){lost+=n;return;}
   LittleFS.mkdir("/meshmesh");File f=LittleFS.open(path,FILE_APPEND);if(!f){lost+=n;return;}
-  size_t done=f.write((const uint8_t*)waiting,n*sizeof(T));f.close();current+=done/sizeof(T);lost+=n-done/sizeof(T);
+  size_t done=f.write((const uint8_t*)waiting,n*sizeof(T));f.close();
+#if defined(MM_BOARD_M9)
+  // A full storage may refuse the bytes only on close: the count follows the file, or later records would be read wrong.
+  if(uint32_t size=bytes(path)){uint32_t before=current*sizeof(T);if(size<before){current=size/sizeof(T);lost+=n;if(size%sizeof(T))rotate();return;}done=min<size_t>(done,size-before);}
+#endif
+  current+=done/sizeof(T);lost+=n-done/sizeof(T);
   if(done%sizeof(T))rotate();
  }
  void tick(){if(pending&&millis()-firstAt>=Batch)write();}
  uint32_t total() const{return previous+current+pending;}
- void clear(){pending=0;current=previous=lost=0;if(!hardware.fsOk)return;if(LittleFS.exists(path))LittleFS.remove(path);if(LittleFS.exists(old))LittleFS.remove(old);}
+ void clear(){
+#if defined(MM_BOARD_M9)
+  base+=total();
+#endif
+  pending=0;current=previous=lost=0;if(!hardware.fsOk)return;if(LittleFS.exists(path))LittleFS.remove(path);if(LittleFS.exists(old))LittleFS.remove(old);}
  // Records from..from+max-1 in order: the previous file, the current one, then those still in RAM.
  unsigned read(uint32_t from,T* out,unsigned max){
   unsigned n=0;const uint32_t parts[2]={previous,current};const char* files[2]={old,path};uint32_t base=0;
-  for(unsigned k=0;k<2&&n<max;k++){uint32_t count=parts[k];if(from+n<base+count&&hardware.fsOk){File f=LittleFS.open(files[k],FILE_READ);
+  for(unsigned k=0;k<2&&n<max;k++){uint32_t count=parts[k];
+#if defined(MM_BOARD_M9)
+   if(from+n<base)break; // the file before could not be read whole
+#endif
+   if(from+n<base+count&&hardware.fsOk){File f=LittleFS.open(files[k],FILE_READ);
     if(f&&f.seek((from+n-base)*sizeof(T))){while(n<max&&from+n<base+count&&f.read((uint8_t*)&out[n],sizeof(T))==sizeof(T))n++;}if(f)f.close();}
    base+=count;}
   while(n<max&&from+n>=base&&from+n<base+pending){out[n]=waiting[from+n-base];n++;}
@@ -69,7 +96,11 @@ uint32_t phoneAt=0,noFix=0,pingsSent=0,pingsHeard=0,pingsFailed=0,lastPingAt=0,r
 #if !defined(MM_NO_WIFI)&&!defined(MM_UI_PREVIEW)
 bool heldRadar=false;
 #endif
-struct Probe {uint32_t id=0,hash=0,queuedAt=0,sentAt=0,time=0;int32_t lat=0,lon=0;bool phone=false;uint8_t count=0,size=0,hash3[3]={},seen[8][3]={},seenSize[8]={};int8_t best=-128;} probe;
+struct Probe {uint32_t id=0,hash=0,queuedAt=0,sentAt=0,time=0;int32_t lat=0,lon=0;bool phone=false;uint8_t count=0,size=0,hash3[3]={},seen[8][3]={},seenSize[8]={};int8_t best=-128;
+#if defined(MM_BOARD_M9)
+ int8_t rssi=0;
+#endif
+} probe;
 Result result;
 Repeater table[24];unsigned tableCount=0;
 Recent* const ring=heapTable<Recent,RecentMax>();unsigned ringCount=0,ringNext=0;
@@ -95,7 +126,16 @@ void noteRepeater(const uint8_t* hash,uint8_t size,int8_t snr,bool echo){
  else if(size>r->size){memcpy(r->hash,hash,three(size));r->size=size;}
  if(snr>r->snr)r->snr=snr;if(echo){if(r->echoes<65535)r->echoes++;}else if(r->rx<65535)r->rx++;r->at=millis()?millis():1;
 }
-Point start(Kind kind,int32_t lat,int32_t lon,bool phone){Point p{};p.time=clockNow();p.lat=lat;p.lon=lon;p.kind=kind;p.flags=phone?FromPhone:0;p.snr=-128;p.rssi=-128;return p;}
+Point start(Kind kind,int32_t lat,int32_t lon,bool phone){Point p{};p.time=clockNow();p.lat=lat;p.lon=lon;p.kind=kind;p.flags=phone?FromPhone:0;p.snr=-128;p.rssi=-128;
+#if defined(MM_BOARD_M9)
+ p.spare=wdtrips::tag();
+#endif
+ return p;}
+#if defined(MM_BOARD_M9)
+void record(const Point& p){pointLog.add(p);wdtrips::add(p);}
+#else
+inline __attribute__((always_inline)) void record(const Point& p){pointLog.add(p);}
+#endif
 void save(){blob::save("/meshmesh/wardrive",Magic,settings);}
 String hex(const uint8_t* b,size_t n){static const char d[]="0123456789ABCDEF";String s;for(size_t i=0;i<n;i++){s+=d[b[i]>>4];s+=d[b[i]&15];}return s;}
 // The ping channel: the chosen one while joined, else #wardrive (joined now).
@@ -113,7 +153,10 @@ bool sendPing(){
 }
 void finishPing(){
  Point p=start(Ping,probe.lat,probe.lon,probe.phone);p.time=probe.time;p.count=probe.count;p.snr=probe.best;p.size=probe.size;memcpy(p.hash,probe.hash3,3);
- pointLog.add(p);remember(p);if(probe.count)pingsHeard++;
+#if defined(MM_BOARD_M9)
+ p.rssi=probe.count?probe.rssi:0;
+#endif
+ record(p);remember(p);if(probe.count)pingsHeard++;
  result={};result.at=millis()?millis():1;result.count=probe.count;result.size=probe.size;memcpy(result.hash,probe.hash3,3);result.snr=probe.best;result.done=true;
  probe=Probe{};meshRadio.dirty=true;
 }
@@ -123,7 +166,11 @@ void begin(){Settings saved{};if(blob::load("/meshmesh/wardrive",Magic,saved)&&s
 #if defined(MM_NO_WIFI)
  settings.nets=false;
 #endif
- pointLog.begin();netLog.begin();}
+ pointLog.begin();netLog.begin();
+#if defined(MM_BOARD_M9)
+ wdtrips::begin();
+#endif
+}
 bool running(){return settings.passive||settings.ping||settings.nets;}
 bool holdsRadar(){return settings.nets;}
 bool pinging(){return probe.id;}
@@ -137,10 +184,53 @@ bool position(int32_t& lat,int32_t& lon,bool& phone){
  if(phoneAt&&millis()-phoneAt<PhoneValid){lat=phoneLat;lon=phoneLon;phone=true;return true;}
  return false;
 }
-void flush(){pointLog.write();netLog.write();}
+void flush(){pointLog.write();netLog.write();
+#if defined(MM_BOARD_M9)
+ coverage::flush();wdtrips::flush();
+#endif
+}
+#if defined(MM_BOARD_M9)
+uint32_t logFirst(){return pointLog.base;}
+uint32_t logSaved(){return pointLog.base+pointLog.previous+pointLog.current;}
+uint32_t logEnd(){return pointLog.base+pointLog.total();}
+unsigned logRead(uint32_t from,Point* out,unsigned max){return from<pointLog.base?0:pointLog.read(from-pointLog.base,out,max);}
+void logFlush(){pointLog.write();}
+bool discoveryPosition(int32_t& lat,int32_t& lon,bool& phone){
+ if(position(lat,lon,phone)&&!phone&&hardware.gps.location.age()<=3000)return true;
+ if(!phoneAt||millis()-phoneAt>5000)return false;
+ lat=phoneLat;lon=phoneLon;phone=true;return true;
+}
+bool fixNow(Fix& at){Fix f;if(!position(f.lat,f.lon,f.phone))return false;f.time=clockNow();at=f;return true;}
+// Answers go in as Rx points with Reply (the web page and the exports know three kinds), rounds as pings.
+bool reply(const Fix& at,const uint8_t key[32],float snr,float rssi){
+ if(!wdtrips::active())return false;
+ Point p=start(Rx,at.lat,at.lon,at.phone);p.time=at.time;p.type=TypeControl;p.flags|=SenderKey|Reply;p.size=3;memcpy(p.hash,key,3);p.snr=quarter(snr);p.rssi=dbm(rssi);
+ record(p);remember(p);noteRepeater(p.hash,3,p.snr,true);meshRadio.dirty=true;return true;
+}
+bool round(const Fix& at,uint8_t answers,const uint8_t* bestKey,float bestSnr,float bestRssi){
+ if(!wdtrips::active())return false;
+ Point p=start(Ping,at.lat,at.lon,at.phone);p.time=at.time;p.type=TypeControl;p.flags|=Reply;p.rssi=0;
+ if(answers&&bestKey){p.count=answers;p.size=3;memcpy(p.hash,bestKey,3);p.snr=quarter(bestSnr);p.rssi=dbm(bestRssi);}
+ record(p);remember(p);pingsSent++;if(p.count)pingsHeard++;
+ result=Result();result.at=millis()?millis():1;result.count=p.count;result.size=p.size;memcpy(result.hash,p.hash,3);result.snr=p.snr;result.done=true;
+ meshRadio.dirty=true;return true;
+}
+#endif
+#if defined(MM_BOARD_M9)
+uint32_t logSkip(uint32_t from){uint32_t old=pointLog.base+pointLog.previous;return from<old?old:logSaved();}
+// Its answers belong to the trip that sent it. Cut short without an answer it says nothing: not logged as silence.
+void endPing(){if(probe.sentAt&&(probe.count||millis()-probe.sentAt>=PingWindow))finishPing();else probe=Probe{};}
+// The end of recording: the log is written at once, the trip's file follows in tick(), so the radio and keys do not wait.
+static void settle(){pointLog.write();netLog.write();coverage::flush();}
+#else
+#define settle flush
+#endif
 bool ping(){if(probe.id||(lastPingAt&&millis()-lastPingAt<10000))return false;return sendPing();}
 void tick(){
  uint32_t now=millis();pointLog.tick();netLog.tick();
+#if defined(MM_BOARD_M9)
+ wdtrips::tick();
+#endif
  if(probe.id&&!probe.sentAt&&now-probe.queuedAt>=QueueLimit){probe=Probe{};pingsFailed++;}
  if(probe.sentAt&&now-probe.sentAt>=PingWindow)finishPing();
  if(settings.ping&&!probe.id&&(!retryAt||int32_t(now-retryAt)>=0)){int32_t lat,lon;bool phone;
@@ -161,16 +251,23 @@ void heard(uint32_t hash,uint8_t type,bool flood,uint8_t pathLen,const uint8_t* 
   else if(type==TypeAdvert&&length>=3){p.size=3;memcpy(p.hash,payload,3);p.flags|=SenderKey;}} // heard from the node itself
  if(p.size)noteRepeater(p.hash,p.size,p.snr,false);
  if(!fresh(hops,16,hopNext,keyOf(p.hash,p.size)^(uint32_t(p.flags&Direct)<<31),lat,lon,max(25.0f,settings.distance/4.0f),120000))return;
- pointLog.add(p);remember(p);meshRadio.dirty=true;
+ record(p);remember(p);meshRadio.dirty=true;
 }
 void echo(uint32_t packet,uint8_t pathLen,const uint8_t* path,float snr){
  if(!probe.sentAt||packet!=probe.hash)return;uint8_t size=(pathLen>>6)+1,count=pathLen&63;if(!count)return;
  const uint8_t* last=path+(count-1)*size;uint8_t n=three(size);
  for(unsigned i=0;i<(probe.count<8?probe.count:8);i++)if(sameHash(probe.seen[i],probe.seenSize[i],last,size))return;
  if(probe.count<8){memcpy(probe.seen[probe.count],last,n);probe.seenSize[probe.count]=size;}
- int8_t q=quarter(snr);if(probe.count<255)probe.count++;if(q>probe.best||!probe.size){probe.best=q;probe.size=size;memset(probe.hash3,0,3);memcpy(probe.hash3,last,n);}
+ int8_t q=quarter(snr);if(probe.count<255)probe.count++;if(q>probe.best||!probe.size){probe.best=q;probe.size=size;memset(probe.hash3,0,3);memcpy(probe.hash3,last,n);
+#if defined(MM_BOARD_M9)
+  probe.rssi=dbm(meshRadio.lastRssi);
+#endif
+ }
  Point p=start(Echo,probe.lat,probe.lon,probe.phone);p.time=probe.time;p.snr=q;p.hops=count;p.size=size;memcpy(p.hash,last,n);
- pointLog.add(p);noteRepeater(p.hash,size,q,true);meshRadio.dirty=true;
+#if defined(MM_BOARD_M9)
+ p.rssi=dbm(meshRadio.lastRssi);
+#endif
+ record(p);noteRepeater(p.hash,size,q,true);meshRadio.dirty=true;
 }
 void probeSent(uint32_t id,uint32_t hash){if(probe.id!=id||probe.sentAt)return;probe.hash=hash;probe.sentAt=millis()?millis():1;pingsSent++;}
 void probeFailed(uint32_t id){if(probe.id!=id||probe.sentAt)return;probe=Probe{};pingsFailed++;}
@@ -215,8 +312,13 @@ String command(JsonObjectConst v){
   if(!v["lat"].is<double>()||!v["lon"].is<double>())return "ERR fix: lat, lon (degrees), accuracy (m)";double lat=v["lat"],lon=v["lon"],acc=v["accuracy"]|1e9;
   if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85||fabs(lon)>180||(lat==0&&lon==0))return "ERR fix coordinates";if(!(acc<=50))return "ERR fix: accuracy over 50 m";
   phoneLat=lround(lat*1e6);phoneLon=lround(lon*1e6);phoneAt=millis()?millis():1;return "OK position";}
- if(action=="clear"){flush();pointLog.clear();netLog.clear();ringCount=ringNext=0;tableCount=0;result={};noFix=pingsSent=pingsHeard=pingsFailed=0;memset(hops,0,sizeof hops);for(unsigned i=0;i<NetSeen;i++)macs[i]={};meshRadio.dirty=true;return "OK wardrive log cleared";}
- if(action=="stop"){Settings next=settings;next.passive=next.ping=next.nets=false;settings=next;save();flush();meshRadio.dirty=true;return "OK wardrive stopped";}
+ if(action=="clear"){flush();
+#if defined(MM_BOARD_M9)
+  if(wdtrips::unsaved()&&!(v["force"]|false))return "ERR wardrive: trips are still being copied to the SD card; repeat later or send \"force\":true to lose them";
+  wdtrips::clearing();
+#endif
+  pointLog.clear();netLog.clear();ringCount=ringNext=0;tableCount=0;result={};noFix=pingsSent=pingsHeard=pingsFailed=0;memset(hops,0,sizeof hops);for(unsigned i=0;i<NetSeen;i++)macs[i]={};meshRadio.dirty=true;return "OK wardrive log cleared";}
+ if(action=="stop"){Settings next=settings;next.passive=next.ping=next.nets=false;settings=next;save();settle();meshRadio.dirty=true;return "OK wardrive stopped";}
  if(action!="settings")return "ERR wardrive action: settings|ping|fix|clear|stop";
  Settings next=settings;
  for(JsonPairConst kv:v){String k=kv.key().c_str();JsonVariantConst x=kv.value();if(k=="action")continue;
@@ -228,7 +330,7 @@ String command(JsonObjectConst v){
 #if defined(MM_NO_WIFI)
  if(next.nets)return "ERR board has no Wi-Fi";
 #endif
- bool started=!settings.ping&&next.ping;settings=next;save();if(started){havePing=false;retryAt=0;}if(!running())flush();meshRadio.dirty=true;return "OK wardrive settings saved";
+ bool started=!settings.ping&&next.ping;settings=next;save();if(started){havePing=false;retryAt=0;}if(!running())settle();meshRadio.dirty=true;return "OK wardrive settings saved";
 }
 // "mesh FROM" and "nets FROM": the log from record FROM on, a part at a time ("next" until "total").
 String log(const String& args){

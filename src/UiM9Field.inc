@@ -184,6 +184,7 @@ void groupDraw(){
 }
 String providerName();
 #include "UiM9Map.inc"
+#include "UiM9Heat.inc"
 #include "UiM9Layers.inc"
 #include "UiM9Trace.inc"
 void mapDraw(){
@@ -198,7 +199,7 @@ void mapDraw(){
  }
  if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing){mo::cur.mapScene=10+gm::mode;groupDraw();return;}
  if(scan.mode>=LinkModel::Running&&!scan.overlay){mo::cur.mapScene=20;profile();return;}
- baseMap();mapNodes(picked);
+ baseMap();heat::draw();mapNodes(picked);
  if(gm::index()<0&&meshRadio.channelCount)gm::channel=meshRadio.channelList[0].id;
  if(groupmap::data)for(unsigned i=0;i<groupmap::data->size;i++){
   auto& o=groupmap::data->items[i];
@@ -219,7 +220,7 @@ void mapDraw(){
  }
  mapHud();
  if(toolsOpen){mapTools();return;}
- liveDraw();
+ heat::legend();liveDraw();
  if(snap)mapTooltip(anyPeer(picked));
  footer({{"<>",snap?t("Nodes","Узлы"):t("Pan","Сдвиг")},{"M",t("Menu","Меню")},{"OK",snap?t("Details","Карточка"):t("To GPS","К GPS")},{"P",snap?t("Pan","Сдвиг"):t("Snap","К узлам")}});
 
@@ -273,12 +274,14 @@ bool mapKey(int k){
  }
  if(toolsOpen){
   if(k==KeyBack||k=='m'){toolsOpen=false;return true;}
-  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?6:2))%8;
+  if(k==KeyDown||k==KeyUp)groupRow=(groupRow+(k==KeyUp?8:2))%10;
   if(k==KeyLeft||k==KeyRight)groupRow^=1;
-  const char* shortcuts="agslwpdv";
-  for(int i=0;i<8;i++)if(k==shortcuts[i]){groupRow=i;k=Enter;break;}
+  const char* shortcuts="agslwpdvcf";
+  for(int i=0;i<10;i++)if(k==shortcuts[i]){groupRow=i;k=Enter;break;}
   if(k!=Enter)return true;
   toolsOpen=false;
+  if(groupRow==9){heat::openChoice();overlay=Choice;return true;}
+  if(groupRow==8){heat::toggle();return true;}
   if(groupRow==7){layerMenu();return true;}
   if(groupRow==6){downloadMenu();return true;}
   if(groupRow==5){toggleSnap();return true;}
@@ -320,6 +323,8 @@ bool mapKey(int k){
   return true;
  }
  if(k=='h'){live=!live;notice("Live Map · "+(live?t("On","Вкл"):t("Off","Выкл")),accent);return true;}
+ if(k=='c'){heat::toggle();return true;}
+ if(k=='f'){heat::openChoice();overlay=Choice;return true;}
  if(k=='d'){downloadMenu();return true;}
  if(k=='v'){layerMenu();return true;}
  if(k=='p'){toggleSnap();return true;}
@@ -346,7 +351,7 @@ void tick(uint32_t now){
  // Nodes read from the SD card appear on an open map or list.
  static unsigned known=0;static uint32_t shownAt=0;
  if(known!=nodebook::count()&&(viewing||page==Nodes)&&now-shownAt>=1000){known=nodebook::count();shownAt=now;dirty=true;}
- gazette::tick(now);
+ gazette::tick(now);heat::tick(now);
  if(page==Map)scan.tick();
  else{
   overlay=None;

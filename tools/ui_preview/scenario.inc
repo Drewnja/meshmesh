@@ -685,6 +685,9 @@ static void scenario(){
   wardriveData(); // the joystick board: the same screens, reached as on the other one-button boards
 #else
   key(0x86);key(0x82);key(13);must(uiStatus().indexOf("\"page\":\"wardrive\"")>=0,"open wardrive");shot("wardrive-off");
+#if defined(MM_BOARD_M9)
+  key(13);must(uiStatus().indexOf("\"wardrive_layer\":\"start\"")>=0&&!wardrive::running(),"review the trip before sending");
+#endif
   key(13);must(wardrive::settings.passive&&wardrive::settings.ping,"OK starts listening and pings");wardriveData();tick();shot("wardrive");
   key(0x85);bool follow=maps.follow;maps.follow=false;maps.center(55.7975,49.1137);shot("wardrive-map");maps.follow=follow;key(0x82);
 #endif

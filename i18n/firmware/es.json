@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "Batería baja"
  },
+ "5d4af6bf": {
+  "en": "+/- zoom · Wi-Fi internet loads maps",
+  "ru": "+/- масштаб · интернет по Wi-Fi",
+  "text": "+/- zoom · internet por Wi-Fi"
+ },
+ "ade18178": {
+  "en": "Offline map",
+  "ru": "Офлайн-карта",
+  "text": "Mapa sin conexión"
+ },
+ "85b905aa": {
+  "en": " · loading",
+  "ru": " · загрузка",
+  "text": " · cargando"
+ },
  "abea9faa": {
   "en": "GPS off",
   "ru": "GPS выкл",
@@ -3269,11 +3284,6 @@
   "ru": "Не отправлено: текст, очередь или радио",
   "text": "No se envió: vacío, cola llena o radio"
  },
- "7a7a7a09": {
-  "en": "Waiting for GPS fix",
-  "ru": "Ожидание GPS-позиции",
-  "text": "Esperando posición GPS"
- },
  "84949ebc": {
   "en": "On",
   "ru": "Вкл",
@@ -3283,6 +3293,11 @@
   "en": "Off",
   "ru": "Выкл",
   "text": "No"
+ },
+ "7a7a7a09": {
+  "en": "Waiting for GPS fix",
+  "ru": "Ожидание GPS-позиции",
+  "text": "Esperando posición GPS"
  },
  "916ad0e6": {
   "en": "This node has not shared GPS",
@@ -4323,21 +4338,6 @@
   "en": "This zoom is not downloaded",
   "ru": "Этот масштаб не загружен",
   "text": "Este zoom no está descargado"
- },
- "5d4af6bf": {
-  "en": "+/- zoom · Wi-Fi internet loads maps",
-  "ru": "+/- масштаб · интернет по Wi-Fi",
-  "text": "+/- zoom · internet por Wi-Fi"
- },
- "ade18178": {
-  "en": "Offline map",
-  "ru": "Офлайн-карта",
-  "text": "Mapa sin conexión"
- },
- "85b905aa": {
-  "en": " · loading",
-  "ru": " · загрузка",
-  "text": " · cargando"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8774,6 +8774,91 @@
   "ru": "Включить",
   "text": "Activar"
  },
+ "7ac13c71": {
+  "en": "empty",
+  "ru": "пусто",
+  "text": "vacío"
+ },
+ "5ddf1e1a": {
+  "en": "no data",
+  "ru": "нет данных",
+  "text": "sin datos"
+ },
+ "a8b3bda3": {
+  "en": "The SD card was not read whole",
+  "ru": "SD-карта прочитана не полностью",
+  "text": "La SD no se leyó por completo"
+ },
+ "4f00883b": {
+  "en": "Trips",
+  "ru": "Поездки",
+  "text": "Viajes"
+ },
+ "e7cfe5ee": {
+  "en": "Repeaters",
+  "ru": "Ретрансляторы",
+  "text": "Repetidores"
+ },
+ "bf0a8d19": {
+  "en": "All repeaters: the best one",
+  "ru": "Все: лучший ретранслятор",
+  "text": "Todos: el mejor repetidor"
+ },
+ "8df14926": {
+  "en": "antenna",
+  "ru": "антенна",
+  "text": "antena"
+ },
+ "a699cb72": {
+  "en": "Reading trips...",
+  "ru": "Читаю поездки...",
+  "text": "Leyendo viajes..."
+ },
+ "821446e5": {
+  "en": "No repeaters measured yet",
+  "ru": "Замеров ретрансляторов пока нет",
+  "text": "Aún no hay repetidores medidos"
+ },
+ "e2957f4c": {
+  "en": "Trip ",
+  "ru": "Поездка ",
+  "text": "Viaje "
+ },
+ "33adf9b2": {
+  "en": "No antenna",
+  "ru": "Без антенны",
+  "text": "Sin antena"
+ },
+ "8a37eb69": {
+  "en": "All trips",
+  "ru": "Все поездки",
+  "text": "Todos los viajes"
+ },
+ "14506420": {
+  "en": "Outside trips",
+  "ru": "Вне поездок",
+  "text": "Fuera de viajes"
+ },
+ "1c384298": {
+  "en": "Trip deleted",
+  "ru": "Поездка удалена",
+  "text": "Viaje eliminado"
+ },
+ "81ec4d23": {
+  "en": "All repeaters",
+  "ru": "Все ретрансляторы",
+  "text": "Todos los repetidores"
+ },
+ "109b49ef": {
+  "en": "Coverage on",
+  "ru": "Покрытие включено",
+  "text": "Cobertura activada"
+ },
+ "b7468d1d": {
+  "en": "Coverage off",
+  "ru": "Покрытие выключено",
+  "text": "Cobertura desactivada"
+ },
  "628f38f3": {
   "en": "No hidden icons",
   "ru": "Скрытых значков нет",
@@ -8909,15 +8994,15 @@
   "ru": "I/O размер · Z/X зум · стрелки сдвиг",
   "text": "I/O tamaño · Z/X zoom máx. · flechas mover"
  },
- "baacb869": {
-  "en": "Saving to SD",
-  "ru": "Запись на SD",
-  "text": "Guardando en SD"
- },
  "a9c1131a": {
   "en": "Driving",
   "ru": "Авто",
   "text": "En coche"
+ },
+ "baacb869": {
+  "en": "Saving to SD",
+  "ru": "Запись на SD",
+  "text": "Guardando en SD"
  },
  "7676420b": {
   "en": "Back keeps downloading",
@@ -8953,6 +9038,16 @@
   "en": "Layers",
   "ru": "Слои",
   "text": "Capas"
+ },
+ "6aa6f318": {
+  "en": "Hide coverage",
+  "ru": "Скрыть покрытие",
+  "text": "Ocultar cobertura"
+ },
+ "2e7cf250": {
+  "en": "Coverage",
+  "ru": "Покрытие",
+  "text": "Cobertura"
  },
  "d3e2b714": {
   "en": "Heard ",
@@ -9868,6 +9963,571 @@
   "en": "unknown",
   "ru": "неизвестен",
   "text": "desconocido"
+ },
+ "dc05c0fb": {
+  "en": "Trips will be kept here",
+  "ru": "Здесь появятся поездки",
+  "text": "Aquí se guardarán los viajes"
+ },
+ "c68d1483": {
+  "en": "Ask now",
+  "ru": "Опросить",
+  "text": "Consultar"
+ },
+ "509682d9": {
+  "en": "Ping now",
+  "ru": "Пинг",
+  "text": "Ping"
+ },
+ "1d0d7548": {
+  "en": "by number",
+  "ru": "по номеру",
+  "text": "por número"
+ },
+ "8443baa1": {
+  "en": "New point every",
+  "ru": "Точка через",
+  "text": "Nuevo punto cada"
+ },
+ "ad5184ec": {
+  "en": "Ping every",
+  "ru": "Пинг через",
+  "text": "Ping cada"
+ },
+ "b80c8396": {
+  "en": "MeshCoreTel needs an SD card",
+  "ru": "Для MeshCoreTel нужна SD-карта",
+  "text": "MeshCoreTel requiere tarjeta SD"
+ },
+ "8af6a2e8": {
+  "en": "Start the trip",
+  "ru": "Начать поездку",
+  "text": "Iniciar el viaje"
+ },
+ "73c906dc": {
+  "en": "No trips yet",
+  "ru": "Поездок пока нет",
+  "text": "Aún no hay viajes"
+ },
+ "dae1340a": {
+  "en": "Start one on the WarDrive screen",
+  "ru": "Начните первую на экране WarDrive",
+  "text": "Inicia uno en la pantalla WarDrive"
+ },
+ "1bd28c46": {
+  "en": "recording",
+  "ru": "запись",
+  "text": "grabando"
+ },
+ "70ef8ad4": {
+  "en": " pts",
+  "ru": " тч",
+  "text": " pts"
+ },
+ "c1163f58": {
+  "en": "Lost points",
+  "ru": "Потеряно точек",
+  "text": "Puntos perdidos"
+ },
+ "0042b8f7": {
+  "en": "on the SD card",
+  "ru": "на SD-карте",
+  "text": "en la SD"
+ },
+ "5a6149e0": {
+  "en": "not on the card yet",
+  "ru": "ещё не на карте",
+  "text": "aún no en la SD"
+ },
+ "ceed510a": {
+  "en": "way",
+  "ru": "путь",
+  "text": "dist."
+ },
+ "4042a639": {
+  "en": "time",
+  "ru": "время",
+  "text": "tiempo"
+ },
+ "b277bf43": {
+  "en": "No signal measurements",
+  "ru": "Замеров сигнала нет",
+  "text": "Sin mediciones de señal"
+ },
+ "15f76672": {
+  "en": "Actions",
+  "ru": "Действия",
+  "text": "Acciones"
+ },
+ "e6c423e6": {
+  "en": "Choose",
+  "ru": "Выберите",
+  "text": "Elige"
+ },
+ "84209bd3": {
+  "en": "Two trips are needed",
+  "ru": "Нужны две поездки",
+  "text": "Se necesitan dos viajes"
+ },
+ "dab2cc83": {
+  "en": "Choose two different sides",
+  "ru": "Выберите две разные стороны",
+  "text": "Elige dos lados distintos"
+ },
+ "a6b2df4e": {
+  "en": "No common places",
+  "ru": "Общих мест нет",
+  "text": "Sin lugares comunes"
+ },
+ "8c889040": {
+  "en": "Drive the same streets with both antennas",
+  "ru": "Проедьте одними улицами с обеими антеннами",
+  "text": "Recorre las mismas calles con ambas antenas"
+ },
+ "9994df11": {
+  "en": "Too little data",
+  "ru": "Мало данных",
+  "text": "Pocos datos"
+ },
+ "dc948951": {
+  "en": "No clear difference",
+  "ru": "Явной разницы нет",
+  "text": "Sin diferencia clara"
+ },
+ "a0b97ae9": {
+  "en": "A is better",
+  "ru": "A лучше",
+  "text": "A es mejor"
+ },
+ "59289cd5": {
+  "en": "B is better",
+  "ru": "B лучше",
+  "text": "B es mejor"
+ },
+ "e7d88739": {
+  "en": {
+   "one": "common place",
+   "other": "common places"
+  },
+  "ru": {
+   "one": "общее место",
+   "few": "общих места",
+   "many": "общих мест"
+  },
+  "forms": {
+   "one": "{n} lugar común",
+   "other": "{n} lugares comunes"
+  }
+ },
+ "1a23b9ab": {
+  "en": "< B better",
+  "ru": "< лучше B",
+  "text": "< mejor B"
+ },
+ "52cb2367": {
+  "en": "A better >",
+  "ru": "лучше A >",
+  "text": "mejor A >"
+ },
+ "f2e88f5f": {
+  "en": "Different radio settings: not comparable",
+  "ru": "Разные настройки радио: сравнение неточно",
+  "text": "Ajustes de radio distintos: no comparable"
+ },
+ "25cb7b63": {
+  "en": "Different power: answers differ by it",
+  "ru": "Разная мощность влияет на ответы",
+  "text": "Potencia distinta: afecta las respuestas"
+ },
+ "650a0eb6": {
+  "en": "Answers: ",
+  "ru": "Ответы: ",
+  "text": "Respuestas: "
+ },
+ "8f6ae20c": {
+  "en": "Difference on the map",
+  "ru": "Разница на карте",
+  "text": "Diferencia en el mapa"
+ },
+ "a0c782a6": {
+  "en": "Swap",
+  "ru": "Поменять",
+  "text": "Invertir"
+ },
+ "47458fcf": {
+  "en": {
+   "one": "trip",
+   "other": "trips"
+  },
+  "ru": {
+   "one": "поездка",
+   "few": "поездки",
+   "many": "поездок"
+  },
+  "forms": {
+   "one": "{n} viaje",
+   "other": "{n} viajes"
+  }
+ },
+ "384607d3": {
+  "en": "New antenna",
+  "ru": "Новая антенна",
+  "text": "Nueva antena"
+ },
+ "de64976c": {
+  "en": "Rename",
+  "ru": "Имя",
+  "text": "Nombre"
+ },
+ "c632a0e1": {
+  "en": "no date",
+  "ru": "без даты",
+  "text": "sin fecha"
+ },
+ "61023424": {
+  "en": "Not more often than",
+  "ru": "Не чаще",
+  "text": "Intervalo mínimo"
+ },
+ "e446dc22": {
+  "en": "Coordinates in pings",
+  "ru": "Координаты в пинге",
+  "text": "Coord. en pings"
+ },
+ "1a9b6626": {
+  "en": "Listening and pings",
+  "ru": "Приём и пинги",
+  "text": "Escucha y pings"
+ },
+ "6cd76fa9": {
+  "en": "Listening only",
+  "ru": "Только приём",
+  "text": "Solo escucha"
+ },
+ "4bb89183": {
+  "en": "Also the step of listening: a quarter of it",
+  "ru": "Шаг приёма вчетверо меньше",
+  "text": "En escucha, el paso es la cuarta parte"
+ },
+ "870dcbea": {
+  "en": "For channel pings and MeshCoreTel",
+  "ru": "Для пингов и MeshCoreTel",
+  "text": "Para pings del canal y MeshCoreTel"
+ },
+ "987edab5": {
+  "en": "The radar also logs access points and devices",
+  "ru": "Радар запишет точки доступа и устройства",
+  "text": "El radar también registra puntos de acceso y dispositivos"
+ },
+ "2924a556": {
+  "en": "Everyone in #wardrive will see your position",
+  "ru": "Вашу позицию увидят все в #wardrive",
+  "text": "Todos en #wardrive verán tu posición"
+ },
+ "a509edfc": {
+  "en": "Asks repeaters nearby, no channel messages",
+  "ru": "Опрос ближних репитеров, без сообщений в канал",
+  "text": "Consulta repetidores cercanos, sin mensajes al canal"
+ },
+ "9c15f92c": {
+  "en": "Finish the trip?",
+  "ru": "Завершить поездку?",
+  "text": "¿Terminar el viaje?"
+ },
+ "85b1c694": {
+  "en": "Go on",
+  "ru": "Продолжить",
+  "text": "Continuar"
+ },
+ "e87c3266": {
+  "en": "Delete the trip and its file?",
+  "ru": "Удалить поездку и файл?",
+  "text": "¿Eliminar el viaje y su archivo?"
+ },
+ "2c375bea": {
+  "en": "Delete the antenna?",
+  "ru": "Удалить антенну?",
+  "text": "¿Eliminar la antena?"
+ },
+ "6b10fbff": {
+  "en": "trips stay",
+  "ru": "поездки останутся",
+  "text": "los viajes se conservan"
+ },
+ "1bc6ee56": {
+  "en": "Pings go to the #wardrive channel",
+  "ru": "Пинги идут в канал #wardrive",
+  "text": "Los pings van al canal #wardrive"
+ },
+ "a93ed4e9": {
+  "en": "Nothing is sent",
+  "ru": "Ничего не передаётся",
+  "text": "No se transmite nada"
+ },
+ "094b261f": {
+  "en": "Antenna name",
+  "ru": "Название антенны",
+  "text": "Nombre de la antena"
+ },
+ "9f5f76d9": {
+  "en": "Trip name",
+  "ru": "Название поездки",
+  "text": "Nombre del viaje"
+ },
+ "8e772db5": {
+  "en": "Name not accepted",
+  "ru": "Имя не подходит",
+  "text": "Nombre no válido"
+ },
+ "4e9d06e1": {
+  "en": "Empty or taken name",
+  "ru": "Имя пустое или занято",
+  "text": "Nombre vacío o ya en uso"
+ },
+ "77a28daf": {
+  "en": "Enter a name",
+  "ru": "Введите название",
+  "text": "Escribe un nombre"
+ },
+ "0109fb99": {
+  "en": "New trip",
+  "ru": "Новая поездка",
+  "text": "Nuevo viaje"
+ },
+ "0b65b604": {
+  "en": "Wardrive options",
+  "ru": "Опции WarDrive",
+  "text": "Opciones wardriving"
+ },
+ "9846071d": {
+  "en": "The trip has started",
+  "ru": "Поездка началась",
+  "text": "El viaje ha comenzado"
+ },
+ "016cc4b5": {
+  "en": "Started: waiting for a position",
+  "ru": "Начали: жду позицию",
+  "text": "Iniciado: esperando la posición"
+ },
+ "71676e4c": {
+  "en": "100 trips: delete an old one",
+  "ru": "100 поездок: удалите старую",
+  "text": "100 viajes: elimina uno antiguo"
+ },
+ "25109d89": {
+  "en": "MeshCoreTel needs a working SD card",
+  "ru": "Для MeshCoreTel нужна рабочая SD-карта",
+  "text": "MeshCoreTel requiere una SD que funcione"
+ },
+ "4fbda7bc": {
+  "en": "Compare antennas",
+  "ru": "Сравнение антенн",
+  "text": "Comparar antenas"
+ },
+ "5911b93a": {
+  "en": "Trip finished",
+  "ru": "Поездка завершена",
+  "text": "Viaje terminado"
+ },
+ "b0b95fe8": {
+  "en": "Trip",
+  "ru": "Поездка",
+  "text": "Viaje"
+ },
+ "18bcf949": {
+  "en": "Wait a little before the next ping",
+  "ru": "Подождите немного перед пингом",
+  "text": "Espera un poco antes del próximo ping"
+ },
+ "1e9171d4": {
+  "en": "What to compare",
+  "ru": "Что сравнить",
+  "text": "Qué comparar"
+ },
+ "2b99a9e6": {
+  "en": "Antenna",
+  "ru": "Антенна",
+  "text": "Antena"
+ },
+ "5d8dd4f1": {
+  "en": "Finish the trip first",
+  "ru": "Сначала завершите поездку",
+  "text": "Termina primero el viaje"
+ },
+ "db86a4a1": {
+  "en": "Insert its SD card first",
+  "ru": "Сначала вставьте SD-карту",
+  "text": "Inserta primero su tarjeta SD"
+ },
+ "df545612": {
+  "en": "Not deleted: try again later",
+  "ru": "Не удалено: повторите позже",
+  "text": "No eliminado: reinténtalo luego"
+ },
+ "5ee0c768": {
+  "en": "12 antennas at most",
+  "ru": "Не больше 12 антенн",
+  "text": "Máximo 12 antenas"
+ },
+ "f3730fe5": {
+  "en": "Finish",
+  "ru": "Завершить",
+  "text": "Terminar"
+ },
+ "56be37b8": {
+  "en": "Compare",
+  "ru": "Сравнить",
+  "text": "Comparar"
+ },
+ "0ff69652": {
+  "en": "Options",
+  "ru": "Опции",
+  "text": "Opciones"
+ },
+ "d6fd8d1d": {
+  "en": "No fix",
+  "ru": "Нет GPS",
+  "text": "Sin GPS"
+ },
+ "2c82d756": {
+  "en": "MeshCoreTel log: write error",
+  "ru": "Журнал MeshCoreTel: ошибка записи",
+  "text": "Registro MeshCoreTel: error al escribir"
+ },
+ "95e2e8b5": {
+  "en": "No SD card: points stay in memory",
+  "ru": "Нет SD-карты: точки пока в памяти",
+  "text": "Sin tarjeta SD: puntos en memoria"
+ },
+ "d923587a": {
+  "en": "SD card error: points stay in memory",
+  "ru": "Ошибка SD: точки пока в памяти",
+  "text": "Error de la SD: puntos en memoria"
+ },
+ "aed5f067": {
+  "en": "The MeshCoreTel trip ended at the restart",
+  "ru": "Поездка MeshCoreTel прервана перезапуском",
+  "text": "El viaje MeshCoreTel terminó al reiniciar"
+ },
+ "df2fa0f0": {
+  "en": "points",
+  "ru": "точки",
+  "text": "puntos"
+ },
+ "c991f55e": {
+  "en": "answers",
+  "ru": "ответы",
+  "text": "respuestas"
+ },
+ "c6c0e77d": {
+  "en": "repeaters",
+  "ru": "репитеры",
+  "text": "repetidores"
+ },
+ "4ff28d1a": {
+  "en": "position",
+  "ru": "позиция",
+  "text": "posición"
+ },
+ "c42ad654": {
+  "en": "Ready to drive",
+  "ru": "Готов к поездке",
+  "text": "Listo para salir"
+ },
+ "442af06a": {
+  "en": "Points need GPS or the phone's position",
+  "ru": "Для точек нужен GPS или позиция телефона",
+  "text": "Requiere GPS o la posición del teléfono"
+ },
+ "19fbdb3b": {
+  "en": "trips",
+  "ru": "поездки",
+  "text": "viajes"
+ },
+ "e60a9927": {
+  "en": "driven",
+  "ru": "пройдено",
+  "text": "recorrido"
+ },
+ "a27cbde5": {
+  "en": "Listening for repeaters...",
+  "ru": "Слушаю ретрансляторы...",
+  "text": "Escuchando repetidores..."
+ },
+ "c053e12a": {
+  "en": "Waiting for a position...",
+  "ru": "Жду позицию...",
+  "text": "Esperando la posición..."
+ },
+ "225c52f8": {
+  "en": "Publish this trip?",
+  "ru": "Опубликовать поездку?",
+  "text": "¿Publicar este viaje?"
+ },
+ "b1949736": {
+  "en": "Public coverage map",
+  "ru": "Публичная карта покрытия",
+  "text": "Mapa público de cobertura"
+ },
+ "092c227b": {
+  "en": "Sending...",
+  "ru": "Отправка...",
+  "text": "Enviando..."
+ },
+ "fa18a5ef": {
+  "en": "Upload complete",
+  "ru": "Выгрузка завершена",
+  "text": "Envío completado"
+ },
+ "b3f84fd0": {
+  "en": "Set the clock",
+  "ru": "Установите время",
+  "text": "Ajusta el reloj"
+ },
+ "e3593fc3": {
+  "en": "Connection failed",
+  "ru": "Ошибка соединения",
+  "text": "Error de conexión"
+ },
+ "bf6e2287": {
+  "en": "Server refused data",
+  "ru": "Сервер отклонил данные",
+  "text": "El servidor rechazó los datos"
+ },
+ "33e44c3f": {
+  "en": "Stop recording first",
+  "ru": "Сначала остановите запись",
+  "text": "Detén primero la grabación"
+ },
+ "dbfb996e": {
+  "en": "Cancelled",
+  "ru": "Отменено",
+  "text": "Cancelado"
+ },
+ "0c5af97c": {
+  "en": "No samples",
+  "ru": "Нет замеров",
+  "text": "Sin muestras"
+ },
+ "8d8ae0b2": {
+  "en": "Damaged samples",
+  "ru": "Повреждено замеров",
+  "text": "Muestras dañadas"
+ },
+ "70c509b8": {
+  "en": "Public GPS positions and times",
+  "ru": "Координаты GPS и время станут публичными",
+  "text": "Posiciones GPS y horas serán públicas"
+ },
+ "d069b564": {
+  "en": "Repeater ID, reply and signal",
+  "ru": "Ключ репитера, ответ и уровень сигнала",
+  "text": "ID del repetidor, respuesta y señal"
+ },
+ "517c8f74": {
+  "en": "Publish",
+  "ru": "Опубликовать",
+  "text": "Publicar"
  },
  "370e8321": {
   "en": "Back",

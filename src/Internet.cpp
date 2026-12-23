@@ -10,6 +10,7 @@ Internet internet;
 #include "RootCerts.h"
 #if defined(MM_BOARD_M9)
 #include "M9Vector.h"
+#include "M9Coverage.h"
 #include <algorithm>
 bool decodeTerrain(const uint8_t*,size_t,uint16_t*,String&);
 #endif
@@ -37,7 +38,7 @@ const size_t BodyMax=768*1024;
 // Worker hand-off: the loop fills a job and sets Busy; the worker sets Done;
 // the loop reads the result and sets Idle. Buffers belong to whoever holds the phase.
 enum Phase {Idle,Busy,Done};
-enum Kind {JobTile,JobLocate,JobQuery,JobRender,JobSpeed}; // JobSpeed: M9 only
+enum Kind {JobTile,JobLocate,JobQuery,JobRender,JobCoverage,JobSpeed}; // JobSpeed: M9 only
 #if defined(MM_BOARD_M9)
 String yandexKey,queryUrl;
 #endif
@@ -135,6 +136,34 @@ bool locateBy(const char* url,Job& j){
   if(!isfinite(j.lat)||!isfinite(j.lon)||fabs(j.lat)>85||fabs(j.lon)>180||(j.lat==0&&j.lon==0)){strlcpy(j.error,"No location",64);return false;}
   return true;
 }
+#if defined(MM_BOARD_M9)
+// The body stays owned by the loop until completed(). Never forward locations to a redirect.
+#include "M9CoverageResponse.inc"
+const char* coverageBody=nullptr;
+void uploadCoverage(){
+ int code=-1;bool accepted=false;
+ if(time(nullptr)>=1735689600){
+  WiFiClientSecure client;HTTPClient request;
+  client.setCACert(rootCertificates);client.setHandshakeTimeout(12);
+  request.setTimeout(60000);request.setConnectTimeout(10000);request.setReuse(false);
+  request.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS);
+  if(request.begin(client,"https://meshcoretel.ru/wardrive/samples")){
+   request.addHeader("Content-Type","application/json");
+   request.setUserAgent("MeshMesh/" MESHMM_VERSION " M9");
+   code=request.POST((uint8_t*)coverageBody,strlen(coverageBody));
+   if(code==200&&request.getSize()<=4096){
+    Sink sink;sink.capacity=4096;
+    int n=request.writeToStream(&sink);
+    if(n>0&&!sink.overflow&&size_t(n)==sink.size){
+     accepted=coverageAccepted(body,sink.size);
+    }
+   }
+   request.end();
+  }
+ }
+ coverage::completed(code,accepted);
+}
+#endif
 void work(void*){
   tls=new WiFiClientSecure();plain=new WiFiClient();http=new TileClient();
   tls->setCACert(rootCertificates);tls->setHandshakeTimeout(15);http->setReuse(true);
@@ -142,6 +171,7 @@ void work(void*){
     ulTaskNotifyTake(pdTRUE,portMAX_DELAY);if(current()!=Busy)continue;
 #if defined(MM_BOARD_M9)
     // Its own sockets and report: the loop has nothing to collect, so the worker is free again at once.
+    if(job.kind==JobCoverage){uploadCoverage();setPhase(Idle);continue;}
     if(job.kind==JobSpeed){speed::run(body,BodyMax);setPhase(Idle);continue;}
 #endif
     Job j=job;j.ok=false;j.code=0;j.bytes=0;j.error[0]=0;
@@ -407,6 +437,10 @@ bool Internet::queryVector(const String& url){
 bool Internet::renderVector(int z,int x,int y){
   if(!idle()||!startWorker(error))return false;
   job.kind=JobRender;job.z=z;job.x=x;job.y=y;setPhase(Busy);xTaskNotifyGive(worker);return true;
+}
+bool Internet::sendCoverage(const char* payload){
+  if(!online()||!idle()||!startWorker(error))return false;
+  coverageBody=payload;job.kind=JobCoverage;setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
 bool Internet::speedTest(){
   if(!online()||!idle()||!startWorker(error))return false;

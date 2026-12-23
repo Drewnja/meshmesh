@@ -45,6 +45,7 @@ class Internet {
   bool queryVector(const String& url);
   bool renderVector(int z,int x,int y);
   bool setYandex(const String& key);
+  bool sendCoverage(const char* body);
   bool speedTest(); // wakes the worker for speed::run(); its report goes past result()
   static const char* roots(); // the certificates every HTTPS connection is checked against
   // Most recently completed network tile, including failed attempts.

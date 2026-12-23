@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "البطارية ضعيفة"
  },
+ "5d4af6bf": {
+  "en": "+/- zoom · Wi-Fi internet loads maps",
+  "ru": "+/- масштаб · интернет по Wi-Fi",
+  "text": "+/- تكبير · Wi-Fi يحمل الخرائط"
+ },
+ "ade18178": {
+  "en": "Offline map",
+  "ru": "Офлайн-карта",
+  "text": "خريطة محلية"
+ },
+ "85b905aa": {
+  "en": " · loading",
+  "ru": " · загрузка",
+  "text": " · تحميل"
+ },
  "abea9faa": {
   "en": "GPS off",
   "ru": "GPS выкл",
@@ -3309,11 +3324,6 @@
   "ru": "Не отправлено: текст, очередь или радио",
   "text": "تعذر الإرسال: فارغة، طابور ممتلئ أو الراديو"
  },
- "7a7a7a09": {
-  "en": "Waiting for GPS fix",
-  "ru": "Ожидание GPS-позиции",
-  "text": "بانتظار تحديد موقع GPS"
- },
  "84949ebc": {
   "en": "On",
   "ru": "Вкл",
@@ -3323,6 +3333,11 @@
   "en": "Off",
   "ru": "Выкл",
   "text": "مطفأ"
+ },
+ "7a7a7a09": {
+  "en": "Waiting for GPS fix",
+  "ru": "Ожидание GPS-позиции",
+  "text": "بانتظار تحديد موقع GPS"
  },
  "916ad0e6": {
   "en": "This node has not shared GPS",
@@ -4391,21 +4406,6 @@
   "en": "This zoom is not downloaded",
   "ru": "Этот масштаб не загружен",
   "text": "هذا التكبير غير محمل"
- },
- "5d4af6bf": {
-  "en": "+/- zoom · Wi-Fi internet loads maps",
-  "ru": "+/- масштаб · интернет по Wi-Fi",
-  "text": "+/- تكبير · Wi-Fi يحمل الخرائط"
- },
- "ade18178": {
-  "en": "Offline map",
-  "ru": "Офлайн-карта",
-  "text": "خريطة محلية"
- },
- "85b905aa": {
-  "en": " · loading",
-  "ru": " · загрузка",
-  "text": " · تحميل"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8878,6 +8878,91 @@
   "ru": "Включить",
   "text": "تفعيل"
  },
+ "7ac13c71": {
+  "en": "empty",
+  "ru": "пусто",
+  "text": "فارغ"
+ },
+ "5ddf1e1a": {
+  "en": "no data",
+  "ru": "нет данных",
+  "text": "لا بيانات"
+ },
+ "a8b3bda3": {
+  "en": "The SD card was not read whole",
+  "ru": "SD-карта прочитана не полностью",
+  "text": "لم تقرأ بطاقة SD كاملة"
+ },
+ "4f00883b": {
+  "en": "Trips",
+  "ru": "Поездки",
+  "text": "الرحلات"
+ },
+ "e7cfe5ee": {
+  "en": "Repeaters",
+  "ru": "Ретрансляторы",
+  "text": "المرحلات"
+ },
+ "bf0a8d19": {
+  "en": "All repeaters: the best one",
+  "ru": "Все: лучший ретранслятор",
+  "text": "كل المرحلات: الأفضل"
+ },
+ "8df14926": {
+  "en": "antenna",
+  "ru": "антенна",
+  "text": "هوائي"
+ },
+ "a699cb72": {
+  "en": "Reading trips...",
+  "ru": "Читаю поездки...",
+  "text": "قراءة الرحلات..."
+ },
+ "821446e5": {
+  "en": "No repeaters measured yet",
+  "ru": "Замеров ретрансляторов пока нет",
+  "text": "لا قياسات للمرحلات بعد"
+ },
+ "e2957f4c": {
+  "en": "Trip ",
+  "ru": "Поездка ",
+  "text": "رحلة "
+ },
+ "33adf9b2": {
+  "en": "No antenna",
+  "ru": "Без антенны",
+  "text": "بلا هوائي"
+ },
+ "8a37eb69": {
+  "en": "All trips",
+  "ru": "Все поездки",
+  "text": "كل الرحلات"
+ },
+ "14506420": {
+  "en": "Outside trips",
+  "ru": "Вне поездок",
+  "text": "خارج الرحلات"
+ },
+ "1c384298": {
+  "en": "Trip deleted",
+  "ru": "Поездка удалена",
+  "text": "حذفت الرحلة"
+ },
+ "81ec4d23": {
+  "en": "All repeaters",
+  "ru": "Все ретрансляторы",
+  "text": "كل المرحلات"
+ },
+ "109b49ef": {
+  "en": "Coverage on",
+  "ru": "Покрытие включено",
+  "text": "التغطية ظاهرة"
+ },
+ "b7468d1d": {
+  "en": "Coverage off",
+  "ru": "Покрытие выключено",
+  "text": "التغطية مخفية"
+ },
  "628f38f3": {
   "en": "No hidden icons",
   "ru": "Скрытых значков нет",
@@ -9013,15 +9098,15 @@
   "ru": "I/O размер · Z/X зум · стрелки сдвиг",
   "text": "I/O الحجم · Z/X أقصى تكبير · الأسهم للنقل"
  },
- "baacb869": {
-  "en": "Saving to SD",
-  "ru": "Запись на SD",
-  "text": "جارٍ الحفظ على SD"
- },
  "a9c1131a": {
   "en": "Driving",
   "ru": "Авто",
   "text": "سيارة"
+ },
+ "baacb869": {
+  "en": "Saving to SD",
+  "ru": "Запись на SD",
+  "text": "جارٍ الحفظ على SD"
  },
  "7676420b": {
   "en": "Back keeps downloading",
@@ -9057,6 +9142,16 @@
   "en": "Layers",
   "ru": "Слои",
   "text": "الطبقات"
+ },
+ "6aa6f318": {
+  "en": "Hide coverage",
+  "ru": "Скрыть покрытие",
+  "text": "إخفاء التغطية"
+ },
+ "2e7cf250": {
+  "en": "Coverage",
+  "ru": "Покрытие",
+  "text": "التغطية"
  },
  "d3e2b714": {
   "en": "Heard ",
@@ -9980,6 +10075,579 @@
   "en": "unknown",
   "ru": "неизвестен",
   "text": "مجهول"
+ },
+ "dc05c0fb": {
+  "en": "Trips will be kept here",
+  "ru": "Здесь появятся поездки",
+  "text": "ستحفظ الرحلات هنا"
+ },
+ "c68d1483": {
+  "en": "Ask now",
+  "ru": "Опросить",
+  "text": "اسأل الآن"
+ },
+ "509682d9": {
+  "en": "Ping now",
+  "ru": "Пинг",
+  "text": "بينغ الآن"
+ },
+ "1d0d7548": {
+  "en": "by number",
+  "ru": "по номеру",
+  "text": "بالرقم"
+ },
+ "8443baa1": {
+  "en": "New point every",
+  "ru": "Точка через",
+  "text": "نقطة كل"
+ },
+ "ad5184ec": {
+  "en": "Ping every",
+  "ru": "Пинг через",
+  "text": "بينغ كل"
+ },
+ "b80c8396": {
+  "en": "MeshCoreTel needs an SD card",
+  "ru": "Для MeshCoreTel нужна SD-карта",
+  "text": "يحتاج MeshCoreTel إلى بطاقة SD"
+ },
+ "8af6a2e8": {
+  "en": "Start the trip",
+  "ru": "Начать поездку",
+  "text": "بدء الرحلة"
+ },
+ "73c906dc": {
+  "en": "No trips yet",
+  "ru": "Поездок пока нет",
+  "text": "لا رحلات بعد"
+ },
+ "dae1340a": {
+  "en": "Start one on the WarDrive screen",
+  "ru": "Начните первую на экране WarDrive",
+  "text": "ابدأ رحلة من شاشة WarDrive"
+ },
+ "1bd28c46": {
+  "en": "recording",
+  "ru": "запись",
+  "text": "تسجيل"
+ },
+ "70ef8ad4": {
+  "en": " pts",
+  "ru": " тч",
+  "text": " نقطة"
+ },
+ "c1163f58": {
+  "en": "Lost points",
+  "ru": "Потеряно точек",
+  "text": "نقاط مفقودة"
+ },
+ "0042b8f7": {
+  "en": "on the SD card",
+  "ru": "на SD-карте",
+  "text": "على بطاقة SD"
+ },
+ "5a6149e0": {
+  "en": "not on the card yet",
+  "ru": "ещё не на карте",
+  "text": "ليست على البطاقة بعد"
+ },
+ "ceed510a": {
+  "en": "way",
+  "ru": "путь",
+  "text": "المسافة"
+ },
+ "4042a639": {
+  "en": "time",
+  "ru": "время",
+  "text": "الوقت"
+ },
+ "b277bf43": {
+  "en": "No signal measurements",
+  "ru": "Замеров сигнала нет",
+  "text": "لا قياسات للإشارة"
+ },
+ "15f76672": {
+  "en": "Actions",
+  "ru": "Действия",
+  "text": "إجراءات"
+ },
+ "e6c423e6": {
+  "en": "Choose",
+  "ru": "Выберите",
+  "text": "اختر"
+ },
+ "84209bd3": {
+  "en": "Two trips are needed",
+  "ru": "Нужны две поездки",
+  "text": "يلزم رحلتان"
+ },
+ "dab2cc83": {
+  "en": "Choose two different sides",
+  "ru": "Выберите две разные стороны",
+  "text": "اختر طرفين مختلفين"
+ },
+ "a6b2df4e": {
+  "en": "No common places",
+  "ru": "Общих мест нет",
+  "text": "لا أماكن مشتركة"
+ },
+ "8c889040": {
+  "en": "Drive the same streets with both antennas",
+  "ru": "Проедьте одними улицами с обеими антеннами",
+  "text": "اسلك الشوارع نفسها بكلا الهوائيين"
+ },
+ "9994df11": {
+  "en": "Too little data",
+  "ru": "Мало данных",
+  "text": "بيانات قليلة"
+ },
+ "dc948951": {
+  "en": "No clear difference",
+  "ru": "Явной разницы нет",
+  "text": "لا فرق واضح"
+ },
+ "a0b97ae9": {
+  "en": "A is better",
+  "ru": "A лучше",
+  "text": "A أفضل"
+ },
+ "59289cd5": {
+  "en": "B is better",
+  "ru": "B лучше",
+  "text": "B أفضل"
+ },
+ "e7d88739": {
+  "en": {
+   "one": "common place",
+   "other": "common places"
+  },
+  "ru": {
+   "one": "общее место",
+   "few": "общих места",
+   "many": "общих мест"
+  },
+  "forms": {
+   "zero": "{n} مكان مشترك",
+   "one": "مكان مشترك واحد",
+   "two": "مكانان مشتركان",
+   "few": "{n} أماكن مشتركة",
+   "many": "{n} مكانا مشتركا",
+   "other": "{n} مكان مشترك"
+  }
+ },
+ "1a23b9ab": {
+  "en": "< B better",
+  "ru": "< лучше B",
+  "text": "B أفضل >"
+ },
+ "52cb2367": {
+  "en": "A better >",
+  "ru": "лучше A >",
+  "text": "< A أفضل"
+ },
+ "f2e88f5f": {
+  "en": "Different radio settings: not comparable",
+  "ru": "Разные настройки радио: сравнение неточно",
+  "text": "إعدادات راديو مختلفة: لا تصح المقارنة"
+ },
+ "25cb7b63": {
+  "en": "Different power: answers differ by it",
+  "ru": "Разная мощность влияет на ответы",
+  "text": "اختلاف القدرة يؤثر في الردود"
+ },
+ "650a0eb6": {
+  "en": "Answers: ",
+  "ru": "Ответы: ",
+  "text": "الردود: "
+ },
+ "8f6ae20c": {
+  "en": "Difference on the map",
+  "ru": "Разница на карте",
+  "text": "الفرق على الخريطة"
+ },
+ "a0c782a6": {
+  "en": "Swap",
+  "ru": "Поменять",
+  "text": "تبديل"
+ },
+ "47458fcf": {
+  "en": {
+   "one": "trip",
+   "other": "trips"
+  },
+  "ru": {
+   "one": "поездка",
+   "few": "поездки",
+   "many": "поездок"
+  },
+  "forms": {
+   "zero": "{n} رحلة",
+   "one": "رحلة واحدة",
+   "two": "رحلتان",
+   "few": "{n} رحلات",
+   "many": "{n} رحلة",
+   "other": "{n} رحلة"
+  }
+ },
+ "384607d3": {
+  "en": "New antenna",
+  "ru": "Новая антенна",
+  "text": "هوائي جديد"
+ },
+ "de64976c": {
+  "en": "Rename",
+  "ru": "Имя",
+  "text": "الاسم"
+ },
+ "c632a0e1": {
+  "en": "no date",
+  "ru": "без даты",
+  "text": "بلا تاريخ"
+ },
+ "61023424": {
+  "en": "Not more often than",
+  "ru": "Не чаще",
+  "text": "أقل فاصل"
+ },
+ "e446dc22": {
+  "en": "Coordinates in pings",
+  "ru": "Координаты в пинге",
+  "text": "إحداثيات في البينغ"
+ },
+ "1a9b6626": {
+  "en": "Listening and pings",
+  "ru": "Приём и пинги",
+  "text": "استقبال وبينغ"
+ },
+ "6cd76fa9": {
+  "en": "Listening only",
+  "ru": "Только приём",
+  "text": "استقبال فقط"
+ },
+ "4bb89183": {
+  "en": "Also the step of listening: a quarter of it",
+  "ru": "Шаг приёма вчетверо меньше",
+  "text": "خطوة الاستقبال ربع هذه المسافة"
+ },
+ "870dcbea": {
+  "en": "For channel pings and MeshCoreTel",
+  "ru": "Для пингов и MeshCoreTel",
+  "text": "لبينغ القناة وMeshCoreTel"
+ },
+ "987edab5": {
+  "en": "The radar also logs access points and devices",
+  "ru": "Радар запишет точки доступа и устройства",
+  "text": "يسجل الرادار أيضا نقاط الوصول والأجهزة"
+ },
+ "2924a556": {
+  "en": "Everyone in #wardrive will see your position",
+  "ru": "Вашу позицию увидят все в #wardrive",
+  "text": "سيرى كل من في #wardrive موقعك"
+ },
+ "a509edfc": {
+  "en": "Asks repeaters nearby, no channel messages",
+  "ru": "Опрос ближних репитеров, без сообщений в канал",
+  "text": "يسأل المرحلات القريبة دون رسائل في القناة"
+ },
+ "9c15f92c": {
+  "en": "Finish the trip?",
+  "ru": "Завершить поездку?",
+  "text": "إنهاء الرحلة؟"
+ },
+ "85b1c694": {
+  "en": "Go on",
+  "ru": "Продолжить",
+  "text": "متابعة"
+ },
+ "e87c3266": {
+  "en": "Delete the trip and its file?",
+  "ru": "Удалить поездку и файл?",
+  "text": "حذف الرحلة وملفها؟"
+ },
+ "2c375bea": {
+  "en": "Delete the antenna?",
+  "ru": "Удалить антенну?",
+  "text": "حذف الهوائي؟"
+ },
+ "6b10fbff": {
+  "en": "trips stay",
+  "ru": "поездки останутся",
+  "text": "تبقى الرحلات"
+ },
+ "1bc6ee56": {
+  "en": "Pings go to the #wardrive channel",
+  "ru": "Пинги идут в канал #wardrive",
+  "text": "يرسل البينغ إلى قناة #wardrive"
+ },
+ "a93ed4e9": {
+  "en": "Nothing is sent",
+  "ru": "Ничего не передаётся",
+  "text": "لا يرسل شيء"
+ },
+ "094b261f": {
+  "en": "Antenna name",
+  "ru": "Название антенны",
+  "text": "اسم الهوائي"
+ },
+ "9f5f76d9": {
+  "en": "Trip name",
+  "ru": "Название поездки",
+  "text": "اسم الرحلة"
+ },
+ "8e772db5": {
+  "en": "Name not accepted",
+  "ru": "Имя не подходит",
+  "text": "الاسم غير مقبول"
+ },
+ "4e9d06e1": {
+  "en": "Empty or taken name",
+  "ru": "Имя пустое или занято",
+  "text": "الاسم فارغ أو مستخدم"
+ },
+ "77a28daf": {
+  "en": "Enter a name",
+  "ru": "Введите название",
+  "text": "أدخل اسما"
+ },
+ "0109fb99": {
+  "en": "New trip",
+  "ru": "Новая поездка",
+  "text": "رحلة جديدة"
+ },
+ "0b65b604": {
+  "en": "Wardrive options",
+  "ru": "Опции WarDrive",
+  "text": "خيارات WarDrive"
+ },
+ "9846071d": {
+  "en": "The trip has started",
+  "ru": "Поездка началась",
+  "text": "بدأت الرحلة"
+ },
+ "016cc4b5": {
+  "en": "Started: waiting for a position",
+  "ru": "Начали: жду позицию",
+  "text": "بدأت: بانتظار الموقع"
+ },
+ "71676e4c": {
+  "en": "100 trips: delete an old one",
+  "ru": "100 поездок: удалите старую",
+  "text": "100 رحلة: احذف رحلة قديمة"
+ },
+ "25109d89": {
+  "en": "MeshCoreTel needs a working SD card",
+  "ru": "Для MeshCoreTel нужна рабочая SD-карта",
+  "text": "يحتاج MeshCoreTel إلى بطاقة SD سليمة"
+ },
+ "4fbda7bc": {
+  "en": "Compare antennas",
+  "ru": "Сравнение антенн",
+  "text": "مقارنة الهوائيات"
+ },
+ "5911b93a": {
+  "en": "Trip finished",
+  "ru": "Поездка завершена",
+  "text": "انتهت الرحلة"
+ },
+ "b0b95fe8": {
+  "en": "Trip",
+  "ru": "Поездка",
+  "text": "رحلة"
+ },
+ "18bcf949": {
+  "en": "Wait a little before the next ping",
+  "ru": "Подождите немного перед пингом",
+  "text": "انتظر قليلا قبل البينغ التالي"
+ },
+ "1e9171d4": {
+  "en": "What to compare",
+  "ru": "Что сравнить",
+  "text": "ماذا تقارن"
+ },
+ "2b99a9e6": {
+  "en": "Antenna",
+  "ru": "Антенна",
+  "text": "الهوائي"
+ },
+ "5d8dd4f1": {
+  "en": "Finish the trip first",
+  "ru": "Сначала завершите поездку",
+  "text": "أنه الرحلة أولا"
+ },
+ "db86a4a1": {
+  "en": "Insert its SD card first",
+  "ru": "Сначала вставьте SD-карту",
+  "text": "أدخل بطاقة SD الخاصة بها أولا"
+ },
+ "df545612": {
+  "en": "Not deleted: try again later",
+  "ru": "Не удалено: повторите позже",
+  "text": "لم تحذف: حاول لاحقا"
+ },
+ "5ee0c768": {
+  "en": "12 antennas at most",
+  "ru": "Не больше 12 антенн",
+  "text": "12 هوائيا كحد أقصى"
+ },
+ "f3730fe5": {
+  "en": "Finish",
+  "ru": "Завершить",
+  "text": "إنهاء"
+ },
+ "56be37b8": {
+  "en": "Compare",
+  "ru": "Сравнить",
+  "text": "مقارنة"
+ },
+ "0ff69652": {
+  "en": "Options",
+  "ru": "Опции",
+  "text": "خيارات"
+ },
+ "d6fd8d1d": {
+  "en": "No fix",
+  "ru": "Нет GPS",
+  "text": "لا موقع"
+ },
+ "2c82d756": {
+  "en": "MeshCoreTel log: write error",
+  "ru": "Журнал MeshCoreTel: ошибка записи",
+  "text": "سجل MeshCoreTel: خطأ كتابة"
+ },
+ "95e2e8b5": {
+  "en": "No SD card: points stay in memory",
+  "ru": "Нет SD-карты: точки пока в памяти",
+  "text": "لا بطاقة SD: النقاط في الذاكرة"
+ },
+ "d923587a": {
+  "en": "SD card error: points stay in memory",
+  "ru": "Ошибка SD: точки пока в памяти",
+  "text": "خطأ بطاقة SD: النقاط في الذاكرة"
+ },
+ "aed5f067": {
+  "en": "The MeshCoreTel trip ended at the restart",
+  "ru": "Поездка MeshCoreTel прервана перезапуском",
+  "text": "انتهت رحلة MeshCoreTel عند إعادة التشغيل"
+ },
+ "df2fa0f0": {
+  "en": "points",
+  "ru": "точки",
+  "text": "نقاط"
+ },
+ "c991f55e": {
+  "en": "answers",
+  "ru": "ответы",
+  "text": "الردود"
+ },
+ "c6c0e77d": {
+  "en": "repeaters",
+  "ru": "репитеры",
+  "text": "المرحلات"
+ },
+ "4ff28d1a": {
+  "en": "position",
+  "ru": "позиция",
+  "text": "الموقع"
+ },
+ "c42ad654": {
+  "en": "Ready to drive",
+  "ru": "Готов к поездке",
+  "text": "جاهز للانطلاق"
+ },
+ "442af06a": {
+  "en": "Points need GPS or the phone's position",
+  "ru": "Для точек нужен GPS или позиция телефона",
+  "text": "تحتاج النقاط إلى GPS أو موقع الهاتف"
+ },
+ "19fbdb3b": {
+  "en": "trips",
+  "ru": "поездки",
+  "text": "رحلات"
+ },
+ "e60a9927": {
+  "en": "driven",
+  "ru": "пройдено",
+  "text": "المقطوع"
+ },
+ "a27cbde5": {
+  "en": "Listening for repeaters...",
+  "ru": "Слушаю ретрансляторы...",
+  "text": "أستمع للمرحلات..."
+ },
+ "c053e12a": {
+  "en": "Waiting for a position...",
+  "ru": "Жду позицию...",
+  "text": "بانتظار الموقع..."
+ },
+ "225c52f8": {
+  "en": "Publish this trip?",
+  "ru": "Опубликовать поездку?",
+  "text": "نشر هذه الرحلة؟"
+ },
+ "b1949736": {
+  "en": "Public coverage map",
+  "ru": "Публичная карта покрытия",
+  "text": "خريطة التغطية العامة"
+ },
+ "092c227b": {
+  "en": "Sending...",
+  "ru": "Отправка...",
+  "text": "جار الإرسال..."
+ },
+ "fa18a5ef": {
+  "en": "Upload complete",
+  "ru": "Выгрузка завершена",
+  "text": "اكتمل الرفع"
+ },
+ "b3f84fd0": {
+  "en": "Set the clock",
+  "ru": "Установите время",
+  "text": "اضبط الساعة"
+ },
+ "e3593fc3": {
+  "en": "Connection failed",
+  "ru": "Ошибка соединения",
+  "text": "فشل الاتصال"
+ },
+ "bf6e2287": {
+  "en": "Server refused data",
+  "ru": "Сервер отклонил данные",
+  "text": "رفض الخادم البيانات"
+ },
+ "33e44c3f": {
+  "en": "Stop recording first",
+  "ru": "Сначала остановите запись",
+  "text": "أوقف التسجيل أولا"
+ },
+ "dbfb996e": {
+  "en": "Cancelled",
+  "ru": "Отменено",
+  "text": "ألغي"
+ },
+ "0c5af97c": {
+  "en": "No samples",
+  "ru": "Нет замеров",
+  "text": "لا عينات"
+ },
+ "8d8ae0b2": {
+  "en": "Damaged samples",
+  "ru": "Повреждено замеров",
+  "text": "عينات تالفة"
+ },
+ "70c509b8": {
+  "en": "Public GPS positions and times",
+  "ru": "Координаты GPS и время станут публичными",
+  "text": "ستنشر مواقع GPS وأوقاتها للعموم"
+ },
+ "d069b564": {
+  "en": "Repeater ID, reply and signal",
+  "ru": "Ключ репитера, ответ и уровень сигнала",
+  "text": "معرف المرحل والرد والإشارة"
+ },
+ "517c8f74": {
+  "en": "Publish",
+  "ru": "Опубликовать",
+  "text": "نشر"
  },
  "370e8321": {
   "en": "Back",

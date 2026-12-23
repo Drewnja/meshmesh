@@ -9,7 +9,7 @@ namespace previewFs {inline unsigned renameFailures=0;inline std::map<std::strin
 class File {
  std::string path;size_t at=0;bool open=false,writeable=false;
  public:
- File()=default;File(const char* path,const char* mode):path(path),open(true),writeable(*mode!='r'){
+ File()=default;File(const char* path,const char* mode):path(path),open(true),writeable(*mode!='r'||mode[1]=='+'){
   if(*mode=='r'&&!previewFs::files().count(path)){open=false;return;}auto& bytes=previewFs::files()[path];if(*mode=='w')bytes.clear();if(*mode=='a')at=bytes.size();}
  explicit operator bool() const{return open;}
  size_t size() const{return previewFs::files()[path].size();}

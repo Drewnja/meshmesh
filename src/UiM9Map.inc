@@ -86,13 +86,14 @@ void baseMap(){
   }
  }
 }
+namespace heat {extern bool on;}
 void mapNodes(uint64_t focus=0,bool repeaters=false){
  if(!maps.haveCenter)return;
  auto& d=g();
  auto visible=[](Pixel p){return p.x>=7&&p.y>=29&&p.x<=312&&p.y<=211;};
  const wardrive::Recent* pts=nullptr;
  unsigned count=wardrive::recent(pts);
- for(unsigned i=0;i<count;i++){
+ for(unsigned i=0;i<count&&!heat::on;i++){ // the coverage layer shows the same points
   const auto& item=pts[i];Pixel p=project({item.lat/1e6,item.lon/1e6});
   if(!visible(p))continue;
   bool ping=item.kind==wardrive::Ping;
@@ -313,9 +314,9 @@ void mapHud(bool route=false){
 }
 void mapTools(){
  auto& d=g();
- const Icon icons[]={IcRadio,IcMesh,IcPin,IcFolder,IcWifi,IcPerson,IcFolder,IcScreen};
- const char* keys[]={"A","G","S","L","W","P","D","V"};
- String names[]={"A–B · "+t("Link","Связь"),t("Group map","Общая карта"),t("Save view","Сохранить вид"),t("Maps","Карты"),"Wi-Fi",snap?t("Pan map","Двигать карту"):t("Snap to nodes","Выбор узлов"),t("Download","Скачать"),t("Layers","Слои")};
+ const Icon icons[]={IcRadio,IcMesh,IcPin,IcFolder,IcWifi,IcPerson,IcFolder,IcScreen,IcTower,IcPulse};
+ const char* keys[]={"A","G","S","L","W","P","D","V","C","F"};
+ String names[]={"A–B · "+t("Link","Связь"),t("Group map","Общая карта"),t("Save view","Сохранить вид"),t("Maps","Карты"),"Wi-Fi",snap?t("Pan map","Двигать карту"):t("Snap to nodes","Выбор узлов"),t("Download","Скачать"),t("Layers","Слои"),heat::on?t("Hide coverage","Скрыть покрытие"):t("Coverage","Покрытие"),t("Repeater","Ретранслятор")};
  for(int i=21*320;i<220*320;i++)d.getBuffer()[i]=motion::half(d.getBuffer()[i]);
  mo::dialogAt(7,43,306,173,13);panel(7,43,306,173,bg,13);
  d.fillRoundRect(143,49,34,3,2,faint);
@@ -323,14 +324,14 @@ void mapTools(){
  if(maps.lastSdMs)text(98,68,"SD "+tileTime(maps.lastSdMs),ok,small);
  if(maps.lastNetMs)text(164,68,"Wi-Fi "+tileTime(maps.lastNetMs),info,small);
  textRight(299,68,"SD "+String(maps.sdTiles)+"/"+String(maps.viewTiles),maps.sdTiles&&maps.sdTiles==maps.viewTiles?accent:dim,small);
- for(int i=0;i<8;i++){
-  int x=14+(i%2)*148,y=75+i/2*34;bool active=i==groupRow;
+ for(int i=0;i<10;i++){
+  int x=14+(i%2)*148,y=74+i/2*28;bool active=i==groupRow;
   uint16_t fill=active?cardHi:card;
-  panel(x,y,144,30,fill,9);
-  if(active){d.drawRoundRect(x,y,144,30,9,accent);focusCard(x,y,144,30,9);}
-  icon(icons[i],x+15,y+15,7,active?accent:dim,fill);
-  text(x+29,y+20,fit(names[i],94),active?ink:dim);
-  textRight(x+136,y+19,keys[i],accent,small);
+  panel(x,y,144,26,fill,9);
+  if(active){d.drawRoundRect(x,y,144,26,9,accent);focusCard(x,y,144,26,9);}
+  icon(icons[i],x+15,y+13,6,active?accent:dim,fill);
+  text(x+29,y+17,fit(names[i],94),active?ink:dim);
+  textRight(x+136,y+16,keys[i],accent,small);
  }
  footer({{"OK",t("Open","Открыть")},{"<>",t("Select","Выбор")},{"BACK",t("Back","Назад")}});
 }

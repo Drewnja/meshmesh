@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include "Modules.h"
+#include "Board.h"
 // Wardriving (docs/wardrive.md): a log of where the mesh is heard. It records only with a trusted position: a GPS
 // fix (gpsFix: a date past the build, no conflict with the phone/NTP clock) or the phone's position sent by the app
 // within the last 30 s. Three parts, each switched on its own:
@@ -16,10 +17,11 @@
 // Records wait in RAM for up to 16 or 30 s. Nothing of the log goes on air.
 namespace wardrive {
 enum Kind:uint8_t {Rx,Ping,Echo};
-enum Flag:uint8_t {FromPhone=1,SenderKey=2,Direct=4};
+enum Flag:uint8_t {FromPhone=1,SenderKey=2,Direct=4,Reply=8}; // Reply (M9): an answer to an active zero-hop discovery
 // time: UTC (0 while the clock is unset); position in 1e-6 degrees; snr in quarter dB. Rx: payload type, hops and
 // the last hop's hash (SenderKey: the advert's key prefix); Ping: count repeaters, the best one's hash and SNR;
-// Echo: one repeater that passed a ping on, at the ping's position.
+// Echo: one repeater that passed a ping on, at the ping's position. rssi of Echo and Ping is kept on the M9 only
+// (Ping: of the best echo, 0 without one). spare: the tag of the trip on the M9 (WardriveTrips.h), else 0.
 struct Point {uint32_t time;int32_t lat,lon;uint8_t kind,type,hops,size;int8_t snr,rssi;uint8_t hash[3],count,flags,spare;};
 // A Wi-Fi access point (kind 0: auth mode in `auth`) or a Bluetooth device (kind 1); name: SSID or advertised name.
 struct Net {uint32_t time;int32_t lat,lon;uint8_t mac[6],kind,channel;int8_t rssi;uint8_t auth,flags;char name[33];};
@@ -45,6 +47,23 @@ uint32_t points();uint32_t nets();
 void heard(uint32_t hash,uint8_t type,bool flood,uint8_t pathLen,const uint8_t* path,const uint8_t* payload,size_t length,float snr,float rssi);
 void echo(uint32_t packet,uint8_t pathLen,const uint8_t* path,float snr);
 void probeSent(uint32_t id,uint32_t hash);void probeFailed(uint32_t id);
+#if defined(MM_BOARD_M9)
+// Active zero-hop discovery (M9Coverage.h), while a trip is recorded; app loop only.
+bool discoveryPosition(int32_t& lat,int32_t& lon,bool& phone);
+struct Fix {int32_t lat=0,lon=0;uint32_t time=0;bool phone=false;}; // where and when it was measured
+bool fixNow(Fix& at);                   // the trusted position of position(); false: none now
+// One direct answer of a repeater: a point of the trip and the map. snr in dB, rssi in dBm as the radio measured them.
+bool reply(const Fix& at,const uint8_t key[32],float snr,float rssi);
+// The end of a round whose request really went on air: how many repeaters answered it. 0 is logged as "no answer",
+// which is not a proof of no coverage. A request that was not sent must not be reported.
+bool round(const Fix& at,uint8_t answers,const uint8_t* bestKey,float bestSnr,float bestRssi);
+// The log for WardriveTrips.cpp. Records are numbered from the start of this boot's log on; the numbers do not change
+// when the oldest file goes. logSaved: the end of what is in storage, logEnd: with the records still in RAM.
+uint32_t logFirst();uint32_t logSaved();uint32_t logEnd();
+unsigned logRead(uint32_t from,Point* out,unsigned max);void logFlush();
+uint32_t logSkip(uint32_t from);        // past the file with a record that cannot be read
+void endPing();                         // before a trip ends: the ping under way is closed with what was heard
+#endif
 // Radar (ESP32): a Wi-Fi access point of a sweep, a Bluetooth advertisement.
 void wifi(const uint8_t* mac,const char* ssid,uint8_t channel,uint8_t auth,int rssi);
 void ble(uint64_t address,const char* name,int rssi);

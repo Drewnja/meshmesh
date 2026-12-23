@@ -50,6 +50,7 @@ bool mountStorage();
 #include "HistoryStorage.h"
 #include "M9Tones.h"
 #include "BootSplash.h"
+#include "M9Coverage.h"
 #endif
 namespace {
 #if defined(MM_BOARD_M9)
@@ -247,6 +248,9 @@ void appLoop() {
   spectrum::tick();
 #endif
   maps.tick();navigation.tick();radar.tick();people::tick();wardrive::tick();notifications::tick();creature.tick();dicer.tick();
+#if defined(MM_BOARD_M9)
+  coverage::tick();
+#endif
   int key=hardware.readKey();if(key){powerWake();uiKey(key);}
 #if defined(MM_TOUCH_UI)
   {int x=0,y=0;char touch=hardware.readTouch(x,y);if(touch){powerWake();uiTouch(touch,x,y);}}

@@ -118,6 +118,11 @@ class MeshRadio {
   // A wardrive ping (Wardrive.h): a channel message kept out of the history; its packet hash goes to wardrive.
   uint32_t sendProbe(const String& text,uint64_t channel);
   bool sendHello();bool sendPosition();bool selfTest();
+#if defined(MM_BOARD_M9)
+  // A zero-hop node discovery of repeaters for M9Discovery.h: queued; cancel - true when it was still in the queue.
+  uint32_t discoveryReplyMs();
+  bool sendDiscovery(uint32_t tag);bool cancelDiscovery(uint32_t tag);
+#endif
   String diagnosticFrame() const;bool diagnosticIngest(const uint8_t* data,size_t size);
   uint32_t diagnosticRx=0;bool busy() const;void cancelPending();void restoreHistory();void trimHistory();
   static bool clockSet();

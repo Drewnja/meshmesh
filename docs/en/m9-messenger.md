@@ -134,3 +134,7 @@ With the screen lit and battery saver off, M9 waits on settled pages until the n
 The launcher, folders and static lock screen check visible data once a second and skip unchanged redraws. Input and radio events are handled independently. Low-battery saver has its own settings.
 
 Open the launcher with saver off and a screen timeout longer than the test. Run `python tools/power_check.py --port PORT --normal 15`. The script leaves the board alone between two snapshots and reports changes in wait, wake, packet, redraw and skipped-update counters. The initial USB command briefly speeds up the loop. Counters do not measure current or CPU sleep time.
+
+## Wardrive
+
+[Trips, coverage and antenna comparison](wardrive.md). To publish over home Wi-Fi, select MeshCoreTel before recording. Upload requires separate confirmation.

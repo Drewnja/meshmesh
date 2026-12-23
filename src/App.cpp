@@ -36,6 +36,7 @@
 #include "QuickSend.h"
 #include "People.h"
 #include "Wardrive.h"
+#include "WardriveTrips.h"
 #include "Spectrum.h"
 #include <LittleFS.h>
 #if !defined(MM_NRF52)
@@ -362,6 +363,9 @@ String executeCommand(const String& input) {
   if(line=="groupmap"||line.startsWith("groupmap "))return groupmap::command(line.substring(9));
 #endif
   if(line=="wardrive")return wardrive::json();
+#if defined(MM_BOARD_M9)
+  if(line=="wardrive trips")return wdtrips::json();
+#endif
   if(line.startsWith("wardrive do ")){RequestJson<512> d;if(deserializeJson(d,line.substring(12))||!d.is<JsonObject>())return "ERR wardrive do {JSON}";return wardrive::command(d.as<JsonObjectConst>());}
   if(line.startsWith("wardrive log "))return wardrive::log(line.substring(13));
   if(line=="people")return people::json();

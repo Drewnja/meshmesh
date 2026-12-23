@@ -32,6 +32,7 @@
 #include "Regions.h"
 #include "NetFind.h"
 #include "Wardrive.h"
+#include "M9Discovery.h"
 #include "NodeBook.h"
 #include "HistoryStorage.h"
 #include <CayenneLPP.h>
@@ -128,11 +129,20 @@ class MeshCoreRadioAdapter:public mesh::Radio {
  uint32_t getEstAirtimeFor(int len) override{return max(uint32_t(1),uint32_t(owner.radio.getTimeOnAir(len)/1000));}
  float packetScore(float snr,int) override{return constrain((snr+20.0f)/30.0f,0.0f,1.0f);}
  bool startSendRaw(const uint8_t* bytes,int len) override {
+#if defined(MM_BOARD_M9)
+  m9discovery::transmitting();
+#endif
   radioIrq=false;owner.radioError=owner.radio.startTransmit(bytes,len);
   owner.transmitting=owner.radioError==0;if(owner.transmitting){memcpy(owner.lastFrame,bytes,len);owner.lastFrameSize=len;}else owner.startReceiving();return owner.transmitting;
  }
  bool isSendComplete() override{return owner.transmitting&&radioIrq&&(owner.radio.getIrqFlags()&irqTxDone);}
- void onSendFinished() override{owner.radioError=owner.radio.finishTransmit();owner.transmitting=false;radioIrq=false;owner.startReceiving();}
+ void onSendFinished() override{owner.radioError=owner.radio.finishTransmit();owner.transmitting=false;radioIrq=false;
+#if defined(MM_BOARD_M9)
+  int16_t rx=owner.startReceiving();if(!owner.radioError)owner.radioError=rx; // a deaf receiver proves no silence (M9Discovery.h)
+#else
+  owner.startReceiving();
+#endif
+ }
  bool isInRecvMode() const override{return owner.ready&&!owner.transmitting;}
  bool isReceiving() override{return !owner.transmitting&&(owner.radio.getIrqFlags()&irqPreamble);}
  void resetAGC() override{owner.recalibrate();} // the server's agc.reset.interval
@@ -402,7 +412,12 @@ class MeshCoreBackend:public BaseChatMesh {
  }
  uint8_t onContactRequest(const ContactInfo&,uint32_t,const uint8_t*,uint8_t,uint8_t*) override{return 0;}
  void onContactResponse(const ContactInfo& c,const uint8_t* data,uint8_t len) override{if(!regions::onResponse(c,data,len)&&!remote::onResponse(c,data,len))appLink::response(c,data,len);}
- void onControlDataRecv(mesh::Packet* p) override{if(!netfind::onControl(p)&&!regions::onControl(p))appLink::control(p);} // zero-hop node discovery
+ void onControlDataRecv(mesh::Packet* p) override{ // zero-hop node discovery
+#if defined(MM_BOARD_M9)
+  if(m9discovery::onControl(p->payload,p->payload_len))return;
+#endif
+  if(!netfind::onControl(p)&&!regions::onControl(p))appLink::control(p);
+ }
  // The region search asks repeaters that need not be contacts: their answers are matched after the contacts'.
  int contactMatches=0;uint8_t regionPeers[MAX_SEARCH_RESULTS];
  int searchPeersByHash(const uint8_t* hash) override{
@@ -456,6 +471,9 @@ class MeshCoreBackend:public BaseChatMesh {
  void logRx(mesh::Packet* p,int len,float) override{packetlog::add(p,len,false,owner.lastSnr,owner.lastRssi);}
 #endif
  void logTx(mesh::Packet* packet,int len) override{
+#if defined(MM_BOARD_M9)
+  if(packet->getPayloadType()==PAYLOAD_TYPE_CONTROL)m9discovery::onSent(packet->payload,packet->payload_len);
+#endif
 #if !defined(MM_NRF52)
   packetlog::add(packet,len,true,0,0);
 #endif
@@ -468,7 +486,11 @@ class MeshCoreBackend:public BaseChatMesh {
   }}
   if(!own)for(auto& f:forwarded)if(f.at&&millis()-f.at<60000&&!memcmp(f.hash,hash,8)){owner.relayed++;f.at=0;break;}owner.dirty=true;
  }
- void logTxFail(mesh::Packet* packet,int) override{uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);for(auto& p:owner.pending)if(p.active&&p.hash==id){p.active=false;owner.status(p.message.id,ChatMessage::Failed,true);}owner.radioError=owner.radioError?owner.radioError:RADIOLIB_ERR_TX_TIMEOUT;owner.event="Radio TX error "+String(owner.radioError);owner.dirty=true;}
+ void logTxFail(mesh::Packet* packet,int) override{
+#if defined(MM_BOARD_M9)
+  if(packet->getPayloadType()==PAYLOAD_TYPE_CONTROL)m9discovery::onSendFailed(packet->payload,packet->payload_len);
+#endif
+  uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);for(auto& p:owner.pending)if(p.active&&p.hash==id){p.active=false;owner.status(p.message.id,ChatMessage::Failed,true);}owner.radioError=owner.radioError?owner.radioError:RADIOLIB_ERR_TX_TIMEOUT;owner.event="Radio TX error "+String(owner.radioError);owner.dirty=true;}
  // Only the joined channels match (the free table slots would match their own hash byte).
  int searchChannelsByHash(const uint8_t* hash,mesh::GroupChannel dest[],int max) override{
   int n=0;for(unsigned i=0;i<owner.channelCount&&n<max;i++){ChannelDetails d;if(getChannel(i,d)&&d.channel.hash[0]==hash[0])dest[n++]=d.channel;}return n;
@@ -476,7 +498,11 @@ class MeshCoreBackend:public BaseChatMesh {
  mesh::DispatcherAction onRecvPacket(mesh::Packet* pkt) override{
   uint8_t type=pkt->getPayloadType();
 #if MM_WARDRIVE
-  if(wardrive::running()){uint8_t hash[MAX_HASH_SIZE];pkt->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);wardrive::heard(id,type,pkt->isRouteFlood(),pkt->path_len,pkt->path,pkt->payload,pkt->payload_len,owner.lastSnr,owner.lastRssi);}
+  if(wardrive::running()
+#if defined(MM_BOARD_M9)
+     &&!(type==PAYLOAD_TYPE_CONTROL&&m9discovery::ownResponse(pkt->payload,pkt->payload_len))
+#endif
+  ){uint8_t hash[MAX_HASH_SIZE];pkt->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);wardrive::heard(id,type,pkt->isRouteFlood(),pkt->path_len,pkt->path,pkt->payload,pkt->payload_len,owner.lastSnr,owner.lastRssi);}
 #endif
   if((type==PAYLOAD_TYPE_GRP_TXT||type==PAYLOAD_TYPE_GRP_DATA)&&pkt->payload_len>3){mesh::GroupChannel found[1];if(!searchChannelsByHash(pkt->payload,found,1)){uint8_t hash[8];pkt->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);owner.noteChannel(pkt->payload,pkt->payload_len,id);}}
   return BaseChatMesh::onRecvPacket(pkt);
@@ -662,7 +688,27 @@ void MeshRadio::sleep(){
 #endif
  ready=false;
 }
-void MeshRadio::cancelPending(){for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
+#if defined(MM_BOARD_M9)
+uint32_t MeshRadio::discoveryReplyMs(){
+ // Direct response: header and path length, control bytes, tag, full public key.
+ return coreRadio.getEstAirtimeFor(40);
+}
+bool MeshRadio::sendDiscovery(uint32_t tag){
+ if(!ready||held||!core||!config.bootCounter)return false;
+ uint8_t data[10]={0x80,uint8_t(1<<ADV_TYPE_REPEATER)};memcpy(data+2,&tag,4); // full keys; since: 0, every repeater
+ mesh::Packet* p=core->createControlData(data,sizeof(data));if(!p)return false;core->sendZeroHop(p);return true;
+}
+bool MeshRadio::cancelDiscovery(uint32_t tag){
+ for(int i=0,n=corePool.getOutboundTotal();i<n;i++){auto* p=corePool.getOutboundByIdx(i);
+  if(p&&p->getPayloadType()==PAYLOAD_TYPE_CONTROL&&p->payload_len==10&&p->payload[0]==0x80&&!memcmp(p->payload+2,&tag,4)){corePool.free(corePool.removeOutboundByIdx(i));return true;}}
+ return false;
+}
+#endif
+void MeshRadio::cancelPending(){
+#if defined(MM_BOARD_M9)
+ m9discovery::abort();
+#endif
+ for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
 namespace {uint32_t recalAt=0;bool recalFailed=false;}
 #if !defined(MM_NRF52)
 const char* MeshRadio::hold(){
@@ -674,6 +720,9 @@ const char* MeshRadio::hold(){
  if(!ready)return "offline";
  if(busy()||radioIrq||netfind::running()||(radio.getIrqFlags()&(irqPreamble|irqRxDone)))return "busy";
  for(const auto& p:pending)if(p.active)return "sending";
+#if defined(MM_BOARD_M9)
+ m9discovery::abort(); // the spectrum sweep hears no answers
+#endif
  held=true;return nullptr;
 }
 void MeshRadio::release(){if(!held)return;held=false;recalAt=millis();recalFailed=!startRadio(true);}
@@ -700,6 +749,9 @@ bool MeshRadio::recalibrate(){
  recalAt=millis();recalibrations++;recalFailed=!startRadio(true);return !recalFailed;
 }
 bool MeshRadio::startRadio(bool quiet){
+#if defined(MM_BOARD_M9)
+ m9discovery::abort(); // a reset or another profile: silence no longer means no coverage
+#endif
 #if defined(MM_QEMU)
  qradio::begin(tuned.set()?tuned:config.radio());ready=true;radioError=0;event="QEMU virtual packet radio";dirty=true;return true;
 #endif

@@ -14,6 +14,9 @@
 #include "HistoryStorage.h"
 #include "NodeBook.h"
 #include "M9Tones.h"
+#include "M9Coverage.h"
+#include "WardriveTrips.h"
+#include "M9Discovery.h"
 #include <memory>
 #include <new>
 #endif
@@ -504,7 +507,7 @@ void change(Page next,bool back=false){
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
  if(!back&&next!=page){
   if(returns::count&&page==Diagnostics&&returns::stack[returns::count-1].from==next) --returns::count;
-  else if((next==Nodes&&page==Threads)||(next==Map&&(page==Node||page==Nodes||page==Chat))||
+  else if((next==Nodes&&page==Threads)||(next==Map&&(page==Node||page==Nodes||page==Chat||page==WardriveView))||
      (next==Node&&page==Map)||(next==TraceView&&page==Node)||(next==Diagnostics&&page!=Home&&page!=Folder)||
      (next==Network&&page==FilesView)||((next==Network||next==NetList)&&page==AdvancedView))returns::push(next);
  }
@@ -578,6 +581,7 @@ String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("
 #if defined(MM_BOARD_M9)
 namespace tonesui {String title();}
 namespace advanced {String title();}
+namespace wdui {String title();String editTitle();unsigned editLimit();void editSave();void open();}
 #endif
 String shownFolderName(int id){
 #if defined(MM_BOARD_M9)
@@ -599,6 +603,9 @@ unsigned folderContents(uint8_t* out,int id){
 // Status bar (HUD): title on the left; radio, GPS, links, clock and battery on the right.
 String title(){
  if(locked)return config.name;
+#if defined(MM_BOARD_M9)
+ if(page==WardriveView)return wdui::title();
+#endif
  switch(page){
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  case Gazette:return "MeshGazette";
@@ -801,6 +808,7 @@ void openApp(uint8_t app,int folder){
  if(app>=uiAppCount)return;
 #if defined(MM_BOARD_M9)
  if(pages[app]==FilesView)filesui::open();
+ if(pages[app]==WardriveView)wdui::open();
  if(pages[app]==TraceView)field::traceui::open(0);
 #endif
  if(pages[app]==QuickView){quickReplyTo=0;quickTargets=false;}if(pages[app]==CheckersList||pages[app]==SeaList)duelKind=pages[app]==SeaList?Duel::Sea:Duel::Checkers;change(pages[app]);appFolder=folder;
@@ -1398,6 +1406,7 @@ String settingHint(int i){
  }return t("Stored in device memory","Сохраняется в памяти устройства");
 }
 bool draftChanged(){for(int i=0;i<settingRows()-1;i++)if(settingValue(draft,i)!=settingValue(config,i))return true;return false;}
+#if !defined(MM_BOARD_M9)
 // Wardrive (Wardrive.h): what it logs, the position it uses, the last ping and the repeaters heard.
 String wardriveMode(){if(!wardrive::running())return t("Off","Выключен");String s;if(wardrive::settings.passive)s=t("Listening","Приём");if(wardrive::settings.ping)s+=String(s.length()?" + ":"")+t("pings","пинги");if(wardrive::settings.nets)s+=String(s.length()?" + ":"")+"Wi-Fi/BLE";return s;}
 void drawWardrive(){
@@ -1427,6 +1436,7 @@ bool wardriveKey(int key){
  if(key=='n'||key=='N'){d["nets"]=!wardrive::settings.nets;String r=wardrive::command(d.as<JsonObjectConst>());notice(r.startsWith("ERR")?r:"Wi-Fi/BLE: "+flag(wardrive::settings.nets),r.startsWith("ERR")?bad:ok);return true;}
  return false;
 }
+#endif
 String quickName(uint64_t id){if(auto* c=meshRadio.channel(id))return c->name;if(const Peer* p=meshRadio.findContact(id))return p->name;return t("Choose recipient","Выберите получателя");}
 void drawQuick(){unsigned n=quickTargets?quickSend::targetCount():quickSend::Count+1;selected=constrain(selected,0,max(0,int(n)-1));
  if(quickTargets){
@@ -1606,7 +1616,11 @@ void drawLocked(){
 #include "UiServer.inc"
 #include "UiChannels.inc"
 #include "UiRemote.inc"
-String editingTitle(){if(page==Map)return t("Name","Название");bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства");}
+String editingTitle(){if(page==Map)return t("Name","Название");
+#if defined(MM_BOARD_M9)
+ if(page==WardriveView)return wdui::editTitle();
+#endif
+ bool key=page==Network,pass=page==NetList||page==ServerHome;return key?t("Network key · 64 hex","Ключ сети · 64 hex"):page==ChannelAdd?channelEditTitle():page==ChessTourNew?String(t("Tournament name","Название турнира")):page==PetView?String(t("Pet name","Имя питомца")):page==PeopleView?String(t("Counter name","Имя счётчика")):page==DiceView?diceEditTitle():page==ServerHome?serverEditTitle():page==Remote?remoteEditTitle():page==Radio?String(t("Region","Регион")):page==ChannelInfo?String(t("Region of the channel","Регион канала")):pass?fit(t("Wi-Fi password: ","Пароль Wi-Fi: ")+pendingSsid,268,bold):t("Device name","Имя устройства");}
 void drawEditing(){
  targetCount=hintCount=0; // the page under the dialog does not take taps
  uint16_t* px=g().getBuffer();for(int i=0;i<320*240;i++)px[i]=(px[i]>>1)&0x7bef; // dim the page under the dialog
@@ -1616,7 +1630,11 @@ void drawEditing(){
  bool key=page==Network,pass=page==NetList||page==ServerHome;panel(12,60,296,122,cardHi,10);g().drawRoundRect(12,60,296,122,10,line);
  text(26,82,editingTitle(),ink,bold);
  panel(24,92,272,52,bg,6);g().drawRoundRect(24,92,272,52,6,accent);String rows[10];unsigned n=wrap(edit,rows,10,258),first=n>3?n-3:0;int cx=32;for(unsigned i=first;i<n;i++)cx=text(32,108+(i-first)*15,rows[i],ink);g().fillRect(cx+1,98+max(0,int(n-first)-1)*15,2,12,accent); // a long text shows its end, where the cursor is
- textRight(294,160,String(edit.length())+"/"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?63:page==ChessTourNew?32:page==PetView?15:page==DiceView?diceEditLimit():page==PeopleView?int(people::NameBytes):24)+t(" bytes"," байт"),faint,small);if(page==DiceView){text(26,160,diceEditHint(),faint,small);if(!diceEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==ChannelAdd){text(26,160,fit(channelEditHint(),230,small),faint,small);if(!channelEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Remote){text(26,160,remoteEdit==EditPassword?t("Saved after a successful login","Сохраняется после удачного входа"):t("As in the MeshCore app: ver, get name, neighbors...","Как в приложении MeshCore: ver, get name, neighbors..."),faint,small);}else if(page==ServerHome){text(26,160,serverEditHint(),faint,small);if(serverPostEdit())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Radio||page==ChannelInfo){text(26,160,page==Radio?t("As on repeaters: msk, sao...; empty: none","Как на репитерах: msk, sao...; пусто - нет"):t("As on repeaters: msk, sao...; empty: default","Как на репитерах: msk, sao...; пусто - по умолчанию"),faint,small);}
+ textRight(294,160,String(edit.length())+"/"+String(key?64:page==Radio||page==ChannelInfo?int(regions::NameBytes):page==ChannelAdd?channelEditLimit():page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():pass?63:page==ChessTourNew?32:page==PetView?15:page==DiceView?diceEditLimit():page==PeopleView?int(people::NameBytes):
+#if defined(MM_BOARD_M9)
+  page==WardriveView?int(wdui::editLimit()):
+#endif
+  24)+t(" bytes"," байт"),faint,small);if(page==DiceView){text(26,160,diceEditHint(),faint,small);if(!diceEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==ChannelAdd){text(26,160,fit(channelEditHint(),230,small),faint,small);if(!channelEditRaw())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Remote){text(26,160,remoteEdit==EditPassword?t("Saved after a successful login","Сохраняется после удачного входа"):t("As in the MeshCore app: ver, get name, neighbors...","Как в приложении MeshCore: ver, get name, neighbors..."),faint,small);}else if(page==ServerHome){text(26,160,serverEditHint(),faint,small);if(serverPostEdit())textRight(294,175,keyboardRussian?"RU":"EN",accent,small);}else if(page==Radio||page==ChannelInfo){text(26,160,page==Radio?t("As on repeaters: msk, sao...; empty: none","Как на репитерах: msk, sao...; пусто - нет"):t("As on repeaters: msk, sao...; empty: default","Как на репитерах: msk, sao...; пусто - по умолчанию"),faint,small);}
  else if(pass)text(26,160,t("8-63 characters; -> after a letter: capital","8-63 символа; -> после буквы: заглавная"),faint,small);else if(!key)text(26,160,keyboardRussian?"RU":"EN",accent,small);
  text(26,175,page==DiceView?diceEditOk():page==ChannelAdd?channelEditOk():page==Remote?(remoteEdit==EditPassword?t("OK: log in   BACK: cancel","OK: войти   BACK: отменить"):t("OK: send   BACK: cancel","OK: отправить   BACK: отменить")):serverPostEdit()?t("OK: post   BACK: cancel","OK: отправить   BACK: отменить"):t("OK: save   BACK: cancel","OK: сохранить   BACK: отменить"),dim,small);
 }
@@ -1650,12 +1668,18 @@ void t5View(){
 }
 #include "UiSpectrum.inc"
 // The byte limit of the edited field (UTF-8 bytes, as the receiver of each value checks).
-static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
+static unsigned editLimit(){
+#if defined(MM_BOARD_M9)
+ if(page==WardriveView)return wdui::editLimit();
+#endif
+ return page==Map?16u: page==Network?64u:page==Radio||page==ChannelInfo?regions::NameBytes:page==NetList?63u:page==ServerHome?serverEditLimit():page==Remote?remoteEditLimit():page==ChannelAdd?channelEditLimit():page==ChessTourNew?32u:page==PetView?15u:page==DiceView?diceEditLimit():page==PeopleView?people::NameBytes:24u;}
 #include "UiPackets.inc"
 #if defined(MM_BOARD_T5)
 #include "UiT5.inc"
 #elif defined(MM_BOARD_M9)
 #include "UiM9Field.inc"
+#include "UiM9WardriveShare.inc"
+#include "UiM9Wardrive.inc"
 #endif
 #if defined(MM_BOARD_M9)
 String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool spaceSwitch(String&,int);
@@ -1706,7 +1730,13 @@ void draw(){
  case Radio:case Display:drawEditor();break;case Network:drawNetwork();break;case NetList:drawNetList();break;case Diagnostics:drawDiagnostics();break;case Help:drawHelp();break;
  case PacketsView:drawPackets();break;case SpectrumView:drawSpectrum();break;case Scope:drawScope();break;case Homing:drawHoming();break;case Game:drawGame();break;case Motion:drawMotion();break;
  case ChessList:drawChessList();break;case ChessPick:drawChessPick();break;case ChessBoard:drawChessBoard();break;case ChessTour:drawTourCard();break;case ChessTourNew:drawTourNew();break;
- case RolePick:drawRolePick();break;case ServerHome:drawServer();break;case PetView:drawPet();break;case DiceView:drawDice();break;case QuickView:drawQuick();break;case PeopleView:drawTally();break;case WardriveView:drawWardrive();break;
+ case RolePick:drawRolePick();break;case ServerHome:drawServer();break;case PetView:drawPet();break;case DiceView:drawDice();break;case QuickView:drawQuick();break;case PeopleView:drawTally();break;
+#if defined(MM_BOARD_M9)
+ case WardriveView:wdui::draw();break;
+#else
+ case WardriveView:drawWardrive();break;
+#endif
+
  case ChannelAdd:drawChannelAdd();break;case ChannelInfo:drawChannelInfo();break;case Remote:drawRemote();break;
  case Folder:drawFolder();break;case CheckersList:case SeaList:drawDuelList();break;case DuelPick:drawDuelPick();break;case CheckersBoard:case SeaBoard:drawDuelGame();break;
  }
@@ -1902,6 +1932,8 @@ String uiStatus(){
  if(page==Nodes){d["saved_nodes"]=true;d["node_filter"]=directory::kind;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home&&!homeedit::arranging){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==TonesView)tonesui::status(d);
+ if(page==WardriveView)wdui::status(d);
+ if(page==Map)d["coverage"]=field::heat::on;
  if(page==AdvancedView)d["advanced"]=advanced::layerName();
  if(homeedit::arranging)homeedit::status(d);
 #if defined(MM_M9_PANEL_LAB)
@@ -2095,12 +2127,15 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   if(key==Enter&&!composer.length()){inbox::profile();return;}
  }
 #endif
- if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
+ if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||page==WardriveView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
  if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){
 #if defined(MM_BOARD_T5)
  if(page==Map){strlcpy(paperui::gm::draft.label,edit.c_str(),sizeof paperui::gm::draft.label);editing=false;return;}
 #elif defined(MM_BOARD_M9)
  if(page==Map){strlcpy(field::gm::draft.label,edit.c_str(),sizeof field::gm::draft.label);editing=false;return;}
+#endif
+#if defined(MM_BOARD_M9)
+ if(page==WardriveView){wdui::editSave();return;}
 #endif
  if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edit)){editing=false;notice(t("Name saved","Имя сохранено"),ok);}else notice(t("Name: 1-15 UTF-8 bytes","Имя: 1-15 байт UTF-8"),bad);return;}if(page==ServerHome){serverSaveEdit();return;}if(page==Remote){remoteSaveEdit();return;}if(page==ChannelInfo){channelRegionSave();return;}if(page==Radio){String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t("Region: letters, digits, '-'","Регион: буквы, цифры, '-'"),bad);return;}strlcpy(draft.region,r.c_str(),sizeof draft.region);editing=false;return;}if(page==NetList){if(edit.length()<8){notice(t("Password: 8-63 characters","Пароль: 8-63 символа"),bad);return;}if(internet.save(pendingSsid,edit)){editing=false;edit="";internet.connectTo(pendingSsid);notice(t("Connecting to ","Подключение к ")+pendingSsid);}else notice(netError(),bad);return;}if(page==Network){StaticJsonDocument<128>d;d["key"]=edit;String r=applySettings(d.as<JsonObjectConst>());if(r.startsWith("OK"))editing=false;notice(r);}else if(edit.length()&&edit.length()<=24&&meshmesh::validUtf8((const uint8_t*)edit.c_str(),edit.length())){strlcpy(draft.name,edit.c_str(),sizeof draft.name);editing=false;}else notice(t("Name: 1-24 UTF-8 bytes","Имя: 1-24 байта UTF-8"),bad);return;}if(key>=32&&key<127){bool raw=rawField();if(!raw&&spaceSwitch(edit,key))return;String ch=raw?String(char(key)):keyboard(key);if(edit.length()+ch.length()<=editLimit())edit+=ch;}return;}
  if(page==Node&&playMenu){ // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
@@ -2115,6 +2150,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==Gazette&&paperui::gazette::key(key))return;
 #elif defined(MM_BOARD_M9)
  if(page==Gazette&&field::paperKey(key))return;
+ if(page==WardriveView&&wdui::key(key))return; // before the stack of returns: BACK leaves its layers first
  if(page==Map&&field::mapKey(key))return;
  if(page==TraceView&&field::traceui::key(key))return;
 #endif
@@ -2212,7 +2248,9 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  }
  if(page==SpectrumView&&spectrumKey(key))return;
  if(page==Sensors&&(key==KeyLeft||key==KeyRight)){selected=(selected+(key==KeyLeft?2:1))%3;return;}
+#if !defined(MM_BOARD_M9)
  if(page==WardriveView&&wardriveKey(key))return;
+#endif
  if(page==Scope&&(key==KeyUp||key==KeyDown)){int i=scopeSelected();scopeManual=true;if(radar.count)scopeSelect((i+(key==KeyUp?-1:1)+radar.count)%radar.count);return;}
  if(page==Scope&&(key==KeyLeft||key==KeyRight)){change(Motion);return;}
  if(page==Motion&&(key==KeyLeft||key==KeyRight)){change(Scope);return;}
@@ -2389,6 +2427,7 @@ void uiTick(){uint32_t now=millis();
  advanced::tick(now);
  tonesui::tick(page==TonesView&&!locked&&!wakeOnly&&!powerOffPending());
  field::tick(now);
+ wdui::tick(now,page==WardriveView&&!locked&&!wakeOnly&&!powerOffPending());
  if(page==Threads&&inbox::searching){
   if(!locked&&!wakeOnly)inbox::lookup::tick();else if(inbox::lookup::running)inbox::lookup::pauseScan();
  }else if(!inbox::returnSearch&&inbox::lookup::data)inbox::lookup::clear();
@@ -2544,6 +2583,7 @@ void uiTick(){uint32_t now=millis();
 #if defined(MM_BOARD_M9)
  if(page==TonesView&&tones::previewing())gap=50;
  if(advanced::animating(now)){update=true;gap=33;}
+ if(wdui::animating()&&!motionBusy(now)){update=true;gap=dirty?gap:125;}
  if(field::flying()&&!motionBusy(now)){update=true;gap=45;}
  if(navigation.foreground&&(dirty||!motionBusy(now))&&compassUi::frame()!=compassUi::drawn){update=true;gap=compassUi::frameGap;}
 #endif

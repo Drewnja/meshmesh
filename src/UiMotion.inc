@@ -626,7 +626,7 @@ void decideMotion(uint32_t now){
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
 #if defined(MM_BOARD_M9)
- if((cur.page==FilesView||cur.page==AdvancedView)&&input&&cur.fileDepth!=last.fileDepth){
+ if((cur.page==FilesView||cur.page==AdvancedView||cur.page==WardriveView)&&input&&cur.fileDepth!=last.fileDepth){
   start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
   a.y0=Bar;a.y1=Foot;return;
  }

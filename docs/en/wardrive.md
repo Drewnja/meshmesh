@@ -50,12 +50,27 @@ addresses, network names and your track are personal data: do not publish them n
 
 ## Screens
 
-- **M9 and T-Deck.** The "Wardrive" tile: mode, position, point count, last ping, repeaters (echoes and packets
+- **M9.** Select an antenna before a trip to compare antennas along the same route later. The list holds 100 trips and 12 antennas. Trip files on SD are separate from the rotating log. Without a card only the points still in that log remain available.
+  The comparison uses only places where both antennas heard the same repeaters. Each cell averages SNR per repeater, then averages the differences for common repeaters. Each cell has the same weight. Fewer than eight shared cells are insufficient for a verdict. Keep the radio profile, power, antenna placement and orientation consistent.
+  On the map, **C** toggles the coverage layer and **F** opens the filter. Left and right switch between repeaters and trips or antennas. Red through green indicates SNR. A hollow marker means the request got no reply. Unmeasured areas remain unshaded.
+- **T-Deck.** The "Wardrive" tile: mode, position, point count, last ping, repeaters (echoes and packets
   received, best SNR). OK starts (listening + pings) or stops, P pings now, N switches Wi-Fi/BLE. On the map points
   are coloured by SNR: green 5 dB and over, yellow from −5 dB, orange weaker, red a ping without echoes; pings are
   larger.
 - **One-button boards and GAT562.** The "Wardrive" screen in the app list; a hold opens the menu: start/stop, ping
   now, repeaters heard, Wi-Fi/BLE (ESP32). The T114 draws the same screen in colour.
+
+## M9 and the public MeshCoreTel coverage map
+
+1. Select **MeshCoreTel** for a new trip. The M9 needs an SD card, a valid clock and a GPS position no older than 3 s or a phone position no older than 5 s. Recording works offline.
+2. The M9 sends direct Discovery requests on the current radio profile. They contain no coordinates and create no channel messages. Distance and interval settings apply. The limit of four requests per 121 seconds includes other repeater discovery requests from the device.
+3. Stop recording. At home, connect the M9 to Wi-Fi with Internet access. Open the saved trip and select **MeshCoreTel**. Review the sample count, press **OK**, then **P** to publish. Connecting to Wi-Fi alone never starts an upload.
+
+Each reply gives the full public key of a repeater. The M9 records it with the RSSI and SNR it measured. After ten seconds without a reply (up to 60 on slow profiles), the M9 records one unanswered sample. Congestion or a repeater rate limit can also explain silence. The ordinary receive log and channel echoes are excluded.
+
+**Privacy.** The [public service](https://meshcoretel.ru/ru/MOW) receives precise sample positions and times, outcomes, responding repeater keys, signal readings, sample IDs and firmware version. These can reveal your route. Consider where you start and stop near home. Chats, trip and antenna names, Wi-Fi and BLE radar logs stay out of the request. Files on SD are unencrypted.
+
+The M9 uses the [MeshCoreTel client format](https://github.com/palachzzz/Meshcore-Wardrive-Android-Source/blob/meshcoretel/lib/services/upload_service.dart) over HTTPS in batches of up to 12 samples. BACK stops subsequent batches. An in-flight request may still complete. After an interruption, reopen the trip and confirm again to resume from the last saved acknowledgement. A lost acknowledgement can cause a batch to repeat with the same IDs. Deleting a trip locally does not remove published data.
 
 ## Web page and app
 
@@ -73,6 +88,7 @@ USB, BLE and HTTP (`/api/wardrive`, `/api/wardrive/log`; the app turns them into
 
 ```text
 wardrive                                   state and settings (JSON)
+wardrive trips                             M9 trip list without coordinates
 wardrive do {"action":"settings","passive":true,"ping":true,"coords":false,"nets":false,"distance":200,"interval":60,"channel":"FF…"}
 wardrive do {"action":"ping"}              ping now (at most once per 10 s)
 wardrive do {"action":"fix","lat":55.79,"lon":49.10,"accuracy":8}   the phone's position
@@ -84,12 +100,14 @@ wardrive log nets FROM                     Wi-Fi/BLE: [time,lat,lon,kind,mac,cha
 
 Point `kind`: 0 a packet received, 1 a ping (`count` repeaters with echoes, `hash` and `snr` the best one), 2 an
 echo (one repeater, at the ping's position). `lat`/`lon` are in millionths of a degree, `snr` in dB, `time` UTC (0
-before the clock is set). `flags`: 1 the phone's position, 2 `hash` from the sender's key, 4 direct route. A part
+before the clock is set). `flags`: 1 the phone's position, 2 `hash` from the sender's key, 4 direct route, 8 M9 Discovery reply or round. A part
 holds 32 points or 16 Wi-Fi/BLE records; `next` is the number of the next one, `total` the count. If `total` went
 down, the log was cleared or shifted: read again from zero.
 
 On nRF52 wardriving is an optional module (`tools/nrf52.py package ENV --without wardrive`, `MM_NO_WARDRIVE`); the
 site and the app install the full set.
+
+On the M9, `clear` refuses to erase a log with trip points that have yet to reach SD. Wait for the copy or reinsert the card. The command `wardrive do {"action":"clear","force":true}` erases the log even if there are unsaved points. Sudden power loss can discard up to 16 buffered points.
 
 ## Limits
 

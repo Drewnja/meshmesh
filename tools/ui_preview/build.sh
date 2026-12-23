@@ -68,7 +68,7 @@ if [ "$BOARD" = m9 ];then eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/sr
 for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/Crypto/$f.cpp" -o "$B/crypto-$f.o";done
 for f in GroupMap GroupMapRadio;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$ROOT/src/$f.cpp" -o "$B/$f.o";done
 if [ "$BOARD" = m9 ];then
- for src in HistoryArchive NodeBook M9Tones;do
+ for src in HistoryArchive NodeBook M9Tones WardriveTrips;do
   eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/$src.cpp" -o "$B/$src.o"
  done
 fi
