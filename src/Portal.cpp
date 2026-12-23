@@ -59,19 +59,10 @@ void bleStreamStop(){
   bleArchive.reset();
 #endif
 }
-// Leave room for an encrypted packet and pace the text service separately
-// from MeshCore NUS. Bursts at 8 ms stalled long replies to CoreBluetooth.
-#if defined(MM_BOARD_M9)
-constexpr unsigned TextPayload=160;
-unsigned textInterval(size_t){return 30;}
-#else
-constexpr unsigned TextPayload=244;
-unsigned textInterval(size_t size){return size>20?8:15;}
-#endif
 // One notification of a streamed reply. false: the end; a reply that broke off is followed by an error line.
 template<class Reply> bool bleStream(Reply& reply,unsigned room){
   size_t size=0;const uint8_t* bytes=reply.peek(size);
-  if(size){size=min(size_t(room),size);bleTx->notify(bytes,size);reply.advance(size);nextNotification=millis()+textInterval(size);}
+  if(size){size=min(size_t(room),size);bleTx->notify(bytes,size);reply.advance(size);nextNotification=millis()+(size>20?8:15);}
   if(!reply.finished())return true;
   if(!reply.okay()){bleResponse="\nERR history stream\n";bleOffset=0;}
   return false;
@@ -329,14 +320,14 @@ void portalTick() {
     // Notifications as large as the smallest negotiated MTU allows (20 bytes without an exchange),
     // sent only while the host has spare buffers: a dropped notification would corrupt the reply.
     if(os_msys_num_free()<6){nextNotification=millis()+4;return;}
-    unsigned room=TextPayload;NimBLEServer* s=NimBLEDevice::getServer();
+    unsigned room=244;NimBLEServer* s=NimBLEDevice::getServer();
     for(uint16_t id:s->getPeerDevices()){unsigned mtu=s->getPeerMTU(id);if(mtu>=23&&mtu-3<room)room=mtu-3;}
     if(bleHistory){if(!bleStream(*bleHistory,room))bleHistory.reset();return;}
 #if defined(MM_BOARD_M9)
     if(bleArchive){if(!bleStream(*bleArchive,room))bleArchive.reset();return;}
 #endif
     unsigned length=min(room,bleResponse.length()-bleOffset);
-    bleTx->notify((const uint8_t*)bleResponse.c_str()+bleOffset,length);bleOffset+=length;nextNotification=millis()+textInterval(length);
+    bleTx->notify((const uint8_t*)bleResponse.c_str()+bleOffset,length);bleOffset+=length;nextNotification=millis()+(length>20?8:15);
     if(bleOffset==bleResponse.length()) {bleResponse="";bleOffset=0;}
   }
 }

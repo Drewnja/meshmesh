@@ -199,6 +199,11 @@ void appSetup() {
 #endif
   Serial.printf("\n" MESHMM_FIRMWARE " / " MM_BOARD_NAME " / reset=%d\n",esp_reset_reason());
   BOOT("config");config.load();BOOT("clock");hardware.beginClock();BOOT("hardware");hardware.begin();
+#if defined(MM_BOARD_M9)
+  // Keep internal SRAM available for BLE connections, task stacks and DMA.
+  // Hardware buses are initialized above. Explicit capability requests take precedence.
+  if(psramFound())heap_caps_malloc_extmem_enable(256);
+#endif
   BOOT("chess");chessNet.begin();duels.begin();tour::net.begin();BOOT("radio");meshRadio.begin();BOOT("pet");creature.begin();BOOT("dice");dicer.begin();BOOT("maps");maps.begin();
 #if !defined(MM_NO_WIFI) && !defined(MM_QEMU)
   internet.begin(); // a server keeps Wi-Fi for the device page only
