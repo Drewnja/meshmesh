@@ -70,6 +70,7 @@ String statusJson() {
 #endif
 #if defined(MM_BOARD_M9)
   d["idle_ble_events"]=powerBleEvents();
+  d["ble_buffers"]=bleFreeBuffers();d["ble_pending"]=bleTransferPending();
 #endif
   d["history_count"]=meshRadio.historyCount;d["idle_waits"]=powerIdleWaits();d["idle_wait_ms"]=powerIdleMs();d["idle_radio_events"]=powerRadioEvents();
   {int way=powerOnWay();d["power_on"]=way>=0?"button":way==-2?"power_key":"reset";

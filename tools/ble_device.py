@@ -15,6 +15,15 @@ SERVICE = '7a9e0001-98bd-4d56-89a8-c4eab4179010'
 RX = '7a9e0002-98bd-4d56-89a8-c4eab4179010'
 TX = '7a9e0003-98bd-4d56-89a8-c4eab4179010'
 
+def pairing_pending(error):
+    # Bleak 3 exposes the ATT status. Older CoreBluetooth backends only supplied text.
+    code = getattr(error, 'code', None)
+    if code is not None:
+        return code in (0x05, 0x0F)
+    reason = str(error).lower()
+    return 'is insufficient' in reason or 'insufficient authentication' in reason or 'insufficient encryption' in reason
+
+
 async def export_archive(request, target):
     """Stream a fixed range from each conversation. Never publish a partial export."""
     async def read(command):
@@ -83,7 +92,7 @@ async def run(args):
                 break
             except (TimeoutError, BleakError) as error:
                 # ESP32 (NimBLE) answers insufficient encryption, nRF52 (SoftDevice) insufficient authentication.
-                if isinstance(error, BleakError) and 'is insufficient' not in str(error):
+                if isinstance(error, BleakError) and not pairing_pending(error):
                     raise
                 if asyncio.get_running_loop().time() >= deadline:
                     raise TimeoutError('Pairing did not finish; enter the device PIN and retry') from error

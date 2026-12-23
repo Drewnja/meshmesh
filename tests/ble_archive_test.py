@@ -6,10 +6,19 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from ble_device import export_archive
+from ble_device import export_archive, pairing_pending
+from bleak.exc import BleakError
 
 
 async def test():
+    assert pairing_pending(BleakError('Encryption is insufficient'))
+    assert not pairing_pending(BleakError('Disconnected'))
+    class AttFailure(BleakError):
+        def __init__(self, code):
+            super().__init__('ATT error')
+            self.code = code
+    assert pairing_pending(AttFailure(5)) and pairing_pending(AttFailure(15))
+    assert not pairing_pending(AttFailure(2))  # read not permitted
     counts = {'ALL': 17, 'ABCDEF012345': 3}
     damaged = False
 
