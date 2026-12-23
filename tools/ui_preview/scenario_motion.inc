@@ -81,9 +81,6 @@ static void motionScenario(){
  motionRun("unlock",0xa3,4);
  key(0x90);key(0xb6);key(13);at("display"); // an unlock may open a game waiting on the lock screen
  auto saveMotion=[](){
-#if defined(MM_M9_PANEL_LAB)
-  key(0xb6); // Advanced settings
-#endif
   key(0xb6);key(13);
  };
  // Reduced motion: fades, no slides; off: one frame.

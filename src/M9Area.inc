@@ -69,7 +69,8 @@ bool Maps::regionTick(){
   if(int32_t(millis()-retryTileAt)<0)return true;
   // Check a cached tile in batches before counting it toward a complete area.
   if(!checking){
-   checking=checkOsm?openTile(areaZ,areaX,areaY):yaOpen(style,areaZ,areaX,areaY);
+   if(checkOsm)checking=openTile(areaZ,areaX,areaY);
+   else{String saved=yaSaved(style,areaZ,areaX,areaY);if(saved.length())checking=SD.open(saved);}
    uint8_t h[24];
    if(checking&&checking.read(h,24)==24&&!memcmp(h,"MMT1",4)&&h[4]==areaZ&&
       u32(h+8)==unsigned(areaX)&&u32(h+12)==unsigned(areaY)&&u32(h+16)>0&&
@@ -78,8 +79,9 @@ bool Maps::regionTick(){
    }else checking.close();
   }
   if(checking){
-   uint8_t data[1024];
-   size_t n=min<size_t>(sizeof(data),checking.size()-checking.position());
+   uint8_t small[512];
+   uint8_t* data=tileBuffer()?sdBuffer:small;
+   size_t n=min<size_t>(sdBuffer?4096:sizeof(small),checking.size()-checking.position());
    bool valid=n&&checking.read(data,n)==n;
    for(size_t i=0;valid&&i<n;i+=4){
     unsigned run=data[i]|unsigned(data[i+1])<<8;

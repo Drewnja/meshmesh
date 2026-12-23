@@ -1884,6 +1884,11 @@
    "other": "{n} karo"
   }
  },
+ "d70d43ce": {
+  "en": "Display, SD card, Wi-Fi, memory",
+  "ru": "Экран, SD-карта, Wi-Fi, память",
+  "text": "Ekran, SD kart, Wi-Fi, bellek"
+ },
  "31760903": {
   "en": "Searching: ",
   "ru": "Поиск: ",
@@ -1953,11 +1958,6 @@
   "en": "Profiles of the city catalogue; <>: all of them",
   "ru": "Профили справочника городов; <>: все",
   "text": "Şehir kataloğu profilleri; <>: tümü"
- },
- "c27c80fa": {
-  "en": "Advanced settings",
-  "ru": "Дополнительные настройки",
-  "text": "Gelişmiş ayarlar"
  },
  "0210412b": {
   "en": "Frequency",
@@ -2158,11 +2158,6 @@
   "en": "Mentions",
   "ru": "Упоминания",
   "text": "Bahsetmeler"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "Ekran testi"
  },
  "e1f39c44": {
   "en": "1 kHz steps; must match every node",
@@ -2449,15 +2444,15 @@
   "ru": "Нет изменений",
   "text": "Değişiklik yok"
  },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "İptal"
- },
  "8759568a": {
   "en": "Edit name",
   "ru": "Изменить имя",
   "text": "Adı düzenle"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "İptal"
  },
  "9cd3c842": {
   "en": "Keep",
@@ -3128,11 +3123,6 @@
   "en": "Cannot remove while sending",
   "ru": "Нельзя удалить во время отправки",
   "text": "Gönderim sırasında silinemez"
- },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "Bellek yetersiz"
  },
  "a34dbdc4": {
   "en": "Name saved",
@@ -8314,6 +8304,131 @@
   "ru": "держ: слать",
   "text": "basılı: gönder"
  },
+ "7d3acb00": {
+  "en": "Access point is on",
+  "ru": "Включена точка доступа",
+  "text": "Erişim noktası açık"
+ },
+ "64ff79e0": {
+  "en": "Not connected",
+  "ru": "Нет подключения",
+  "text": "Bağlı değil"
+ },
+ "1752930f": {
+  "en": "Processor, memory, stack",
+  "ru": "Процессор, память, стек",
+  "text": "İşlemci, bellek, yığın"
+ },
+ "1d8cdfbe": {
+  "en": "used ",
+  "ru": "занято ",
+  "text": "dolu "
+ },
+ "4e0a2388": {
+  "en": "of ",
+  "ru": "из ",
+  "text": "toplam "
+ },
+ "3657cea9": {
+  "en": "Free internal RAM",
+  "ru": "Свободно RAM внутри",
+  "text": "Boş dahili RAM"
+ },
+ "ac2f284d": {
+  "en": "Free PSRAM",
+  "ru": "Свободно PSRAM",
+  "text": "Boş PSRAM"
+ },
+ "616bfc5e": {
+  "en": "RAM, last 30 s",
+  "ru": "RAM за 30 с",
+  "text": "RAM, son 30 sn"
+ },
+ "0ad531c1": {
+  "en": "Max block",
+  "ru": "Макс. блок",
+  "text": "Maks. blok"
+ },
+ "d0454b16": {
+  "en": "Stack free",
+  "ru": "Своб. стек",
+  "text": "Boş yığın"
+ },
+ "3bbe76ff": {
+  "en": "RAM minimum",
+  "ru": "Минимум RAM",
+  "text": "En az RAM"
+ },
+ "167383a7": {
+  "en": "BLE buffers",
+  "ru": "Буферы BLE",
+  "text": "BLE tamponu"
+ },
+ "ee5c952a": {
+  "en": "Last frame",
+  "ru": "Кадр",
+  "text": "Son kare"
+ },
+ "2c3174d4": {
+  "en": "LCD rows",
+  "ru": "Строки LCD",
+  "text": "LCD satırı"
+ },
+ "d05e0c95": {
+  "en": "Idle waits",
+  "ru": "Ожидания",
+  "text": "Beklemeler"
+ },
+ "45e507ba": {
+  "en": "More",
+  "ru": "Ещё",
+  "text": "Diğer"
+ },
+ "c27c80fa": {
+  "en": "Advanced settings",
+  "ru": "Дополнительные настройки",
+  "text": "Gelişmiş ayarlar"
+ },
+ "033ed2ef": {
+  "en": "Advanced display settings",
+  "ru": "Расширенные настройки экрана",
+  "text": "Gelişmiş ekran ayarları"
+ },
+ "339b1e52": {
+  "en": "Advanced SD card settings",
+  "ru": "Расширенные настройки SD-карты",
+  "text": "Gelişmiş SD kart ayarları"
+ },
+ "512cefef": {
+  "en": "Wi-Fi speed test",
+  "ru": "Тест скорости Wi-Fi",
+  "text": "Wi-Fi hız testi"
+ },
+ "6b11eb9d": {
+  "en": "Device resources",
+  "ru": "Ресурсы устройства",
+  "text": "Cihaz kaynakları"
+ },
+ "bebca149": {
+  "en": "SD card",
+  "ru": "SD-карта",
+  "text": "SD kart"
+ },
+ "24ca61e9": {
+  "en": "Wi-Fi speed",
+  "ru": "Скорость Wi-Fi",
+  "text": "Wi-Fi hızı"
+ },
+ "9c9800a5": {
+  "en": "Resources",
+  "ru": "Ресурсы",
+  "text": "Kaynaklar"
+ },
+ "b8388028": {
+  "en": "Card found",
+  "ru": "Карта найдена",
+  "text": "Kart bulundu"
+ },
  "6b0d90ab": {
   "en": "reaction to an unknown message",
   "ru": "реакция на неизвестное сообщение",
@@ -8439,6 +8554,11 @@
   "ru": "Нет узлов с координатами",
   "text": "Konumu olan düğüm yok"
  },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "Bellek yetersiz"
+ },
  "38037c8f": {
   "en": "First image",
   "ru": "Первое изображение",
@@ -8489,15 +8609,15 @@
   "ru": "Файл удалён",
   "text": "Dosya silindi"
  },
- "2c25ba9e": {
-  "en": "File changed",
-  "ru": "Файл изменён",
-  "text": "Dosya değişti"
- },
  "f247a26b": {
   "en": "File operation failed",
   "ru": "Ошибка операции с файлом",
   "text": "Dosya işlemi başarısız"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "Dosya değişti"
  },
  "cb8cb3f9": {
   "en": "Retry",
@@ -8663,6 +8783,11 @@
   "en": "Fade",
   "ru": "Затухание",
   "text": "Solma"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Ekran testi"
  },
  "fdcf4c4a": {
   "en": "Night",
@@ -8928,6 +9053,346 @@
   "en": "Node was not restored",
   "ru": "Узел не восстановлен",
   "text": "Düğüm geri yüklenmedi"
+ },
+ "38356e2c": {
+  "en": "Read clock",
+  "ru": "Частота чтения",
+  "text": "Okuma frekansı"
+ },
+ "8e9362b7": {
+  "en": "OK checks the card and saves",
+  "ru": "OK проверит карту и сохранит",
+  "text": "OK kartı denetler ve kaydeder"
+ },
+ "6a8f5fc9": {
+  "en": "Now ",
+  "ru": "Сейчас ",
+  "text": "Şimdi "
+ },
+ "886480c3": {
+  "en": "writing ",
+  "ru": "запись ",
+  "text": "yazma "
+ },
+ "8a0a3693": {
+  "en": "Speed test",
+  "ru": "Тест скорости",
+  "text": "Hız testi"
+ },
+ "2e026c85": {
+  "en": "Temporary file up to 4 MB, removed afterwards",
+  "ru": "Временный файл до 4 МБ, затем удаляется",
+  "text": "En çok 4 MB geçici dosya, sonra silinir"
+ },
+ "a663f7b6": {
+  "en": "Write",
+  "ru": "Запись",
+  "text": "Yazma"
+ },
+ "21c36777": {
+  "en": "Read",
+  "ru": "Чтение",
+  "text": "Okuma"
+ },
+ "91708c21": {
+  "en": "Check",
+  "ru": "Сверка",
+  "text": "Kontrol"
+ },
+ "fb9a4ae4": {
+  "en": "Writing test data",
+  "ru": "Запись тестовых данных",
+  "text": "Test verisi yazılıyor"
+ },
+ "cb079233": {
+  "en": "Reading and comparing",
+  "ru": "Чтение и сравнение",
+  "text": "Okuma ve karşılaştırma"
+ },
+ "72eeec27": {
+  "en": "Control read at the safe clock",
+  "ru": "Контрольное чтение на безопасной частоте",
+  "text": "Güvenli frekansta kontrol okuması"
+ },
+ "c2afcd3d": {
+  "en": "All data matched",
+  "ru": "Все данные совпали",
+  "text": "Tüm veriler eşleşti"
+ },
+ "5c397611": {
+  "en": "Stopped, test file removed",
+  "ru": "Остановлено, тестовый файл удалён",
+  "text": "Durduruldu, test dosyası silindi"
+ },
+ "768b739e": {
+  "en": "Not run yet",
+  "ru": "Ещё не запускался",
+  "text": "Henüz çalıştırılmadı"
+ },
+ "d4811fa2": {
+  "en": "clock lowered: ",
+  "ru": "снижений частоты: ",
+  "text": "frekans düşürme: "
+ },
+ "4c63903d": {
+  "en": "Start",
+  "ru": "Пуск",
+  "text": "Başlat"
+ },
+ "777c5b7a": {
+  "en": "Apply",
+  "ru": "Применить",
+  "text": "Uygula"
+ },
+ "16ef0e20": {
+  "en": "Check",
+  "ru": "Проверить",
+  "text": "Denetle"
+ },
+ "6dcc2045": {
+  "en": "MHz",
+  "ru": "МГц",
+  "text": "MHz"
+ },
+ "397ac08d": {
+  "en": "MB/s",
+  "ru": "МБ/с",
+  "text": "MB/sn"
+ },
+ "d9a97485": {
+  "en": "Not enough free space",
+  "ru": "Мало свободного места",
+  "text": "Yeterli boş alan yok"
+ },
+ "8c1947e5": {
+  "en": "Not enough memory",
+  "ru": "Не хватает памяти",
+  "text": "Bellek yetersiz"
+ },
+ "6da94b22": {
+  "en": "The card returned wrong data",
+  "ru": "Карта вернула неверные данные",
+  "text": "Kart yanlış veri döndürdü"
+ },
+ "d27586cf": {
+  "en": "SD card error",
+  "ru": "Ошибка SD-карты",
+  "text": "SD kart hatası"
+ },
+ "b4d120e3": {
+  "en": "SD test passed",
+  "ru": "Тест SD пройден",
+  "text": "SD testi başarılı"
+ },
+ "2cc87925": {
+  "en": "The card failed the check",
+  "ru": "Карта не прошла проверку",
+  "text": "Kart denetimi geçemedi"
+ },
+ "e1b0220f": {
+  "en": "Checked: ",
+  "ru": "Проверено: ",
+  "text": "Denetlendi: "
+ },
+ "03b873bc": {
+  "en": "SD test stopped",
+  "ru": "Тест SD остановлен",
+  "text": "SD testi durduruldu"
+ },
+ "adbce8cd": {
+  "en": "Up to 10 seconds",
+  "ru": "До 10 секунд",
+  "text": "En çok 10 saniye"
+ },
+ "d4567730": {
+  "en": "PC address",
+  "ru": "Адрес ПК",
+  "text": "PC adresi"
+ },
+ "7d4450ff": {
+  "en": "Shown by tools/m9_speed.py on the PC",
+  "ru": "Его показывает tools/m9_speed.py на ПК",
+  "text": "PC'de tools/m9_speed.py gösterir"
+ },
+ "7dedf192": {
+  "en": "Digits work without Sym, space is a dot",
+  "ru": "Цифры без Sym, пробел ставит точку",
+  "text": "Rakamlar Sym'siz, boşluk nokta koyar"
+ },
+ "64a83999": {
+  "en": "Erase",
+  "ru": "Стереть",
+  "text": "Sil"
+ },
+ "6688da27": {
+  "en": "PC on this network",
+  "ru": "ПК в этой сети",
+  "text": "Bu ağdaki PC"
+ },
+ "31f744b5": {
+  "en": "address not set",
+  "ru": "адрес не задан",
+  "text": "adres girilmedi"
+ },
+ "64ee9318": {
+  "en": "No Wi-Fi",
+  "ru": "Нет Wi-Fi",
+  "text": "Wi-Fi yok"
+ },
+ "2ee12491": {
+  "en": "Mbit/s",
+  "ru": "Мбит/с",
+  "text": "Mbit/sn"
+ },
+ "d6183988": {
+  "en": "Peak",
+  "ru": "Пик",
+  "text": "Tepe"
+ },
+ "1766dd3f": {
+  "en": "Answer",
+  "ru": "Ответ",
+  "text": "Yanıt"
+ },
+ "ca24572a": {
+  "en": " ms",
+  "ru": " мс",
+  "text": " ms"
+ },
+ "d7c6f015": {
+  "en": "Data",
+  "ru": "Данные",
+  "text": "Veri"
+ },
+ "1118935c": {
+  "en": " MB",
+  "ru": " МБ",
+  "text": " MB"
+ },
+ "8f003bf3": {
+  "en": "Streams",
+  "ru": "Потоки",
+  "text": "Akışlar"
+ },
+ "9e4abc82": {
+  "en": "Stopping...",
+  "ru": "Останавливаем...",
+  "text": "Durduruluyor..."
+ },
+ "b5290cf3": {
+  "en": "Waiting for the map download...",
+  "ru": "Ждём загрузку карты...",
+  "text": "Harita indirmesi bekleniyor..."
+ },
+ "e1e4c810": {
+  "en": "Connecting...",
+  "ru": "Подключаемся...",
+  "text": "Bağlanıyor..."
+ },
+ "f03b175c": {
+  "en": "Measuring the download",
+  "ru": "Измеряем загрузку",
+  "text": "İndirme ölçülüyor"
+ },
+ "ae6b45b3": {
+  "en": "Average download speed",
+  "ru": "Средняя скорость загрузки",
+  "text": "Ortalama indirme hızı"
+ },
+ "ba058398": {
+  "en": "Traffic up to 40 MB, stays local",
+  "ru": "До 40 МБ внутри локальной сети",
+  "text": "En çok 40 MB, yerel ağda kalır"
+ },
+ "a99825a7": {
+  "en": "Uses up to 25 MB of traffic",
+  "ru": "Израсходует до 25 МБ трафика",
+  "text": "En çok 25 MB veri kullanır"
+ },
+ "6b347748": {
+  "en": "Address",
+  "ru": "Адрес",
+  "text": "Adres"
+ },
+ "8c7bd53b": {
+  "en": "The test did not start",
+  "ru": "Тест не запустился",
+  "text": "Test başlamadı"
+ },
+ "1b5828ff": {
+  "en": "Enter a local address, e.g. 192.168.1.5",
+  "ru": "Введите локальный адрес, например 192.168.1.5",
+  "text": "Yerel bir adres girin, örn. 192.168.1.5"
+ },
+ "1784b27a": {
+  "en": "Wi-Fi is not connected",
+  "ru": "Wi-Fi не подключён",
+  "text": "Wi-Fi bağlı değil"
+ },
+ "dff3db70": {
+  "en": "Map download is in progress, try later",
+  "ru": "Идёт загрузка карты, попробуйте позже",
+  "text": "Harita indiriliyor, sonra deneyin"
+ },
+ "842d3994": {
+  "en": "Clock not set: certificate cannot be checked",
+  "ru": "Часы не установлены: сертификат не проверить",
+  "text": "Saat ayarlanmadı: sertifika doğrulanamıyor"
+ },
+ "1ff77191": {
+  "en": "Server name not found",
+  "ru": "Имя сервера не найдено",
+  "text": "Sunucu adı bulunamadı"
+ },
+ "04e8f455": {
+  "en": "No answer: is m9_speed.py running?",
+  "ru": "Нет ответа: запущен ли m9_speed.py?",
+  "text": "Yanıt yok: m9_speed.py çalışıyor mu?"
+ },
+ "65ea35c8": {
+  "en": "Server does not answer",
+  "ru": "Сервер не отвечает",
+  "text": "Sunucu yanıt vermiyor"
+ },
+ "e866764c": {
+  "en": "Server certificate rejected",
+  "ru": "Сертификат сервера не принят",
+  "text": "Sunucu sertifikası reddedildi"
+ },
+ "5d98c761": {
+  "en": "Secure connection error ",
+  "ru": "Ошибка защищённого соединения ",
+  "text": "Güvenli bağlantı hatası "
+ },
+ "bcc606b7": {
+  "en": "Server refused: HTTP ",
+  "ru": "Сервер отказал: HTTP ",
+  "text": "Sunucu reddetti: HTTP "
+ },
+ "93dec5a3": {
+  "en": "Not a speed test server",
+  "ru": "Это не сервер теста скорости",
+  "text": "Hız testi sunucusu değil"
+ },
+ "d5fddf06": {
+  "en": "No data for 4 s",
+  "ru": "Нет данных 4 с",
+  "text": "4 sn veri yok"
+ },
+ "abab2e03": {
+  "en": "Server closed the connection",
+  "ru": "Сервер закрыл соединение",
+  "text": "Sunucu bağlantıyı kapattı"
+ },
+ "c5277b63": {
+  "en": "Too little data for a result",
+  "ru": "Слишком мало данных для результата",
+  "text": "Sonuç için veri çok az"
+ },
+ "8716eee6": {
+  "en": "Test stopped",
+  "ru": "Тест остановлен",
+  "text": "Test durduruldu"
  },
  "4f338a8a": {
   "en": "Not saved: storage error",

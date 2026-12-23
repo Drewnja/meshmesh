@@ -1,11 +1,13 @@
 #!/bin/sh
-# After pio run -e m9, exercise the exact driver built for the board with a fake SPI card.
+# Write replies of the M9 SD driver (tools/pio_m9_sd.py). The whole driver: tests/m9sd_host/run.sh.
 set -eu
 cd "$(dirname "$0")/../.."
-driver=.pio/build/m9/m9_sd_checked.cpp
-test -s "$driver" || { echo "Build m9 first" >&2; exit 1; }
+sd=${SD_LIBRARY:-$HOME/.platformio/packages/framework-arduinoespressif32/libraries/SD/src}
+test -s "$sd/sd_diskio.cpp" || { echo "Install the PlatformIO packages first" >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+driver=$tmp/driver.cpp
+python3 tools/pio_m9_sd.py "$sd/sd_diskio.cpp" "$driver"
 {
 cat <<'CPP'
 #include <cassert>
@@ -20,6 +22,9 @@ struct AcquireSPI {
   AcquireSPI(ardu_sdcard_t*){assert(!active);active++;}
   ~AcquireSPI(){active--;}
 };
+struct M9Guard {};
+int forgotten;
+void m9Forget(int,int count){forgotten+=count;}
 void m9Slow(ardu_sdcard_t* c){c->frequency=4000000;}
 bool sdWait(int,int){return true;}
 void sdStop(int){}
@@ -41,8 +46,8 @@ int main(){
   }
   uint8_t bytes[1024]={};
   for(multi=0;multi<32;++multi){
-    card.frequency=20000000;calls=0;reply=5;
-    assert(ff_sd_write(0,bytes,1,2)==RES_OK);
+    card.frequency=20000000;calls=0;reply=5;forgotten=0;
+    assert(ff_sd_write(0,bytes,1,2)==RES_OK&&forgotten==2);
     assert(card.frequency==(multi==5?20000000:4000000));
     assert(calls==(multi==5?2:3));
   }

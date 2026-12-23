@@ -2,7 +2,9 @@
 #if defined(MM_BOARD_M9) && defined(ARDUINO_ARCH_ESP32)
 #define M9_NETWORK_MAP 1
 #include "M9Vector.h"
-uint32_t sdClockHz(); // Hardware.cpp
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 #if defined(MM_BOARD_T5)
 #include "PaperMap.h"
@@ -49,31 +51,55 @@ uint32_t u32(const uint8_t* p) {return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t
 void put32(uint8_t* p,uint32_t v) {for(int i=0;i<4;i++)p[i]=v>>(i*8);}
 String path(int z,int x,int y) {return "/meshmesh/maps/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
 #if M9_NETWORK_MAP
-File cachedFile(const String& name){
-  File f=SD.open(name);
-  if(!f&&SD.exists(name+".old")&&!SD.exists(name)&&SD.rename(name+".old",name))f=SD.open(name);
-  return f;
+String cardPath(const String& name){return "/sd"+name;}
+bool cardStat(const String& name,struct stat& st){return !::stat(cardPath(name).c_str(),&st);}
+// An interrupted replacement leaves only the previous tile.
+bool restoreOld(const String& name){
+  struct stat st;
+  return cardStat(name+".old",st)&&!cardStat(name,st)&&SD.rename(name+".old",name);
 }
+bool openCached(MapTileFile& f,const String& name){return f.open(name)||(restoreOld(name)&&f.open(name));}
 String yaFolder(unsigned style){return "/meshmesh/maps/ya"+String(style);}
 String yaPath(unsigned style,int z,int x,int y){
   return yaFolder(style)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";
 }
-File yaOpen(unsigned style,int z,int x,int y){
+// The path of a saved tile that is still allowed to be used, or "". The readers check its contents.
+String yaSaved(unsigned style,int z,int x,int y){
   String name=yaPath(style,z,x,y);
-  File f=cachedFile(name);
-  if(!f)return f;
-  time_t now=time(nullptr),stamp=f.getLastWrite();
-  // Both readers validate the header and payload. Don't read it twice.
+  struct stat st;
+  if(!cardStat(name,st)&&(!restoreOld(name)||!cardStat(name,st)))return "";
+  time_t now=time(nullptr),stamp=st.st_mtime;
   if(now<1735689600||stamp>now+300||now-stamp>=30*86400){
-    f.close();
     if(stamp>=1735689600&&now-stamp>=30*86400)SD.remove(name);
-    return File();
+    return "";
   }
-  return f;
+  return name;
 }
 String vectorRoot(uint32_t id){return "/meshmesh/maps/osm/"+String(id,HEX);}
 String vectorPath(uint32_t id,int z,int x,int y){return vectorRoot(id)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
 #endif
+}
+#if defined(MM_BOARD_M9)
+bool MapTileFile::open(const String& name){
+  close();
+#if M9_NETWORK_MAP
+  fd=::open(cardPath(name).c_str(),O_RDONLY);
+  struct stat st;
+  if(fd>=0&&!::fstat(fd,&st))length=st.st_size;else close();
+#else
+  file=SD.open(name);
+#endif
+  return bool(*this);
+}
+#if M9_NETWORK_MAP
+void MapTileFile::close(){if(fd>=0)::close(fd);fd=-1;length=0;}
+size_t MapTileFile::read(uint8_t* out,size_t size){
+  const int got=fd>=0?::read(fd,out,size):-1;
+  return got>0?got:0;
+}
+#endif
+#endif
+namespace {
 double px(double lon,int z) {return (lon+180)/360*(256UL<<z);}
 double py(double lat,int z) {double r=constrain(lat,-85.05112878,85.05112878)*M_PI/180;return (1-log(tan(r)+1/cos(r))/M_PI)/2*(256UL<<z);}
 }
@@ -144,15 +170,20 @@ Maps::Tile* Maps::request(int z,int x,int y) {
 #endif
   if(!t.pixels)t.pixels=(Pixel*)heap_caps_malloc(Pixels*sizeof(Pixel),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   if(!t.pixels) {t.missing=true;error="Map RAM allocation";return &t;}
-  uint8_t h[24];
   bool local=available;
 #if M9_NETWORK_MAP
-  if(isYandex()){local=false;if(available)input=yaOpen(style,z,x,y);}
+  if(isYandex()){
+    local=false;
+    String saved=available?yaSaved(style,z,x,y):String();
+    if(saved.length())input.open(saved);
+  }
   if(style==Region){
     String target=vectorPath(regionId,z,x,y);
-    local=false;if(available)input=cachedFile(target);
+    local=false;if(available)openCached(input,target);
   }
-  if(local)input=cachedFile(path(z,x,y));
+  if(local)openCached(input,path(z,x,y));
+#elif defined(MM_BOARD_M9)
+  if(local){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input.open(target);}
 #else
   if(local){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
 #endif
@@ -163,12 +194,28 @@ Maps::Tile* Maps::request(int z,int x,int y) {
       auto& a=offline[i-1];
       if(z<a.first||z>a.last||x+1<=a.west*count||x>=a.east*count||
          y+1<=a.north*count||y>=a.south*count)continue;
-      input=cachedFile(vectorPath(a.id,z,x,y));
-      if(input)break;
+      if(openCached(input,vectorPath(a.id,z,x,y)))break;
     }
   }
 #endif
+#if defined(MM_BOARD_M9)
+  // The first portion has the header and starts on a sector boundary, and so do the next ones:
+  // FatFs moves whole sectors from the card into this buffer with one command.
+  uint8_t small[512];
+  uint8_t* h=small;
+  unsigned got=0;
+  if(input){
+    unsigned room=sizeof small;
+    if(tileBuffer()){h=sdBuffer;room=tilePortion();}
+    room=min(room,unsigned(input.size()));
+    got=input.read(h,room);
+    if(got!=room)got=0;
+  }
+  if(!input || got<28 || memcmp(h,"MMT1",4) || h[4]!=z || u32(h+8)!=uint32_t(x) || u32(h+12)!=uint32_t(y) || !u32(h+16) || u32(h+16)>Pixels*4 || u32(h+16)%4 || input.size()!=24+u32(h+16)) {
+#else
+  uint8_t h[24];
   if(!input || input.read(h,24)!=24 || memcmp(h,"MMT1",4) || h[4]!=z || u32(h+8)!=uint32_t(x) || u32(h+12)!=uint32_t(y) || !u32(h+16) || u32(h+16)>Pixels*4 || u32(h+16)%4 || input.size()!=24+u32(h+16)) {
+#endif
     if(input)input.close();
 #if M9_NETWORK_MAP
     if(style==Region){t.missing=true;return &t;}
@@ -176,9 +223,28 @@ Maps::Tile* Maps::request(int z,int x,int y) {
     if(internet.online()&&!recentlyFailed(z,x,y))t.fetch=true;else t.missing=true;
     return &t;
   }
-  fileSize=u32(h+16);expectedCrc=u32(h+20);readSize=loadedPixels=0;readCrc=0xffffffff;loading=chosen;return &t;
+  fileSize=u32(h+16);expectedCrc=u32(h+20);readSize=loadedPixels=0;readCrc=0xffffffff;loading=chosen;
+#if defined(MM_BOARD_M9)
+  decodeWorking=0;
+  tileData(h+24,got-24,true);
+#endif
+  return &t;
 }
 #if defined(MM_BOARD_M9)
+// Shared by one read at a time inside a single call. Without PSRAM the callers use 512 bytes of stack.
+uint8_t* Maps::tileBuffer(){
+  if(!sdBuffer)sdBuffer=(uint8_t*)heap_caps_malloc(TileBuffer,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  return sdBuffer;
+}
+// About 4 ms of card time at 20 and 40 MHz, so LoRa and the screen keep their turns.
+unsigned Maps::tilePortion() const{
+#if M9_NETWORK_MAP
+  const uint32_t hz=m9sd::stats().readHz;
+  return hz>=m9sd::Fast?16384:hz>=m9sd::Base?8192:4096;
+#else
+  return 4096;
+#endif
+}
 // Opening one file is a separate loop pass. A completion starts the next
 // visible tile without waiting for a spinner redraw or camera animation.
 void Maps::pumpView(){
@@ -193,6 +259,9 @@ void Maps::pumpView(){
 }
 #endif
 void Maps::tick() {
+#if defined(MM_BOARD_M9)
+  m9sd::tick();
+#endif
   if(output && millis()-writeAt>30000) {uploadCancel();error="Map upload timed out";}
   static uint32_t gpsAt=0;
   if(follow && hardware.gpsFix()&&millis()-gpsAt>2000) {gpsAt=millis();center(hardware.gps.location.lat(),hardware.gps.location.lng());}
@@ -211,19 +280,22 @@ void Maps::tick() {
 #endif
   if(!available||loading<0)return;
   // Bound every storage read and expansion; radio gets a turn between batches.
+  uint8_t small[512];
+  uint8_t* data=small;
+  unsigned size=sizeof small;
 #if defined(MM_BOARD_M9)
-  if(!sdBuffer)sdBuffer=(uint8_t*)heap_caps_malloc(4096,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
-  uint8_t fallback[512];
-  uint8_t* data=sdBuffer?sdBuffer:fallback;
-  unsigned size=min(sdBuffer?4096u:512u,fileSize-readSize);
-#else
-  uint8_t data[512];unsigned size=min(uint32_t(sizeof(data)),fileSize-readSize);
+  if(tileBuffer()){data=sdBuffer;size=tilePortion();}
 #endif
+  size=min(size,unsigned(fileSize-readSize));
   if(!size)return;
-  int got=input.read(data,size);bool bad=got!=int(size);
+  const bool read=input.read(data,size)==size;
+  tileData(data,size,read);
+}
+// Checks and expands the next part of the open tile; finishes it after the last one.
+void Maps::tileData(const uint8_t* data,unsigned size,bool read){
+  bool bad=!read;
 #if M9_NETWORK_MAP
   uint32_t decodeStart=micros();
-  if(!readSize)decodeWorking=0;
 #endif
   if(!bad) {
     readCrc=mapCrc(readCrc,data,size);readSize+=size;
@@ -554,19 +626,25 @@ String Maps::command(const String& line) {
 #if defined(MM_BOARD_M9)
   // No SD space query, coordinates, keys or tile URLs during measurements.
   if(line=="map perf"){
-    StaticJsonDocument<JSON_OBJECT_SIZE(24)> d;
+    StaticJsonDocument<JSON_OBJECT_SIZE(32)> d;
     d["view"]=viewTiles;d["ram"]=ramTiles;d["sd"]=fromSdTiles;d["wifi"]=netTiles;
     d["saved"]=sdTiles;d["reading"]=sdReading;d["fetching"]=fetching;
     d["sd_ms"]=lastSdMs;d["sd_decode_us"]=sdDecodeUs;d["sd_bytes"]=sdBytes;
     d["net_ms"]=lastNetMs;d["http_ms"]=internet.tileHttpMs;d["png_ms"]=internet.tileDecodeMs;
     d["http_code"]=internet.tileHttpCode;d["bytes"]=internet.tileBytes;d["reuse"]=internet.tileReused;
 #if M9_NETWORK_MAP
-    d["sd_hz"]=sdClockHz();
+    const auto card=m9sd::stats();
+    d["sd_hz"]=card.lastHz; // of the latest data read; the next one uses sd_read_hz
+    d["sd_read_hz"]=card.readHz;d["sd_write_hz"]=card.writeHz;d["sd_hs"]=card.highSpeed;
+    d["sd_errors"]=card.errors;d["sd_hits"]=card.hits;d["sd_misses"]=card.misses;
 #endif
     if(viewTimed&&firstDraw!=UINT32_MAX)d["first_ms"]=firstDraw;
     if(viewTimed&&completeDraw!=UINT32_MAX)d["full_ms"]=completeDraw;
     String result;serializeJson(d,result);return result;
   }
+#endif
+#if M9_NETWORK_MAP
+  if(line=="map sd"||line.startsWith("map sd "))return m9sd::command(line.substring(4));
 #endif
   if(line=="map areas")return areas();
   // Forget the view: GPS or, online, the IP location centres the map again.
@@ -813,8 +891,14 @@ bool Maps::heightAt(double lat,double lon,float& height){
 #endif
  if(pending){
   auto& g=*pending;
+#if defined(MM_BOARD_M9)
+  uint8_t small[512];
+  uint8_t* block=tileBuffer()?sdBuffer:small;
+  unsigned n=bytesLeft?min(bytesLeft,sdBuffer?4096u:512u):24;
+#else
   uint8_t block[1024];
   unsigned n=bytesLeft?min(bytesLeft,unsigned(sizeof block)):24;
+#endif
   bool good=demFile.read(block,n)==n;
   if(good&&!bytesLeft){ // header
    bytesLeft=u32(block+16);expected=u32(block+20);cells=0;crc=0xffffffff;

@@ -1880,6 +1880,11 @@
    "other": "타일 {n}"
   }
  },
+ "d70d43ce": {
+  "en": "Display, SD card, Wi-Fi, memory",
+  "ru": "Экран, SD-карта, Wi-Fi, память",
+  "text": "화면, SD 카드, Wi-Fi, 메모리"
+ },
  "31760903": {
   "en": "Searching: ",
   "ru": "Поиск: ",
@@ -1947,11 +1952,6 @@
   "en": "Profiles of the city catalogue; <>: all of them",
   "ru": "Профили справочника городов; <>: все",
   "text": "도시 목록의 프로필; <>: 전체"
- },
- "c27c80fa": {
-  "en": "Advanced settings",
-  "ru": "Дополнительные настройки",
-  "text": "고급 설정"
  },
  "0210412b": {
   "en": "Frequency",
@@ -2151,11 +2151,6 @@
   "en": "Mentions",
   "ru": "Упоминания",
   "text": "멘션"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "화면 테스트"
  },
  "e1f39c44": {
   "en": "1 kHz steps; must match every node",
@@ -2441,15 +2436,15 @@
   "ru": "Нет изменений",
   "text": "변경 없음"
  },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "취소"
- },
  "8759568a": {
   "en": "Edit name",
   "ru": "Изменить имя",
   "text": "이름 편집"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "취소"
  },
  "9cd3c842": {
   "en": "Keep",
@@ -3119,11 +3114,6 @@
   "en": "Cannot remove while sending",
   "ru": "Нельзя удалить во время отправки",
   "text": "전송 중에는 삭제 불가"
- },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "메모리 부족"
  },
  "a34dbdc4": {
   "en": "Name saved",
@@ -8288,6 +8278,131 @@
   "ru": "держ: слать",
   "text": "길게: 전송"
  },
+ "7d3acb00": {
+  "en": "Access point is on",
+  "ru": "Включена точка доступа",
+  "text": "액세스 포인트 켜짐"
+ },
+ "64ff79e0": {
+  "en": "Not connected",
+  "ru": "Нет подключения",
+  "text": "연결 안 됨"
+ },
+ "1752930f": {
+  "en": "Processor, memory, stack",
+  "ru": "Процессор, память, стек",
+  "text": "프로세서, 메모리, 스택"
+ },
+ "1d8cdfbe": {
+  "en": "used ",
+  "ru": "занято ",
+  "text": "사용 "
+ },
+ "4e0a2388": {
+  "en": "of ",
+  "ru": "из ",
+  "text": "전체 "
+ },
+ "3657cea9": {
+  "en": "Free internal RAM",
+  "ru": "Свободно RAM внутри",
+  "text": "내부 RAM 여유"
+ },
+ "ac2f284d": {
+  "en": "Free PSRAM",
+  "ru": "Свободно PSRAM",
+  "text": "PSRAM 여유"
+ },
+ "616bfc5e": {
+  "en": "RAM, last 30 s",
+  "ru": "RAM за 30 с",
+  "text": "RAM, 최근 30초"
+ },
+ "0ad531c1": {
+  "en": "Max block",
+  "ru": "Макс. блок",
+  "text": "최대 블록"
+ },
+ "d0454b16": {
+  "en": "Stack free",
+  "ru": "Своб. стек",
+  "text": "스택 여유"
+ },
+ "3bbe76ff": {
+  "en": "RAM minimum",
+  "ru": "Минимум RAM",
+  "text": "RAM 최소"
+ },
+ "167383a7": {
+  "en": "BLE buffers",
+  "ru": "Буферы BLE",
+  "text": "BLE 버퍼"
+ },
+ "ee5c952a": {
+  "en": "Last frame",
+  "ru": "Кадр",
+  "text": "최근 프레임"
+ },
+ "2c3174d4": {
+  "en": "LCD rows",
+  "ru": "Строки LCD",
+  "text": "LCD 줄 수"
+ },
+ "d05e0c95": {
+  "en": "Idle waits",
+  "ru": "Ожидания",
+  "text": "유휴 대기"
+ },
+ "45e507ba": {
+  "en": "More",
+  "ru": "Ещё",
+  "text": "더보기"
+ },
+ "c27c80fa": {
+  "en": "Advanced settings",
+  "ru": "Дополнительные настройки",
+  "text": "고급 설정"
+ },
+ "033ed2ef": {
+  "en": "Advanced display settings",
+  "ru": "Расширенные настройки экрана",
+  "text": "화면 고급 설정"
+ },
+ "339b1e52": {
+  "en": "Advanced SD card settings",
+  "ru": "Расширенные настройки SD-карты",
+  "text": "SD 카드 고급 설정"
+ },
+ "512cefef": {
+  "en": "Wi-Fi speed test",
+  "ru": "Тест скорости Wi-Fi",
+  "text": "Wi-Fi 속도 테스트"
+ },
+ "6b11eb9d": {
+  "en": "Device resources",
+  "ru": "Ресурсы устройства",
+  "text": "장치 리소스"
+ },
+ "bebca149": {
+  "en": "SD card",
+  "ru": "SD-карта",
+  "text": "SD 카드"
+ },
+ "24ca61e9": {
+  "en": "Wi-Fi speed",
+  "ru": "Скорость Wi-Fi",
+  "text": "Wi-Fi 속도"
+ },
+ "9c9800a5": {
+  "en": "Resources",
+  "ru": "Ресурсы",
+  "text": "리소스"
+ },
+ "b8388028": {
+  "en": "Card found",
+  "ru": "Карта найдена",
+  "text": "카드 감지됨"
+ },
  "6b0d90ab": {
   "en": "reaction to an unknown message",
   "ru": "реакция на неизвестное сообщение",
@@ -8413,6 +8528,11 @@
   "ru": "Нет узлов с координатами",
   "text": "위치가 있는 노드 없음"
  },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "메모리 부족"
+ },
  "38037c8f": {
   "en": "First image",
   "ru": "Первое изображение",
@@ -8463,15 +8583,15 @@
   "ru": "Файл удалён",
   "text": "파일 삭제됨"
  },
- "2c25ba9e": {
-  "en": "File changed",
-  "ru": "Файл изменён",
-  "text": "파일 변경됨"
- },
  "f247a26b": {
   "en": "File operation failed",
   "ru": "Ошибка операции с файлом",
   "text": "파일 작업 실패"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "파일 변경됨"
  },
  "cb8cb3f9": {
   "en": "Retry",
@@ -8637,6 +8757,11 @@
   "en": "Fade",
   "ru": "Затухание",
   "text": "페이드"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "화면 테스트"
  },
  "fdcf4c4a": {
   "en": "Night",
@@ -8901,6 +9026,346 @@
   "en": "Node was not restored",
   "ru": "Узел не восстановлен",
   "text": "노드가 복원되지 않음"
+ },
+ "38356e2c": {
+  "en": "Read clock",
+  "ru": "Частота чтения",
+  "text": "읽기 클럭"
+ },
+ "8e9362b7": {
+  "en": "OK checks the card and saves",
+  "ru": "OK проверит карту и сохранит",
+  "text": "OK: 카드 검사 후 저장"
+ },
+ "6a8f5fc9": {
+  "en": "Now ",
+  "ru": "Сейчас ",
+  "text": "현재 "
+ },
+ "886480c3": {
+  "en": "writing ",
+  "ru": "запись ",
+  "text": "쓰기 "
+ },
+ "8a0a3693": {
+  "en": "Speed test",
+  "ru": "Тест скорости",
+  "text": "속도 테스트"
+ },
+ "2e026c85": {
+  "en": "Temporary file up to 4 MB, removed afterwards",
+  "ru": "Временный файл до 4 МБ, затем удаляется",
+  "text": "임시 파일 최대 4 MB, 이후 삭제"
+ },
+ "a663f7b6": {
+  "en": "Write",
+  "ru": "Запись",
+  "text": "쓰기"
+ },
+ "21c36777": {
+  "en": "Read",
+  "ru": "Чтение",
+  "text": "읽기"
+ },
+ "91708c21": {
+  "en": "Check",
+  "ru": "Сверка",
+  "text": "검증"
+ },
+ "fb9a4ae4": {
+  "en": "Writing test data",
+  "ru": "Запись тестовых данных",
+  "text": "테스트 데이터 쓰는 중"
+ },
+ "cb079233": {
+  "en": "Reading and comparing",
+  "ru": "Чтение и сравнение",
+  "text": "읽고 비교하는 중"
+ },
+ "72eeec27": {
+  "en": "Control read at the safe clock",
+  "ru": "Контрольное чтение на безопасной частоте",
+  "text": "안전 클럭으로 검증 읽기"
+ },
+ "c2afcd3d": {
+  "en": "All data matched",
+  "ru": "Все данные совпали",
+  "text": "모든 데이터 일치"
+ },
+ "5c397611": {
+  "en": "Stopped, test file removed",
+  "ru": "Остановлено, тестовый файл удалён",
+  "text": "중지됨, 테스트 파일 삭제됨"
+ },
+ "768b739e": {
+  "en": "Not run yet",
+  "ru": "Ещё не запускался",
+  "text": "아직 실행 안 함"
+ },
+ "d4811fa2": {
+  "en": "clock lowered: ",
+  "ru": "снижений частоты: ",
+  "text": "클럭 낮춤: "
+ },
+ "4c63903d": {
+  "en": "Start",
+  "ru": "Пуск",
+  "text": "시작"
+ },
+ "777c5b7a": {
+  "en": "Apply",
+  "ru": "Применить",
+  "text": "적용"
+ },
+ "16ef0e20": {
+  "en": "Check",
+  "ru": "Проверить",
+  "text": "검사"
+ },
+ "6dcc2045": {
+  "en": "MHz",
+  "ru": "МГц",
+  "text": "MHz"
+ },
+ "397ac08d": {
+  "en": "MB/s",
+  "ru": "МБ/с",
+  "text": "MB/초"
+ },
+ "d9a97485": {
+  "en": "Not enough free space",
+  "ru": "Мало свободного места",
+  "text": "여유 공간 부족"
+ },
+ "8c1947e5": {
+  "en": "Not enough memory",
+  "ru": "Не хватает памяти",
+  "text": "메모리 부족"
+ },
+ "6da94b22": {
+  "en": "The card returned wrong data",
+  "ru": "Карта вернула неверные данные",
+  "text": "카드가 잘못된 데이터를 반환"
+ },
+ "d27586cf": {
+  "en": "SD card error",
+  "ru": "Ошибка SD-карты",
+  "text": "SD 카드 오류"
+ },
+ "b4d120e3": {
+  "en": "SD test passed",
+  "ru": "Тест SD пройден",
+  "text": "SD 테스트 통과"
+ },
+ "2cc87925": {
+  "en": "The card failed the check",
+  "ru": "Карта не прошла проверку",
+  "text": "카드 검사 실패"
+ },
+ "e1b0220f": {
+  "en": "Checked: ",
+  "ru": "Проверено: ",
+  "text": "검사됨: "
+ },
+ "03b873bc": {
+  "en": "SD test stopped",
+  "ru": "Тест SD остановлен",
+  "text": "SD 테스트 중지됨"
+ },
+ "adbce8cd": {
+  "en": "Up to 10 seconds",
+  "ru": "До 10 секунд",
+  "text": "최대 10초"
+ },
+ "d4567730": {
+  "en": "PC address",
+  "ru": "Адрес ПК",
+  "text": "PC 주소"
+ },
+ "7d4450ff": {
+  "en": "Shown by tools/m9_speed.py on the PC",
+  "ru": "Его показывает tools/m9_speed.py на ПК",
+  "text": "PC의 tools/m9_speed.py에 표시됨"
+ },
+ "7dedf192": {
+  "en": "Digits work without Sym, space is a dot",
+  "ru": "Цифры без Sym, пробел ставит точку",
+  "text": "숫자는 Sym 없이, 스페이스는 점"
+ },
+ "64a83999": {
+  "en": "Erase",
+  "ru": "Стереть",
+  "text": "지우기"
+ },
+ "6688da27": {
+  "en": "PC on this network",
+  "ru": "ПК в этой сети",
+  "text": "이 네트워크의 PC"
+ },
+ "31f744b5": {
+  "en": "address not set",
+  "ru": "адрес не задан",
+  "text": "주소 미설정"
+ },
+ "64ee9318": {
+  "en": "No Wi-Fi",
+  "ru": "Нет Wi-Fi",
+  "text": "Wi-Fi 없음"
+ },
+ "2ee12491": {
+  "en": "Mbit/s",
+  "ru": "Мбит/с",
+  "text": "Mbit/초"
+ },
+ "d6183988": {
+  "en": "Peak",
+  "ru": "Пик",
+  "text": "최고"
+ },
+ "1766dd3f": {
+  "en": "Answer",
+  "ru": "Ответ",
+  "text": "응답"
+ },
+ "ca24572a": {
+  "en": " ms",
+  "ru": " мс",
+  "text": " ms"
+ },
+ "d7c6f015": {
+  "en": "Data",
+  "ru": "Данные",
+  "text": "데이터"
+ },
+ "1118935c": {
+  "en": " MB",
+  "ru": " МБ",
+  "text": " MB"
+ },
+ "8f003bf3": {
+  "en": "Streams",
+  "ru": "Потоки",
+  "text": "스트림"
+ },
+ "9e4abc82": {
+  "en": "Stopping...",
+  "ru": "Останавливаем...",
+  "text": "중지하는 중..."
+ },
+ "b5290cf3": {
+  "en": "Waiting for the map download...",
+  "ru": "Ждём загрузку карты...",
+  "text": "지도 다운로드 대기 중..."
+ },
+ "e1e4c810": {
+  "en": "Connecting...",
+  "ru": "Подключаемся...",
+  "text": "연결 중..."
+ },
+ "f03b175c": {
+  "en": "Measuring the download",
+  "ru": "Измеряем загрузку",
+  "text": "다운로드 측정 중"
+ },
+ "ae6b45b3": {
+  "en": "Average download speed",
+  "ru": "Средняя скорость загрузки",
+  "text": "평균 다운로드 속도"
+ },
+ "ba058398": {
+  "en": "Traffic up to 40 MB, stays local",
+  "ru": "До 40 МБ внутри локальной сети",
+  "text": "최대 40 MB, 로컬 네트워크만"
+ },
+ "a99825a7": {
+  "en": "Uses up to 25 MB of traffic",
+  "ru": "Израсходует до 25 МБ трафика",
+  "text": "데이터 최대 25 MB 사용"
+ },
+ "6b347748": {
+  "en": "Address",
+  "ru": "Адрес",
+  "text": "주소"
+ },
+ "8c7bd53b": {
+  "en": "The test did not start",
+  "ru": "Тест не запустился",
+  "text": "테스트를 시작하지 못함"
+ },
+ "1b5828ff": {
+  "en": "Enter a local address, e.g. 192.168.1.5",
+  "ru": "Введите локальный адрес, например 192.168.1.5",
+  "text": "로컬 주소 입력, 예: 192.168.1.5"
+ },
+ "1784b27a": {
+  "en": "Wi-Fi is not connected",
+  "ru": "Wi-Fi не подключён",
+  "text": "Wi-Fi 연결 안 됨"
+ },
+ "dff3db70": {
+  "en": "Map download is in progress, try later",
+  "ru": "Идёт загрузка карты, попробуйте позже",
+  "text": "지도 다운로드 중, 나중에 다시 시도"
+ },
+ "842d3994": {
+  "en": "Clock not set: certificate cannot be checked",
+  "ru": "Часы не установлены: сертификат не проверить",
+  "text": "시계 미설정: 인증서를 확인할 수 없음"
+ },
+ "1ff77191": {
+  "en": "Server name not found",
+  "ru": "Имя сервера не найдено",
+  "text": "서버 이름을 찾을 수 없음"
+ },
+ "04e8f455": {
+  "en": "No answer: is m9_speed.py running?",
+  "ru": "Нет ответа: запущен ли m9_speed.py?",
+  "text": "응답 없음: m9_speed.py가 실행 중인가요?"
+ },
+ "65ea35c8": {
+  "en": "Server does not answer",
+  "ru": "Сервер не отвечает",
+  "text": "서버가 응답하지 않음"
+ },
+ "e866764c": {
+  "en": "Server certificate rejected",
+  "ru": "Сертификат сервера не принят",
+  "text": "서버 인증서 거부됨"
+ },
+ "5d98c761": {
+  "en": "Secure connection error ",
+  "ru": "Ошибка защищённого соединения ",
+  "text": "보안 연결 오류 "
+ },
+ "bcc606b7": {
+  "en": "Server refused: HTTP ",
+  "ru": "Сервер отказал: HTTP ",
+  "text": "서버 거부: HTTP "
+ },
+ "93dec5a3": {
+  "en": "Not a speed test server",
+  "ru": "Это не сервер теста скорости",
+  "text": "속도 테스트 서버가 아님"
+ },
+ "d5fddf06": {
+  "en": "No data for 4 s",
+  "ru": "Нет данных 4 с",
+  "text": "4초간 데이터 없음"
+ },
+ "abab2e03": {
+  "en": "Server closed the connection",
+  "ru": "Сервер закрыл соединение",
+  "text": "서버가 연결을 닫음"
+ },
+ "c5277b63": {
+  "en": "Too little data for a result",
+  "ru": "Слишком мало данных для результата",
+  "text": "결과를 내기에 데이터 부족"
+ },
+ "8716eee6": {
+  "en": "Test stopped",
+  "ru": "Тест остановлен",
+  "text": "테스트 중지됨"
  },
  "4f338a8a": {
   "en": "Not saved: storage error",

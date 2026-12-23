@@ -13,9 +13,9 @@ static void panelScenario(){
        command("").indexOf("\"scan\":0")>=0&&command("").indexOf("\"render\":1")>=0&&
        command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
  key(0x83);key('e');check(command("").indexOf("\"lab\":false")>=0,"removed diagnostic shortcut");key(0x86);
- key(0x90);key(0xb6);key(13);key(0xb5);key(0xb5);
- check(uiStatus().indexOf("\"page\":\"display\"")>=0&&uiStatus().indexOf("\"selected\":13")>=0,"display advanced row");
- shot("display-advanced");key(13);check(command("").indexOf("\"lab\":true")>=0,"open advanced");key('g');
+ key(0x90);key(0xb5);key(0xb5);key(13);
+ check(uiStatus().indexOf("\"advanced\":\"menu\"")>=0&&uiStatus().indexOf("\"selected\":0")>=0,"display row of the advanced menu");
+ key(13);check(command("").indexOf("\"lab\":true")>=0,"open advanced");key('g');
  check(command("").indexOf("\"period_us\":20000")>=0&&!hardware.panelTeMode(),"50 FPS timer");
  key('m');check(command("").indexOf("\"render\":2")>=0,"adaptive preset");
  key('r');check(!hardware.panelDmaOn()&&hardware.panelHz()==40000000,"restore");
@@ -91,7 +91,7 @@ static void panelScenario(){
  key('t');fakeMillis+=120;uiTick();check(uiMotionBusy(),"replay");
  key(0x86);check(!uiMotionBusy()&&command("").indexOf("\"lab\":true")>=0,"stop");
  key(0x86);check(command("").indexOf("\"lab\":false")>=0,"exit display lab");
- check(uiStatus().indexOf("\"selected\":13")>=0,"back to advanced");
+ check(uiStatus().indexOf("\"advanced\":\"menu\"")>=0,"back to advanced");
  key(0x86);check(uiStatus().indexOf("\"page\":\"settings\"")>=0,"back to settings");
  key(0x86);check(uiStatus().indexOf("\"page\":\"home\"")>=0,"back");
  for(int mode=0;mode<3;mode++){
@@ -124,7 +124,7 @@ static void panelScenario(){
   config.autoLock=timeout;
  }
  config.dimAfter=10;
- key(0x90);key(0xb5);key(0xb5);key(0xb5); // power off, melodies, battery saver
+ for(int i=0;i<4;i++)key(i?0xb5:0x90);key(0xb5); // power off, advanced, melodies, battery saver
  key(13);check(uiStatus().indexOf("\"page\":\"energy\"")>=0,"energy screen");
  key(0xb7);key(0x86);check(uiStatus().indexOf("\"saver_policy\":20")>=0,"cancel threshold");
  key(13);key(0xb7);key(13);check(uiStatus().indexOf("\"saver_policy\":25")>=0,"save threshold");

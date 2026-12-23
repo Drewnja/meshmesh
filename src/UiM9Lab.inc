@@ -1,6 +1,6 @@
 // M9 display diagnostics. Draw synthetic frames without navigating or touching the inbox.
 namespace lab {
-bool active=false,redraw=false;
+bool active=false,redraw=false,entering=false;
 uint8_t row=0,demo=0,steps=0,hz=60;
 uint32_t due=0,elapsed=0,gap=0,samples=0;
 struct Result{uint16_t fps10,max10,p95;uint32_t sent;};
@@ -75,15 +75,18 @@ void stop(){
  steps=0;mo::a.kind=mo::Idle;mo::inputFrame=false;mo::last=mo::Frame();
  motionNoToast();redraw=true;
 }
-void key(int k){
+// The first tick slides the lab in over the Advanced menu.
+void open(){stop();active=entering=true;}
+// false: back to the Advanced menu (UiM9Advanced.inc).
+bool key(int k){
  if(k>='A'&&k<='Z')k+='a'-'A';
- if(steps){stop();if(k!=KeyHome)return;}
+ if(steps){stop();return true;}
  redraw=true;
  if(results){
   clearMetrics();
-  if(k==KeyBack)return;
+  if(k==KeyBack)return true;
  }
- if(k==KeyBack||k==KeyHome){stop();active=false;if(k==KeyHome)change(Home,true);return;}
+ if(k==KeyBack)return false;
  if(k==KeyUp||k==KeyDown)row=(row+(k==KeyUp?6:1))%7;
  else if(k==KeyLeft||k==KeyRight||(k==Enter&&row)){clearMetrics();adjust(k==KeyLeft?-1:1);}
  else if(k=='r'||k=='f'||k=='g'){
@@ -96,9 +99,10 @@ void key(int k){
   if(mo::enabled()){
    clearMetrics();comparing=k=='b';startedDma=hardware.panelDmaOn();
    if(comparing){original=mo::renderer;mo::renderer=0;}
-   steps=6;due=millis();
+   steps=6;due=millis();mo::a.kind=mo::Idle; // a test does not wait for the page to slide in
   }
  }
+ return true;
 }
 void menu(){
  g().fillScreen(bg);
@@ -193,6 +197,15 @@ void tick(uint32_t now){
   }
   return;
  }
+ if(!steps&&entering){
+  entering=false;
+  if(mo::enabled()&&mo::panelOk){
+   menu();memcpy(mo::shown,mo::panel,mo::W*mo::H*2);
+   mo::a=mo::Anim();mo::start(mo::mode==mo::Full?mo::Push:mo::Fade,now,mo::mode==mo::Full?230:130);
+   mo::hold(now);mo::frame(now);redraw=false;due=now+600;return;
+  }
+ }
+ if(!steps&&mo::a.kind!=mo::Idle){motionTick(now);return;}
  if(!redraw&&int32_t(now-due)<0)return;
  if(steps){
   if(steps==6&&redraw){scene(false);mo::frame(millis());redraw=false;due=millis()+95;return;}

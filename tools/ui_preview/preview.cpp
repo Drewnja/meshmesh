@@ -341,6 +341,8 @@ int main(int argc,char** argv){
 #include "scenario_saved.inc"
 #include "scenario_trace.inc"
 #include "scenario_tones.inc"
+#include "scenario_speed.inc"
+#include "scenario_sdlab.inc"
 #include "scenario_storage.inc"
  scenario();return 0;
 }

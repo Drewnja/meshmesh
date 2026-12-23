@@ -174,6 +174,13 @@ uint32_t tokenWord() {
 // containing ~ are rejected by validName before any file operation.
 bool privatePath(const String& path) {
   if(strstr(path.c_str(),"/.")) return true;
+  // FatFs permits unlinking an open file. Reserve the benchmark's scratch
+  // names for the entire transfer, including its close/reopen for readback.
+  constexpr char prefix[]="/meshmesh-sdtest-";
+  if(!strncasecmp(path.c_str(),prefix,sizeof prefix-1)){
+    const char* id=path.c_str()+sizeof prefix-1;
+    if(strspn(id,"0123456789abcdefABCDEF")==8&&!strcasecmp(id+8,".tmp"))return true;
+  }
   for(const char* root:{"/meshmesh","/System Volume Information","/$RECYCLE.BIN","/LOST.DIR","/System","/autorun.inf"}){
     size_t n=strlen(root);
     if(!strncasecmp(path.c_str(),root,n) && (!path[n] || path[n]=='/')) return true;

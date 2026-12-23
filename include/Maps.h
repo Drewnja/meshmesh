@@ -14,6 +14,33 @@ class Maps {
 #include <FS.h>
 #if defined(MM_BOARD_M9)
 #include "M9Area.h"
+#include "M9SdCard.h"
+// A tile opened for reading. SD.open() walks the folder three times and copies the data through stdio;
+// a plain descriptor walks it once and reads straight into the caller's buffer.
+class MapTileFile {
+#if defined(ARDUINO_ARCH_ESP32)
+  int fd=-1;
+  uint32_t length=0;
+ public:
+  MapTileFile()=default;
+  MapTileFile(const MapTileFile&)=delete;
+  MapTileFile& operator=(const MapTileFile&)=delete;
+  ~MapTileFile(){close();}
+  bool open(const String& name);
+  void close();
+  size_t read(uint8_t* out,size_t size);
+  uint32_t size() const{return length;}
+  explicit operator bool() const{return fd>=0;}
+#else
+  File file;
+ public:
+  bool open(const String& name);
+  void close(){file.close();}
+  size_t read(uint8_t* out,size_t size){return file.read(out,size);}
+  uint32_t size(){return file.size();}
+  explicit operator bool(){return bool(file);}
+#endif
+};
 #endif
 class GFXcanvas8;
 class Maps {
@@ -55,7 +82,7 @@ class Maps {
   // The next tick() moves the card queue forward by itself. Never true while only
   // waiting for the network, so the loop may skip its idle delay on it.
   bool sdPending() const{
-    return loading>=0||bool(cacheOut)||(wantedCount&&!output&&zoom==viewZoom)
+    return loading>=0||m9sd::running()||bool(cacheOut)||(wantedCount&&!output&&zoom==viewZoom)
 #if defined(ARDUINO_ARCH_ESP32)
       ||bool(checking)
 #endif
@@ -107,7 +134,10 @@ class Maps {
   bool viewTimed=false;
   int boundsX=0,boundsY=0,lastX=0,lastY=0,timedZoom=-1;
   uint32_t startedView=0,firstDraw=UINT32_MAX,completeDraw=UINT32_MAX;
+  static constexpr unsigned TileBuffer=16384;
   uint8_t* sdBuffer=nullptr;
+  uint8_t* tileBuffer();
+  unsigned tilePortion() const;
   void pumpView();
 #endif
   struct Tile {
@@ -141,7 +171,13 @@ class Maps {
 #endif
   void netTick();void cacheTick();void cacheBegin(int z,int x,int y,const uint16_t* pixels);bool recentlyFailed(int z,int x,int y);
   void markView();void saveView();
-  File input,output;String destination;
+#if defined(MM_BOARD_M9)
+  MapTileFile input;
+#else
+  File input;
+#endif
+  void tileData(const uint8_t* data,unsigned size,bool read);
+  File output;String destination;
   int loading=-1;uint32_t loadedPixels=0,readCrc=0xffffffff,expectedCrc=0,readSize=0,fileSize=0;
   uint32_t writeSize=0,writeExpected=0,writeCrc=0xffffffff,writeExpectedCrc=0,writeAt=0;
   uint32_t writePixels=0;

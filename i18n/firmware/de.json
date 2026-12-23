@@ -1884,6 +1884,11 @@
    "other": "{n} Kacheln"
   }
  },
+ "d70d43ce": {
+  "en": "Display, SD card, Wi-Fi, memory",
+  "ru": "Экран, SD-карта, Wi-Fi, память",
+  "text": "Display, SD-Karte, Wi-Fi, Speicher"
+ },
  "31760903": {
   "en": "Searching: ",
   "ru": "Поиск: ",
@@ -1953,11 +1958,6 @@
   "en": "Profiles of the city catalogue; <>: all of them",
   "ru": "Профили справочника городов; <>: все",
   "text": "Profile des Städtekatalogs; <>: alle"
- },
- "c27c80fa": {
-  "en": "Advanced settings",
-  "ru": "Дополнительные настройки",
-  "text": "Erweiterte Einstellungen"
  },
  "0210412b": {
   "en": "Frequency",
@@ -2158,11 +2158,6 @@
   "en": "Mentions",
   "ru": "Упоминания",
   "text": "Erwähnungen"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "Displaytest"
  },
  "e1f39c44": {
   "en": "1 kHz steps; must match every node",
@@ -2449,15 +2444,15 @@
   "ru": "Нет изменений",
   "text": "Keine Änderungen"
  },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "Abbrechen"
- },
  "8759568a": {
   "en": "Edit name",
   "ru": "Изменить имя",
   "text": "Name ändern"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "Abbrechen"
  },
  "9cd3c842": {
   "en": "Keep",
@@ -3128,11 +3123,6 @@
   "en": "Cannot remove while sending",
   "ru": "Нельзя удалить во время отправки",
   "text": "Während des Sendens nicht möglich"
- },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "Zu wenig Speicher"
  },
  "a34dbdc4": {
   "en": "Name saved",
@@ -8314,6 +8304,131 @@
   "ru": "держ: слать",
   "text": "halten: senden"
  },
+ "7d3acb00": {
+  "en": "Access point is on",
+  "ru": "Включена точка доступа",
+  "text": "Access Point ist an"
+ },
+ "64ff79e0": {
+  "en": "Not connected",
+  "ru": "Нет подключения",
+  "text": "Nicht verbunden"
+ },
+ "1752930f": {
+  "en": "Processor, memory, stack",
+  "ru": "Процессор, память, стек",
+  "text": "Prozessor, Speicher, Stack"
+ },
+ "1d8cdfbe": {
+  "en": "used ",
+  "ru": "занято ",
+  "text": "belegt "
+ },
+ "4e0a2388": {
+  "en": "of ",
+  "ru": "из ",
+  "text": "von "
+ },
+ "3657cea9": {
+  "en": "Free internal RAM",
+  "ru": "Свободно RAM внутри",
+  "text": "Interner RAM frei"
+ },
+ "ac2f284d": {
+  "en": "Free PSRAM",
+  "ru": "Свободно PSRAM",
+  "text": "PSRAM frei"
+ },
+ "616bfc5e": {
+  "en": "RAM, last 30 s",
+  "ru": "RAM за 30 с",
+  "text": "RAM, letzte 30 s"
+ },
+ "0ad531c1": {
+  "en": "Max block",
+  "ru": "Макс. блок",
+  "text": "Max. Block"
+ },
+ "d0454b16": {
+  "en": "Stack free",
+  "ru": "Своб. стек",
+  "text": "Stack frei"
+ },
+ "3bbe76ff": {
+  "en": "RAM minimum",
+  "ru": "Минимум RAM",
+  "text": "RAM-Minimum"
+ },
+ "167383a7": {
+  "en": "BLE buffers",
+  "ru": "Буферы BLE",
+  "text": "BLE-Puffer"
+ },
+ "ee5c952a": {
+  "en": "Last frame",
+  "ru": "Кадр",
+  "text": "Letztes Bild"
+ },
+ "2c3174d4": {
+  "en": "LCD rows",
+  "ru": "Строки LCD",
+  "text": "LCD-Zeilen"
+ },
+ "d05e0c95": {
+  "en": "Idle waits",
+  "ru": "Ожидания",
+  "text": "Leerlauf"
+ },
+ "45e507ba": {
+  "en": "More",
+  "ru": "Ещё",
+  "text": "Mehr"
+ },
+ "c27c80fa": {
+  "en": "Advanced settings",
+  "ru": "Дополнительные настройки",
+  "text": "Erweiterte Einstellungen"
+ },
+ "033ed2ef": {
+  "en": "Advanced display settings",
+  "ru": "Расширенные настройки экрана",
+  "text": "Erweiterte Displayeinstellungen"
+ },
+ "339b1e52": {
+  "en": "Advanced SD card settings",
+  "ru": "Расширенные настройки SD-карты",
+  "text": "Erweiterte SD-Einstellungen"
+ },
+ "512cefef": {
+  "en": "Wi-Fi speed test",
+  "ru": "Тест скорости Wi-Fi",
+  "text": "Wi-Fi-Speedtest"
+ },
+ "6b11eb9d": {
+  "en": "Device resources",
+  "ru": "Ресурсы устройства",
+  "text": "Geräteressourcen"
+ },
+ "bebca149": {
+  "en": "SD card",
+  "ru": "SD-карта",
+  "text": "SD-Karte"
+ },
+ "24ca61e9": {
+  "en": "Wi-Fi speed",
+  "ru": "Скорость Wi-Fi",
+  "text": "Wi-Fi-Tempo"
+ },
+ "9c9800a5": {
+  "en": "Resources",
+  "ru": "Ресурсы",
+  "text": "Ressourcen"
+ },
+ "b8388028": {
+  "en": "Card found",
+  "ru": "Карта найдена",
+  "text": "Karte erkannt"
+ },
  "6b0d90ab": {
   "en": "reaction to an unknown message",
   "ru": "реакция на неизвестное сообщение",
@@ -8439,6 +8554,11 @@
   "ru": "Нет узлов с координатами",
   "text": "Keine Knoten mit Position"
  },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "Zu wenig Speicher"
+ },
  "38037c8f": {
   "en": "First image",
   "ru": "Первое изображение",
@@ -8489,15 +8609,15 @@
   "ru": "Файл удалён",
   "text": "Datei gelöscht"
  },
- "2c25ba9e": {
-  "en": "File changed",
-  "ru": "Файл изменён",
-  "text": "Datei geändert"
- },
  "f247a26b": {
   "en": "File operation failed",
   "ru": "Ошибка операции с файлом",
   "text": "Dateivorgang fehlgeschlagen"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "Datei geändert"
  },
  "cb8cb3f9": {
   "en": "Retry",
@@ -8663,6 +8783,11 @@
   "en": "Fade",
   "ru": "Затухание",
   "text": "Überblenden"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Displaytest"
  },
  "fdcf4c4a": {
   "en": "Night",
@@ -8928,6 +9053,346 @@
   "en": "Node was not restored",
   "ru": "Узел не восстановлен",
   "text": "Knoten nicht wiederhergestellt"
+ },
+ "38356e2c": {
+  "en": "Read clock",
+  "ru": "Частота чтения",
+  "text": "Lesetakt"
+ },
+ "8e9362b7": {
+  "en": "OK checks the card and saves",
+  "ru": "OK проверит карту и сохранит",
+  "text": "OK prüft die Karte und speichert"
+ },
+ "6a8f5fc9": {
+  "en": "Now ",
+  "ru": "Сейчас ",
+  "text": "Jetzt "
+ },
+ "886480c3": {
+  "en": "writing ",
+  "ru": "запись ",
+  "text": "Schreiben "
+ },
+ "8a0a3693": {
+  "en": "Speed test",
+  "ru": "Тест скорости",
+  "text": "Speedtest"
+ },
+ "2e026c85": {
+  "en": "Temporary file up to 4 MB, removed afterwards",
+  "ru": "Временный файл до 4 МБ, затем удаляется",
+  "text": "Temporäre Datei bis 4 MB, wird danach gelöscht"
+ },
+ "a663f7b6": {
+  "en": "Write",
+  "ru": "Запись",
+  "text": "Schreiben"
+ },
+ "21c36777": {
+  "en": "Read",
+  "ru": "Чтение",
+  "text": "Lesen"
+ },
+ "91708c21": {
+  "en": "Check",
+  "ru": "Сверка",
+  "text": "Abgleich"
+ },
+ "fb9a4ae4": {
+  "en": "Writing test data",
+  "ru": "Запись тестовых данных",
+  "text": "Testdaten werden geschrieben"
+ },
+ "cb079233": {
+  "en": "Reading and comparing",
+  "ru": "Чтение и сравнение",
+  "text": "Lesen und Vergleichen"
+ },
+ "72eeec27": {
+  "en": "Control read at the safe clock",
+  "ru": "Контрольное чтение на безопасной частоте",
+  "text": "Kontrolllesen mit sicherem Takt"
+ },
+ "c2afcd3d": {
+  "en": "All data matched",
+  "ru": "Все данные совпали",
+  "text": "Alle Daten stimmen"
+ },
+ "5c397611": {
+  "en": "Stopped, test file removed",
+  "ru": "Остановлено, тестовый файл удалён",
+  "text": "Gestoppt, Testdatei gelöscht"
+ },
+ "768b739e": {
+  "en": "Not run yet",
+  "ru": "Ещё не запускался",
+  "text": "Noch nicht gestartet"
+ },
+ "d4811fa2": {
+  "en": "clock lowered: ",
+  "ru": "снижений частоты: ",
+  "text": "Takt gesenkt: "
+ },
+ "4c63903d": {
+  "en": "Start",
+  "ru": "Пуск",
+  "text": "Start"
+ },
+ "777c5b7a": {
+  "en": "Apply",
+  "ru": "Применить",
+  "text": "Anwenden"
+ },
+ "16ef0e20": {
+  "en": "Check",
+  "ru": "Проверить",
+  "text": "Prüfen"
+ },
+ "6dcc2045": {
+  "en": "MHz",
+  "ru": "МГц",
+  "text": "MHz"
+ },
+ "397ac08d": {
+  "en": "MB/s",
+  "ru": "МБ/с",
+  "text": "MB/s"
+ },
+ "d9a97485": {
+  "en": "Not enough free space",
+  "ru": "Мало свободного места",
+  "text": "Zu wenig freier Platz"
+ },
+ "8c1947e5": {
+  "en": "Not enough memory",
+  "ru": "Не хватает памяти",
+  "text": "Zu wenig Speicher"
+ },
+ "6da94b22": {
+  "en": "The card returned wrong data",
+  "ru": "Карта вернула неверные данные",
+  "text": "Karte lieferte falsche Daten"
+ },
+ "d27586cf": {
+  "en": "SD card error",
+  "ru": "Ошибка SD-карты",
+  "text": "SD-Kartenfehler"
+ },
+ "b4d120e3": {
+  "en": "SD test passed",
+  "ru": "Тест SD пройден",
+  "text": "SD-Test bestanden"
+ },
+ "2cc87925": {
+  "en": "The card failed the check",
+  "ru": "Карта не прошла проверку",
+  "text": "Karte hat Prüfung nicht bestanden"
+ },
+ "e1b0220f": {
+  "en": "Checked: ",
+  "ru": "Проверено: ",
+  "text": "Geprüft: "
+ },
+ "03b873bc": {
+  "en": "SD test stopped",
+  "ru": "Тест SD остановлен",
+  "text": "SD-Test gestoppt"
+ },
+ "adbce8cd": {
+  "en": "Up to 10 seconds",
+  "ru": "До 10 секунд",
+  "text": "Bis zu 10 Sekunden"
+ },
+ "d4567730": {
+  "en": "PC address",
+  "ru": "Адрес ПК",
+  "text": "PC-Adresse"
+ },
+ "7d4450ff": {
+  "en": "Shown by tools/m9_speed.py on the PC",
+  "ru": "Его показывает tools/m9_speed.py на ПК",
+  "text": "Angezeigt von tools/m9_speed.py am PC"
+ },
+ "7dedf192": {
+  "en": "Digits work without Sym, space is a dot",
+  "ru": "Цифры без Sym, пробел ставит точку",
+  "text": "Ziffern ohne Sym, Leertaste = Punkt"
+ },
+ "64a83999": {
+  "en": "Erase",
+  "ru": "Стереть",
+  "text": "Löschen"
+ },
+ "6688da27": {
+  "en": "PC on this network",
+  "ru": "ПК в этой сети",
+  "text": "PC in diesem Netz"
+ },
+ "31f744b5": {
+  "en": "address not set",
+  "ru": "адрес не задан",
+  "text": "keine Adresse"
+ },
+ "64ee9318": {
+  "en": "No Wi-Fi",
+  "ru": "Нет Wi-Fi",
+  "text": "Kein Wi-Fi"
+ },
+ "2ee12491": {
+  "en": "Mbit/s",
+  "ru": "Мбит/с",
+  "text": "Mbit/s"
+ },
+ "d6183988": {
+  "en": "Peak",
+  "ru": "Пик",
+  "text": "Spitze"
+ },
+ "1766dd3f": {
+  "en": "Answer",
+  "ru": "Ответ",
+  "text": "Antwort"
+ },
+ "ca24572a": {
+  "en": " ms",
+  "ru": " мс",
+  "text": " ms"
+ },
+ "d7c6f015": {
+  "en": "Data",
+  "ru": "Данные",
+  "text": "Daten"
+ },
+ "1118935c": {
+  "en": " MB",
+  "ru": " МБ",
+  "text": " MB"
+ },
+ "8f003bf3": {
+  "en": "Streams",
+  "ru": "Потоки",
+  "text": "Streams"
+ },
+ "9e4abc82": {
+  "en": "Stopping...",
+  "ru": "Останавливаем...",
+  "text": "Wird gestoppt..."
+ },
+ "b5290cf3": {
+  "en": "Waiting for the map download...",
+  "ru": "Ждём загрузку карты...",
+  "text": "Warten auf Karten-Download..."
+ },
+ "e1e4c810": {
+  "en": "Connecting...",
+  "ru": "Подключаемся...",
+  "text": "Verbinden..."
+ },
+ "f03b175c": {
+  "en": "Measuring the download",
+  "ru": "Измеряем загрузку",
+  "text": "Download wird gemessen"
+ },
+ "ae6b45b3": {
+  "en": "Average download speed",
+  "ru": "Средняя скорость загрузки",
+  "text": "Mittleres Download-Tempo"
+ },
+ "ba058398": {
+  "en": "Traffic up to 40 MB, stays local",
+  "ru": "До 40 МБ внутри локальной сети",
+  "text": "Bis zu 40 MB, nur im lokalen Netz"
+ },
+ "a99825a7": {
+  "en": "Uses up to 25 MB of traffic",
+  "ru": "Израсходует до 25 МБ трафика",
+  "text": "Verbraucht bis zu 25 MB Daten"
+ },
+ "6b347748": {
+  "en": "Address",
+  "ru": "Адрес",
+  "text": "Adresse"
+ },
+ "8c7bd53b": {
+  "en": "The test did not start",
+  "ru": "Тест не запустился",
+  "text": "Test nicht gestartet"
+ },
+ "1b5828ff": {
+  "en": "Enter a local address, e.g. 192.168.1.5",
+  "ru": "Введите локальный адрес, например 192.168.1.5",
+  "text": "Lokale Adresse eingeben, z. B. 192.168.1.5"
+ },
+ "1784b27a": {
+  "en": "Wi-Fi is not connected",
+  "ru": "Wi-Fi не подключён",
+  "text": "Wi-Fi nicht verbunden"
+ },
+ "dff3db70": {
+  "en": "Map download is in progress, try later",
+  "ru": "Идёт загрузка карты, попробуйте позже",
+  "text": "Karten-Download läuft, später versuchen"
+ },
+ "842d3994": {
+  "en": "Clock not set: certificate cannot be checked",
+  "ru": "Часы не установлены: сертификат не проверить",
+  "text": "Uhr nicht gestellt: Zertifikat nicht prüfbar"
+ },
+ "1ff77191": {
+  "en": "Server name not found",
+  "ru": "Имя сервера не найдено",
+  "text": "Servername nicht gefunden"
+ },
+ "04e8f455": {
+  "en": "No answer: is m9_speed.py running?",
+  "ru": "Нет ответа: запущен ли m9_speed.py?",
+  "text": "Keine Antwort: Läuft m9_speed.py?"
+ },
+ "65ea35c8": {
+  "en": "Server does not answer",
+  "ru": "Сервер не отвечает",
+  "text": "Server antwortet nicht"
+ },
+ "e866764c": {
+  "en": "Server certificate rejected",
+  "ru": "Сертификат сервера не принят",
+  "text": "Serverzertifikat abgelehnt"
+ },
+ "5d98c761": {
+  "en": "Secure connection error ",
+  "ru": "Ошибка защищённого соединения ",
+  "text": "Fehler der sicheren Verbindung "
+ },
+ "bcc606b7": {
+  "en": "Server refused: HTTP ",
+  "ru": "Сервер отказал: HTTP ",
+  "text": "Server lehnte ab: HTTP "
+ },
+ "93dec5a3": {
+  "en": "Not a speed test server",
+  "ru": "Это не сервер теста скорости",
+  "text": "Kein Speedtest-Server"
+ },
+ "d5fddf06": {
+  "en": "No data for 4 s",
+  "ru": "Нет данных 4 с",
+  "text": "4 s keine Daten"
+ },
+ "abab2e03": {
+  "en": "Server closed the connection",
+  "ru": "Сервер закрыл соединение",
+  "text": "Server hat Verbindung getrennt"
+ },
+ "c5277b63": {
+  "en": "Too little data for a result",
+  "ru": "Слишком мало данных для результата",
+  "text": "Zu wenig Daten für ein Ergebnis"
+ },
+ "8716eee6": {
+  "en": "Test stopped",
+  "ru": "Тест остановлен",
+  "text": "Test gestoppt"
  },
  "4f338a8a": {
   "en": "Not saved: storage error",

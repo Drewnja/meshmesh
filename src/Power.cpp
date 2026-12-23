@@ -91,7 +91,7 @@ void waitForRadio(bool usbIdle){
     ulTaskNotifyTake(pdTRUE,0);
 #if defined(MM_BOARD_M9)
     if(storage){
-      // Every pass moves the card by one batch of at most 4 KB, so this is not a spin.
+      // Every pass moves the card by one bounded batch (a few ms), so this is not a spin.
       // The loop has served LoRa, BLE and USB in between; IDLE gets a tick every 8 ms.
       static uint32_t rested=0;
       if(millis()-rested>=8){vTaskDelay(1);rested=millis();}

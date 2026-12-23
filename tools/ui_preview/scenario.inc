@@ -18,6 +18,9 @@ static void tile(const char* id){
 #include "scenario_reactions.inc"
 #endif
 #include "scenario_motion.inc"
+#if defined(MM_BOARD_M9)
+#include "scenario_advanced.inc"
+#endif
 #if defined(MM_M9_PANEL_LAB)
 #include "scenario_panel.inc"
 #endif
@@ -691,6 +694,9 @@ static void scenario(){
  chatUxScenario();mapPathScenario();
 #endif
 #if !defined(MM_HELTEC_V4) && !defined(MM_BOARD_T5)
+#if defined(MM_BOARD_M9)
+ advancedScenario();
+#endif
 #if defined(MM_M9_PANEL_LAB)
  panelScenario();
 #endif

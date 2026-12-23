@@ -85,6 +85,7 @@ Anim a;
 constexpr int ToastTop=181,ToastRows=37,ToastRise=10;
 // A toast that appears with a page or focus motion waits for it (toastShownAt ahead of now: toastHold).
 uint16_t* toastUnder=nullptr;Rect toastBox;uint32_t toastSeenAt=0,toastShownAt=0,toastEnd=0;bool toastHold=false;
+bool toastComposed=false; // the panel shows a composed toast: one more frame brings B (glyphs may leave the box, as in Arabic)
 
 uint16_t* buffer(size_t bytes){
 #if defined(MM_UI_PREVIEW)
@@ -389,6 +390,7 @@ void frame(uint32_t now,bool intermediate=false){
  bool soundOverlay=soundHud::paint(now);
 #endif
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
+ toastComposed=toastNow;
  int open=-1,sent=0; // the first row of the open window, or -1
 #if defined(MM_M9_PANEL_LAB)
  int x0=0,x1=W,windows=0,narrow=0;
@@ -580,7 +582,7 @@ void decideMotion(uint32_t now){
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
 #if defined(MM_BOARD_M9)
- if(cur.page==FilesView&&input&&cur.fileDepth!=last.fileDepth){
+ if((cur.page==FilesView||cur.page==AdvancedView)&&input&&cur.fileDepth!=last.fileDepth){
   start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
   a.y0=Bar;a.y1=Foot;return;
  }
@@ -653,7 +655,7 @@ bool motionBusy(uint32_t now){
 #if defined(MM_BOARD_M9)
  if(mo::soundHud::moving(now))return true;
 #endif
- float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)));}
+ float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)||(mo::toastComposed&&int32_t(mo::toastEnd-now)>0)));}
 // The next frame of a motion under way, when uiTick drew nothing this time (one frame per tick: the radio and USB
 // are served between frames).
 void motionTick(uint32_t now){

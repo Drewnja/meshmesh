@@ -1,6 +1,9 @@
 #pragma once
 #include <Arduino.h>
 #include "Board.h"
+#if defined(MM_BOARD_M9)
+#include "M9Speed.h"
+#endif
 // Wi-Fi client with internet access (M9): saved networks, NTP time, web map tiles
 // and approximate location by IP. It yields the Wi-Fi radio to the access point,
 // the radar and the USB Wi-Fi probe, and reconnects when they release it.
@@ -42,6 +45,8 @@ class Internet {
   bool queryVector(const String& url);
   bool renderVector(int z,int x,int y);
   bool setYandex(const String& key);
+  bool speedTest(); // wakes the worker for speed::run(); its report goes past result()
+  static const char* roots(); // the certificates every HTTPS connection is checked against
   // Most recently completed network tile, including failed attempts.
   uint32_t tileHttpMs=0,tileDecodeMs=0,tileBytes=0;
   int tileHttpCode=0;

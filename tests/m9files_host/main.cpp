@@ -63,6 +63,15 @@ int main() {
   String token, other;
   {
   uint8_t buf[8];size_t n;uint32_t size;
+  for(const char* item:{"/meshmesh-sdtest-a7b45678.tmp","/MESHmesh-SDTest-A7b45678.TMP"}){
+    assert(!read(item,0,buf,sizeof(buf),n,size)&&code("protected"));
+    assert(!m9files::remove(item)&&code("protected"));
+    assert(!m9files::rename(item,"/copy")&&code("protected"));
+    assert(!m9files::rename("/Documents",item)&&code("protected"));
+    assert(!begin(item,1,other)&&code("protected"));
+  }
+  assert(!privatePath("/meshmesh-sdtest-notes.txt"));
+  assert(!privatePath("/Documents/meshmesh-sdtest-a7b45678.tmp"));
   // The host SD has no history or map cache. Only local reads may reach stat().
   for(const char* item:{"/meshmesh/history.jsonl","/MeShMeSh/HISTORY.JSONL",
                         "/meshmesh/maps/area.json","/meshmesh/maps/areas/09acb123.json",

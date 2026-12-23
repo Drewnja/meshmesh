@@ -37,7 +37,7 @@ const size_t BodyMax=768*1024;
 // Worker hand-off: the loop fills a job and sets Busy; the worker sets Done;
 // the loop reads the result and sets Idle. Buffers belong to whoever holds the phase.
 enum Phase {Idle,Busy,Done};
-enum Kind {JobTile,JobLocate,JobQuery,JobRender};
+enum Kind {JobTile,JobLocate,JobQuery,JobRender,JobSpeed}; // JobSpeed: M9 only
 #if defined(MM_BOARD_M9)
 String yandexKey,queryUrl;
 #endif
@@ -140,6 +140,10 @@ void work(void*){
   tls->setCACert(rootCertificates);tls->setHandshakeTimeout(15);http->setReuse(true);
   for(;;){
     ulTaskNotifyTake(pdTRUE,portMAX_DELAY);if(current()!=Busy)continue;
+#if defined(MM_BOARD_M9)
+    // Its own sockets and report: the loop has nothing to collect, so the worker is free again at once.
+    if(job.kind==JobSpeed){speed::run(body,BodyMax);setPhase(Idle);continue;}
+#endif
     Job j=job;j.ok=false;j.code=0;j.bytes=0;j.error[0]=0;
 #if defined(MM_BOARD_M9)
     j.httpMs=j.decodeMs=0;j.reused=false;
@@ -404,6 +408,11 @@ bool Internet::renderVector(int z,int x,int y){
   if(!idle()||!startWorker(error))return false;
   job.kind=JobRender;job.z=z;job.x=x;job.y=y;setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
+bool Internet::speedTest(){
+  if(!online()||!idle()||!startWorker(error))return false;
+  job.kind=JobSpeed;setPhase(Busy);xTaskNotifyGive(worker);return true;
+}
+const char* Internet::roots(){return rootCertificates;}
 const uint16_t* Internet::exchange(uint16_t*& tile){
   if(current()==Done)std::swap(pixels,tile);
   return tile;
@@ -462,6 +471,9 @@ String Internet::info(){
 }
 String Internet::command(const String& line){
   if(line=="internet"||line=="internet info")return info();
+#if defined(MM_BOARD_M9)
+  if(line=="internet speed"){char text[320];speed::json(text,sizeof text);return text;} // read only: the test starts on the screen
+#endif
   if(line=="internet ntp on"||line=="internet ntp off"){setPeriodic(line.endsWith("on"));return "OK periodic NTP set";}
   if(line=="internet on"){setEnabled(true);return "OK internet on";}
   if(line=="internet off"){setEnabled(false);return "OK internet off";}

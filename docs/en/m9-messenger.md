@@ -2,7 +2,12 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
-Open **Settings → Screen & device → Advanced settings** to test the display. From the first row press **↑** twice, then **OK**. **Back** stops a running test. Press it again to return to the display settings.
+Open **Settings → Advanced settings**. From the first settings row press **↑** twice, then **OK**.
+
+- **Advanced display settings** offers panel controls and four animation tests. **Back** stops a test. Press it again to return to Advanced settings.
+- **Advanced SD card settings** lets you limit the read clock and test writing with readback verification.
+- **[Wi-Fi speed test](m9-speed.md)** measures downloads from the internet or a computer on your LAN.
+- **Device resources** shows memory, CPU frequency and a chart. Press **←/→** to switch pages.
 
 Press **/** in the chat list to search names and history. Latin input also matches transliterated Cyrillic text. Press **OK** to open a result in context.
 
@@ -72,7 +77,15 @@ The bottom shows where visible tiles came from. **RAM** indicates tiles already 
 
 Use `map perf` over USB. The `sd_ms` and `net_ms` values measure the last successful tile read or download until ready in memory. The `http_ms` and `png_ms` values refer to the latest tile request, including failures. The `first_ms` and `full_ms` values appear when the first exact tile and the full set are drawn on the canvas. They include queue and redraw delays up to LCD transfer. Timing restarts when the tile set changes. This command skips SD space queries and omits coordinates, URLs and keys.
 
-The `sd_hz` field in `map perf` reports the SPI clock in hertz for the next SD transaction. M9 tries 20 MHz with CRC enabled and reads 48 sectors twice. If the check fails, it tries 4 MHz and then 1 MHz. A CRC error during operation reduces the clock from 20 to 4 MHz until the next boot. The display clock stays unchanged.
+M9 switches the SD card to High Speed mode (CMD6) and reads at up to 40 MHz. The same sectors are compared with a 20 MHz reference: if 40 MHz fails, the device tries 26.7 MHz and then stays at 20. Every block is checked by CRC. A failed read is repeated in full at the next lower clock, down to 4 MHz, and the clock stays lowered until the next check. A bad sector reported by the card itself does not lower the clock. Writes never run above 20 MHz, and a card without CRC support works at 4 MHz only. The display clock stays unchanged.
+
+A 192 KB sector cache in PSRAM speeds up file lookups in tile folders. Writes drop the sectors they touch. In `map perf`, `sd_hz` is the actual SPI clock of the last data read, `sd_read_hz` and `sd_write_hz` are the clocks of the next operations, `sd_hs` is High Speed mode, `sd_errors` counts lowered clocks since the last check, and `sd_hits` and `sd_misses` describe the cache.
+
+**Settings → Advanced settings → Advanced SD card settings.** Read clock sets the limit: Auto (up to 40 MHz), 26.7, 20 or 4 MHz (4 MHz slows writes too). **OK** checks the card at the new clock and saves the choice. Speed test writes one new `meshmesh-sdtest-*.tmp` file of up to 4 MB, reads it at the working clock, reads it again at the safe clock and compares every byte. Speeds count card transfer time only, with 1 MB = 1,000,000 bytes. Check also includes the comparison itself. **BACK** or **OK** stops the test. The file is removed after the test, a stop or an error. After a power cut M9 removes it at the next start with the same card, once the number inside matches. No new test starts on that card until the old file is gone. The test opens no other files. If the card returns wrong data, the read limit drops to 20 MHz at once and is saved. If the data is wrong at 20 MHz too, reads and writes move to 4 MHz. Read clock can raise it again after a new check.
+
+To check over USB, run `python3 tools/m9_sd_check.py`. By default it only reads: 1.5 MB of sectors are compared at 20 MHz and at the working clock. `--write` adds the file test. Only numbers leave the device. Firmware commands: `map sd`, `map sd test`, `map sd bench`, `map sd stop`, `map sd speed auto|26|20|4`.
+
+Checks without a device: `bash tests/m9sd_host/run.sh` (the driver with a simulated card and a noisy bus, clock selection, the file test) and `M9_SD_CHECK=1 bash tools/ui_preview/build.sh m9 OUT` (the screen). Speeds shown in the preview are made up. 40 MHz and the speed gain have not been verified on a real card yet.
 
 ## Lock and power
 
