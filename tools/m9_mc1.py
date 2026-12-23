@@ -79,6 +79,12 @@ def add_conversation(data, entry, rows, own):
             isRead=True, heardRepeats=m.get('heard', 0), sendCount=m.get('tries', 1),
             retryAttempt=0, maxRetryAttempts=0, linkPreviewFetched=False,
             containsSelfMention=False, mentionSeen=True, failureSeen=True, timestampCorrected=False))
+        if not outgoing:
+            # MC1 matches later BLE copies by the six-byte sender prefix,
+            # sender timestamp and body, even if the contact UUID was remapped.
+            data['messages'][-1].update(
+                senderKeyPrefix=base64.b64encode(bytes.fromhex(entry['peer'])[:6]).decode('ascii'),
+                senderTimestamp=stamp)
         count += 1
     if count:
         data['contacts'].append(dict(

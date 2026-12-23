@@ -137,11 +137,18 @@ int main(){
  dm.sentStamp++;dm.app=true;meshRadio.addMessage(dm);
  dm.sentStamp++;dm.app=false;dm.status=ChatMessage::Queued;meshRadio.addMessage(dm);
  one.connect();CHECK(!one.sync());disconnected(LinkBle);
- Client custom{"M9DM1"};custom.connect();appLink::localDMReady();
+ Bytes header=Bytes("\x7cM9",3)+le(918)+le(0);
+ one.connect();CHECK(ask(header+"chats").at(0)[0]==RespErr);disconnected(LinkBle);
+ Client custom{"M9DM1"};custom.connect();
+ CHECK(ask(header+"chats").at(0)==header+char(1)+"[]\n");
+ appLink::localDMReady();
  CHECK(drain()==std::vector<Bytes>{Bytes(1,char(PushMsgWaiting))});
  auto frame=ask("\x0a");
  CHECK(frame==std::vector<Bytes>{Bytes("\x7dM9\x03",4)+Bytes(8,34)+le(1750000000)+"Ответ"});
  if(const char* path=getenv("M9_FRAME_PATH")){
+  const auto info=ask(Bytes("\x16\x03",2)).at(0);
+  FILE* hello=fopen((Bytes(path)+".info").c_str(),"wb");
+  CHECK(hello&&fwrite(info.data(),1,info.size(),hello)==info.size()&&!fclose(hello));
   FILE* f=fopen(path,"wb");CHECK(f&&fwrite(frame[0].data(),1,frame[0].size(),f)==frame[0].size()&&!fclose(f));
  }
  CHECK(!custom.sync());disconnected(LinkBle);custom.connect();CHECK(ask("\x0a")==frame);

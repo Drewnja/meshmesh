@@ -1,5 +1,6 @@
 // The M9 node catalogue: thousands of synthetic nodes, limits, power cuts at every storage operation.
 #include "NodeBook.h"
+#include "M9CatalogPage.h"
 #include "Hardware.h"
 #include <LittleFS.h>
 #include <SD.h>
@@ -55,7 +56,21 @@ static void thousands(){
  time_t t=time(nullptr);(void)t;
  for(unsigned i=5000;i<5400;i++)CHECK(hear(i,1));CHECK(count()==Max&&status().dropped==304);
  for(unsigned i=5000;i<5400;i++)CHECK(find(id(i)));
- settle();reboot();CHECK(count()==Max);for(unsigned i=5000;i<5400;i++)CHECK(find(id(i)));
+ settle();reboot();CHECK(count()==Max);
+ {
+  CatalogPage page;CHECK(!page.begin("nodes 4096 0")&&!page.begin("nodes 1 0"));
+  CHECK(page.begin("nodes 0 0"));size_t n=0;auto b=page.peek(n);
+  CHECK(n==12+32*106&&!memcmp(b,"N9",2)&&b[2]&&!b[3]&&!memcmp(b+12,at(0)->key,32));
+  if(const char* root=getenv("M9_PAGES")){
+   FILE* file=fopen((std::string(root)+"/catalog").c_str(),"wb");
+   CHECK(file&&fwrite(b,1,n,file)==n&&!fclose(file));
+  }
+  unsigned long long fingerprint;memcpy(&fingerprint,b+4,8);char cmd[64];
+  snprintf(cmd,sizeof cmd,"nodes 0 %016llx",fingerprint);
+  CHECK(page.begin(cmd));b=page.peek(n);CHECK(n==12&&b[3]);
+  CHECK(page.begin("nodes 4064 0"));b=page.peek(n);CHECK(!b[2]&&n==12+32*106);
+ }
+ for(unsigned i=5000;i<5400;i++)CHECK(find(id(i)));
  CHECK(power::most==1&&power::bytes<=2048);
  // Deletions in a crowded hash table leave every other node reachable.
  std::set<uint32_t> gone;for(unsigned i=5000;i<5400;i+=3){CHECK(forget(id(i)));gone.insert(i);}

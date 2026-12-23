@@ -84,7 +84,7 @@ message queue.
   and discards the repeat. Other clients do not recognise repeats, so they get each frame once, as from the stock firmware,
   and do not get what was written on the M9. The app is recognised by the name `MeshC` in `CMD_APP_START`.
 - On its first connection MeshCore One gets, once, the messages received earlier that the board has in memory (up to the
-  last 64 rows). A message deleted in the app may come back then. The archive on the SD card is not sent to MeshCore One.
+  last 64 rows). A message deleted in the app may come back then. Stock MeshCore One does not request the SD archive.
 - The first contact list after a restart is complete, later ones hold only the changes. Removing a contact in the app keeps
   the node in the M9 catalogue and on its map.
 - A channel message from the app goes on air with the app's time, so that the app recognises repeats by repeaters.
@@ -113,7 +113,15 @@ gmake generate
 open MC1.xcodeproj
 ```
 
-The client requests the extension with ID `M9DM1` in `CMD_APP_START`. After the normal queue, M9 offers terminal outgoing DMs to known active contacts from the last 64 messages across all chats. Delivery requires an ACK. Copies travel over the companion link only. Reconnecting may restore a recently deleted message within this window. Unknown, blocked or ambiguous contacts are skipped. Use import for older messages.
+The client requests the extension with ID `M9DM1` in `CMD_APP_START`. After the normal queue, M9 offers terminal outgoing DMs to known active contacts from the last 64 messages across all chats. Delivery requires an ACK. Copies travel over the companion link only. Reconnecting may restore a recently deleted message within this window. Unknown, blocked or ambiguous contacts are skipped. For older messages this build automatically reads the archive after regular sync.
+
+The client reads 16 messages per page for known direct conversations and channels including Public. It checks contact public keys and derives channel IDs from keys already on the phone. Archived messages are marked read and do not trigger alerts. Rooms, unknown or blocked contacts, sends from the phone and records without a sender timestamp are excluded. This transfers text and direction. It does not reconstruct radio metrics, edit history, structured reactions or attachments.
+
+The app checkpoints each conversation after saving the page. A disconnect replays the incomplete page. If a sector is damaged or a send is pending, the client saves available rows and retries the affected page on the next sync. A changed initial record or a shorter archive starts a new scan. Sync is additive, so reloading can restore messages deleted on the phone.
+
+A separate pass reads the node catalogue in blocks of 32 even when only internal storage is available. Unchanged blocks return just a fingerprint. Passive nodes go into discovery, leaving active contacts unchanged. This optional client build raises the discovered node limit to 8192. Deletion on one side does not delete data on the other.
+
+Fragment `7c 4d 39` carries a transfer ID and sequence number (4 bytes each, little-endian). Request zero adds `chats`, `ID BEFORE COUNT` or `nodes FIRST FINGERPRINT`. Responses echo the header followed by more (0), end (1) or error (2) and up to 164 bytes. Each fragment needs a separate request. A 15-second idle timeout releases the reader.
 
 Frame `7d 4d 39` carries status (3 or 4), the first 8 recipient key bytes, the 4-byte little-endian sender timestamp and UTF-8 text. Both methods use the first 16 bytes of SHA-256 over two 8-byte key prefixes (sender then recipient), timestamp in the same format and text as the outgoing message UUID. Stock clients are never offered this frame.
 

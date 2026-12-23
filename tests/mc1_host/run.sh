@@ -16,5 +16,11 @@ if test -f "$pkg/Sources/MC1Services/Services/M9Direct.swift"; then
   test ! -e "$pkg/Tests/MC1ServicesTests/M9DirectTests.swift"
   extra="$pkg/Tests/MC1ServicesTests/M9DirectTests.swift"
   cp tests/mc1_host/M9DirectTests.swift "$extra"
+  if test -f "$pkg/Sources/MC1Services/Services/M9Archive.swift"; then
+    export M9_PAGES="$d"
+    SANITIZE=address,undefined bash tests/history_host/run.sh
+    bash tests/nodebook_host/run.sh
+    cat tests/mc1_host/M9PageTests.swift >> "$extra"
+  fi
 fi
 swift test -j 5 --package-path "$pkg" --filter m9ArchiveRoundTrip

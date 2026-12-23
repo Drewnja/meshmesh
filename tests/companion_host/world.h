@@ -97,3 +97,10 @@ inline void copyUtf8(char* d,const char* s,size_t n){strlcpy(d,s,n);}
 inline String applySettings(JsonObjectConst){return "OK";}
 inline String executeCommand(const String&){return "OK";}
 inline uint32_t blePin(){return 123456;}
+
+#include "NodeBook.h"
+namespace nodebook {
+inline unsigned slots(){return 0;}
+inline Status status(){return {};}
+inline const Node* at(unsigned){return nullptr;}
+}

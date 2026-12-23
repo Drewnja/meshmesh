@@ -1,5 +1,6 @@
 // Synthetic messages only. The card and internal storage are folders, with FatFs rules and failures (HostFiles.h).
 #include "HistoryStorage.h"
+#include "M9ArchiveLink.h"
 #include "Hardware.h"
 #include "M9Files.h"
 #include <LittleFS.h>
@@ -133,6 +134,21 @@ static int everyday(){
      JsonArray a=d["messages"];MUST(a.size()&&a.size()<=64);for(size_t i=a.size();i--;){if(a[i]["outgoing"])MUST(a[i]["app"].is<bool>()&&a[i]["sent_stamp"].is<uint32_t>());uint32_t at=a[i]["index"];MUST(last==~0u||at+1==last);last=at;seen++;}
      before=d["first"];if(!before)break;}
    MUST(seen==470&&last==0);
+   companion::ArchiveLink<archive::ArchiveReply> link;
+   std::string cmd=id+" 66 8",packet="|M9abcd"+std::string(4,0),joined;
+   auto pull=[&](uint32_t seq,uint32_t ms){
+     memcpy(&packet[7],&seq,4);
+     std::string in=packet+(seq?"":cmd);
+     uint8_t out[176];size_t n=link.fragment((const uint8_t*)in.data(),in.size(),out,sizeof out,ms);
+     MUST(n>=12&&n<=sizeof out&&!memcmp(out,packet.data(),11));
+     joined.append((const char*)out+12,n-12);return int(out[11]);
+   };
+   MUST(pull(0,0)==0&&pull(2,1)==2&&pull(1,15000)==2);
+   joined.clear();
+   for(uint32_t seq=0;;seq++){
+     auto result=pull(seq,seq+16000);MUST(result<2&&seq<100);if(result==1)break;
+   }
+   MUST(joined==reply(cmd.c_str(),ok)&&ok);
    for(const char* bad:{"","ALL x","zz","ALL 1 0","ALL 1 2 3","-1"}){reply(bad,ok);MUST(!ok);}
    s=reply("ALL",ok);d.clear();MUST(ok&&!deserializeJson(d,s)&&d["total"]==0&&d["messages"].size()==0);}
 
@@ -314,10 +330,51 @@ static int many(){
    for(unsigned i=0;i<90;i++)MUST(total(0x0000ABCD00000000ull+i)==100);boot(true);MUST(settle());for(unsigned i=0;i<90;i++)MUST(total(0x0000ABCD00000000ull+i)==100);}
   return 0;
 }
+// When running the client integration tests, capture the actual fragment
+// boundaries from the synthetic SD. Swift replays them with fresh transfer IDs.
+static int clientPages(){
+  wipe();boot(true);
+  for(unsigned i=0;i<81;i++){
+    if(i%2)incoming(meshRadio,Peer1,Me,"вход "+String(i));
+    else{meshRadio.sendMessage("out "+String(i),Peer1);meshRadio.tick();meshRadio.resetPath(nextId);}
+    for(int k=0;k<4;k++)meshRadio.tick();
+  }
+  incoming(meshRadio,Room,meshmesh::Broadcast,"public text");MUST(settle());
+  MUST(total(Peer1)==81&&total(meshmesh::Broadcast)==1);
+  meshRadio.peerCount=1;
+  auto& person=meshRadio.peers[0];person.id=Peer1;person.type=1;strcpy(person.name,"Hill");
+  memset(person.publicKey,0,32);for(int i=0;i<8;i++)person.publicKey[i]=uint8_t(Peer1>>(56-8*i));
+  std::vector<std::string> requests={"chats","ALL 1 1"};
+  for(int first=0;first<81;first+=16){
+    int end=std::min(first+16,81);
+    requests.push_back(std::string(meshRadio.idText(Peer1).c_str())+" "+std::to_string(end)+" "+std::to_string(end-first));
+  }
+  requests.push_back(std::string(meshRadio.idText(Peer1).c_str())+" 48 16");
+  for(const auto& args:requests){
+    bool damaged=&args==&requests.back();
+    if(damaged){
+      auto path=file(Peer1),bytes=slurp(path);bytes[512*34+130]^=1;spill(path,bytes);
+    }
+    companion::ArchiveLink<archive::ArchiveReply> link;
+    std::string header="|M9abcd"+std::string(4,0);
+    std::ofstream out;
+    if(const char* root=getenv("M9_PAGES"))out.open(std::string(root)+"/"+args+(damaged?".bad":""),std::ios::binary);
+    for(uint32_t seq=0;;seq++){
+      memcpy(&header[7],&seq,4);
+      std::string in=header+(seq?"":args);
+      uint8_t frame[176];size_t n=link.fragment((const uint8_t*)in.data(),in.size(),frame,sizeof frame,seq);
+      MUST(n>=12&&n<=sizeof frame&&!memcmp(frame,header.data(),11)&&frame[11]<2&&seq<200);
+      if(getenv("M9_PAGES")){out.put(char(n));out.write((const char*)frame,n);MUST(out.good());}
+      if(frame[11]==1)break;
+    }
+  }
+  return 0;
+}
+
 // check FOLDER PART: the parts are independent, run.sh runs them side by side.
 int main(int,char** argv){
   int part=atoi(argv[2]);sd=std::string(argv[1])+"/sd"+argv[2];flash=std::string(argv[1])+"/flash"+argv[2];strcpy(config.name,"Me");
-  int (*const parts[])()={everyday,oldLogs,failures,restarts,many};
+  int (*const parts[])()={everyday,oldLogs,failures,restarts,many,clientPages};
   int bad=parts[part]();if(!bad&&(host::opened.size()>1||host::mostOpen>2)){printf("FAIL open files, most %zu\n",host::mostOpen);bad=1;}
   if(!bad)printf("PASS history archive, part %d: %u checks\n",part,checks);return bad;
 }

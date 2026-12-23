@@ -23,5 +23,5 @@ for f in tests/history_host/main.cpp src/HistoryArchive.cpp src/HistoryStorage.c
 done
 all
 "${CXX:-c++}" ${SANITIZE:+-fsanitize=$SANITIZE} "$out"/*.o -o "$out/check"
-for part in 0 1 2 3 4; do perl -e 'alarm 60;exec @ARGV' "$out/check" "$out" $part & pids="$pids $!"; done
+for part in 0 1 2 3 4 5; do perl -e 'alarm 60;exec @ARGV' "$out/check" "$out" $part & pids="$pids $!"; done
 all

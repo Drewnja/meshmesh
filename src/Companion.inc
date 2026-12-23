@@ -7,6 +7,9 @@
 #include "Version.h"
 #if defined(MM_BOARD_M9)
 #include "CompanionQueue.h"
+#include "HistoryStorage.h"
+#include "M9ArchiveLink.h"
+#include "M9CatalogPage.h"
 #include <esp_heap_caps.h>
 #include <new>
 #endif
@@ -122,7 +125,21 @@ struct CompanionCore {
  void ok(){start(RespOk);send();}
  void err(uint8_t code){start(RespErr);u8(code);send();}
 #if defined(MM_BOARD_M9)
- void clearLink(){outHead=outCount=0;listing=false;scope=0;if(box)box->release();mc1=m9Direct=false;appName=0;}
+ struct ExtendedReply {
+  archive::ArchiveReply messages;
+  nodebook::CatalogPage nodes;
+  bool catalog=false;
+  bool begin(const String& args){
+   catalog=!strncmp(args.c_str(),"nodes ",6);
+   return catalog?nodes.begin(args.c_str()):messages.begin(args);
+  }
+  bool okay()const{return catalog||messages.okay();}
+  const uint8_t* peek(size_t& amount){return catalog?nodes.peek(amount):messages.peek(amount);}
+  void advance(size_t amount){if(catalog)nodes.advance(amount);else messages.advance(amount);}
+  bool finished()const{return catalog?nodes.finished():messages.finished();}
+ };
+ companion::ArchiveLink<ExtendedReply> historyLink;
+ void clearLink(){historyLink.cancel();outHead=outCount=0;listing=false;scope=0;if(box)box->release();mc1=m9Direct=false;appName=0;}
  companion::Queue* queue(){
   if(!boxTried&&core()){boxTried=true;void* memory=heap_caps_malloc(sizeof(companion::Queue),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
    if(memory){box=new(memory) companion::Queue;QueueFile file;box->load(file,aliasOf(core()->self_id.pub_key));file.close();}}
@@ -130,6 +147,7 @@ struct CompanionCore {
  }
  // Stored a little later: a message the linked app takes at once causes no write.
  void store(bool now=false){
+  historyLink.tick(millis());
   if(!box||!box->dirty()){storeAt=0;return;}
   if(!storeAt){storeAt=millis()+2000;if(!storeAt)storeAt=1;}
   if(!now&&int32_t(millis()-storeAt)<0)return;
@@ -212,6 +230,7 @@ struct CompanionCore {
   q->setBackfilled(true);
  }
  void appStart(const uint8_t* frame,size_t len){
+  historyLink.cancel();
   if(box)box->release();
   // MeshCore One gives the first five letters of "MeshCore-Swift"; MeshCore Open and the libraries differ.
   m9Direct=len==13&&!memcmp(frame+8,"M9DM1",5);
@@ -403,6 +422,13 @@ struct CompanionCore {
   if(cmd==CmdDeviceQuery&&len>=2){appVersion=frame[1];deviceInfo();return;}
   if(!core()){err(ErrBadState);return;} // repeater and room roles: no chat contacts
   auto* d=core();
+#if defined(MM_BOARD_M9)
+  if(cmd==0x7c&&m9Direct){
+   n=historyLink.fragment(frame,len,f,sizeof f,millis());
+   if(n)send();else err(ErrIllegalArg);
+   return;
+  }
+#endif
   switch(cmd){
    case CmdAppStart:if(len<8)break;listing=false;
 #if defined(MM_BOARD_M9)

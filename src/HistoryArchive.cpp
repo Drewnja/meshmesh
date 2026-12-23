@@ -630,6 +630,16 @@ void ArchiveReply::next(){
       uint32_t total;if(!count(chat,total)){fail();return;}
       StaticJsonDocument<512> item;
       item["chat"]=meshRadio.idText(chat);item["count"]=total;
+      // A replacement SD can have the same chat and row count. The first
+      // record identifies its history without exposing text in a checkpoint.
+      if(total){
+        ChatMessage first;unsigned got=0;bool validFirst=false;
+        if(read(chat,0,1,&first,&validFirst,got)&&got&&validFirst){
+          char generation[32];snprintf(generation,sizeof generation,"%08X%08X%08X",
+            unsigned(first.session),unsigned(first.id),unsigned(first.timestamp));
+          item["generation"]=generation;
+        }
+      }
       // Only public metadata. A room or a channel is never a direct conversation.
       const uint8_t* key=nullptr;const char* name=nullptr;
       if(!channels::isChannel(chat)){

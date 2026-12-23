@@ -24,8 +24,34 @@ def prepare(root):
 
     edit(protocol / 'PacketBuilder.swift', 'let truncatedId = String(clientId.prefix(5))',
          'let truncatedId = clientId == "MeshCore-Swift" ? "M9DM1" : String(clientId.prefix(5))')
+    changes[services / 'Services/M9Archive.swift'] = Path(__file__).with_name('M9Archive.swift').read_text()
+    anchor = '  case binaryResponse(tag: Data, data: Data)'
+    edit(protocol.parent / 'Events/MeshEvent.swift', anchor, anchor + '\n  case m9Archive(Data)')
+    anchor = '  public static let maxDiscoveredNodes = 1000'
+    edit(services / 'Services/PersistenceStore.swift', anchor, anchor.replace('1000', '8192'))
+    anchor = '  private static let publicChannelSecret = Data(['
+    edit(services / 'Services/ChannelService.swift', anchor, anchor.replace('private ', ''))
+    anchor = '  func savedDirectMessage(_ incoming: MessageDTO, timestamp: UInt32, body: Data)'
+    edit(services / 'Services/PersistenceStore+DirectMessageReceive.swift', anchor, '}\n\nextension PersistenceStore {\n' + anchor)
+    polling = services / 'Services/MessagePollingService.swift'
+    anchor = '  private func stopEventMonitoring() async {'
+    edit(polling, anchor, '  private var m9Task: Task<Void, Never>?\n' + anchor +
+         '\n    m9Task?.cancel()\n    m9Task = nil')
+    changes[polling] += Path(__file__).with_name('M9Polling.swift').read_text()
+    anchor = '      await setLastSyncDate(Date())'
+    edit(services / 'Sync/SyncCoordinator+Sync.swift', anchor, anchor + '''
+      if let polling = messagePollingService as? MessagePollingService {
+        await polling.startM9History(radio: radioID, coordinator: self)
+      }''')
     anchor = '    guard let code = ResponseCode(rawValue: firstByte) else {'
-    edit(protocol / 'PacketParser.swift', anchor, '''    if firstByte == 0x7d {
+    edit(protocol / 'PacketParser.swift', anchor, '''    if firstByte == 0x7c {
+      let frame = Data(data)
+      guard (12...176).contains(frame.count), frame[1] == 77, frame[2] == 57 else {
+        return .parseFailure(data: data, reason: "Invalid M9 archive frame")
+      }
+      return .m9Archive(frame)
+    }
+    if firstByte == 0x7d {
       let frame = Data(data)
       guard (17...176).contains(frame.count), frame[1] == 77, frame[2] == 57,
             frame[3] == 3 || frame[3] == 4, frame.readUInt32LE(at: 12) != 0,

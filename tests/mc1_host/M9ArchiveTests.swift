@@ -31,5 +31,8 @@ import Testing
   #expect(rows.contains { $0.text == "Ответ" && $0.direction == .outgoing && $0.status == .delivered })
   #expect(rows.contains { $0.text == "No ACK" && $0.direction == .outgoing && $0.status == .failed })
   #expect(rows.contains { $0.text == "Received" && $0.direction == .incoming })
+  let incoming = try #require(rows.first { $0.direction == .incoming })
+  #expect(incoming.senderKeyPrefix == peer.publicKey.prefix(6))
+  #expect(incoming.senderTimestamp == 1750000001)
   #expect(peer.unreadCount == 0)
 }
