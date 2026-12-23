@@ -1241,9 +1241,8 @@ String alternativeName(){return t("Alternative UI","Альтернативный
 #elif defined(MM_BOARD_M9)
 #include "UiM9Energy.inc"
 #include "UiM9Tones.inc"
-const int settingsCount=13,SettingsHome=11;
+const int settingsCount=12;
 namespace advanced {String menuTitle();void sliders(int cx,int cy,uint16_t c,uint16_t hole);void enter();}
-namespace homeedit {String menuTitle();void gridIcon(int cx,int cy,uint16_t c);void open(Page back);}
 #else
 const int settingsCount=9;
 #endif
@@ -1258,14 +1257,14 @@ struct SettingsMenu {
 #if defined(MM_BOARD_T5)
  IcLayout,IcOrientation,IcKeyboard,
 #elif defined(MM_BOARD_M9)
- IcSensor,IcNote,IcGear,IcGear, // the last two are drawn as sliders and as a grid
+ IcSensor,IcNote,IcGear, // the last one is drawn as sliders
 #endif
  IcPower};
  String names[settingsCount]={t("Radio","Радио"),t("Screen & device","Экран и устройство"),t("GPS & compass","GPS и компас"),t("Connections","Подключения"),t("Module health","Состояние модулей"),t("Keys & help","Клавиши и подсказки"),t("Saved maps","Сохранённые карты"),t("Device mode","Режим работы"),
 #if defined(MM_BOARD_T5)
  alternativeName(),t("UI orientation","Ориентация интерфейса"),t("Keyboard orientation","Ориентация клавиатуры"),
 #elif defined(MM_BOARD_M9)
- energy::title(),t("Melodies","Мелодии"),advanced::menuTitle(),homeedit::menuTitle(),
+ energy::title(),t("Melodies","Мелодии"),advanced::menuTitle(),
 #endif
  t("Turn off","Выключить")};
  String details[settingsCount]={String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · "+String(config.power)+" dBm",
@@ -1276,7 +1275,7 @@ struct SettingsMenu {
 #if defined(MM_BOARD_T5)
  flag(alternative),orientationName(uiPortrait),orientationName(kbPortrait),
 #elif defined(MM_BOARD_M9)
- energy::label(energy::policy)+" · "+flag(energy::active),tonesui::nameOfTone(tones::selected()),t("Display, SD card, Wi-Fi, memory","Экран, SD-карта, Wi-Fi, память"),t("Order of the icons, hidden apps","Порядок значков, скрытые приложения"),
+ energy::label(energy::policy)+" · "+flag(energy::active),tonesui::nameOfTone(tones::selected()),t("Display, SD card, Wi-Fi, memory","Экран, SD-карта, Wi-Fi, память"),
 #endif
  powerOnHint()};
 };
@@ -1286,13 +1285,13 @@ void drawSettings(){
 #if defined(MM_BOARD_T5)
  info,info,info,
 #elif defined(MM_BOARD_M9)
- ok,violet,accent,info,
+ ok,violet,accent,
 #endif
  bad};
  int first=max(0,selected-5);for(int i=first;i<settingsCount&&i<first+6;i++){int y=24+(i-first)*32;bool focus=selected==i;listRow(y,30,focus);target(8,y,304,30,i);
   g().fillRoundRect(16,y+4,22,22,5,card);
 #if defined(MM_BOARD_M9)
-  if(i==10)advanced::sliders(27,y+14,hues[i],card);else if(i==SettingsHome)homeedit::gridIcon(27,y+15,hues[i]);else
+  if(i==10)advanced::sliders(27,y+14,hues[i],card);else
 #endif
   icon(menu.icons[i],27,y+15,7,hues[i],card);
   text(46,y+14,fit(menu.names[i],244,bold),ink,bold);text(46,y+26,fit(menu.details[i],250,small),dim,small);tri(302,y+15,1,4,focus?accent:faint);}
@@ -2005,7 +2004,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==TonesView&&tonesui::key(key))return;
  if(page==AdvancedView&&advanced::key(key))return;
  if(page==HomeEdit&&homeedit::key(key))return;
- if((page==Home||page==Folder)&&key==KeyHold){homeedit::open(page);return;} // a phone's long press
+ if((page==Home||page==Folder)&&key==KeyHold){homeedit::open(page);return;} // a phone's long press: the icons shake, the held one is taken
  if(page==EnergyView){
   if(key==KeyLeft||key==KeyUp){energy::adjust(-1);return;}
   if(key==KeyRight||key==KeyDown){energy::adjust(1);return;}
@@ -2219,7 +2218,6 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #if defined(MM_BOARD_M9)
  else if(page==Settings&&selected==9){tonesui::open();change(TonesView);}
  else if(page==Settings&&selected==10)advanced::enter();
- else if(page==Settings&&selected==SettingsHome)homeedit::open(Settings);
  else if(page==Settings&&selected==8){energy::draftPolicy=energy::policy;change(EnergyView);}
 #endif
  else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t("OK again: turn off","Ещё раз OK: выключить"),warn);return;}powerArmed=0;powerOff();}
@@ -2542,6 +2540,8 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 #if defined(MM_BOARD_M9) && defined(MM_UI_PREVIEW)
 String previewReactions(unsigned i){return inbox::reactionSummary(meshRadio.history[i]);}
 void previewMotion(uint8_t mode){mo::mode=mode;}
+bool previewSway(){return mo::grid::swayOn;}
+uint8_t previewSaver(uint8_t policy){uint8_t was=energy::policy;energy::policy=policy;energy::sample(millis(),true);dirty=true;return was;}
 #endif
 #if defined(MM_BOARD_T5) && defined(MM_UI_PREVIEW)
 void previewEdition(time_t stamp,bool portrait,bool activity){

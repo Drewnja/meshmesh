@@ -62,7 +62,7 @@ struct Frame{
 #if defined(MM_BOARD_M9)
  bool mapLayer=false,mapMove=false,mapFade=false;
  uint8_t mapScene=0,fileDepth=0;
- bool tiles=false;uint32_t tileLook=0; // the home screen editor (UiM9Grid.inc); look: what its tiles show
+ bool tiles=false,sway=false; // the home screen editor (UiM9Grid.inc); its tiles may sway
 #endif
  int8_t page=-1;bool locked=false;int selected=0;
  Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
@@ -390,6 +390,7 @@ void frame(uint32_t now,bool intermediate=false){
  float e=a.kind!=Idle?eased(now):1;
 #if defined(MM_BOARD_M9)
  if(a.kind==Camera)camera::prepare(e);
+ const bool swaying=grid::prepare(now)&&a.kind==Idle; // the editor's tiles at rest
  bool soundOnly=intermediate&&panelOk&&wasIdle&&toastBox.empty()&&soundHud::moving(now);
  bool soundOverlay=soundHud::paint(now);
 #endif
@@ -438,6 +439,9 @@ void frame(uint32_t now,bool intermediate=false){
 #endif
   bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
   const uint16_t* px=rowBuf;
+#if defined(MM_BOARD_M9)
+  if(y>=Bar&&y<Foot&&(a.kind==Grid||swaying)){composed=true;grid::compose(y,e,show,rise,rowBuf);}else
+#endif
   if(!composed)px=rowB(y);
   else if(a.kind==Push||a.kind==Pop||a.kind==Fade){
    composePage(y,e,rowBuf);
@@ -451,7 +455,6 @@ void frame(uint32_t now,bool intermediate=false){
 #if defined(MM_BOARD_M9)
   else if(a.kind==LockWave)composeLock(y,e,rowBuf);
   else if(a.kind==Camera)camera::compose(y,rowBuf);
-  else if(a.kind==Grid)grid::compose(y,e,rowBuf);
 #endif
   else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
   else if(a.kind==Glide)composeGlide(y,e,rowBuf);
@@ -527,6 +530,9 @@ void hold(uint32_t now){
  bool band=!toastBox.empty()&&(toastWaits(now)||toastMoving(now,s,r));
  for(int y=0;y<H;y++){
   bool h=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(band&&y>=ToastTop&&y<ToastTop+ToastRows);
+#if defined(MM_BOARD_M9)
+  h|=cur.tiles&&y>=Bar&&y<Foot; // the panel shows them swaying
+#endif
   if(h)memcpy(prev+y*W,B+y*W,W*2);held[y]=h;
  }
 }
@@ -554,32 +560,36 @@ void keepOrStop(){
  if(!same||!fits)a.kind=Idle;
 }
 #if defined(MM_BOARD_M9)
-// The editor's tiles: a new order or a lifted tile moves them, a hidden or shown one fades. A pure scroll without a
-// lifted tile is left to the list motion below (the focus stays still while the rows pass).
+// The editor's tiles: a new order or a lifted tile moves them; one that is hidden, shown or gets the focus fades where
+// it stands. Tiles at rest (no sway: battery saver) leave a pure scroll and the focus to the list motions below.
 bool grid::decide(uint32_t now,bool input,bool full){
  if(!cur.tiles||!last.tiles)return false;
- bool moved=false,shift=live.lifted<0&&old.lifted<0;int dy=0;bool first=true;
+ const bool sway=swayIn(cur,now);
+ bool moved=false,looks=false,focus=false,shift=live.lifted<0&&old.lifted<0;int dy=0;bool first=true;
  for(int i=0;i<Items;i++){
   const Rect &p=old.tile[i].at,&q=live.tile[i].at;if(p.empty()&&q.empty())continue;
+  if(p.empty()!=q.empty()){moved=true;shift=false;continue;}
+  uint8_t look=old.tile[i].look^live.tile[i].look;looks|=(look&Dimmed)!=0;focus|=(look&Focused)!=0;
   if(p!=q)moved=true;
   if(first){dy=q.y-p.y;first=false;}
   if(p.x!=q.x||p.w!=q.w||q.y-p.y!=dy)shift=false;
  }
- bool looks=cur.tileLook!=last.tileLook,running=a.kind==Grid&&!a.tw.done(now);
- if(!moved&&!looks)return false;
+ bool running=a.kind==Grid&&!a.tw.done(now);
+ if(!moved&&!looks&&!(sway&&focus))return false;
  if(!input){if(moved&&a.kind==Grid)a.kind=Idle;return moved;}
- if(!full||!moved){
+ if(!full||(!moved&&!sway)){
   if(running&&!moved)return true;
   mo::start(Fade,now,full?170:130);a.y0=Bar;a.y1=Foot;return true;
  }
- if(shift&&!running)return false;
+ if(shift&&!running&&!sway)return false;
  float e=running?eased(now):1;
  for(int i=0;i<Items;i++){
-  const Tile& p=old.tile[i];Rect here=running?lerpRect(from[i],p.at,e):p.at;
-  from[i]=here.empty()?live.tile[i].at:here;leaves[i]=p.seen&&!live.tile[i].seen;gone[i]=p.at;
+  const Tile &p=old.tile[i],&q=live.tile[i];Rect here=running&&!p.at.empty()?lerpRect(from[i],p.at,e):p.at;
+  from[i]=here.empty()?q.at:here;leaves[i]=p.seen&&!q.seen;gone[i]=p.at;
+  mixed[i]=q.at.empty()?Out:p.at.empty()?In:p.seen&&q.seen&&p.look!=q.look&&p.at.w==q.at.w&&p.at.h==q.at.h?Mix:Solid;
  }
  top=live.lifted>=0?live.lifted:old.lifted;
- mo::start(Grid,now,live.lifted!=old.lifted?200:280);a.y0=Bar;a.y1=Foot;return true;
+ mo::start(Grid,now,live.lifted!=old.lifted||!moved?200:280);a.y0=Bar;a.y1=Foot;return true;
 }
 #endif
 void decideMotion(uint32_t now);
@@ -697,7 +707,17 @@ bool motionBusy(uint32_t now){
 // The next frame of a motion under way, when uiTick drew nothing this time (one frame per tick: the radio and USB
 // are served between frames).
 void motionTick(uint32_t now){
- if(!motionBusy(now))return;
+ if(!motionBusy(now)){
+#if defined(MM_BOARD_M9)
+  // The editor's tiles sway at a calm pace, composed from the drawn page; one more frame when they stop.
+  if((!mo::grid::swayIn(mo::last,now)&&!mo::grid::swayOn)||now-mo::lastFrame<mo::grid::SwayGap)return;
+#if defined(MM_M9_PANEL_LAB)
+  if(hardware.panelTeReady()&&hardware.panelTeEdges()==mo::frameEdge)return;
+#endif
+  mo::frame(now,true);
+#endif
+  return;
+ }
 #if defined(MM_M9_PANEL_LAB)
  // No spin wait. An absent, noisy or sleeping panel falls back to the timer.
  if(hardware.panelTeReady()){

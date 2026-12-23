@@ -4,15 +4,15 @@ Press **M** on the home screen to toggle device sound. A crossed-out bell in the
 
 ## Home screen
 
-Hold **OK** on an icon or open **Settings → Home screen**. Press **OK** to pick up the icon, move it with the arrows and press **OK** again to drop it. The other icons slide into place. Press **Back** while moving to return the icon to its original position.
+Hold **OK** on an icon. Icons start to wiggle and the selected icon follows the arrow keys immediately. Press **OK** to drop it or pick up another one. **Home** saves changes and exits editing.
 
-- **H** or **DEL** hides or shows an icon. Hidden icons appear dimmed in the editor. Quick Send and Quick Counter are hidden by default. Updates preserve saved messages, counts and custom layouts.
-- **F** opens a folder so you can rearrange the icons inside.
-- **S** saves the layout. Press **R** and **OK** to restore the default order and remove custom folders, then **S** to apply the reset.
+- **D** asks whether to hide the icon. **OK** confirms and **Back** cancels. Hiding an app preserves its data.
+- **H** shows hidden apps. By default these are Quick Send and Quick Counter. Select a hidden icon and press **D** to restore it.
+- **F** opens a folder so you can rearrange the icons inside. **R** offers to restore the default order and remove custom folders.
 
 ## Advanced settings
 
-Open **Settings → Advanced settings**. From the first settings row press **↑** three times, then **OK**.
+Open **Settings → Advanced settings**. From the first settings row press **↑** twice, then **OK**.
 
 - **Advanced display settings** offers panel controls and four animation tests. **Back** stops a test. Press it again to return to Advanced settings.
 - **Advanced SD card settings** lets you limit the read clock and test writing with readback verification.

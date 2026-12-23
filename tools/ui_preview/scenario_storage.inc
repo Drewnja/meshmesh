@@ -4,7 +4,7 @@
   auto has=[](const char* json){return uiStatus().indexOf(json)>=0;};
   config.dimAfter=config.autoLock=0;
   key(0x82);
-  key(0x90);for(int i=0;i<5;i++)key(0xb5);key(13);
+  key(0x90);for(int i=0;i<4;i++)key(0xb5);key(13);
   check(has("\"page\":\"energy\""),"settings");
   shot("energy");
   key(0x82);

@@ -1908,11 +1908,6 @@
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "Ekran, karta SD, Wi-Fi, pamięć"
  },
- "2cf5d2b4": {
-  "en": "Order of the icons, hidden apps",
-  "ru": "Порядок значков, скрытые приложения",
-  "text": "Kolejność ikon, ukryte aplikacje"
- },
  "31760903": {
   "en": "Searching: ",
   "ru": "Поиск: ",
@@ -3233,11 +3228,6 @@
   "ru": "Пик сброшен",
   "text": "Szczyt wyzerowany"
  },
- "8b1ba9b1": {
-  "en": "Map unavailable",
-  "ru": "Карта недоступна",
-  "text": "Mapa niedostępna"
- },
  "84949ebc": {
   "en": "On",
   "ru": "Вкл",
@@ -3247,6 +3237,11 @@
   "en": "Off",
   "ru": "Выкл",
   "text": "Wył."
+ },
+ "8b1ba9b1": {
+  "en": "Map unavailable",
+  "ru": "Карта недоступна",
+  "text": "Mapa niedostępna"
  },
  "dfaaae87": {
   "en": "Settings not saved",
@@ -8805,6 +8800,31 @@
   "ru": "Включить",
   "text": "Włącz"
  },
+ "628f38f3": {
+  "en": "No hidden icons",
+  "ru": "Скрытых значков нет",
+  "text": "Brak ukrytych ikon"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "Ustawienia zawsze zostają na ekranie"
+ },
+ "6a9ed2af": {
+  "en": "Hide this icon?",
+  "ru": "Скрыть этот значок?",
+  "text": "Ukryć tę ikonę?"
+ },
+ "1def2e79": {
+  "en": "H lists hidden icons, D brings one back.",
+  "ru": "H покажет скрытые значки, D вернёт значок.",
+  "text": "H pokaże ukryte ikony, D przywróci ikonę."
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "Ukryj"
+ },
  "5cb2b7df": {
   "en": "Save the new layout?",
   "ru": "Сохранить новую раскладку?",
@@ -8830,30 +8850,30 @@
   "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
   "text": "Ikony wrócą na swoje miejsca. Własne foldery zostaną usunięte."
  },
- "cfbed27c": {
-  "en": "Icons return to their places. S then saves it.",
-  "ru": "Значки вернутся на свои места. Затем S сохранит.",
-  "text": "Ikony wrócą na swoje miejsca. Potem S zapisze."
+ "7c543a40": {
+  "en": "Icons return to their places. HOME then saves it.",
+  "ru": "Значки вернутся на свои места. Затем HOME сохранит.",
+  "text": "Ikony wrócą na swoje miejsca. Potem HOME zapisze."
  },
  "115e862a": {
   "en": "Reset",
   "ru": "Сбросить",
   "text": "Resetuj"
  },
- "0db3ae3f": {
-  "en": "Show",
-  "ru": "Показать",
-  "text": "Pokaż"
- },
- "10eb2cb0": {
-  "en": "Hide",
-  "ru": "Скрыть",
-  "text": "Ukryj"
+ "aeca4904": {
+  "en": "Hidden icons",
+  "ru": "Скрытые",
+  "text": "Ukryte"
  },
  "dd4f2b14": {
   "en": "Move",
   "ru": "Двигать",
   "text": "Przesuń"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "Pokaż"
  },
  "310d993c": {
   "en": "Reset",
@@ -8874,11 +8894,6 @@
   "en": "Home screen saved",
   "ru": "Главный экран сохранён",
   "text": "Ekran główny zapisany"
- },
- "ed30d93a": {
-  "en": "Settings always stay on the screen",
-  "ru": "Настройки всегда остаются на экране",
-  "text": "Ustawienia zawsze zostają na ekranie"
  },
  "b3f61b3f": {
   "en": "Pages",

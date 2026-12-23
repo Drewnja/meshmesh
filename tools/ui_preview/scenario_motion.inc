@@ -6,14 +6,20 @@
 // GIFs of them.
 extern uint16_t previewPanel[320*240];extern uint32_t panelPixels;
 bool uiMotionBusy();
+#if defined(MM_BOARD_M9)
+bool previewSway();
+#endif
 static void panelSave(const std::string& path){
  FILE* f=fopen(path.c_str(),"wb");fprintf(f,"P6 320 240 255\n");
  for(int i=0;i<320*240;i++){uint16_t p=previewPanel[i];uint8_t rgb[3]={uint8_t((p>>11&31)*255/31),uint8_t((p>>5&63)*255/63),uint8_t((p&31)*255/31)};fwrite(rgb,1,3,f);}
  fclose(f);
 }
 static void panelCheck(const char* name){
- const uint16_t* c=hardware.canvas->getBuffer();
- for(int y=0;y<240;y++)if(memcmp(previewPanel+y*320,c+y*320,640)){printf("FAIL motion %s: panel row %d differs from the frame after the motion\n",name,y);exit(1);}
+ const uint16_t* c=hardware.canvas->getBuffer();int skip=240;
+#if defined(MM_BOARD_M9)
+ if(previewSway())skip=21; // the home screen editor: its tiles sway on the panel, not in the frame (scenario_home.inc)
+#endif
+ for(int y=0;y<240;y++)if((y<skip||y>=220)&&memcmp(previewPanel+y*320,c+y*320,640)){printf("FAIL motion %s: panel row %d differs from the frame after the motion\n",name,y);exit(1);}
 }
 // Lets the screen settle (timers, toasts), runs one key and the motion it starts; returns the frames shown.
 static int motionRun(const char* name,int k,int expectMin=2){

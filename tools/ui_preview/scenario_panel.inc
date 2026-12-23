@@ -13,7 +13,7 @@ static void panelScenario(){
        command("").indexOf("\"scan\":0")>=0&&command("").indexOf("\"render\":1")>=0&&
        command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
  key(0x83);key('e');check(command("").indexOf("\"lab\":false")>=0,"removed diagnostic shortcut");key(0x86);
- key(0x90);key(0xb5);key(0xb5);key(0xb5);key(13);
+ key(0x90);key(0xb5);key(0xb5);key(13);
  check(uiStatus().indexOf("\"advanced\":\"menu\"")>=0&&uiStatus().indexOf("\"selected\":0")>=0,"display row of the advanced menu");
  key(13);check(command("").indexOf("\"lab\":true")>=0,"open advanced");key('g');
  check(command("").indexOf("\"period_us\":20000")>=0&&!hardware.panelTeMode(),"50 FPS timer");
@@ -124,7 +124,7 @@ static void panelScenario(){
   config.autoLock=timeout;
  }
  config.dimAfter=10;
- for(int i=0;i<5;i++)key(i?0xb5:0x90);key(0xb5); // power off, home screen, advanced, melodies, battery saver
+ for(int i=0;i<4;i++)key(i?0xb5:0x90);key(0xb5); // power off, advanced, melodies, battery saver
  key(13);check(uiStatus().indexOf("\"page\":\"energy\"")>=0,"energy screen");
  key(0xb7);key(0x86);check(uiStatus().indexOf("\"saver_policy\":20")>=0,"cancel threshold");
  key(13);key(0xb7);key(13);check(uiStatus().indexOf("\"saver_policy\":25")>=0,"save threshold");
