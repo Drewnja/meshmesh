@@ -26,6 +26,9 @@
 #endif
 #include <time.h>
 #include <string>
+#if defined(MM_CARDKB)
+#include <SHA256.h>
+#endif
 #include <vector>
 HardwareSerialShim Serial;EspShim ESP;SPIClass SPI;TwoWire Wire,Wire1;
 size_t Print::print(const String& s){return write((const uint8_t*)s.c_str(),s.length());}
@@ -67,7 +70,11 @@ void Hardware::line(int y,const String& v,uint16_t color){text(
 ,y,v,color);}
 // Radio
 static uint32_t nextId=900;
-bool MeshRadio::sendMessage(const String& text,uint64_t destination){ChatMessage m;m.source=nodeId;m.destination=destination;m.outgoing=true;m.status=ChatMessage::Queued;m.timestamp=time(nullptr);m.id=++nextId;strncpy(m.name,"M9",24);strncpy(m.text,text.c_str(),160);addMessage(m,true);event="Queued: waiting for delivery";return true;}
+bool MeshRadio::sendMessage(const String& text,uint64_t destination){ChatMessage m;m.source=nodeId;m.destination=destination;m.outgoing=true;m.status=ChatMessage::Queued;m.timestamp=time(nullptr);m.id=++nextId;strncpy(m.name,"M9",24);strncpy(m.text,text.c_str(),160);
+#if defined(MM_APP_QUEUE)
+ m.sentStamp=m.timestamp;
+#endif
+ addMessage(m,true);event="Queued: waiting for delivery";return true;}
 bool MeshRadio::sendHello(){txCount++;return true;}
 static uint32_t previewProbe=0;
 uint32_t MeshRadio::sendProbe(const String&,uint64_t channel){txCount++;return channels::isChannel(channel)?++previewProbe:0;}

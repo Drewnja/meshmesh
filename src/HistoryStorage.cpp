@@ -36,7 +36,11 @@ bool commitSnapshot(HistoryFs* fs){
  fs->remove("/meshmesh/history.previous.jsonl");snapshotReady=false;return true;
 }
 uint32_t rowChecksum(uint32_t crc,const String& row){for(unsigned i=0;i<row.length();i++){crc^=uint8_t(row[i]);crc*=16777619u;}crc^='\n';return crc*16777619u;}
-String historyRow(const MeshRadio& radio,const ChatMessage& m){StaticJsonDocument<1024>d;d["protocol"]=m.protocol;d["source"]=radio.idText(m.source);d["destination"]=radio.idText(m.destination);d["session"]=m.session;d["id"]=m.id;d["time"]=m.timestamp;d["name"]=m.name;d["text"]=m.text;d["outgoing"]=m.outgoing;d["status"]=int(m.status);if(m.route){d["route"]=int(m.route);d["hops"]=m.hops;d["tries"]=m.tries;}MeshRadio::pathJson(d.as<JsonObject>(),m);String row;serializeJson(d,row);return row;}
+String historyRow(const MeshRadio& radio,const ChatMessage& m){StaticJsonDocument<1024>d;d["protocol"]=m.protocol;d["source"]=radio.idText(m.source);d["destination"]=radio.idText(m.destination);d["session"]=m.session;d["id"]=m.id;d["time"]=m.timestamp;d["name"]=m.name;d["text"]=m.text;d["outgoing"]=m.outgoing;d["status"]=int(m.status);if(m.route){d["route"]=int(m.route);d["hops"]=m.hops;d["tries"]=m.tries;}
+#if defined(MM_APP_QUEUE)
+ if(m.outgoing&&m.sentStamp)d["sent_stamp"]=m.sentStamp;if(m.app)d["app"]=true;
+#endif
+ MeshRadio::pathJson(d.as<JsonObject>(),m);String row;serializeJson(d,row);return row;}
 bool completedHistory(HistoryFs* fs){File f=fs->open("/meshmesh/history.next.jsonl",FILE_READ);if(!f)return false;unsigned n=0;uint32_t crc=2166136261u;bool valid=false;while(f.available()){String row=f.readStringUntil('\n');StaticJsonDocument<1024>d;if(deserializeJson(d,row))break;if(d.containsKey("mm_commit")){valid=!f.available()&&d["mm_commit"].as<unsigned>()==n&&d["crc"].as<uint32_t>()==crc;break;}if(!d.containsKey("source")||++n>64)break;crc=rowChecksum(crc,row);}f.close();return valid;}
 }
 void MeshRadio::compactHistoryTick(){
@@ -75,6 +79,9 @@ void MeshRadio::restoreHistory() {
       m.outgoing=d["outgoing"]|false;m.status=ChatMessage::Status(constrain(d["status"]|0,0,4));
       m.route=ChatMessage::Route(constrain(d["route"]|0,0,2));m.hops=d["hops"]|255;m.tries=d["tries"]|0;
       strlcpy(m.name,d["name"]|"?",sizeof(m.name));strlcpy(m.text,d["text"]|"",sizeof(m.text));pathRead(d.as<JsonObjectConst>(),m);
+#if defined(MM_APP_QUEUE)
+      m.sentStamp=d["sent_stamp"]|0u;m.app=d["app"]|false;
+#endif
       bool found=false;for(unsigned i=0;i<historyCount;i++) if(history[i].protocol==m.protocol && history[i].source==m.source && history[i].session==m.session && history[i].id==m.id) {history[i].status=m.status;if(m.route){history[i].route=m.route;history[i].hops=m.hops;history[i].tries=m.tries;}pathRead(d.as<JsonObjectConst>(),history[i]);if(m.timestamp>=1735689600)history[i].timestamp=m.timestamp;found=true;break;}
       if(!found)addMessage(m,false);
     }

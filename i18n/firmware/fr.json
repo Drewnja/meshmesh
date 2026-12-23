@@ -4239,6 +4239,16 @@
   "ru": "Не найдено",
   "text": "Aucun résultat"
  },
+ "d56a7f6c": {
+  "en": "charge it",
+  "ru": "зарядите батарею",
+  "text": "rechargez-la"
+ },
+ "25a328e8": {
+  "en": "charge it or hold PRG",
+  "ru": "зарядка или удержать PRG",
+  "text": "recharger ou maintenir PRG"
+ },
  "26b9fa6e": {
   "en": "Type a channel name",
   "ru": "Введите название",
@@ -4254,16 +4264,6 @@
   "ru": "Имя: ",
   "text": "Nom : "
  },
- "d56a7f6c": {
-  "en": "charge it",
-  "ru": "зарядите батарею",
-  "text": "rechargez-la"
- },
- "25a328e8": {
-  "en": "charge it or hold PRG",
-  "ru": "зарядка или удержать PRG",
-  "text": "recharger ou maintenir PRG"
- },
  "5ec64b15": {
   "en": "Battery empty",
   "ru": "Батарея разряжена",
@@ -4274,6 +4274,11 @@
   "ru": "Батарея села",
   "text": "Batterie faible"
  },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "Brouillon gardé"
+ },
  "ebec45ad": {
   "en": "To: ",
   "ru": "Кому: ",
@@ -4283,11 +4288,6 @@
   "en": "Find: ",
   "ru": "Найти: ",
   "text": "Chercher : "
- },
- "bae74430": {
-  "en": "Draft kept",
-  "ru": "Черновик сохранён",
-  "text": "Brouillon gardé"
  },
  "c0be22c0": {
   "en": "Enter: choose  Esc: back",
@@ -4359,6 +4359,11 @@
   "ru": "Слышно копий",
   "text": "Copies reçues"
  },
+ "b5f10732": {
+  "en": "Reactions",
+  "ru": "Реакции",
+  "text": "Réactions"
+ },
  "b7469ff9": {
   "en": "Path from ACK",
   "ru": "Путь из ACK",
@@ -4368,6 +4373,16 @@
   "en": "Path",
   "ru": "Путь",
   "text": "Trajet"
+ },
+ "b041248e": {
+  "en": "<>: react",
+  "ru": "<>: реакция",
+  "text": "<>: réagir"
+ },
+ "46398539": {
+  "en": "R: quote",
+  "ru": "R: цитата",
+  "text": "R: citer"
  },
  "115b14a3": {
   "en": "Tab: send again",
@@ -4379,10 +4394,10 @@
   "ru": "Tab: @упомянуть",
   "text": "Tab : @mentionner"
  },
- "dab3345b": {
-  "en": "Tab: chats  ^v: scroll",
-  "ru": "Tab: чаты  ^v: листать",
-  "text": "Tab : chats  ^v : défiler"
+ "500a3762": {
+  "en": "Tab: chats  OK: alerts",
+  "ru": "Tab: чаты  OK: звук",
+  "text": "Tab: chats  OK: alertes"
  },
  "13c4173d": {
   "en": "None",
@@ -8308,6 +8323,31 @@
   "en": "hold: send",
   "ru": "держ: слать",
   "text": "maintien : envoyer"
+ },
+ "3ee60de4": {
+  "en": "Not saved",
+  "ru": "Не сохранено",
+  "text": "Non enregistré"
+ },
+ "44e1f85a": {
+  "en": "As in settings",
+  "ru": "Как в настройках",
+  "text": "Selon réglages"
+ },
+ "6b5060dd": {
+  "en": "All messages",
+  "ru": "Все сообщения",
+  "text": "Tous les messages"
+ },
+ "88b91c74": {
+  "en": "Mentions only",
+  "ru": "Только упоминания",
+  "text": "Mentions seules"
+ },
+ "3d120248": {
+  "en": "reaction",
+  "ru": "реакция",
+  "text": "réaction"
  },
  "370e8321": {
   "en": "Back",

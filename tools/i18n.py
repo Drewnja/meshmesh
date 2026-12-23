@@ -41,7 +41,7 @@ PLURALS = {
 }
 # Interface families: the 320x240 keyboard interface and the 128x64 one; shared files go to both.
 FULL = ['src/UiPackets.inc', 'src/UiSpectrum.inc', 'src/Ui.cpp', 'src/UiServer.inc', 'src/UiSolitaire.inc', 'src/UiChess.inc', 'src/UiTour.inc', 'src/UiChannels.inc', 'src/UiPet.inc', 'src/UiDice.inc', 'src/UiTally.inc', 'src/UiRemote.inc', 'src/UiDuel.inc', 'src/UiT5.inc', 'src/UiT5Map.inc', 'src/UiT5Atlas.inc', 'src/UiT5Connections.inc', 'src/UiT5Gazette.inc', 'src/UiT5Group.inc']
-COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiCardKb.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
+COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiCardKb.inc', 'src/UiKbChat.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
 SHARED = ['src/ChessNet.cpp', 'src/ChessTour.cpp', 'src/ChessSync.cpp', 'src/MeshRadio.cpp', 'src/Internet.cpp', 'src/MeshServer.cpp', 'src/App.cpp', 'src/Pet.cpp', 'src/Dice.cpp', 'src/QuickSend.cpp', 'src/People.cpp', 'src/Duel.cpp', 'src/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'
@@ -274,7 +274,7 @@ def c_literal(s):
 GAMES = {'src/UiDuel.inc', 'src/UiDuelCompact.inc', 'src/Duel.cpp'}
 # Strings of the plug-in keyboard of the Heltec V4 (Board.h MM_CARDKB): the nRF52 images (the table without the games)
 # leave them out too.
-CARDKB = {'src/UiCardKb.inc'}
+CARDKB = {'src/UiCardKb.inc', 'src/UiKbChat.inc'}
 
 
 def table(entries, family, games=True):

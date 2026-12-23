@@ -143,6 +143,14 @@ String use(uint8_t){return "OK radio test";}
 }
 int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // MeshMesh storage files: none in the preview (read marks fall back to the Preferences shim).
+#if defined(MM_CARDKB)
+// The keyboard chat's read marks and rules are kept for the run; the other files are not, as on every board here.
+static std::map<std::string,std::string> previewStored;
+static bool previewKeeps(const char* path){return !strcmp(path,"/meshmesh/read.bin")||!strcmp(path,"/meshmesh/alerts.bin");}
+bool readStored(const char* path,const char*,void* out,size_t size){auto f=previewStored.find(path);if(f==previewStored.end()||f->second.size()!=size)return false;memcpy(out,f->second.data(),size);return true;}
+bool writeStored(const char* path,const char*,const void* data,size_t size){if(!previewKeeps(path))return false;previewStored[path]=std::string((const char*)data,size);return true;}
+#else
 bool readStored(const char*,const char*,void*,size_t){return false;}
 bool writeStored(const char*,const char*,const void*,size_t){return false;}
+#endif
 bool MeshRadio::clockSet(){return time(nullptr)>=1735689600;}

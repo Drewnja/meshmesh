@@ -23,6 +23,8 @@
 #include "Emoji.h"
 #if defined(MM_CARDKB)
 #include "CardKb.h"
+#include <SHA256.h>
+#include "UiM9Reactions.inc" // the reaction format of MeshCore One, shared with the M9
 #endif
 #include <algorithm>
 #include <math.h>
@@ -494,7 +496,11 @@ constexpr unsigned MenuMax=14;
 // Channels are added on the web page or in the app; here: an invitation in a message and a hashtag heard on air.
 const HeardChannel* heardTag(){for(unsigned i=0;i<meshRadio.heardCount;i++)if(meshRadio.heard[i].name[0])return &meshRadio.heard[i];return nullptr;}
 String channelTag(uint64_t id){const channels::Channel* c=meshRadio.channel(id);return channels::isPublic(c?c->secret:channels::publicSecret)?String(" #"):" "+String(c->name[0]=='#'?"":"#")+c->name;}
-String messageText(const ChatMessage& m){String name;uint8_t key[16];return channels::parseLink(m.text,name,key)?t("Invitation to channel ","Приглашение в канал ")+name:String(m.text);}
+String messageText(const ChatMessage& m){
+#if defined(MM_CARDKB)
+ {reactions::Parsed p;if(kbReaction(m,p))return kbReactionText(p);}
+#endif
+ String name;uint8_t key[16];return channels::parseLink(m.text,name,key)?t("Invitation to channel ","Приглашение в канал ")+name:String(m.text);}
 void joinedNotice(MeshRadio::ChannelResult r,const String& name){notice(r==MeshRadio::ChannelAdded?t("Joined ","Вступили: ")+name:r==MeshRadio::ChannelExists?t("Already in ","Уже в канале ")+name:r==MeshRadio::ChannelFull?t("8 channels at most","Не больше 8 каналов"):t("Not joined","Не удалось вступить"));}
 unsigned actions(Act* out){
  unsigned n=0;switch(page){
@@ -1363,7 +1369,11 @@ static void uiKeyNow(int key){
  if(key==0xa3){Act acts[MenuMax];unsigned n=actions(acts);if(n==1)run(acts[0]);else if(n>1){menuOpen=true;menuIndex=0;menuAt=millis();}}
 }
 bool uiRadarPage(){return page==Signals;}
-void uiBegin(){openRolePick(true);chessSeen=chessNet.events;
+void uiBegin(){
+#if defined(MM_CARDKB)
+ kbLoadMarks();
+#endif
+ openRolePick(true);chessSeen=chessNet.events;
 #if MM_DUEL
  duelSeen=duels.events;
 #endif
@@ -1397,11 +1407,12 @@ d["chess_popup"]=chessPopupAt!=0;d["unread"]=unreadCount;{int f=pageFolder();if(
 #elif defined(MM_CARDKB)
  d["keyboard_mode"]=kbMode; // the plug-in keyboard was seen and the interface takes its keys
  if(composing){d["compose"]=true;d["draft"]=draft;d["draft_bytes"]=draft.length();d["compose_to"]=meshRadio.idText(composeTo);d["cursor"]=kbCursor;
-  kbArrange();d["chat_count"]=kbCount;d["chat_focus"]=kbFocus;d["chat_scroll"]=int(lroundf(kbGlideTo));d["chat_unseen"]=kbUnseen;if(kbDetails){d["message_details"]=true;d["details_offset"]=kbDetailsOffset;}}
+  kbArrange();d["chat_count"]=kbCount;d["chat_focus"]=kbFocus;d["chat_scroll"]=int(lroundf(kbGlideTo));d["chat_unseen"]=kbUnseen;if(kbDetails){d["message_details"]=true;d["details_offset"]=kbDetailsOffset;d["reaction"]=kbPick;}
+  d["alerts"]=kbAlert(composeTo);if(kbAlerts){d["alerts_open"]=true;d["alerts_choice"]=kbAlertSel;}}
  if(page==Messages&&kbMode){KbThread rows[KbInboxMax];unsigned n=kbInbox(rows);if(n){const auto& row=rows[kbInboxIndex(rows,n)];d["thread"]=meshRadio.idText(row.id);d["thread_unread"]=row.unread;}d["thread_count"]=n;}
  if(page==Nodes)if(Peer* p=shownNode())d["node"]=meshRadio.idText(p->id);
  if(kbField){static const char* const fields[]={"","chat","node","join","name"};d["field"]=fields[kbField];d["line"]=kbLine;
-  if(kbField==FieldChat||kbField==FieldNode){uint64_t ids[channels::Max+MAX_CONTACTS];unsigned n=kbFound(ids);d["matches"]=n;if(n)d["match"]=meshRadio.idText(ids[kbSel%n]);}}
+  if(kbField==FieldChat||kbField==FieldNode){unsigned n=kbFound();d["matches"]=n;if(n){d["match"]=meshRadio.idText(kbHits[kbSel%n].id);d["match_message"]=kbHits[kbSel%n].message;}}}
 #endif
 if(page==Signals){d["radar_selected"]=shownSignal();d["csi_role"]=radar.csi;}
 #if MM_DICE
@@ -1429,18 +1440,26 @@ void uiTick(){
 #if defined(MM_CARDKB)
    bool seen=composing&&!kbField&&kbInChat(e.message); // the open chat shows it: no popup, not unread
    if(seen)kbReadChat();
+   // A reaction to a message here is no message: ours says who reacted, on a lit screen.
+   {int at=kbHistoryIndex(e.message);if(at>=0&&kbAttached(at)){const auto& target=meshRadio.history[kbLinks[at].target];reactions::Parsed p;
+    if(target.outgoing&&kbReaction(e.message,p)&&!screenOff)notice(String(e.message.name)+" "+p.emoji);dirty=true;continue;}}
+   uint8_t rule=kbAlert(kbThreadId(e.message));
+   if(rule==AlertMute||(rule==AlertMentions&&!e.mention)){incomingPopup=e.message;dirty=true;continue;}
+   bool force=rule!=AlertDefault;
 #else
+   const bool force=false;
    bool seen=false;
 #endif
-   if(page!=Messages&&!seen&&!notifications::muted(e.message))unreadCount++;incomingPopup=e.message;
-   if(notifications::enabled(notifications::mode(e.message,config.notifyLed,0),e.mention)){ledAt=now;ledPattern=e.mention?2:1;}
-   wake=notifications::enabled(notifications::mode(e.message,config.notifyWake,1),e.mention);
+   bool muted=!force&&notifications::muted(e.message);
+   if(page!=Messages&&!seen&&!muted)unreadCount++;incomingPopup=e.message;
+   if(force||notifications::enabled(notifications::mode(e.message,config.notifyLed,0),e.mention)){ledAt=now;ledPattern=e.mention?2:1;}
+   wake=force||notifications::enabled(notifications::mode(e.message,config.notifyWake,1),e.mention);
    bool counting=page==PeoplePage;
 #if MM_DICE
    counting=counting||page==DicePage;
 #endif
-   if(!counting&&!seen&&notifications::enabled(notifications::mode(e.message,config.notifyPopup,2),e.mention)){popupAt=now;menuOpen=false;}
-   if(!notifications::muted(e.message))hardware.beep();dirty=true;
+   if(!counting&&!seen&&(force||notifications::enabled(notifications::mode(e.message,config.notifyPopup,2),e.mention))){popupAt=now;menuOpen=false;}
+   if(!muted)hardware.beep();dirty=true;
   }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t("Radio TX error","Ошибка передачи"):channels::isChannel(e.message.destination)?t("No repeat heard","Повтор не услышан"):t("Delivery not confirmed","Доставка не подтверждена"));}
   if(wake){wakeScreen();lastInput=now;}
  }

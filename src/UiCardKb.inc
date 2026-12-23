@@ -4,7 +4,8 @@
 // The chat (drawTyped, below): the messages as bubbles over the field the draft is typed into. Left/Right move the
 // cursor, Del erases before it, Up/Down go through the messages; Tab finds another chat by name, the text stays.
 // Tab after "@ab" completes a contact's mention "@[Name] " (again: the next one), ":name:" turns into an emoji.
-// Enter sends and stays in the chat, Esc leaves and keeps the draft for the same chat (another chat starts a new one);
+// Enter on an empty field sets the chat's notifications; in a message's details Left/Right pick a reaction, Enter
+// sends it, R quotes (UiKbChat.inc). Enter sends and stays in the chat, Esc leaves and keeps the draft for the same chat (another chat starts a new one);
 // a pulled-out keyboard leaves it the same way (kbSync).
 // Fields: one line typed over the screen (kbField): finding a chat or a node by name, a hashtag channel to join,
 // the node name. A Latin search also finds Cyrillic names (kbLatin: "dru" - "Друзья").
@@ -64,14 +65,15 @@ constexpr unsigned KbInboxMax=64+channels::Max;
 uint64_t kbThreadId(const ChatMessage& m){
  return channels::isChannel(m.destination)||m.outgoing?m.destination:m.source;
 }
+#include "UiKbChat.inc"
 unsigned kbInbox(KbThread* rows){
  unsigned n=0;
  for(unsigned i=meshRadio.historyCount;i>0;i--){
   const auto& m=meshRadio.history[i-1];uint64_t id=kbThreadId(m);
-  if(m.game||!id||id==meshRadio.nodeId||(channels::isChannel(id)&&!meshRadio.channel(id)))continue;
+  if(m.game||!id||id==meshRadio.nodeId||(channels::isChannel(id)&&!meshRadio.channel(id))||kbAttached(i-1))continue;
   unsigned row=0;while(row<n&&rows[row].id!=id)row++;
   if(row==n)rows[n++]={id,int(i-1),0};
-  if(!m.outgoing&&!m.seen)rows[row].unread++;
+  if(kbUnreadMessage(m))rows[row].unread++;
  }
  for(unsigned i=0;i<meshRadio.channelCount;i++){
   uint64_t id=meshRadio.channelList[i].id;unsigned row=0;while(row<n&&rows[row].id!=id)row++;
@@ -91,11 +93,7 @@ void kbMoveInbox(int step){
  KbThread rows[KbInboxMax];unsigned n=kbInbox(rows);if(!n)return;
  int i=constrain(int(kbInboxIndex(rows,n))+step,0,int(n)-1);kbInboxSelected=rows[i].id;
 }
-void kbReadChat(){
- for(unsigned i=0;i<meshRadio.historyCount;i++){
-  auto& m=meshRadio.history[i];if(!m.game&&!m.outgoing&&kbThreadId(m)==composeTo)m.seen=true;
- }
-}
+void kbReadChat(){if(kbMarkRead(composeTo))kbSaveMarks();}
 void kbOpenInboxChat(){
  KbThread rows[KbInboxMax];unsigned n=kbInbox(rows);if(!n)return;
  kbInboxSelected=rows[kbInboxIndex(rows,n)].id;openCompose(kbInboxSelected,kbChatName(kbInboxSelected));
@@ -111,37 +109,59 @@ void drawKbInbox(){
   if(channels::isChannel(row.id)&&row.id!=meshmesh::Broadcast&&!name.startsWith("#"))name="#"+name;
   say(2,y+7,fitted(name,122-space,small),small,ink);
   if(space){
-   hardware.canvas->fillRoundRect(126-space,y+1,space,9,3,ink);
-   sayRight(123,y+8,badge,small,!ink);
+   bool quiet=kbQuiet(row.id); // a muted chat: only the outline
+   if(quiet)hardware.canvas->drawRoundRect(126-space,y+1,space,9,3,ink);else hardware.canvas->fillRoundRect(126-space,y+1,space,9,3,ink);
+   sayRight(123,y+8,badge,small,quiet?ink:!ink);
   }
   if(row.latest>=0){
    const auto& m=meshRadio.history[row.latest];
-   String text=m.outgoing?t("You: ","Вы: ")+String(m.text):String(m.text);
+   String text=m.outgoing?t("You: ","Вы: ")+messageText(m):messageText(m);
    text.replace("\n"," ");
    say(4,y+14,fitted(text,120,small),small,ink);
   }
  });
 }
-// What a search field lists, best matches first (in their order within the same score): chats or every node.
-unsigned kbFound(uint64_t* ids){
- uint64_t all[channels::Max+MAX_CONTACTS];unsigned n=0;
+// What a search field lists, best matches first (in their order within the same score): chats or every node; a chat
+// search of two letters and more also finds messages, newest first after the chats. Kept until something changes, for
+// 2 s at most: the screen asks for it on every frame.
+struct KbHit {uint64_t id;int8_t message;uint8_t from;}; // message: the history row, -1: the chat; from: where to show its text
+constexpr unsigned KbHitMax=channels::Max+MAX_CONTACTS+64;
+KbHit kbHits[KbHitMax];
+unsigned kbFound(){
+ static String line;static KbField field=FieldNone;static uint32_t revision=0,at=0;static unsigned count=0,peers=0,chats=0,history=0;
+ if(field==kbField&&line==kbLine&&revision==meshRadio.historyRevision()&&history==meshRadio.historyCount&&peers==meshRadio.peerCount&&chats==meshRadio.channelCount&&millis()-at<2000)return count;
+ field=kbField;line=kbLine;revision=meshRadio.historyRevision();history=meshRadio.historyCount;peers=meshRadio.peerCount;chats=meshRadio.channelCount;at=millis();
+ uint64_t all[channels::Max+MAX_CONTACTS];uint8_t score[channels::Max+MAX_CONTACTS];unsigned n=0;
  if(kbField==FieldChat)n=kbChats(all);
  else{unsigned order[MAX_CONTACTS],k=sortedNodes(order);for(unsigned i=0;i<k;i++)all[n++]=meshRadio.peers[order[i]].id;}
- unsigned found=0;for(int score=3;score>0;score--)for(unsigned i=0;i<n;i++)if(kbMatch(kbChatName(all[i]),kbLine)==score)ids[found++]=all[i];
- return found;
+ for(unsigned i=0;i<n;i++)score[i]=kbMatch(kbChatName(all[i]),kbLine);
+ count=0;for(int want=3;want>0;want--)for(unsigned i=0;i<n;i++)if(score[i]==want)kbHits[count++]={all[i],-1,0};
+ String q=kbLatin(kbLine);
+ if(kbField!=FieldChat||q.length()<2)return count;
+ for(int i=int(meshRadio.historyCount)-1;i>=0;i--){
+  const auto& m=meshRadio.history[i];uint64_t id=kbThreadId(m);reactions::Parsed p;
+  if(m.game||!id||id==meshRadio.nodeId||(channels::isChannel(id)&&!meshRadio.channel(id))||kbReaction(m,p))continue;
+  String text=m.text;int found=kbLatin(text).indexOf(q);if(found<0)continue;
+  // The word the match is in: the row starts with it.
+  unsigned word=0,latin=0;for(unsigned k=0;k<text.length()&&int(latin)<found;){unsigned from=k;uint32_t c=utf8Next(text,k);latin+=kbLatin(text.substring(from,k)).length();if(int(latin)<=found&&(c==' '||c=='\n'))word=k;}
+  kbHits[count++]={id,int8_t(i),uint8_t(word)};
+ }
+ return count;
 }
+void kbShowMessage(int index);
 void kbOpenField(KbField f){
  kbField=f;kbSel=0;kbLine=f==FieldJoin?"#":f==FieldName?String(config.name):"";menuOpen=false;dirty=true;
 }
 // Enter in a field.
 void kbFieldDone(){
  if(kbField==FieldChat||kbField==FieldNode){
-  uint64_t ids[channels::Max+MAX_CONTACTS];unsigned n=kbFound(ids);
+  unsigned n=kbFound();
   if(!n){notice(t("No matches","Не найдено"));return;}
-  uint64_t id=ids[kbSel%n];KbField was=kbField;kbField=FieldNone;
+  uint64_t id=kbHits[kbSel%n].id;int message=kbHits[kbSel%n].message;KbField was=kbField;kbField=FieldNone;
   if(was==FieldNode){unsigned order[MAX_CONTACTS],k=sortedNodes(order);for(unsigned i=0;i<k;i++)if(meshRadio.peers[order[i]].id==id)nodeIndex=i;showPage(Nodes);return;}
   if(composing){composeTo=id;composeName=kbChatName(id);kbChatReset();kbReadChat();}
   else openCompose(id,kbChatName(id));
+  if(message>=0)kbShowMessage(message);
   return;}
  String line=kbLine;line.trim();
  if(kbField==FieldJoin){if(line.length()<2){notice(t("Type a channel name","Введите название"));return;}MeshRadio::ChannelResult r=meshRadio.joinHashtag(line);if(r==MeshRadio::ChannelBadName){notice(t("Not a channel name","Не название канала"));return;}kbField=FieldNone;joinedNotice(r,channels::hashtag(line));return;}
@@ -152,7 +172,7 @@ void kbFieldKey(int key){
  bool search=kbField==FieldChat||kbField==FieldNode;
  if(key==0x86||key==0x82){kbField=FieldNone;return;}
  if(key==13){kbFieldDone();return;}
- if(search&&(key==0xb5||key==0xb6)){uint64_t ids[channels::Max+MAX_CONTACTS];unsigned n=kbFound(ids);if(n)kbSel=(kbSel+(key==0xb6?1:n-1))%n;return;}
+ if(search&&(key==0xb5||key==0xb6)){unsigned n=kbFound();if(n)kbSel=(kbSel+(key==0xb6?1:n-1))%n;return;}
  if(key==8){int i=kbLine.length();if(i){do i--;while(i>0&&(uint8_t(kbLine[i])&0xc0)==0x80);kbLine.remove(i);}kbSel=0;return;}
  unsigned room=kbField==FieldName?24:kbField==FieldJoin?31:20;
  if(key>=32&&key<127&&kbLine.length()<room){kbLine+=char(key);kbSel=0;}
@@ -162,15 +182,18 @@ void drawField(){
  bool search=kbField==FieldChat||kbField==FieldNode,blink=(millis()/500)%2;
  String title=kbField==FieldChat?t("To: ","Кому: "):t("Find: ","Найти: ");
  if(search){
-  uint64_t ids[channels::Max+MAX_CONTACTS];unsigned n=kbFound(ids);if(n)kbSel%=n;
+  unsigned n=kbFound();if(n)kbSel%=n;
   String count=String(n);sayRight(128,7,count,small);
   say(0,7,title+kbLine,small);if(blink)c.fillRect(width(title+kbLine,small)+1,8,4,1,1);
   c.drawFastHLine(0,10,128,1);
   static Glide ls,lb;
   listRows(ls,lb,0,12,128,11,4,n,int(kbSel),[&](unsigned i,int y,uint16_t ink,bool){
-   String name=kbChatName(ids[i]),kind;
-   if(meshRadio.channel(ids[i]))kind="#";
-   else for(unsigned k=0;k<meshRadio.peerCount;k++)if(meshRadio.peers[k].id==ids[i]){uint8_t type=meshRadio.peers[k].type;kind=type==2?"rpt":type==3?"room":type==4?"sensor":"";}
+   const KbHit hit=kbHits[i];String name=kbChatName(hit.id),kind;
+   if(hit.message>=0){const ChatMessage& m=meshRadio.history[hit.message];String text=String(m.text).substring(hit.from);text.replace("\n"," ");
+    String when=clockText(m.timestamp);int ww=width(when,small)+3;sayRight(126,y+9,when,small,ink);
+    say(2,y+9,fitted((m.outgoing?t("You: ","Вы: "):String(m.name)+": ").substring(0,24)+text,124-ww,small),small,ink);return;}
+   if(meshRadio.channel(hit.id))kind="#";
+   else for(unsigned k=0;k<meshRadio.peerCount;k++)if(meshRadio.peers[k].id==hit.id){uint8_t type=meshRadio.peers[k].type;kind=type==2?"rpt":type==3?"room":type==4?"sensor":"";}
    int kw=kind.length()?width(kind,small)+3:0;say(2,y+9,fitted(name,124-kw,small),small,ink);if(kw)sayRight(126,y+9,kind,small,ink);});
   say(0,63,n?t("Enter: choose  Esc: back","Enter: выбор  Esc: назад"):t("No matches","Не найдено"),small);
  }else{
@@ -248,7 +271,8 @@ bool kbComplete(){
 // in steps), Esc goes back to the newest; the view glides there (kbScrollTo, ease-out), new messages slide in.
 struct KbItem{uint8_t index,height;bool name,tail;}; // a message: its history row, px with the gap under it
 KbItem kbItems[64];unsigned kbCount=0;bool kbLaid=false;uint32_t kbLaidFor=0,kbNewest=0;
-bool kbDetails=false;unsigned kbDetailsOffset=0;
+bool kbDetails=false;unsigned kbDetailsOffset=0;int kbPick=-1; // kbPick: the reaction chosen in the details
+bool kbAlerts=false;unsigned kbAlertSel=0;                  // the notifications of the chat
 ChatMessage kbDetailsSnapshot;
 int kbFocus=-1;unsigned kbUnseen=0;            // the picked message, newest first (-1: none, the view keeps to the newest), new ones under it
 float kbGlideFrom=0,kbGlideTo=0;uint32_t kbGlideAt=0; // the scroll, px up from the newest
@@ -275,7 +299,7 @@ float kbEase(float x){x=1-x;return 1-x*x*x;}
 float kbScroll(){uint32_t d=millis()-kbGlideAt;return d>=KbGlide?kbGlideTo:kbGlideFrom+(kbGlideTo-kbGlideFrom)*kbEase(d/float(KbGlide));}
 bool kbGliding(){return composing&&!kbField&&millis()-kbGlideAt<KbGlide+60;} // and a frame after it, at the end
 void kbScrollTo(float to){kbGlideFrom=kbScroll();kbGlideTo=to;kbGlideAt=millis();}
-void kbChatReset(){kbDetails=false;kbFocus=-1;kbUnseen=0;kbLaid=false;kbNewest=0;kbGlideFrom=kbGlideTo=0;kbGlideAt=millis()-KbGlide-60;}
+void kbChatReset(){kbDetails=kbAlerts=false;kbFocus=-1;kbUnseen=0;kbLaid=false;kbNewest=0;kbGlideFrom=kbGlideTo=0;kbGlideAt=millis()-KbGlide-60;}
 // The chat's messages newest first with their heights, laid out again when the history or the chat changes. New ones
 // slide in from under the field; with a message picked the view stays where it is and counts them.
 void kbArrange(){
@@ -283,13 +307,13 @@ void kbArrange(){
  uint32_t key=n*7+uint32_t(composeTo)+uint32_t(composeTo>>32)*13+(n?kbIdOf(meshRadio.history[n-1])*31+kbIdOf(meshRadio.history[0]):0);
  if(kbLaid&&key==kbLaidFor)return;
  kbLaid=true;kbLaidFor=key;kbCount=0;
- for(int i=int(meshRadio.historyCount)-1;i>=0&&kbCount<64;i--)if(kbInChat(meshRadio.history[i]))kbItems[kbCount++].index=i;
+ for(int i=int(meshRadio.historyCount)-1;i>=0&&kbCount<64;i--)if(kbInChat(meshRadio.history[i])&&!kbAttached(i))kbItems[kbCount++].index=i;
  bool channel=channels::isChannel(composeTo);unsigned start[12];
  for(unsigned i=0;i<kbCount;i++){KbItem& it=kbItems[i];const ChatMessage& m=meshRadio.history[it.index];
   uint64_t who=kbSender(m);bool olderSame=i+1<kbCount&&kbSender(meshRadio.history[kbItems[i+1].index])==who,newerSame=i&&kbSender(meshRadio.history[kbItems[i-1].index])==who;
   it.name=channel&&!m.outgoing&&!olderSame;it.tail=!newerSame;
   unsigned rows=kbWrap(messageText(m),KbBubble-6,small,start,12);
-  it.height=(i&&!newerSame?4:2)+rows*KbRow+2+(it.name?10:0);}
+  it.height=(i&&!newerSame?4:2)+rows*KbRow+2+(it.name?10:0)+(kbHasReactions(it.index)?10:0);}
  uint32_t newest=kbCount?kbIdOf(meshRadio.history[kbItems[0].index]):0;
  if(kbNewest&&newest!=kbNewest){int arrived=-1,px=0;
   for(unsigned i=0;i<kbCount;i++){if(kbIdOf(meshRadio.history[kbItems[i].index])==kbNewest){arrived=i;break;}px+=kbItems[i].height;}
@@ -322,6 +346,10 @@ void kbNewer(){
  if(unsigned(kbFocus)<kbUnseen)kbUnseen=kbFocus;
  kbReveal(true);
 }
+// A found message: its chat is open, the message picked.
+void kbShowMessage(int index){
+ kbArrange();for(unsigned i=0;i<kbCount;i++)if(kbItems[i].index==index){kbFocus=i;kbReveal(true,false);return;}
+}
 void kbToNewest(){if(kbFocus<0)return;kbFocus=-1;kbUnseen=0;kbScrollTo(0);}
 const ChatMessage& kbDetailsMessage(){
  for(unsigned i=meshRadio.historyCount;i>0;i--){
@@ -343,8 +371,27 @@ const char* kbDelivery(const ChatMessage& m){
 bool kbDetailsAction(const ChatMessage& m){
  return m.outgoing?!draft.length():channels::isChannel(m.destination);
 }
+// A reaction to the message in the details: it goes out as a message, and the chat shows it under this one.
+bool kbCanReact(const ChatMessage& m){return !m.outgoing&&kbReactable(m);}
+void kbReact(){
+ const auto& m=kbDetailsMessage();char hash[reactions::HashLen+1],wire[96];reactions::hash(m.text,m.senderTime(),hash);
+ if(!kbCanReact(m)||!reactions::build(kbPicks[kbPick],channels::isChannel(composeTo)?m.name:nullptr,hash,wire,sizeof wire)||
+    strlen(wire)>meshRadio.messageLimit(composeTo)||!meshRadio.sendMessage(wire,composeTo)){notice(t("Not sent: radio busy?","Не отправлено"));return;}
+ kbDetails=false;
+}
+// The start of the message in quotes before the draft; in a channel the author is mentioned.
+void kbQuote(const ChatMessage& m){
+ String text=messageText(m);text.replace("\n"," ");unsigned end=0;for(int i=0;i<24&&end<text.length();i++)utf8Next(text,end);
+ String quote=(channels::isChannel(composeTo)&&!m.outgoing?"@["+String(m.name)+"] ":String())+"«"+text.substring(0,end)+(end<text.length()?"…» ":"» ");
+ unsigned keep=kbCursor;kbCursor=0;if(!kbInsert(quote)){kbCursor=keep;return;}
+ kbCursor=draft.length();kbDetails=false;kbToNewest();
+}
 void kbDetailsKey(int key){
+ if(key==0x86&&kbPick>=0){kbPick=-1;return;}
+ if(key==13&&kbPick>=0){kbReact();return;}
  if(key==0x86||key==0x82||key==13){kbDetails=false;return;}
+ if((key==0xb4||key==0xb7)&&kbCanReact(kbDetailsMessage()))kbPick=kbPick<0?(key==0xb7?0:KbPicks-1):(kbPick+(key==0xb7?1:KbPicks-1))%KbPicks;
+ if(key=='r'||key=='R'){kbQuote(kbDetailsMessage());return;}
  if(key==0xb5&&kbDetailsOffset)kbDetailsOffset--;
  if(key==0xb6&&kbDetailsOffset<32)kbDetailsOffset++;
  if(key==cardkb::Tab){
@@ -378,6 +425,7 @@ void drawKbDetails(){
  if(m.signal)rows[n++]=(m.rssi<0?String(m.rssi)+" dBm  ":String())+"SNR "+String(m.snr/4.f,2);
  if(m.tries)rows[n++]=t("Attempts","Попытки")+String(": ")+String(m.tries);
  if(m.heard)rows[n++]=t("Copies heard","Слышно копий")+String(": ")+String(m.heard);
+ {int at=kbHistoryIndex(m);String got=at>=0?kbReactions(at):String();if(got.length())rows[n++]=t("Reactions","Реакции")+": "+got;}
  String label=m.outgoing&&m.route==ChatMessage::RouteFlood&&m.status==ChatMessage::Delivered?t("Path from ACK","Путь из ACK"):t("Path","Путь");
  if(!path)rows[n++]=label+": --";
  else if(!count)rows[n++]=label+": "+t("direct","напрямую");
@@ -397,20 +445,45 @@ void drawKbDetails(){
  if(n>shown)sayRight(128,8,String(kbDetailsOffset+1)+"/"+String(n),small);
  c.drawFastHLine(0,10,128,1);
  for(unsigned i=0;i<shown&&kbDetailsOffset+i<n;i++)say(1,20+i*10,fitted(rows[kbDetailsOffset+i],126,small),small);
- say(0,63,"Esc",small);
- if(kbDetailsAction(m))sayRight(128,63,m.outgoing?t("Tab: send again","Tab: ещё раз"):t("Tab: @mention","Tab: @упомянуть"),small);
+ if(kbPick>=0){ // the reactions over the footer, the chosen one framed
+  c.fillRect(0,48,128,16,0);c.drawFastHLine(0,48,128,1);
+  for(int i=0;i<KbPicks;i++){int x=2+i*21;say(x+4,61,kbPicks[i],body);if(i==kbPick)c.drawRoundRect(x,50,20,14,4,1);}
+  toast(22,2500);present();return;
+ }
+ String keys=kbCanReact(m)?t("<>: react","<>: реакция")+"  "+t("R: quote","R: цитата"):t("R: quote","R: цитата");
+ say(0,63,keys,small);
+ if(width(keys,small)<56&&kbDetailsAction(m))sayRight(128,63,m.outgoing?t("Tab: send again","Tab: ещё раз"):t("Tab: @mention","Tab: @упомянуть"),small);
  else if(n>shown)sayRight(128,63,"^v",small);
+ toast(22,2500);
  present();
+}
+// The notifications of the chat: the rule in force has a dot.
+void kbAlertsKey(int key){
+ if(key==0x86||key==0x82){kbAlerts=false;return;}
+ if(key==0xb5||key==0xb6)kbAlertSel=(kbAlertSel+(key==0xb6?1:AlertChoices-1))%AlertChoices;
+ if(key==13&&kbSaveAlert(composeTo,kbAlertSel)){kbAlerts=false;notice(kbAlertName(kbAlertSel));}
+}
+void drawKbAlerts(){
+ auto& c=*hardware.canvas;c.fillScreen(0);
+ KbRule* rule=kbRule(composeTo);bool paused=rule&&kbPaused(*rule);
+ String until=paused?"> "+clockText(rule->until):String();int uw=until.length()?width(until,small)+3:0;
+ say(0,7,fitted(composeName,126-uw,small),small);if(uw)sayRight(128,7,until,small);c.drawFastHLine(0,10,128,1);
+ unsigned now=rule?rule->mode:AlertDefault;static Glide scroll,lift;
+ listRows(scroll,lift,0,12,128,13,4,AlertChoices,int(kbAlertSel),[&](unsigned i,int y,uint16_t ink,bool){
+  if(i==now&&!paused)hardware.canvas->fillCircle(4,y+6,2,ink);say(10,y+10,fitted(kbAlertName(i),116,body),body,ink);});
+ toast(22,2500);present();
 }
 void typedKey(int key){
  if(cardkb::fn(key))return;
+ if(kbAlerts){kbAlertsKey(key);return;}
  if(kbDetails){kbDetailsKey(key);return;}
  if(kbField){kbFieldKey(key);return;}
  kbCursor=min(kbCursor,unsigned(draft.length()));
  bool tab=key==cardkb::Tab;if(!tab)kbMention.on=false;
  if(key==0xb5){kbOlder();return;}
  if(key==0xb6){kbNewer();return;}
- if(key==13&&kbFocus>=0){kbArrange();if(kbFocus>=0){kbDetailsSnapshot=meshRadio.history[kbItems[kbFocus].index];kbDetails=true;kbDetailsOffset=0;return;}}
+ if(key==13&&kbFocus>=0){kbArrange();if(kbFocus>=0){kbDetailsSnapshot=meshRadio.history[kbItems[kbFocus].index];kbDetails=true;kbDetailsOffset=0;kbPick=-1;return;}}
+ if(key==13&&!draft.length()){kbAlerts=true;kbAlertSel=kbAlert(composeTo);return;}
  if(key==0x86&&kbFocus>=0){kbToNewest();return;}
  if(key!=0x86&&key!=0x82)kbToNewest(); // typing goes back to the newest
  if(tab){if(!kbComplete())kbOpenField(FieldChat);return;}
@@ -423,7 +496,7 @@ void typedKey(int key){
  if(key>=32&&key<127){if(kbInsert(String(char(key)))&&key==':')kbShortcode();return;}
 }
 // The delivery mark: its right end at x, its bottom at y.
-void kbMark(int x,int y,uint8_t status){
+void kbTicks(int x,int y,uint8_t status){
  auto& c=*hardware.canvas;
  auto tick=[&](int r){c.drawLine(r-6,y-2,r-4,y,1);c.drawLine(r-4,y,r,y-4,1);};
  if(status==ChatMessage::Queued)for(int i=0;i<3;i++)c.drawPixel(x-6+i*3,y,1);
@@ -442,10 +515,12 @@ void kbBubble(const KbItem& it,int y,bool focus){
  if(m.outgoing){c.fillRoundRect(x,y,w,h,3,1);if(it.tail)c.fillTriangle(x+w-4,y+h-5,x+w+1,y+h-1,x+w-4,y+h-1,1);}
  else{c.drawRoundRect(x,y,w,h,3,1);if(it.tail){c.drawFastHLine(x-2,y+h-1,4,1);c.drawLine(x-2,y+h-1,x,y+h-3,1);}}
  for(unsigned r=0;r<rows;r++)say(x+3,y+8+r*KbRow,kbRowText(text,start,rows,r),small,m.outgoing?0:1);
- if(m.outgoing)kbMark(x-3,y+h-2,m.status);
+ if(m.outgoing)kbTicks(x-3,y+h-2,m.status);
+ {String got=kbReactions(it.index);if(got.length()){if(m.outgoing)sayRight(125,y+h+9,got,small);else say(x+2,y+h+9,got,small);}}
  if(focus)c.drawRoundRect(x-2,y-2,w+4,h+4,5,1);
 }
 void drawTyped(){
+ if(kbAlerts){drawKbAlerts();return;}
  if(kbDetails){drawKbDetails();return;}
  if(kbField){drawField();return;}
  auto& c=*hardware.canvas;c.fillScreen(0);
@@ -474,7 +549,7 @@ void drawTyped(){
  c.fillRect(0,top-1,128,65-top,0);c.drawRoundRect(0,top,128,64-top,4,1);
  bool blink=(millis()/500)%2;
  if(!draft.length()){
-  String tip=t("Tab: chats  ^v: scroll","Tab: чаты  ^v: листать");
+  String tip=t("Tab: chats  OK: alerts","Tab: чаты  OK: звук");
   if(kbFocus>=0)tip="Enter: "+t("Details","Карточка");
   say(5,top+8,fitted(tip,118,small),small);if(blink&&kbFocus<0)c.drawFastVLine(3,top+2,8,1);
  }else{

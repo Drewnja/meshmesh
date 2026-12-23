@@ -48,7 +48,10 @@ Protocol version 10 (`examples/companion_radio` of MeshCore companion-v1.17.1), 
   the same message does not add a new history row. The delivery acknowledgement (ACK) reaches the app
   as on the stock firmware, also after its timeout has passed.
 - Channels: the list by number, joining by key or hashtag, leaving. Public stays first.
-- Receiving: direct and channel messages wait for the app in a queue (12 frames, in RAM). When it
+- Receiving: direct and channel messages wait for the app in a queue (12 frames, in RAM; on the
+  Heltec V4 256 frames in PSRAM with a copy in `/meshmesh/app.queue` that survives a restart: `MM_APP_QUEUE`,
+  `include/CompanionQueue.h`). On the V4 MeshCore One also gets what was written on the board to channels and rooms; a
+  frame it had not confirmed comes again (it recognises the repeat). Direct messages written on the board are not sent. When it
   overflows, old channel messages go first. Messages appear on the screen as usual.
 - Node advert (flooded or zero-hop), time (read and set), name, radio parameters, power, relaying,
   path hash size (since 0.11.0, `CMD_SET_PATH_HASH_MODE`: mode 0–2 = 1–3 bytes; the same setting as

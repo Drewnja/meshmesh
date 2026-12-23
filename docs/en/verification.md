@@ -1,5 +1,14 @@
 # MeshMesh verification
 
+> **SlideKB chat: reactions, notifications of a chat, finding messages and the phone queue** (24 December 2026, branch
+> `heltec-v4-slidekb`; taken from `m9-messenger`, `docs/en/slidekb.md`). A V4 bug is fixed: after a restart the whole restored
+> history counted as unread, because the marks were kept in memory only. Checked on the computer: the `heltec` scenario in
+> every language, frames viewed in Russian and English; the `gat562`, `t114`, `m9`, `tdeck` and `t5` simulators;
+> `tests/companion_host/run.sh` (7055 checks of the queue and the protocol) and `tests/reactions_host.sh`; builds of `heltec_v4`
+> (2857509 bytes), `heltec_v4_r8`, `m9`, `tdeck`, `t5`, `t5_qemu`, `heltec_v3`, `gat562_30s`, `heltec_t114` and the Chinese T114
+> (707016/712704 bytes). **Not checked:** anything on hardware (the board was not connected) — reactions exchanged with
+> MeshCore One, the queue after a restart with a real phone, the LittleFS files, scrolling speed. `t5_qemu` was only built.
+
 > **SlideKB message details.** In chat, Enter on a selected message opens its delivery state, hop count,
 > saved path hashes and reception metrics. Esc returns to the selection and Tab offers the previous
 > message action inside the details. Heltec preview scenarios passed in en/ru. V4, V4 r8 and Chinese T114

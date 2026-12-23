@@ -173,6 +173,11 @@
 #if defined(MM_HELTEC_V4) && !defined(MM_JOYSTICK) && !defined(MM_HIRES) // the host preview builds GAT562 and T114 as a V4
 #define MM_CARDKB 1
 #endif
+// The boards with PSRAM and the keyboard's chat (V4): messages wait for the phone in a queue kept over a restart
+// (CompanionQueue.h), and outgoing ones remember their time on air, which reactions name them by (UiKbChat.inc).
+#if defined(MM_CARDKB)
+#define MM_APP_QUEUE 1
+#endif
 // More keys than one button: the joystick, or the keyboard while it is plugged in.
 #if defined(MM_JOYSTICK) || defined(MM_CARDKB)
 #define MM_KEYS 1

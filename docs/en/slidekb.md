@@ -61,8 +61,8 @@ How to check:
 - `status`: `keyboard` (true/false), `key_count`, `last_key`; while the keyboard is absent, `absent` contains 1 — this is
   not a fault;
 - `ui`: `keyboard_mode` — the interface is driven by the keyboard; in the chat also `compose`, `draft`, `draft_bytes`,
-  `compose_to`, `cursor`, `chat_count` (messages in the chat), `chat_focus` (the picked one, 0 — the newest, −1 — none),
-  `chat_scroll` (scroll in pixels from the newest), `chat_unseen` (new ones below the picked one); in a search or input line `field` (`chat`, `node`, `join`, `name`), `line`, `matches`, `match`;
+  `compose_to`, `cursor`, `reaction` (picked in the details, −1 — none), `alerts` (the chat's rule), `alerts_open`, `alerts_choice`, `chat_count` (messages in the chat), `chat_focus` (the picked one, 0 — the newest, −1 — none),
+  `chat_scroll` (scroll in pixels from the newest), `chat_unseen` (new ones below the picked one); in a search or input line `field` (`chat`, `node`, `join`, `name`), `line`, `matches`, `match`, `match_message` (history row of a found message, −1 — a chat);
   in a menu `menu_item`, on “Nodes” `node`.
 
 ## Controls
@@ -83,14 +83,15 @@ How to check:
 
 With a keyboard attached, “Messages” shows three inbox rows with the chat name, the start of the latest
 message and an unread count. Active conversations appear newest first, followed by empty channels.
-Up/down select a row and Enter opens it. Opening a chat clears its badge until reboot. Without a keyboard,
+Up/down select a row and Enter opens it. Opening a chat clears its badge;
+read marks are kept in `/meshmesh/read.bin` over a restart. A muted chat has an outlined badge. Without a keyboard,
 PRG still browses individual messages. If the screen is off, the first key only wakes it.
 
 Menu items that exist only with the keyboard:
 
 | Where | Item | What it does |
 |---|---|---|
-| home, “Messages” | “Find chat…” | a search line over the channels and chat contacts; Enter opens its chat |
+| home, “Messages” | “Find chat…” | a search line over the channels and chat contacts, from two letters also over message text; Enter opens the chat, for a found message — at it |
 | “Nodes” | “Find node…” | a search over every node (repeaters and rooms too); Enter shows the chosen node |
 | home | “Join #channel…” | the name of a MeshCore hashtag channel (`#` is already there); Enter joins, the key comes from the name |
 | “Settings” | “Node name…” | edit the name (up to 24 bytes) with the same `set` command the web page uses |
@@ -116,12 +117,13 @@ right), below it — messages in bubbles, at the bottom — the input field.
   at the end. A message taller than the screen scrolls in parts, then the next one is picked. While an old message is
   picked, new ones do not move the screen: a `▼N` counter appears at the bottom right.
 - Enter on the selected message opens details with status, time, hop count, stored path and reception metrics
-  when available. Up/down scroll and Esc returns to the selected message. Tab in details mentions a channel
+  when available. Up/down scroll and Esc returns to the selected message. ← / → pick a
+  reaction, R replies with a quote (sections below). Tab in details mentions a channel
   sender or copies your own message into an empty draft.
 - Esc with a message picked — back to the newest, once more — leave the chat; the draft is kept.
 - The input field is up to three lines of small font and grows as you type; when longer, three lines around the cursor
   are shown, ▲ / ▼ on the right when there is text above or below. An empty field hints the keys:
-  “Tab: chats  ^v: scroll”, with a message picked — what Enter will do.
+  “Tab: chats  OK: alerts”, with a message picked — what Enter will do.
 - A letter, ← / →, Del, Tab — the screen returns to the newest and the key acts on the input field.
 - ← / → — move the cursor through the text (whole UTF-8 characters); letters go in at the cursor, Del erases the
   character before it.
@@ -131,6 +133,7 @@ right), below it — messages in bubbles, at the bottom — the input field.
 - `:name:` — an emoji, as in Slack and Discord: when the closing colon is typed, the code turns into the picture. An
   unknown name stays text. Names: `smile`, `grin`, `joy`, `rofl`, `wink`, `blush`, `heart_eyes`, `kiss`, `yum`, `tongue`, `thinking`, `neutral`, `smirk`, `unamused`, `eyeroll`, `sleep`, `mask`, `cool`, `nerd`, `sad`, `cry`, `sob`, `scream`, `angry`, `rage`, `skull`, `poop`, `ghost`, `alien`, `robot`, `broken_heart`, `100`, `boom`, `zzz`, `wave`, `ok`, `+1`, `-1`, `clap`, `pray`, `muscle`, `eyes`, `shrug`, `facepalm`, `moon`, `fire`, `rain`, `rainbow`, `ocean`, `tree`, `dog`, `cat`, `fox`, `bear`, `beer`, `wine`, `pizza`, `cake`, `tada`, `gift`, `trophy`, `dice`, `game`, `music`, `camera`, `phone`, `antenna`, `signal`, `battery`, `bulb`, `pin`, `map`, `compass`, `bell`, `key`, `lock`, `tools`, `car`, `bike`, `rocket`, `house`, `sos`, `red`, `green`, `flag`, `finish`.
 
+- Enter on an empty field — the notifications of this chat (below).
 - Enter — send. The chat stays open, the field is cleared and the message appears at the bottom. The byte limit depends
   on the chat (a channel has less room by the node name); if the text is longer, Enter answers “Message is full”.
 - When the message reaches its limit, the extra character is not typed and “Message is full” appears.
@@ -142,6 +145,31 @@ redrawn every 20 ms instead of 150 ms; on the OLED over I2C at 400 kHz that is a
 There is one draft per board, tied to its recipient: the same chat opened again restores the text, another
 chat starts empty and the old draft is lost. If the keyboard is detached while typing, the chat closes
 and the draft stays; once the keyboard is attached again, the same chat opens with it.
+
+### Reactions and quotes
+
+Reactions use the format of MeshCore One: an ordinary message whose second line is a hash of the target's text and
+time (`src/UiM9Reactions.inc`). A reaction takes no line in the chat and is not counted as unread: it is shown under
+the bubble, equal ones add up (`👍2`), one per person. When the target is not in the board's history, it stays as a line
+“👍 reaction”. Apps that do not know the format show it as an ordinary message.
+
+In the details of someone else's message ← / → pick one of six (👍 ❤️ 🔥 😂 😮 👎), Enter sends it, Esc drops the choice.
+The board does not react to your own messages, room posts and messages without the sender's time. A reaction to your
+message is told by a short notice, without a popup.
+
+R in the details puts `@[Name] «start of the message» ` before the draft; in a direct chat without the name.
+
+### Notifications of a chat
+
+Enter on an empty field: “As in settings”, “All messages”, “Mentions only”, “Mute” and a pause of 2, 6, 8 or 24 hours.
+The chat's rule overrides the channel's and the board's settings for the popup, waking the screen and the LED; messages
+still reach the chat and its badge. A pause ends by the clock and returns the earlier rule; its end is shown on the right
+of the header. The rules are in `/meshmesh/alerts.bin`; the phone has its own.
+
+### The phone app
+
+The queue for a MeshCore app holds up to 256 messages in PSRAM and survives a restart (`/meshmesh/app.queue`).
+MeshCore One also gets what you wrote to channels and rooms on the keyboard ([companion.md](companion.md)).
 
 ## Games
 

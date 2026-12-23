@@ -70,6 +70,52 @@
   key(13);must(has("\"message_details\":true"),"Enter on a sent message opens its details");key(cardkb::Tab);
   must(has("\"draft\":\"Проверка длинного")&&num("chat_focus")==-1,"Tab in details copies the sent text");
   key(0x82);}
+ // Reactions (MeshCore One), quotes, the chat's notifications, read marks over a restart, finding messages (UiKbChat.inc).
+ {auto num=[&](const char* k){String u=uiStatus();int i=u.indexOf(String("\"")+k+"\":");return i<0?-99:int(u.substring(i+strlen(k)+3).toInt());};
+  auto home=[&]{for(int i=0;i<20&&(!has("\"page\":\"home\"")||has("\"compose\":true"));i++)key(0x86);must(has("\"page\":\"home\"")&&!has("\"compose\":true"),"back home");};
+  auto type=[&](const char* s){for(;*s;s++)key(*s);};
+  uint64_t tag=0;for(unsigned i=0;i<meshRadio.channelCount;i++)if(strstr(meshRadio.channelList[i].name,"kazan"))tag=meshRadio.channelList[i].id;
+  unsigned id=1900;auto hear=[&](uint64_t src,const char* name,const char* text,uint32_t stamp,bool tell=false){ChatMessage m;m.source=src;m.destination=tag;m.session=stamp;m.id=++id;m.timestamp=time(nullptr);
+   strcpy(m.name,name);strcpy(m.text,text);m.route=ChatMessage::RouteFlood;m.hops=1;const unsigned room=sizeof meshRadio.history/sizeof meshRadio.history[0];if(meshRadio.historyCount==room)memmove(&meshRadio.history[0],&meshRadio.history[1],(--meshRadio.historyCount)*sizeof(ChatMessage));meshRadio.history[meshRadio.historyCount++]=m;if(tell){notifications::incoming(m);tick();}};
+  auto last=[&]()->ChatMessage&{return meshRadio.history[meshRadio.historyCount-1];};
+  auto openTag=[&]{home();key('k');type("azan");key(13);must(has("\"compose\":true")&&!has("\"compose_to\":\"ALL\""),"#kazan opened");};
+  hear(peerId(5),"AlphaNode","Hello",1704067200); // the example of MeshCore One: b45pc4ek
+  openTag();int n=num("chat_count");
+  hear(peerId(3),"Igor","@[AlphaNode]\xf0\x9f\x91\x8d\nb45pc4ek",1704067300);hear(peerId(1),"Marat","@[AlphaNode]\xf0\x9f\x91\x8d\nb45pc4ek",1704067301);
+  hear(peerId(1),"Marat","@[AlphaNode]\xf0\x9f\x91\x8d\nb45pc4ek",1704067302);hear(peerId(1),"Marat","@[AlphaNode]\xf0\x9f\x94\xa5\nb45pc4ek",1704067303);tick();
+  must(num("chat_count")==n,"reactions are no messages of the chat");shot("heltec-kb-reactions");
+  hear(peerId(1),"Marat","@[Nobody]\xf0\x9f\x94\xa5\nb45pc4ek",1704067304);tick();must(num("chat_count")==n+1,"one to an unknown message stays as a line");shot("heltec-kb-reaction-unknown");
+  meshRadio.historyCount--;tick();
+  key(0xb5);must(num("chat_focus")==0,"the newest picked");key(13);must(num("reaction")==-1,"no reaction chosen yet");shot("heltec-kb-details-reactions");
+  unsigned was=meshRadio.historyCount;key(13);must(!has("\"message_details\":true")&&meshRadio.historyCount==was,"Enter alone sends nothing");
+  key(13);key(0xb7);key(0xb7);must(num("reaction")==1,"right: the second one");shot("heltec-kb-react");key(0x86);must(num("reaction")==-1&&has("\"message_details\":true"),"Esc: none");
+  key(0xb4);must(num("reaction")==5,"left: the last one");key(0xb7);must(num("reaction")==0,"a ring");key(13);
+  must(!strcmp(last().text,"@[AlphaNode]\xf0\x9f\x91\x8d\nb45pc4ek")&&last().destination==tag&&num("chat_count")==n,"the reaction on air as MeshCore One writes it");shot("heltec-kb-reacted");
+  // A quote before the draft.
+  key(0x86);type("ok");key(0xb5);key(13);key('r');must(has("\"draft\":\"@[AlphaNode] \xc2\xabHello\xc2\xbb ok\"")&&!has("\"message_details\":true"),"R quotes");shot("heltec-kb-quote");key(0x82);
+  // Our own message: no reaction from here, one of others is told, not a new message.
+  openTag();type("mine");key(13);strcpy(last().name,"V4");String wire;
+  {char h[9]={};SHA256 s;s.update((const uint8_t*)"mine",4);uint32_t at=last().sentStamp;s.update((const uint8_t*)&at,4);uint8_t d[5];s.finalize(d,5);uint64_t bits=0;for(int i=0;i<5;i++)bits=bits<<8|d[i];for(int i=0;i<8;i++)h[i]="0123456789abcdefghjkmnpqrstvwxyz"[(bits>>(35-5*i))&31];wire=String("@[V4]\xe2\x9d\xa4\xef\xb8\x8f\n")+h;}
+  key(0xb5);key(13);key(0xb7);must(num("reaction")==-1,"none for our own");key(0x86);key(0x86);key(0x86);
+  home();int unread=num("unread");
+  hear(peerId(3),"Igor",wire.c_str(),1704067400,true);must(has("Igor \xe2\x9d\xa4")&&!has("\"popup\":true")&&num("unread")==unread,"a reaction to ours: told, no popup, not unread");shot("heltec-kb-reaction-ours");
+  // Read marks outlive a restart: seen is lost, the mark is not.
+  openTag();key(0x86);for(unsigned i=0;i<meshRadio.historyCount;i++)meshRadio.history[i].seen=false;uiBegin();home();
+  go("messages");for(int i=0;i<64;i++)key(0xb5);must(num("thread_unread")==0,"read marks outlive a restart");
+  fakeMillis+=2000;hear(peerId(5),"AlphaNode","Rendezvous at the lighthouse",time(nullptr));last().timestamp+=5;tick();must(num("thread_unread")==1,"a newer one is unread");
+  // The notifications of a chat.
+  auto rule=[&](int choice){openTag();key(13);must(has("\"alerts_open\":true"),"Enter on an empty field: notifications");for(int i=0;i<8&&num("alerts_choice")!=choice;i++)key(0xb6);must(num("alerts_choice")==choice,"choice");
+   shot(("heltec-kb-alerts-"+String(choice)).c_str());key(13);must(!has("\"alerts_open\":true")&&num("alerts")==(choice>3?3:choice),"rule kept");home();};
+  auto rings=[&](const char* text){hear(peerId(5),"AlphaNode",text,1704068000+id,true);bool on=has("\"popup\":true");if(on)key(0x86);home();return on;};
+  String mention=String("@[")+config.name+"] hi";uint8_t popups=config.notifyPopup;config.notifyPopup=notifications::All;
+  must(rings("a"),"default: a popup");rule(3);must(!rings("b")&&!rings(mention.c_str()),"muted: none");go("messages");for(int i=0;i<64;i++)key(0xb5);shot("heltec-kb-inbox-muted");must(num("thread_unread")>=2,"still counted in the list");
+  rule(2);must(!rings("c")&&rings(mention.c_str()),"mentions only");
+  config.notifyPopup=notifications::Off;rule(1);must(rings("d"),"all: over the device's setting");
+  config.notifyPopup=notifications::All;rule(4);must(!rings("e"),"a pause of 2 hours");rule(0);must(rings("f"),"back to the settings");config.notifyPopup=popups;
+  // A message by its text: Latin finds it, Enter opens its chat with it picked.
+  home();type("lightho");must(num("matches")==1&&num("match_message")>=0,"a word of a message");shot("heltec-kb-find-message");
+  key(13);must(has("\"compose\":true")&&num("chat_focus")>0,"its chat, the message picked");shot("heltec-kb-found-message");
+  home();}
  // The editor's extras: the cursor, ":name:" emoji, "@" mentions with Tab, Tab finding the recipient by name.
  {auto field=[&](const char* k,const char* want){String u=uiStatus();int i=u.indexOf(String("\"")+k+"\":\"");if(i<0)return String();i+=strlen(k)+4;return u.substring(i,u.indexOf('"',i));};
   auto menuTo=[&](const String& item){key(cardkb::Tab);for(int i=0;i<16&&field("menu_item","")!=item;i++)key(0xb6);must(field("menu_item","")==item,item.c_str());key(13);};

@@ -509,6 +509,17 @@ littlefs v1) — там код заводской Meshtastic T114 (`foreignCode`
 нашу порванную — по-прежнему только по `fsformat`. На железе не проверено.
 
 
+## Чат SlideKB: взятое из мессенджера M9 (ветка heltec-v4-slidekb)
+
+`src/UiKbChat.inc` (в `UiCardKb.inc`, только `MM_CARDKB`): реакции MeshCore One (разбор — `src/UiM9Reactions.inc`, общий с веткой
+`m9-messenger`, менять в обеих), отметки прочтения `/meshmesh/read.bin` (новое сообщение — только `ChatMessage::seen`, файл
+читается при запуске), уведомления чата `/meshmesh/alerts.bin` (Enter на пустом поле), поиск по тексту сообщений (`kbFound`).
+Реакция связана с целью через время отправителя: у входящих это `session`, у своих — `sentStamp` (сохраняется в истории).
+`MM_APP_QUEUE` (`include/Board.h`, сейчас = `MM_CARDKB`): очередь companion на 256 кадров в PSRAM с копией `/meshmesh/app.queue`
+(`include/CompanionQueue.h`), MeshCore One получает написанное на плате в каналы и комнаты; остальные платы — прежний путь в `#else`
+`src/Companion.inc`. Проверки: `sh tests/companion_host/run.sh`, `sh tests/reactions_host.sh`, `tools/ui_preview/build.sh heltec`.
+Из M9 не взято: архив на SD, карты, поездки Wardrive (на V4 нет SD). На железе не проверено.
+
 ## Анимации OLED (ветка heltec-v4-slidekb)
 
 `src/UiAnim.inc` в `UiHeltec.cpp`, признак `MM_ANIM` — только ESP32 с SSD1306/SH1106 и Heltec V4 (не nRF52, e-ink, TFT,

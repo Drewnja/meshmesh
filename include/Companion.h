@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "Board.h"
 // The MeshCore companion protocol (examples/companion_radio of MeshCore, protocol version 10): the
 // stock phone apps talk to this node over Bluetooth (Nordic UART service, one frame per write and per
 // notification) or over USB ('<' + 16-bit length + frame in, '>' + length + frame out). The protocol
@@ -12,4 +13,7 @@ void command(const uint8_t* frame,size_t length,Link from); // one frame from th
 size_t next(uint8_t out[MaxFrame],Link to);                   // the next frame for that link; 0: none
 void disconnected(Link link);
 bool connected();                                            // an app spoke to the node and is still linked
+#if defined(MM_APP_QUEUE)
+void flush();                                                // waiting messages to storage: before a restart
+#endif
 }
