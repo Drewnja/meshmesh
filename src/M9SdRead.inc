@@ -7,10 +7,14 @@
 #include <freertos/semphr.h>
 #include <soc/spi_struct.h>
 #include <esp_heap_caps.h>
+DSTATUS ff_sd_initialize(uint8_t pdrv);
 
 namespace {
 uint32_t m9LastHz=0,m9Hits=0,m9Misses=0;
-bool m9HighSpeed=false,m9OnlyBase=false;
+bool m9HighSpeed=false; // on, or possibly on: the reply to the switch was lost
+bool m9OnlyBase=false,m9Restarting=false;
+uint32_t m9Card=0,m9Rollbacks=0;
+m9sd::Attempt m9Seen; // how far the latest transfer of this file's code went
 
 // Cache, clocks and their users. Always taken before the SPI transaction, never inside it.
 SemaphoreHandle_t m9Mutex(){
@@ -51,6 +55,7 @@ uint8_t m9Command(ardu_sdcard_t* card,uint8_t cmd,uint32_t arg){
   card->spi->writeBytes(packet,cmd==STOP_TRANSMISSION?7:6);
   uint8_t reply=0xff;
   for(int i=0;i<9&&(reply&0x80);i++)reply=card->spi->transfer(0xff);
+  if(cmd!=STOP_TRANSMISSION)m9Seen.reply=reply;
   return reply;
 }
 
@@ -62,6 +67,7 @@ __attribute__((optimize("O2"))) M9Read m9Block(ardu_sdcard_t* card,uint8_t* out)
   uint8_t token;
   const uint32_t started=millis();
   do token=card->spi->transfer(0xff);while(token==0xff&&millis()-started<150);
+  m9Seen.token=token;
   if(token!=0xfe)return token&&token<16?M9Read::Media:M9Read::Bus;
   auto& bus=GPSPI2; // SPI of the M9, as in PanelDma.inc
   bus.ms_dlen.ms_data_bitlen=511;
@@ -94,11 +100,11 @@ void m9Release(ardu_sdcard_t* card){
   card->spi->transfer(0xff); // the card lets MISO go on a clock after CS; the LR1110 shares it
 }
 
-M9Read m9Run(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count){
+M9Read m9Run(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count,int wait=500){
   auto* card=s_cards[pdrv];
   M9Read result=M9Read::Bus;
   digitalWrite(card->ssPin,LOW);
-  if(sdWait(pdrv,500)){
+  if(sdWait(pdrv,wait)){
     const bool many=count>1;
     if(!m9Command(card,many?READ_BLOCK_MULTIPLE:READ_BLOCK_SINGLE,card->type==CARD_SDHC?sector:sector<<9)){
       do{result=m9Block(card,out);out+=512;}while(result==M9Read::Ok&&--count);
@@ -110,19 +116,107 @@ M9Read m9Run(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count){
 }
 
 // After a failed fast read the card may still be sending. An idle card refuses CMD12, which is harmless.
-void m9Abort(uint8_t pdrv){
+void m9Abort(uint8_t pdrv,int wait=500){
   auto* card=s_cards[pdrv];
   AcquireSPI lock(card);
   digitalWrite(card->ssPin,LOW);
   m9Command(card,STOP_TRANSMISSION,0);
-  sdWait(pdrv,500);
+  sdWait(pdrv,wait);
   m9Release(card);
+}
+
+int m9Drive(){for(int i=0;i<FF_VOLUMES;i++)if(s_cards[i])return i;return -1;}
+
+// A register or a CMD6 status: one attempt, no change of the clock.
+bool m9Register(uint8_t pdrv,uint8_t cmd,uint32_t arg,uint8_t* out,unsigned size){
+  auto* card=s_cards[pdrv];
+  bool ok=false;
+  digitalWrite(card->ssPin,LOW);
+  if(sdWait(pdrv,100)&&!m9Command(card,cmd,arg)){
+    uint8_t token;
+    const uint32_t started=millis();
+    do token=card->spi->transfer(0xff);while(token==0xff&&millis()-started<100);
+    m9Seen.token=token;
+    if(token==0xfe){
+      card->spi->transferBytes(nullptr,out,size);
+      ok=card->spi->transfer16(0xffff)==CRC16((const char*)out,size);
+    }
+    // The rest of a reply that was not understood must not meet the next command.
+    if(!ok)for(int i=0;i<96;i++)card->spi->transfer(0xff);
+  }
+  m9Release(card); // the new timing starts within 8 clocks
+  return ok;
+}
+// 64 status bytes of CMD6. The first bit of the reply is bit 511.
+bool m9Function(uint8_t pdrv,uint32_t arg,uint8_t* status){return m9Register(pdrv,SEND_SWITCH_FUNC,arg,status,64);}
+// Number of the card itself, from its CID. 0: not read.
+uint32_t m9Identity(uint8_t pdrv){
+  uint8_t cid[16];
+  if(!m9Register(pdrv,10,0,cid,16))return 0; // the library's SEND_CID is CMD2, which SPI does not have
+  uint32_t v=2166136261u;
+  for(uint8_t b:cid)v=(v^b)*16777619u;
+  return v?v:1;
+}
+
+// Starts the same card again (CMD0 returns it to default speed). FatFs does not notice: the mount and the
+// open files stay, and every finished write is already on the card.
+bool m9Restart(uint8_t pdrv){
+  auto* card=s_cards[pdrv];
+  const uint32_t known=m9Card;
+  if(!known)return false;
+  const auto sectors=card->sectors;
+  const int hz=card->frequency;
+  for(int i=0;i<2;i++){
+    m9Restarting=true;
+    const bool ok=!ff_sd_initialize(pdrv)&&card->type!=CARD_UNKNOWN;
+    m9Restarting=false;
+    if(!ok)continue;
+    if(card->supports_crc)card->frequency=hz;
+    AcquireSPI lock(card,4000000);
+    const uint32_t now=m9Identity(pdrv);
+    if(card->sectors==sectors&&now==known){m9Card=known;return true;}
+    if(now&&now!=known)break; // another card: only a new mount may use it
+  }
+  card->status|=STA_NOINIT;
+  return false;
+}
+// Leaves High Speed for certain: CMD6 and a status that says so, otherwise a restart of the card.
+bool m9Default(uint8_t pdrv,bool restart){
+  auto* card=s_cards[pdrv];
+  m9FastHz=0;m9DropAll();
+  if(!m9HighSpeed&&!restart)return true;
+  if(!restart){
+    AcquireSPI lock(card,4000000);
+    uint8_t status[64];
+    m9Function(pdrv,0x80fffff0,status); // this reply may still come with the old timing
+    if(m9Function(pdrv,0x00ffffff,status)&&!(status[16]&15)){m9HighSpeed=false;return true;}
+  }
+  return m9Restart(pdrv); // m9Reset() clears the flag
+}
+// The last resort of a failed transfer. A card that has stopped answering is left to a new mount.
+bool m9Rollback(uint8_t pdrv){
+  if(!m9HighSpeed||(s_cards[pdrv]->status&STA_NOINIT))return false;
+  ++m9Rollbacks;
+  return m9Default(pdrv,false);
+}
+
+bool m9Write(uint8_t pdrv,const uint8_t* buffer,uint32_t sector,unsigned count){
+  auto* card=s_cards[pdrv];
+  if(count>1){
+    AcquireSPI lock(card);
+    if(sdWriteSectors(pdrv,(const char*)buffer,sector,count))return true;
+    m9Slow(card);
+  }
+  AcquireSPI lock(card);
+  for(unsigned i=0;i<count;i++)if(!sdWriteSector(pdrv,(const char*)buffer+512*i,sector+i)){m9Slow(card);return false;}
+  return true;
 }
 
 // Reads from the card itself. Repeats the whole request at every lower clock before reporting an error.
 // A bad sector is asked for again at the write clock only, and lowers nothing.
 bool m9Fetch(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count){
   auto* card=s_cards[pdrv];
+  bool media=false;
   while(m9FastHz&&!m9OnlyBase){
     M9Read result;
     {
@@ -131,7 +225,7 @@ bool m9Fetch(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count){
       result=m9Run(pdrv,out,sector,count);
     }
     if(result==M9Read::Ok)return true;
-    if(result==M9Read::Media){m9Abort(pdrv);break;}
+    if(result==M9Read::Media){media=true;m9Abort(pdrv);break;}
     m9FastHz=m9FastHz>m9sd::Medium?m9sd::Medium:m9FastHz>m9sd::Base?m9sd::Base:0;
     ++m9Errors;
     m9Abort(pdrv);
@@ -143,7 +237,8 @@ bool m9Fetch(uint8_t pdrv,uint8_t* out,uint32_t sector,unsigned count){
       m9LastHz=m9BusHz(card);
       if(count>1?sdReadSectors(pdrv,(char*)out,sector,count):sdReadSector(pdrv,(char*)out,sector))return true;
     }
-    if(card->frequency>=hz||(card->status&STA_NOINIT))return false; // no slower clock, or no card
+    if(card->status&STA_NOINIT)return false; // no card
+    if(card->frequency>=hz&&(media||!m9Rollback(pdrv)))return false; // neither a slower clock nor a mode to leave
   }
 }
 
@@ -205,23 +300,7 @@ bool m9Cached(uint8_t pdrv,uint8_t* out,uint32_t sector){
 }
 
 // A new initialization returns the card to default speed and may mean another card.
-void m9Reset(){m9FastHz=0;m9HighSpeed=false;m9DropAll();}
-
-int m9Drive(){for(int i=0;i<FF_VOLUMES;i++)if(s_cards[i])return i;return -1;}
-
-// 64 status bytes of CMD6. The first bit of the reply is bit 511.
-bool m9Function(uint8_t pdrv,uint32_t arg,uint8_t* status){
-  auto* card=s_cards[pdrv];
-  bool ok=false;
-  digitalWrite(card->ssPin,LOW);
-  if(sdWait(pdrv,500)&&!m9Command(card,SEND_SWITCH_FUNC,arg)){
-    const int hz=card->frequency;
-    ok=sdReadBytes(pdrv,(char*)status,64);
-    card->frequency=hz; // the caller decides what a lost reply means
-  }
-  m9Release(card); // the new timing starts within 8 clocks
-  return ok;
-}
+void m9Reset(){m9FastHz=0;m9HighSpeed=false;m9Card=0;m9DropAll();}
 }
 
 namespace m9sd {
@@ -232,6 +311,7 @@ Stats stats(){
   s.writeHz=s_cards[drive]->frequency;
   s.readHz=m9FastHz?m9FastHz:s.writeHz;
   s.lastHz=m9LastHz;s.errors=m9Errors;s.hits=m9Hits;s.misses=m9Misses;s.highSpeed=m9HighSpeed;
+  s.card=m9Card;s.rollbacks=m9Rollbacks;
   return s;
 }
 void setBase(uint32_t hz){
@@ -262,6 +342,37 @@ bool readCached(uint8_t* out,uint32_t sector){
   const int drive=m9Drive();
   return drive>=0&&!(s_cards[drive]->status&STA_NOINIT)&&m9Cached(drive,out,sector);
 }
+Attempt attempt(uint8_t* out,uint32_t sector,unsigned count,uint32_t hz){
+  M9Guard guard;
+  const int drive=m9Drive();
+  m9Seen=Attempt();
+  m9Seen.highSpeed=m9HighSpeed;
+  if(drive<0||(s_cards[drive]->status&STA_NOINIT))return m9Seen;
+  M9Read result;
+  {
+    AcquireSPI lock(s_cards[drive],hz);
+    m9LastHz=m9Seen.hz=m9BusHz(s_cards[drive]);
+    result=m9Run(drive,out,sector,count,50);
+  }
+  const Attempt seen=m9Seen;
+  if(result!=M9Read::Ok)m9Abort(drive,50);
+  m9Seen=seen;
+  m9Seen.result=result==M9Read::Ok?Attempt::Good:seen.reply==0xff?Attempt::Silent:seen.reply?Attempt::Refusal:
+    result==M9Read::Media?Attempt::Media:seen.token==0xff?Attempt::NoData:seen.token==0xfe?Attempt::BadCrc:Attempt::BadToken;
+  return m9Seen;
+}
+uint32_t identify(){
+  M9Guard guard;
+  const int drive=m9Drive();
+  if(drive<0||(s_cards[drive]->status&STA_NOINIT))return 0;
+  AcquireSPI lock(s_cards[drive]);
+  return m9Card=m9Identity(drive);
+}
+bool defaultSpeed(bool restart){
+  M9Guard guard;
+  const int drive=m9Drive();
+  return drive>=0&&!(s_cards[drive]->status&STA_NOINIT)&&m9Default(drive,restart);
+}
 Switch switchHighSpeed(){
   M9Guard guard;
   const int drive=m9Drive();
@@ -272,22 +383,18 @@ Switch switchHighSpeed(){
   AcquireSPI lock(card);
   // Command class 10 of the CSD: cards of version 1.0 have no CMD6.
   uint8_t csd[16];
-  digitalWrite(card->ssPin,LOW);
-  const int hz=card->frequency;
-  const bool described=sdWait(drive,500)&&!m9Command(card,SEND_CSD,0)&&sdReadBytes(drive,(char*)csd,16);
-  card->frequency=hz;
-  m9Release(card);
-  if(!described||!(csd[4]&0x40))return Unsupported;
+  if(!m9Register(drive,SEND_CSD,0,csd,16)||!(csd[4]&0x40))return Unsupported;
+  if(!m9Card)return Unsupported; // a restart could not tell it from another card
   uint8_t status[64];
   // Ask first (mode 0). Function 1 of group 1: bit 401 supported, bits 379:376 selected, bit 273 busy.
   // The other groups keep their setting (0xF).
   if(!m9Function(drive,0x00fffff1,status)||!(status[13]&2)||(status[16]&15)!=1||(status[17]==1&&(status[29]&2)))return Unsupported;
   // Selecting the same function twice is harmless, so a lost reply is asked for again.
   bool answered=false;
+  m9HighSpeed=true;
   for(int i=0;i<3&&!answered;i++)answered=m9Function(drive,0x80fffff1,status);
   if(!answered)return Unknown;
-  if((status[16]&15)!=1)return Unsupported; // refused: the card stays in default speed
-  m9HighSpeed=true;
+  if((status[16]&15)!=1){m9HighSpeed=false;return Unsupported;} // refused: the card stays in default speed
   return HighSpeed;
 }
 }

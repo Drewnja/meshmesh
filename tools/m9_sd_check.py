@@ -56,6 +56,10 @@ def check(ask, runs, write):
         raise RuntimeError('a test is already running on the device')
     print(f'clocks: read {mhz(before["read_hz"])}, write {mhz(before["write_hz"])}, limit {mhz(before["limit_hz"])}, '
           f'High Speed {"on" if before["high_speed"] else "off"}, lowered since the last check {before["errors"]}')
+    if before.get('hs_trial', 'not_tried') != 'not_tried':
+        reads = ', '.join(f'{mhz(r["hz"])}{" HS" if r["hs"] else ""} {r["r"]} (R1 {r["r1"]}, token {r["token"]})'
+                          for r in before.get('hs_reads', []))
+        print(f'High Speed trial: {before["hs_trial"]}, {before["hs_ms"]} ms' + (f': {reads}' if reads else ''))
     good = True
     for i in range(runs):
         good &= show(f'sector comparison {i + 1}/{runs}', run(ask, 'map sd test', 20))

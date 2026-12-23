@@ -25,8 +25,9 @@ cat > "$tmp/bench/SD.h" <<'CPP'
 enum {CARD_NONE,CARD_SDHC=3};
 struct FakeCard {
   uint64_t space=64000000;
+  uint32_t sectors=1000000;
   int cardType(){return CARD_SDHC;}
-  uint32_t numSectors(){return 1000000;}
+  uint32_t numSectors(){return sectors;}
   uint64_t totalBytes(){return space;}
   uint64_t usedBytes(){return 0;}
 };
@@ -59,4 +60,14 @@ c++ -std=gnu++17 -g -O1 -fsanitize=address,undefined -Wall -DARDUINO=10819 -DARD
  -DARDUINOJSON_ENABLE_ARDUINO_STREAM=0 -DARDUINOJSON_ENABLE_ARDUINO_PRINT=0 -DM9SD_ROOT="\"$tmp/card\"" \
  -I"$tmp/bench" -Itools/ui_preview/shim -Iinclude -I"$json" tests/m9sd_host/bench.cpp src/M9SdCard.cpp -o "$tmp/bench/test"
 "$tmp/bench/test"
+
+# Both together: the clock choice on the real driver, with cards that fail in High Speed.
+host="-std=gnu++17 -g -O1 -fsanitize=address,undefined -DARDUINO=10819 -DARDUINOJSON_ENABLE_PROGMEM=0 -DARDUINOJSON_ENABLE_ARDUINO_STREAM=0 -DARDUINOJSON_ENABLE_ARDUINO_PRINT=0"
+for f in src/M9SdCard.cpp tests/m9sd_host/env.cpp;do
+  c++ $host -DARDUINO_ARCH_ESP32=1 -Wall -I"$tmp/bench" -Itools/ui_preview/shim -Iinclude -I"$json" -c "$f" -o "$tmp/$(basename "$f").o" &
+done
+c++ -std=gnu++17 $flags -w -I"$tmp" -Itests/m9sd_host -Iinclude -I"$sd" -c tests/m9sd_host/tune.cpp -o "$tmp/tune.o"
+wait
+c++ $host "$tmp/tune.o" "$tmp/M9SdCard.cpp.o" "$tmp/env.cpp.o" "$tmp/crc.o" -o "$tmp/tune"
+"$tmp/tune"
 python3 tests/m9sd_host/tool_test.py

@@ -1,5 +1,9 @@
 # MeshMesh verification
 
+**M9 · `facae4e`, boots 68–69.** USB key events on hardware verified all four Advanced settings sections and the return to each selected row. On boot 68, two SD tiles took 544 ms and four took 892 ms. A repeat view from RAM took 6–7 ms. The 4 MiB test at 20 MHz wrote at 1.74 MB/s and read at 1.83 MB/s with successful readback. Three Cloudflare HTTPS connections averaged 2.83 Mbit/s over 10 s and peaked at 3.41 Mbit/s. RX increased by two and BLE stayed enabled. ACK delivery and BLE transfers during the test were not checked.
+
+Repeating `map sd speed auto` enabled High Speed but the card stopped responding to reads even at reduced clocks. After a normal restart on boot 69 the limit was set to 20 MHz. Three 1.5 MiB comparisons passed at 1.61 MB/s. The archive was available without import errors. Avoid switching speeds on this intermediate build.
+
 **M9 · 23 December 2026 · maps and memory.** Before the changes, boot 66 with Wi-Fi off showed the first and second SD tiles on the canvas 717 and 1261 ms after the request. The last tile was 91,548 bytes and took 547 ms including 15.7 ms decoding. The four panel demos ran at 54.1 / 56.0 / 55.0 / 51.3 FPS. These are baseline figures.
 
 Static DRAM sections in the optimized ELF dropped from 139,432 to 93,624 bytes. Some storage now uses dynamic PSRAM allocations. Host checks covered 119,400 camera rows, 48 PNG variants, preserving a previous tile after a short write and SD responses for single and multiple sectors (`bash tests/map_host/sd_response.sh` after building M9). Three-node T5 messaging and screen smoke tests passed in QEMU. Hardware checks still needed on M9 include timing, free memory with BLE and Wi-Fi, and a large SD file write with readback verification.

@@ -20,17 +20,20 @@ uint32_t mapCrc(uint32_t crc,const uint8_t* p,size_t n){while(n--){crc^=*p++;for
 FakeCard SD;FakeHardware hardware;
 
 // ---- the driver part
+static uint8_t serial=1;      // another card
 static uint32_t base=20000000,quick=0,limitHz=50000000,errors=0;
 static bool hs=false,only=false;
 static m9sd::Switch reply=m9sd::HighSpeed;
+static unsigned rollbacks=0;
 static bool rot=false,rotBase=false; // reads return wrong bytes that pass every check of the bus
 static unsigned reads=0;
-static uint8_t serial=1;      // another card
 static bool fsinfo=true;
 static uint32_t mostBase=0;  // highest write clock since the last check of it
 namespace m9sd {
-Stats stats(){Stats s;s.readHz=quick?quick:base;s.writeHz=base;s.lastHz=only||!quick?base:quick;s.errors=errors;s.highSpeed=hs;return s;}
-Switch switchHighSpeed(){if(reply==HighSpeed)hs=true;return reply;}
+Stats stats(){Stats s;s.readHz=quick?quick:base;s.writeHz=base;s.lastHz=only||!quick?base:quick;s.errors=errors;s.highSpeed=hs;s.card=serial;s.rollbacks=rollbacks;return s;}
+Switch switchHighSpeed(){hs=reply!=Unsupported;return reply;}
+uint32_t identify(){return serial;}
+bool defaultSpeed(bool){hs=false;quick=0;return true;}
 void setFast(uint32_t hz){errors=0;quick=base>=Base&&(hz<=Base||hs)?hz:0;}
 void setBase(uint32_t hz){base=hz;quick=0;mostBase=std::max(mostBase,hz);}
 void forceBase(bool on){only=on;}
@@ -45,6 +48,11 @@ bool read(uint8_t* out,uint32_t sector,unsigned count){
   if(rot&&quick&&!only)out[77]^=4;
   if(rotBase&&base>Slow)out[78]^=uint8_t(1+reads%7);
   return true;
+}
+Attempt attempt(uint8_t* out,uint32_t sector,unsigned count,uint32_t hz){
+  Attempt a;a.hz=hz;a.highSpeed=hs;a.reply=0;a.token=0xfe;a.result=hz>limitHz?Attempt::BadCrc:Attempt::Good;
+  const auto b=base,q=quick,l=limitHz,e=errors;base=Base;quick=hz;limitHz=~0u;read(out,sector,count);base=b;quick=q;limitHz=l;errors=e;
+  return a;
 }
 bool readCached(uint8_t* out,uint32_t sector){return read(out,sector,1);}
 }
@@ -63,6 +71,8 @@ int main(){
   put(root+"/photo.jpg","mine");
   // Clock choice
   m9sd::begin();
+  assert(limit()==Base&&tune(limit())&&stats().readHz==Base&&!hs); // nothing chosen: no High Speed
+  assert(setLimit(Fast)==Accepted);m9sd::begin();
   assert(limit()==Fast&&tune(limit())&&stats().readHz==Fast&&stats().writeHz==Base);
   limitHz=30000000;assert(tune(Fast)&&stats().readHz==Medium&&stats().writeHz==Base);
   limitHz=25000000;assert(tune(Fast)&&stats().readHz==Base);
@@ -72,7 +82,7 @@ int main(){
   // 20 MHz itself does not hold: the slow clock stays.
   limitHz=10000000;base=Slow;quick=0;assert(tune(Fast)&&stats().writeHz==Slow&&stats().readHz==Slow);
   limitHz=50000000;base=1000000;assert(tune(Fast)&&stats().readHz==1000000);
-  base=Base;hs=false;reply=Unknown;assert(!tune(Fast));
+  base=Base;hs=false;reply=Unknown;assert(tune(Fast)&&!hs&&stats().readHz==Base);
   // While running: 20 MHz instead of 4, and the answer is not a plain success.
   assert(setLimit(Fast)==Lowered&&stats().readHz==Base&&stats().writeHz==Base&&limit()==Fast);
   assert(command("sd speed auto")=="OK SD read clock 20000000 below the limit");

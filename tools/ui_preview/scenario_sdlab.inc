@@ -13,7 +13,8 @@
    for(int i=0;i<6;i++){key(13);if(uiStatus().indexOf(page)>=0)break;key(0x86);key(0xb6);}
    must(page,"page");pass(25);
   };
-  enter();shot("sd-ready");
+  enter();shot("sd-default");check(m9sd::limit()==m9sd::Base,"20 MHz until the owner chooses");
+  m9sd::setLimit(m9sd::Fast);key(0x86);enter();shot("sd-ready");
   // The choice takes effect only after OK.
   key(0xb7);check(m9sd::limit()==m9sd::Fast,"a draft changes nothing");shot("sd-draft");
   key(13);check(m9sd::limit()==m9sd::Medium,"applied");shot("sd-applied");

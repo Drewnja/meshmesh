@@ -26,6 +26,7 @@ struct M9Guard {};
 int forgotten;
 void m9Forget(int,int count){forgotten+=count;}
 void m9Slow(ardu_sdcard_t* c){c->frequency=4000000;}
+bool m9Rollback(int){return false;}
 bool sdWait(int,int){return true;}
 void sdStop(int){}
 enum {WRITE_BLOCK_SINGLE,CARD_SDHC,SEND_STATUS};
@@ -36,7 +37,7 @@ int sdCommand(int,int,int,void*){return 0;}
 int sdWriteBytes(int,const char*,int token){++calls;return token==0xFC?multi:reply;}
 int sdTransaction(int,int,int,unsigned* p){if(p)*p=status;return 0;}
 CPP
-sed -n '/^bool sdWriteSector(/,/^}/p; /^bool sdWriteSectors(/,/^}/p; /^DRESULT ff_sd_write(/,/^}/p' "$driver"
+sed -n '/^bool sdWriteSector(/,/^}/p; /^bool sdWriteSectors(/,/^}/p; /^bool m9Write(/,/^}/p; /^DRESULT ff_sd_write(/,/^}/p' "$driver"
 cat <<'CPP'
 int main(){
   for(reply=0;reply<32;++reply){

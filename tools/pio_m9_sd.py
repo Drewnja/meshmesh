@@ -58,17 +58,10 @@ bool sdSelectCard(""")
     } else {
         res = sdWriteSector(pdrv, (const char*)buffer, sector) ? RES_OK : RES_ERROR;
     }
-    return res;""", """    if (count > 1) {
-        AcquireSPI lock(card);
-        if (sdWriteSectors(pdrv, (const char*)buffer, sector, count)) return RES_OK;
-        m9Slow(card);
-    }
-    AcquireSPI lock(card);
-    for (UINT i=0; i<count; ++i) {
-        if (!sdWriteSector(pdrv, (const char*)buffer + 512*i, sector+i)) {
-            m9Slow(card);
-            return RES_ERROR;
-        }
+    return res;""", """    // m9Write repeats at a lower clock. A card that fails even so may dislike High Speed.
+    for (int pass = 0;; pass++) {
+        if (m9Write(pdrv, buffer, sector, count)) return RES_OK;
+        if (pass || !m9Rollback(pdrv)) return RES_ERROR;
     }
     return res;""")
     # Reads: High Speed clock with fallback, and the metadata cache. Raw reads always ask the card.
@@ -96,6 +89,8 @@ bool sdSelectCard(""")
     m9Forget(sector, count);
 """)
     patch("    AcquireSPI card_locked(card, 400000);", "    m9Reset();\n    AcquireSPI card_locked(card, 400000);")
+    # m9Restart() keeps the status "ready" for the other tasks while it holds the bus.
+    patch("    if (!(card->status & STA_NOINIT)) {\n        return card->status;", "    if (!(card->status & STA_NOINIT) && !m9Restarting) {\n        return card->status;")
     # The library released the bus through the card structure after free(card).
     patch("""    AcquireSPI lock(card);
     sdTransaction(pdrv, GO_IDLE_STATE, 0, NULL);

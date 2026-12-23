@@ -17,7 +17,7 @@
 namespace m9sd {
 namespace {
 constexpr unsigned Sectors=8; // 4 KB per checked place
-uint32_t allowed=Fast;
+uint32_t allowed=Base; // High Speed only by the owner's choice: some cards do not read in it
 uint32_t limitOf(uint8_t code){constexpr uint32_t v[]={Fast,Medium,Base,Slow};return v[code<4?code:0];}
 uint8_t codeOf(uint32_t hz){return hz>=Fast?0:hz>=Medium?1:hz>=Base?2:3;}
 uint8_t* blockMemory(size_t size){return (uint8_t*)heap_caps_malloc(size,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);}
@@ -75,6 +75,16 @@ public:
   ~Probe(){heap_caps_free(block);}
   bool begin(){return block&&layout(card)&&pass(true);}
   bool same(){return pass(false);}
+  // The same at any clock with single attempts. Keeps what the card answered at the first failure.
+  Attempt once(uint32_t hz){
+    Attempt seen;
+    for(unsigned i=0;i<Places;i++){
+      seen=attempt(block,at(i),Sectors,hz);
+      if(seen.result!=Attempt::Good)break;
+      if(mapCrc(0xffffffff,block,Sectors*512)!=expected[i]){seen.result=Attempt::Mismatch;break;}
+    }
+    return seen;
+  }
 };
 }
 
@@ -84,17 +94,66 @@ static bool saveLimit(){
   Preferences p;
   if(!p.begin("meshmesh-ui",false))return false;
   const uint8_t code=codeOf(allowed);
-  const bool ok=p.getUChar("sd_read",0)==code||p.putUChar("sd_read",code)==1;
+  const bool ok=p.getUChar("sd_read",255)==code||p.putUChar("sd_read",code)==1;
   p.end();
   return ok;
 }
 
-bool tune(uint32_t cap){
+namespace {
+// The latest High Speed trial, for "map sd".
+enum Trial:uint8_t {NotTried,KnownBad,NotOffered,NoReader,Works,NoGain,TrialFailed,Lost};
+Trial trial=NotTried;
+Attempt attempts[8];
+unsigned attemptCount=0;
+uint32_t trialMs=0,rollbacksSeen=0;
+
+uint32_t badCard(){Preferences p;uint32_t v=0;if(p.begin("meshmesh-ui",true)){if(p.isKey("sd_hs_bad"))v=p.getUInt("sd_hs_bad",0);p.end();}return v;}
+void setBadCard(uint32_t card){
+  if(badCard()==card)return;
+  Preferences p;if(!p.begin("meshmesh-ui",false))return;
+  if(card)p.putUInt("sd_hs_bad",card);else p.remove("sd_hs_bad");
+  p.end();
+}
+bool passes(Probe& probe,uint32_t hz){
+  const Attempt seen=probe.once(hz);
+  if(attemptCount<sizeof attempts/sizeof *attempts)attempts[attemptCount++]=seen;
+  return seen.result==Attempt::Good;
+}
+// Tries High Speed with single short reads. true: the card reads faster than Base now.
+// Otherwise the card is in default speed again, or defaultSpeed() has failed (Lost).
+bool highSpeed(Probe& probe,uint32_t cap,bool retry){
+  const uint32_t started=millis(),card=identify();
+  attemptCount=0;
+  auto end=[&](Trial t){trial=t;trialMs=millis()-started;return t==Works;};
+  if(!card)return end(NotOffered);
+  if(!retry&&card==badCard())return end(KnownBad);
+  // Without this reader a faster clock is of no use, and a failure would say nothing about the mode.
+  if(!passes(probe,Base))return end(NoReader);
+  const auto mode=switchHighSpeed();
+  if(mode==Unsupported)return end(NotOffered);
+  bool reads=false;
+  if(mode==HighSpeed){
+    reads=passes(probe,Base); // the clock of writes: they run in this mode too
+    if(!reads)passes(probe,Slow); // tells a wrong mode from a clock that is too high
+    for(uint32_t hz:{Fast,Medium})if(reads&&hz<=cap&&passes(probe,hz)&&probe.once(hz).result==Attempt::Good){
+      setFast(hz);
+      if(badCard()==card)setBadCard(0);
+      return end(Works);
+    }
+  }
+  setBadCard(card); // before anything else: the next start must not try again
+  const bool back=defaultSpeed(false)&&(probe.once(Base).result==Attempt::Good||defaultSpeed(true));
+  return end(!back?Lost:reads?NoGain:TrialFailed);
+}
+}
+
+bool tune(uint32_t cap,bool retry){
   setFast(0);
   if(stats().writeHz<Slow)return true; // the 1 MHz fallback of a difficult card
   if(cap<Base)setBase(Slow);
   Probe probe;
-  if(!probe.begin())return false;
+  if(cap<=Base&&stats().highSpeed&&!defaultSpeed(false))return false;
+  if(!probe.begin()&&!(stats().highSpeed&&defaultSpeed(true)&&probe.begin()))return false;
   if(cap<Base)return probe.same();
   if(stats().writeHz<Base){
     // A lost command had lowered the clock. Compare with what the slow clock has read.
@@ -102,14 +161,12 @@ bool tune(uint32_t cap){
     if(!probe.same()||stats().writeHz<Base){setBase(Slow);return probe.same();}
   }
   if(cap>Base){
-    const auto mode=switchHighSpeed();
-    if(mode==Unknown||(mode==HighSpeed&&(!probe.same()||stats().writeHz<Base)))return false;
+    if(highSpeed(probe,cap,retry))return true;
+    if(trial==Lost)return false;
+    setBase(Base);
   }
-  for(uint32_t hz:{Fast,Medium,Base}){
-    if(hz>cap||(hz>Base&&!stats().highSpeed))continue;
-    setFast(hz);
-    if(probe.same()&&probe.same()&&stats().readHz==hz)return true;
-  }
+  setFast(Base);
+  if(probe.same()&&probe.same()&&stats().readHz==Base)return true;
   setFast(0); // the library's own read code
   return probe.same();
 }
@@ -117,9 +174,7 @@ bool tune(uint32_t cap){
 Applied setLimit(uint32_t cap){
   if(!hardware.sdOk||running())return Refused;
   cap=limitOf(codeOf(cap));
-  bool ok=tune(cap);
-  // A lost High Speed reply (the start cures it with a new mount): 20 MHz suits the card in either mode.
-  if(!ok&&cap>Base)ok=tune(Base);
+  bool ok=tune(cap,true); // the owner asks for it: a card that has failed gets one more trial
   if(!ok){setBase(min(stats().writeHz,Slow));ok=tune(Slow);}
   if(!ok)return Refused;
   allowed=cap;
@@ -244,6 +299,7 @@ void finish(Phase phase,Fault fault=NoFault){
 template<class F> void wrongData(bool fast,F again){
   refresh();
   setFast(0); // drops the cached sectors too
+  if(stats().highSpeed){setBadCard(stats().card);defaultSpeed(false);}
   const uint32_t cap=fast&&stats().writeHz>=Base&&again()?Base:Slow;
   if(stats().writeHz>cap)setBase(cap);
   errorsBefore=stats().errors-state.errors;
@@ -350,11 +406,20 @@ void cancel(){if(running())finish(Cancelled);}
 
 void begin(){
   Preferences p;
-  if(p.begin("meshmesh-ui",true)){allowed=limitOf(p.getUChar("sd_read",0));p.end();}
+  if(p.begin("meshmesh-ui",true)){allowed=limitOf(p.getUChar("sd_read",codeOf(Base)));p.end();}
 }
 
 void tick(){
-  if(!running())return;
+  if(!running()){
+    // A transfer has failed at every clock and left High Speed by itself: back to 20 MHz, for good.
+    const Stats s=stats();
+    if(s.rollbacks!=rollbacksSeen&&hardware.sdOk){
+      rollbacksSeen=s.rollbacks;
+      if(s.card)setBadCard(s.card);
+      tune(min(allowed,Base));
+    }
+    return;
+  }
   const Stats clocks=stats();
   if(state.phase==Comparing){rawStep();refresh();return;}
   // 16 KB take about 9 ms of writing at 20 MHz and 4 ms of reading at 40 MHz.
@@ -403,7 +468,7 @@ String command(const String& line){
   static const char* const phases[]={"idle","write","read","check","compare","done","cancelled","failed"};
   static const char* const faults[]={"","no_card","no_space","memory","io","mismatch"};
   const Stats s=stats();
-  StaticJsonDocument<JSON_OBJECT_SIZE(24)> d;
+  StaticJsonDocument<JSON_OBJECT_SIZE(28)+JSON_ARRAY_SIZE(8)+8*JSON_OBJECT_SIZE(5)> d;
   d["phase"]=phases[state.phase];d["running"]=running();
   if(state.phase!=Idle){
     d["raw"]=state.raw;d["size"]=state.size;d["done"]=state.done;
@@ -415,6 +480,17 @@ String command(const String& line){
   if(state.leftover)d["leftover"]=true;
   d["sd"]=hardware.sdOk;d["limit_hz"]=allowed;d["read_hz"]=s.readHz;d["write_hz"]=s.writeHz;d["last_hz"]=s.lastHz;
   d["high_speed"]=s.highSpeed;d["errors"]=s.errors;d["cache_hits"]=s.hits;d["cache_misses"]=s.misses;
+  // The latest High Speed trial: each clock with the first failure, R1 and the data token as received.
+  static const char* const trials[]={"not_tried","known_bad","not_offered","no_reader","works","no_gain","failed","lost"};
+  static const char* const answers[]={"none","ok","silent","refused","no_data","bad_token","bad_crc","media","mismatch"};
+  d["hs_trial"]=trials[trial];d["hs_ms"]=trialMs;d["rollbacks"]=s.rollbacks;
+  if(attemptCount){
+    auto all=d.createNestedArray("hs_reads");
+    for(unsigned i=0;i<attemptCount;i++){
+      const Attempt& a=attempts[i];auto o=all.createNestedObject();
+      o["hz"]=a.hz;o["hs"]=a.highSpeed;o["r"]=answers[a.result];o["r1"]=a.reply;o["token"]=a.token;
+    }
+  }
   String out;serializeJson(d,out);return out;
 }
 void clean(){

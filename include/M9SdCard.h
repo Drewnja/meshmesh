@@ -13,13 +13,28 @@ struct Stats {
   uint32_t readHz=0,writeHz=0; // clocks of the next transactions
   uint32_t errors=0;           // lowered clocks since the last check
   uint32_t hits=0,misses=0;    // sector cache
+  bool highSpeed=false;        // on, or possibly on
+  uint32_t card=0;             // hash of the card's own number (never leaves the device)
+  uint32_t rollbacks=0;        // failed transfers that ended High Speed
+};
+// One read without repeats or a change of the clock: what the card answered.
+struct Attempt {
+  enum Result:uint8_t {None,Good,Silent,Refusal,NoData,BadToken,BadCrc,Media,Mismatch};
+  Result result=None;
   bool highSpeed=false;
+  uint8_t reply=0xff,token=0xff; // R1 and the data token as received
+  uint32_t hz=0;
 };
 enum Switch:uint8_t {Unsupported,HighSpeed,Unknown};
 
 #if defined(ARDUINO_ARCH_ESP32)
 Stats stats();
+uint32_t identify();           // reads the card's number; needed before High Speed, 0: failed
+Attempt attempt(uint8_t* out,uint32_t sector,unsigned count,uint32_t hz);
 Switch switchHighSpeed();      // Unknown: the reply was lost, the card may be in either mode
+// Leaves High Speed by CMD6, or by a restart of the card when CMD6 does not confirm it (or restart is set).
+// The mount and open files stay. false: the card did not come back, or it is another one.
+bool defaultSpeed(bool restart);
 void setFast(uint32_t hz);     // 0: read at the write clock with the library code
 void setBase(uint32_t hz);     // write clock, also for reads after setFast(0)
 void forceBase(bool on);       // control reads of the checks
@@ -27,12 +42,13 @@ bool read(uint8_t* out,uint32_t sector,unsigned count); // whole sectors, no cac
 bool readCached(uint8_t* out,uint32_t sector);
 #endif
 
-// Highest read clock the owner allows: Fast (automatic), Medium, Base or Slow (writes too).
+// Highest read clock the owner allows: Fast (automatic), Medium, Base (when nothing was chosen) or Slow (writes too).
 uint32_t limit();
 #if defined(ARDUINO_ARCH_ESP32)
 // Raises the clock step by step up to the limit and compares the same sectors at each step.
+// A card that did not read in High Speed is remembered and not switched again, unless retry is set.
 // false: the card did not read back the same data. The caller remounts it or falls back to Slow.
-bool tune(uint32_t cap);
+bool tune(uint32_t cap,bool retry=false);
 void begin();                  // before the mount: the saved limit
 void clean();                  // after it: a test file left by a power cut
 #endif
@@ -62,9 +78,9 @@ String command(const String& line); // "sd", "sd bench|test|stop", "sd speed aut
 
 #if !defined(ARDUINO_ARCH_ESP32)
 // Host preview: a plausible card without any hardware.
-inline uint32_t& hostLimit(){static uint32_t v=Fast;return v;}
+inline uint32_t& hostLimit(){static uint32_t v=Base;return v;}
 inline Bench& hostBench(){static Bench b;return b;}
-inline Stats stats(){Stats s;s.highSpeed=true;s.readHz=s.lastHz=hostLimit();s.writeHz=min(hostLimit(),Base);return s;}
+inline Stats stats(){Stats s;s.highSpeed=hostLimit()>Base;s.readHz=s.lastHz=hostLimit();s.writeHz=min(hostLimit(),Base);return s;}
 inline uint32_t limit(){return hostLimit();}
 inline Applied setLimit(uint32_t cap){hostLimit()=cap;return Accepted;}
 inline const Bench& bench(){return hostBench();}
