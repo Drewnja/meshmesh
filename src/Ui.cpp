@@ -1920,6 +1920,9 @@ bool uiSpectrumShown(){return page==SpectrumView&&!locked&&!wakeOnly;}
 bool uiScreenOff(){return wakeOnly;}
 #if MM_MOTION
 bool uiMotionBusy(){
+#if defined(MM_BOARD_M9)
+ if(shade::moving)return true;
+#endif
 #if !defined(MM_TOUCH_UI)
  if(chatScroll::moving())return true;
 #endif
@@ -2018,7 +2021,7 @@ bool uiPanelIdle(){
  return locked||page==Home||page==Folder||page==Settings||page==Threads||
         page==Nodes||page==Chat||page==EnergyView;
 }
-bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
+bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(shade::moving||mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
 String uiPanelCommand(const String& command) {
  if(lab::steps&&command!="panel")return "ERR panel busy";
  if(command=="panel render 0"||command=="panel render 1"||command=="panel render 2"){

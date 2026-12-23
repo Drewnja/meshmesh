@@ -457,7 +457,7 @@ void draw(){
   memcpy(px,under,Top*W*2); // what slid under the status bar
  }
  targetCount=hintCount=0;stale=false;
- if(sliding){motionNoToast();memset(mo::held,0,sizeof mo::held);}
+ if(sliding){stepped=millis();motionNoToast();memset(mo::held,0,sizeof mo::held);}
  // Settle the compositor: this frame replaces the last one as it is, now and when the sheet is gone.
  auto& f=mo::cur;f.tiles=f.mapMove=f.mapFade=false;f.page=int8_t(page);f.locked=locked;f.selected=selected;
  mo::last=f;mo::a.kind=mo::Idle;mo::inputFrame=false;mo::chatStep=0;
@@ -467,7 +467,7 @@ bool tick(uint32_t now){
  if(locked){reset();return false;}
  if(quickpanel::tick(now)&&scroll.v<Quick)stale=true;
  uint32_t ms=now-stepped; // a slow frame stretches the motion a little; after a real pause it is simply over
- if(ms>=8){stepped=now;if(moving){moving=advance(ms>250?ms:min<uint32_t>(ms,50));stale|=moving;}}
+ if(ms>=(sliding?16u:8u)){stepped=now;if(moving){moving=advance(ms>250?ms:min<uint32_t>(ms,50));stale|=moving;}}
  if(closing&&open.v<=.004f){quickpanel::leave();finish();return true;} // the page comes back live
  return stale;
 }

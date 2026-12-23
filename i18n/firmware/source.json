@@ -888,7 +888,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2415: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i",
+   "src/Ui.cpp:2418: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i",
    "src/UiM9QuickPanel.inc:101: if(config.role!=RoleNormal){notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);return;}"
   ]
  },
@@ -943,7 +943,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2264: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
+   "src/Ui.cpp:2267: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
   ]
  },
  "0b300371": {
@@ -1268,7 +1268,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2434: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
+   "src/Ui.cpp:2437: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
   ]
  },
  "0ec65cbb": {
@@ -2181,7 +2181,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiChannels.inc:150: else notice(t(\"Region: letters, digits, '-'\",\"Регион: буквы, цифры, '-'\"),bad);",
    "src/UiChannels.inc:168: String r=regions::normalize(edit);if(edit.length()&&!r.length()){notice(t(\"Region: letters, digits, '-'\",\"Регион: буквы, цифры, '-'\"),bad);return;}"
   ]
@@ -2332,7 +2332,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2416: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
+   "src/Ui.cpp:2419: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
    "src/UiHeltec.cpp:652: case ActPosition:notice(meshRadio.sendPosition()?t(\"Position shared\",\"Позиция передана\"):t(\"Needs a GPS fix\",\"Нужна позиция GPS\"));break;"
   ]
  },
@@ -2353,7 +2353,7 @@
   ],
   "where": [
    "src/Ui.cpp:1842: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
-   "src/Ui.cpp:2413: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
+   "src/Ui.cpp:2416: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
    "src/UiT5.inc:148: String radio=meshRadio.ready?String(config.frequency,3)+\" SF\"+String(config.sf):t(\"Radio offline\",\"Радио недоступно\");"
   ]
  },
@@ -2980,7 +2980,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2411: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}",
+   "src/Ui.cpp:2414: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}",
    "src/UiHeltec.cpp:383: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4));break;}"
   ]
  },
@@ -3087,7 +3087,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2430: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы",
+   "src/Ui.cpp:2433: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы",
    "src/UiM9Tones.inc:69: if(!config.sound)notice(t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\"),warn);",
    "src/UiM9Tones.inc:74: if(!config.sound){notice(t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\"),warn);return;}"
   ]
@@ -3471,7 +3471,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "26113478": {
@@ -3507,7 +3507,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2368: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
+   "src/Ui.cpp:2371: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
   ]
  },
  "2655c924": {
@@ -4270,7 +4270,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "2d1dce7b": {
@@ -4937,7 +4937,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2420: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
+   "src/Ui.cpp:2423: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
   ]
  },
  "339828cc": {
@@ -5122,8 +5122,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
-   "src/Ui.cpp:2609: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
+   "src/Ui.cpp:2612: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R"
   ]
  },
  "3648955c": {
@@ -5622,7 +5622,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2420: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na",
+   "src/Ui.cpp:2423: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na",
    "src/UiM9Compass.inc:60: notice(t(\"Calibration saved\",\"Калибровка сохранена\"),ok);"
   ]
  },
@@ -5825,7 +5825,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "4058de21": {
@@ -6419,8 +6419,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
-   "src/Ui.cpp:2607: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен",
+   "src/Ui.cpp:2610: if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t(\"New message from \",\"Сообщение от \")+notification.message"
   ]
  },
  "47db2ee3": {
@@ -6565,9 +6565,9 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2443: if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);return false;}",
-   "src/Ui.cpp:2483: if(t5LatinOnly())notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);else toggleLanguage();return;}",
-   "src/Ui.cpp:2491: if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);}} // the field stays EN, the choice is kept"
+   "src/Ui.cpp:2446: if(rawField())for(unsigned i=0;i<s.length();i++)if(uint8_t(s[i])<32||uint8_t(s[i])>126){notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);return false;}",
+   "src/Ui.cpp:2486: if(t5LatinOnly())notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);else toggleLanguage();return;}",
+   "src/Ui.cpp:2494: if(t5LatinOnly()){if(kb.russian()){kb.setRussian(false);notice(t(\"Latin letters, digits and symbols only\",\"Только латиница, цифры и символы\"),warn);}} // the field stays EN, the choice is kept"
   ]
  },
  "490ebdb3": {
@@ -6906,7 +6906,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2434: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
+   "src/Ui.cpp:2437: else if(page==Diagnostics){hardware.beep();bool passed=meshRadio.selfTest();notice(passed?t(\"Encryption test passed\",\"Проверка шифрования пройдена\"):t(\"Encryption test failed\",\"Ошибка шифрования\"),passed?ok:bad);}}"
   ]
  },
  "4d885d93": {
@@ -7244,7 +7244,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2329: }else notice(t(\"Cannot send: empty, full queue or radio\",\"Не отправлено: текст, очередь или радио\"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if("
+   "src/Ui.cpp:2332: }else notice(t(\"Cannot send: empty, full queue or radio\",\"Не отправлено: текст, очередь или радио\"),bad);return;}if(key==Erase){composer.remove(meshmesh::previousCharacter(composer.c_str(),composer.length()));return;}if("
   ]
  },
  "50371567": {
@@ -7409,7 +7409,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2429: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
+   "src/Ui.cpp:2432: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
   ]
  },
  "5226c78b": {
@@ -7572,7 +7572,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2531: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
+   "src/Ui.cpp:2534: String eventLabel(const String& value){if(value.startsWith(\"New message from \"))return tr(\"New message from \",\"Сообщение от \")+value.substring(17);if(value.startsWith(\"Delivered to \"))return tr(\"Delivered to \",\"Доставлен"
   ]
  },
  "53ed2c15": {
@@ -8043,7 +8043,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2264: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
+   "src/Ui.cpp:2267: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}"
   ]
  },
  "5b4bc08f": {
@@ -9034,7 +9034,7 @@
   ],
   "where": [
    "src/Ui.cpp:1531: if(r.saved||r.open){if(!r.saved&&!internet.save(r.ssid,\"\")){notice(netError(),bad);return;}internet.connectTo(r.ssid);notice(t(\"Connecting to \",\"Подключение к \")+r.ssid);return;}",
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "67559138": {
@@ -10590,7 +10590,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2433: armed=0;String r=executeCommand(\"fsformat\");bool done=r.startsWith(\"OK\");if(done)executeCommand(\"restart\");notice(done?t(\"Storage created, restart\",\"Создано, перезапуск\"):r,done?ok:bad);}",
+   "src/Ui.cpp:2436: armed=0;String r=executeCommand(\"fsformat\");bool done=r.startsWith(\"OK\");if(done)executeCommand(\"restart\");notice(done?t(\"Storage created, restart\",\"Создано, перезапуск\"):r,done?ok:bad);}",
    "src/UiHeltec.cpp:615: armed=0;String r=executeCommand(\"fsformat\");if(r.startsWith(\"OK\"))executeCommand(\"restart\");notice(r.startsWith(\"OK\")?t(\"Storage created, restart\",\"Создано, перезапуск\"):r);break;}"
   ]
  },
@@ -10775,8 +10775,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2335: if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZ",
-   "src/Ui.cpp:2416: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
+   "src/Ui.cpp:2338: if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZ",
+   "src/Ui.cpp:2419: else if(page==Sensors){if(selected==0)gpsToggle();else if(selected==1){bool sent=meshRadio.sendPosition();notice(sent?t(\"Position shared\",\"Позиция передана\"):t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),sent?ok:warn);",
    "src/UiM9Field.inc:338: if(k==Enter){maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t(\"Waiting for GPS fix\",\"Ожидание GPS-позиции\"),warn);return true;}"
   ]
  },
@@ -10974,7 +10974,7 @@
   ],
   "where": [
    "src/Ui.cpp:907: sub=\"SD · \"+(archive::view.failed()?t(\"Read error\",\"Ошибка чтения\"):t(\"Save failed\",\"Ошибка сохранения\"))+(health.dropped?\" · \"+String(health.dropped):String(\"\"));",
-   "src/Ui.cpp:2559: if(v.failed())notice(t(\"Read error\",\"Ошибка чтения\"),warn);",
+   "src/Ui.cpp:2562: if(v.failed())notice(t(\"Read error\",\"Ошибка чтения\"),warn);",
    "src/UiM9Chat.inc:275: if(!archive::view.openAt(r.id,r.index)){change(Threads,true);restoreSearch();notice(t(\"Read error\",\"Ошибка чтения\"),warn);return true;}"
   ]
  },
@@ -12248,7 +12248,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2376: else if(page==Library&&library.size()){if(maps.selectArea(library[selected][\"id\"].as<String>()))change(Map);else notice(t(\"Map unavailable\",\"Карта недоступна\"),bad);}"
+   "src/Ui.cpp:2379: else if(page==Library&&library.size()){if(maps.selectArea(library[selected][\"id\"].as<String>()))change(Map);else notice(t(\"Map unavailable\",\"Карта недоступна\"),bad);}"
   ]
  },
  "8b4f535c": {
@@ -12859,8 +12859,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2347: else notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);",
-   "src/Ui.cpp:2525: if(page==Chat){lastInput=millis();dirty=true;if(!openMessagePath(v.index))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);return;}",
+   "src/Ui.cpp:2350: else notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);",
+   "src/Ui.cpp:2528: if(page==Chat){lastInput=millis();dirty=true;if(!openMessagePath(v.index))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);return;}",
    "src/UiT5.inc:629: else if(!openMessagePath(r.arg))notice(t(\"This node has not shared GPS\",\"Узел пока не передал GPS\"),warn);"
   ]
  },
@@ -13324,7 +13324,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2405: else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"),warn);return;}powerArmed=0;powerOff();}",
+   "src/Ui.cpp:2408: else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"),warn);return;}powerArmed=0;powerOff();}",
    "src/UiHeltec.cpp:679: notice(t(\"OK again: turn off\",\"Ещё раз OK: выключить\"));"
   ]
  },
@@ -13677,7 +13677,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2429: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
+   "src/Ui.cpp:2432: else if(page==Motion){if(radar.csi==Radar::CsiSensor&&radar.beaconHeard()){radar.calibrate();notice(t(\"Calibrating: keep the area still for 10 s\",\"Калибровка: 10 с без движения в зоне\"),info);}else notice(t(\"Needs a hear"
   ]
  },
  "9b52bbc9": {
@@ -14183,7 +14183,7 @@
   "where": [
    "src/Ui.cpp:1841: notice(done?t(\"Radio test: a restart returns the saved one\",\"Тест радио: перезапуск вернёт сохранённое\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);return;",
    "src/Ui.cpp:1842: if(!netfind::start(all))notice(meshRadio.busy()||regions::searching()?t(\"Radio busy, retry\",\"Радио занято, повторите\"):t(\"Radio offline\",\"Радио недоступно\"),bad);",
-   "src/Ui.cpp:2411: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}"
+   "src/Ui.cpp:2414: notice(done?t(\"Radio settings changed\",\"Настройки радио изменены\"):r.startsWith(\"ERR radio busy\")?t(\"Radio busy, retry\",\"Радио занято, повторите\"):r.substring(4),done?ok:bad);}"
   ]
  },
  "a07143b9": {
@@ -14229,7 +14229,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2407: else if(page==Radio||page==Display){if(selected==settingRows()-1){if(draftChanged())saveDraft();else notice(t(\"Nothing to save\",\"Изменений нет\"),dim);}else if(page==Display&&selected==0){editing=true;edit=draft.name;}",
+   "src/Ui.cpp:2410: else if(page==Radio||page==Display){if(selected==settingRows()-1){if(draftChanged())saveDraft();else notice(t(\"Nothing to save\",\"Изменений нет\"),dim);}else if(page==Display&&selected==0){editing=true;edit=draft.name;}",
    "src/UiHeltec.cpp:387: if(!radioChanged()){radioEdit=false;notice(t(\"Nothing to save\",\"Изменений нет\"));return;}"
   ]
  },
@@ -14498,7 +14498,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiDice.inc:392: case EditName:if(diceSel<int(count)&&dicer.editRoll(diceSel,dicer.sheet.block[block].formula,edit)){editing=false;notice(t(\"Name saved\",\"Имя сохранено\"),ok);}else bad1(nameError);return;",
    "src/UiDice.inc:397: default:if(dicer.renameCharacter(edit)){editing=false;notice(t(\"Name saved\",\"Имя сохранено\"),ok);}else bad1(nameError);return;"
   ]
@@ -14584,7 +14584,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2369: if(page==Homing&&(key==KeyLeft||key==KeyRight)){radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"),dim);return;}",
+   "src/Ui.cpp:2372: if(page==Homing&&(key==KeyLeft||key==KeyRight)){radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"),dim);return;}",
    "src/UiHeltec.cpp:661: case ActStopHoming:radar.untrack();break;case ActResetPeak:radar.resetPeak();notice(t(\"Peak reset\",\"Пик сброшен\"));break;"
   ]
  },
@@ -14715,7 +14715,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "a651a0e2": {
@@ -15110,7 +15110,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2327: notice(t(\"Message queued\",\"Сообщение в очереди\"));"
+   "src/Ui.cpp:2330: notice(t(\"Message queued\",\"Сообщение в очереди\"));"
   ]
  },
  "aacd4928": {
@@ -15270,7 +15270,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2609: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R"
+   "src/Ui.cpp:2612: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R"
   ]
  },
  "ad5184ec": {
@@ -15812,7 +15812,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2415: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
+   "src/Ui.cpp:2418: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i"
   ]
  },
  "b478a72f": {
@@ -17289,7 +17289,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2428: else if(page==Scope){int i=scopeSelected();if(i>=0&&radar.track(i)){scopeManual=true;pingedSamples=radar.samples;change(Homing);}else notice(t(\"No signal selected\",\"Сигнал не выбран\"),warn);}"
+   "src/Ui.cpp:2431: else if(page==Scope){int i=scopeSelected();if(i>=0&&radar.track(i)){scopeManual=true;pingedSamples=radar.samples;change(Homing);}else notice(t(\"No signal selected\",\"Сигнал не выбран\"),warn);}"
   ]
  },
  "c399344e": {
@@ -17307,7 +17307,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2368: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
+   "src/Ui.cpp:2371: if(page==Motion&&(key=='b'||key=='B')){csiBeaconRole=!csiBeaconRole;radar.setCsi(csiBeaconRole?Radar::CsiBeacon:Radar::CsiSensor);notice(csiBeaconRole?t(\"This board is now the beacon\",\"Эта плата — маяк\"):t(\"This board is"
   ]
  },
  "c42ad654": {
@@ -17993,7 +17993,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi",
    "src/UiT5.inc:329: if(page==NetList)return t(\"Password: 8-63 characters\",\"Пароль: 8-63 символа\");"
   ]
  },
@@ -18054,7 +18054,7 @@
   ],
   "where": [
    "src/Ui.cpp:1134: Peer* p=focusedPeer();if(!p){textCenter(160,110,t(\"Node was removed\",\"Узел удалён\"),dim);footer({{\"BACK\",t(\"Nodes\",\"Узлы\")}});return;}",
-   "src/Ui.cpp:2382: else if(focusNode)notice(t(\"Node was removed\",\"Узел удалён\"),warn);",
+   "src/Ui.cpp:2385: else if(focusNode)notice(t(\"Node was removed\",\"Узел удалён\"),warn);",
    "src/UiRemote.inc:23: Peer* p=focusedPeer();if(!p){textCenter(160,110,t(\"Node was removed\",\"Узел удалён\"),dim);footer({{\"BACK\",t(\"Nodes\",\"Узлы\")}});return;}"
   ]
  },
@@ -18211,7 +18211,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2264: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}",
+   "src/Ui.cpp:2267: if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t(\"Not in this mode: Settings > Device mode\",\"Недоступно в этом режиме: Настройки > Режим работы\"),warn);return;}",
    "src/UiHeltec.cpp:645: case ActAdvert:notice(meshRadio.sendHello()?t(\"Node announced\",\"Узел объявлен\"):t(\"Announcement failed\",\"Объявление не отправлено\"));break;"
   ]
  },
@@ -18298,7 +18298,7 @@
   ],
   "where": [
    "src/Ui.cpp:1838: auto& s=netfind::state;if(config.role!=RoleNormal){notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);return;}",
-   "src/Ui.cpp:2413: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
+   "src/Ui.cpp:2416: else if(page==Radio&&selected==RowFind){if(config.role!=RoleNormal)notice(t(\"Not in this mode\",\"Недоступно в этом режиме\"),warn);else if(!regions::find())notice(t(\"Radio offline\",\"Радио недоступно\"),bad);}",
    "src/UiChannels.inc:17: case MeshRadio::ChannelUnavailable:return t(\"Not in this mode\",\"Недоступно в этом режиме\");"
   ]
  },
@@ -18744,7 +18744,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2430: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
+   "src/Ui.cpp:2433: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
   ]
  },
  "d3cc0c6b": {
@@ -18827,7 +18827,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2241: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
+   "src/Ui.cpp:2244: if(page==ChannelAdd){channelEditSave();return;}if(page==ChessTourNew){tourNameSave();return;}if(page==DiceView){diceEditSave();return;}if(page==PeopleView){tallySaveName();return;}if(page==PetView){if(creature.rename(edi"
   ]
  },
  "d4567730": {
@@ -19089,8 +19089,8 @@
   ],
   "where": [
    "src/Ui.cpp:434: notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);",
-   "src/Ui.cpp:2212: if(composer.length()+ch.length()>meshRadio.messageLimit(recipient)){notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);return;}",
-   "src/Ui.cpp:2333: if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer"
+   "src/Ui.cpp:2215: if(composer.length()+ch.length()>meshRadio.messageLimit(recipient)){notice(t(\"UTF-8 byte limit: \",\"Лимит байт UTF-8: \")+String(meshRadio.messageLimit(recipient)),warn);return;}",
+   "src/Ui.cpp:2336: if(key==KeyRight){if(!composer.length()){quickReplyTo=recipient;quickTargets=false;change(QuickView);}else toggleLastCase(composer);return;}if(key==KeyLeft){chatLeft();return;}if(key>=32&&key<127){if(spaceSwitch(composer"
   ]
  },
  "d79bbe1b": {
@@ -19738,7 +19738,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2609: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R",
+   "src/Ui.cpp:2612: dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t(\"R",
    "src/UiHeltec.cpp:1159: }else if(config.notifyFailed&&(e.kind==notifications::TxError||e.kind==notifications::Unconfirmed)){ledAt=now;ledPattern=3;notice(e.kind==notifications::TxError?t(\"Radio TX error\",\"Ошибка передачи\"):channels::isChannel(e"
   ]
  },
@@ -19871,8 +19871,8 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2395: else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
-   "src/Ui.cpp:2397: }else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
+   "src/Ui.cpp:2398: else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
+   "src/Ui.cpp:2400: }else notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);",
    "src/UiM9Energy.inc:91: if(!wrote){notice(t(\"Settings not saved\",\"Настройки не сохранены\"),bad);return;}"
   ]
  },
@@ -21070,7 +21070,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2620: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);"
+   "src/Ui.cpp:2623: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);"
   ]
  },
  "ee582c07": {
@@ -21436,7 +21436,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2620: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);",
+   "src/Ui.cpp:2623: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf)+t(\" · Settings > Radio\",\" · Настройки › Радио\"),info);",
    "src/UiHeltec.cpp:1164: notice(t(\"Network nearby: \",\"Рядом сеть: \")+(r.place!=255?netfind::placeName(r.place)+\" \":String())+\"SF\"+String(r.radio.sf));ledAt=now;ledPattern=1;"
   ]
  },
@@ -21870,7 +21870,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2420: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
+   "src/Ui.cpp:2423: else if(navigation.calibrating){bool saved=navigation.finish();notice(saved?t(\"Calibration saved\",\"Калибровка сохранена\"):t(\"Rotate wider, at least 20 seconds\",\"Вращайте шире, не менее 20 секунд\"),saved?ok:warn);}else{na"
   ]
  },
  "f97b258a": {
@@ -21981,7 +21981,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2430: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
+   "src/Ui.cpp:2433: else if(page==Homing){radarSound=!radarSound;notice(radarSound?(config.sound?t(\"Ping on\",\"Звук пеленга включён\"):t(\"Device sound is off in settings\",\"Звук устройства выключен в настройках\")):t(\"Ping off\",\"Звук пеленга вы"
   ]
  },
  "fad010ec": {
@@ -22214,7 +22214,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2409: else if(page==Radio&&selected==RowPrev){if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"),dim);return;}",
+   "src/Ui.cpp:2412: else if(page==Radio&&selected==RowPrev){if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"),dim);return;}",
    "src/UiHeltec.cpp:381: case RowPrev:{if(!config.trial.set()&&!config.previous.set()){notice(t(\"No previous settings\",\"Прежних настроек нет\"));break;}"
   ]
  },
@@ -22393,7 +22393,7 @@
    "full"
   ],
   "where": [
-   "src/Ui.cpp:2432: static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"),warn);return;}",
+   "src/Ui.cpp:2435: static uint32_t armed=0;if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"),warn);return;}",
    "src/UiHeltec.cpp:611: if(!armed||millis()-armed>5000){armed=millis();notice(t(\"OK again: erase old data\",\"Ещё раз OK: стереть\"));break;}"
   ]
  },
