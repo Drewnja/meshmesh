@@ -1,4 +1,5 @@
 #include "Radar.h"
+#include "M9Storage.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <esp_now.h>
@@ -13,7 +14,14 @@ const char signature[]="MMCSI";
 portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 esp_timer_handle_t sender=nullptr;uint32_t sequence=0;wifi_interface_t senderIf=WIFI_IF_STA;
 uint8_t beaconMac[6];bool beaconKnown=false;
-struct Snapshot{uint32_t us;int8_t rssi;int8_t iq[104];};Snapshot snapshots[64];unsigned snapHead=0,snapTail=0;
+struct Snapshot{uint32_t us;int8_t rssi;int8_t iq[104];};unsigned snapHead=0,snapTail=0;
+#if MM_M9_EXTERNAL_OBJECTS
+// One writer (the Wi-Fi task) and one reader (the loop task). Only the indexes change under the lock: a slot is
+// filled before its index is published and copied out before it is released, so no PSRAM access holds interrupts.
+auto& snapshots=m9Table<Snapshot,64>();
+#else
+Snapshot snapshots[64];
+#endif
 float previous[52],accumulated[52];unsigned frames=0;bool havePrevious=false;
 float jitterSum=0;uint32_t jitterCount=0,packets=0,changes=0;int32_t rssiSum=0;int8_t lastRaw[128];
 void send(void*){uint8_t payload[12];memcpy(payload,signature,5);memcpy(payload+5,&sequence,4);sequence++;
@@ -31,7 +39,12 @@ void onCsi(void*,wifi_csi_info_t* info){
  bool known;taskENTER_CRITICAL(&guard);known=beaconKnown&&!memcmp(info->mac,beaconMac,6);taskEXIT_CRITICAL(&guard);if(!known)return;
  bool changed=memcmp(lastRaw,info->buf,sizeof lastRaw)!=0;memcpy(lastRaw,info->buf,sizeof lastRaw);
  if(radar.csiStream){Snapshot s;s.us=info->rx_ctrl.timestamp;s.rssi=info->rx_ctrl.rssi;unsigned j=0;for(int k=1;k<64;k++){if(k>26&&k<38)continue;s.iq[j++]=info->buf[2*k];s.iq[j++]=info->buf[2*k+1];}
+#if MM_M9_EXTERNAL_OBJECTS
+  taskENTER_CRITICAL(&guard);unsigned slot=snapHead,next=(slot+1)%64;bool room=next!=snapTail;if(!room)radar.csiStreamDropped++;taskEXIT_CRITICAL(&guard);
+  if(room){snapshots[slot]=s;taskENTER_CRITICAL(&guard);snapHead=next;taskEXIT_CRITICAL(&guard);}}
+#else
   taskENTER_CRITICAL(&guard);unsigned next=(snapHead+1)%64;if(next==snapTail)radar.csiStreamDropped++;else{snapshots[snapHead]=s;snapHead=next;}taskEXIT_CRITICAL(&guard);}
+#endif
  float a[52];unsigned n=0;
  for(int k=1;k<64;k++){if(k>26&&k<38)continue;if(k==1&&info->first_word_invalid){a[n++]=0;continue;}float im=info->buf[2*k],re=info->buf[2*k+1];a[n++]=sqrtf(im*im+re*re);}
  // Five frames (100 ms) are averaged: single frames carry 8..18-unit amplitudes whose rounding noise
@@ -46,7 +59,12 @@ void onCsi(void*,wifi_csi_info_t* info){
 }
 }
 bool Radar::streamLine(String& out){
+#if MM_M9_EXTERNAL_OBJECTS
+ Snapshot s;taskENTER_CRITICAL(&guard);unsigned slot=snapTail;bool any=slot!=snapHead;taskEXIT_CRITICAL(&guard);if(!any)return false;
+ s=snapshots[slot];taskENTER_CRITICAL(&guard);snapTail=(slot+1)%64;taskEXIT_CRITICAL(&guard);
+#else
  Snapshot s;taskENTER_CRITICAL(&guard);bool any=snapTail!=snapHead;if(any){s=snapshots[snapTail];snapTail=(snapTail+1)%64;}taskEXIT_CRITICAL(&guard);if(!any)return false;
+#endif
  static const char hex[]="0123456789abcdef";char line[232];int n=snprintf(line,sizeof line,"CSI %lu %d ",(unsigned long)s.us,int(s.rssi));
  for(int i=0;i<104;i++){uint8_t v=s.iq[i];line[n++]=hex[v>>4];line[n++]=hex[v&15];}line[n]=0;out=line;return true;
 }

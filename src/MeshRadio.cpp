@@ -18,6 +18,7 @@
 #include <esp_system.h>
 #include <bootloader_random.h>
 #include <time.h>
+#include <algorithm>
 #include <SHA256.h>
 #include "ChessNet.h"
 #include "Duel.h"
@@ -146,7 +147,20 @@ static CoreMillis coreMillis;static CoreRandom coreRandom;static CoreRtc coreRtc
 // Copies of a flood packet heard again are dropped here; those of a message in the history count as its repeats.
 class CoreTables:public SimpleMeshTables{public:bool wasSeen(const mesh::Packet* p) override{
  bool seen=SimpleMeshTables::wasSeen(p);if(seen&&p->isRouteFlood()){uint8_t hash[MAX_HASH_SIZE];p->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);meshRadio.echo(id,p->path_len,p->path);}return seen;}};
+#if MM_M9_EXTERNAL_OBJECTS
+// The 24 packets are separate small allocations made before main() raises the PSRAM preference (about 7 KB of
+// internal RAM). No task runs during static construction, so the limit can be lowered for this one object. The
+// radio driver reads frames into its own buffer: neither DMA nor an interrupt touches a pooled packet.
+static StaticPoolPacketManager& packetPool(){
+ heap_caps_malloc_extmem_enable(64);
+ auto& pool=*new StaticPoolPacketManager(24);
+ heap_caps_malloc_extmem_enable(CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL);
+ return pool;
+}
+static StaticPoolPacketManager& corePool=packetPool();static CoreTables& coreTables=m9Storage<CoreTables>();
+#else
 static StaticPoolPacketManager corePool(24);static CoreTables coreTables;
+#endif
 // A path in MeshCore form (path_len: hash size and count) kept with a message, its first 24 bytes.
 static void keepPath(ChatMessage& m,uint8_t len,const uint8_t* path){
  if(!path||!mesh::Packet::isValidPathLen(len))return;m.pathLen=len;memset(m.path,0,sizeof(m.path));
@@ -225,16 +239,35 @@ class MeshCoreBackend:public BaseChatMesh {
  // A full table makes room for a new node: MeshCore overwrites the contact heard longest ago that
  // is not a favourite. Favourites here are chat nodes and any node with chat history or a chess game.
  uint32_t protectedAt=0;
+#if defined(MM_BOARD_M9)
+ // The IDs in use are gathered once per pass instead of reading the whole history for every contact, and the table is
+ // searched only for a contact whose mark changes.
+ uint64_t busyIds[2*64+4+sizeof(ChessNet::matches)/sizeof(ChessMatch)];unsigned busyCount=0;
+ void gatherBusy(){
+  busyCount=0;auto add=[&](uint64_t id){if((busyCount&&busyIds[busyCount-1]==id)||busyCount==sizeof busyIds/sizeof *busyIds)return;busyIds[busyCount++]=id;};
+  for(auto& wait:owner.pending)if(wait.active)add(wait.message.destination);
+  for(auto& g:chessNet.matches)if(g.state!=ChessMatch::Free)add(g.peer);
+  for(unsigned i=0;i<owner.historyCount;i++){add(owner.history[i].source);add(owner.history[i].destination);}
+ }
+ void protectContacts(){
+  gatherBusy();
+  for(int i=0;i<getNumContacts();i++){
+   ContactInfo c;if(!getContactByIdx(i,c))continue;uint64_t id=aliasOf(c.id.pub_key);
+   uint8_t mark=c.type==ADV_TYPE_CHAT||std::find(busyIds,busyIds+busyCount,id)!=busyIds+busyCount||duels.playsWith(id)?1:0;
+   if((c.flags&1)==mark)continue;
+   ContactInfo* p=lookupContactByPubKey(c.id.pub_key,32);if(p)p->flags=(p->flags&~1)|mark;
+  }
+  protectedAt=millis();
+ }
+#else
  bool inUse(uint64_t id){
-#if MM_NODEBOOK
-  for(auto& wait:owner.pending)if(wait.active&&wait.message.destination==id)return true;
-#endif
   for(unsigned i=0;i<owner.historyCount;i++){auto& m=owner.history[i];if(m.source==id||m.destination==id)return true;}
   for(auto& g:chessNet.matches)if(g.state!=ChessMatch::Free&&g.peer==id)return true;
   if(duels.playsWith(id))return true;
   return false;
  }
  void protectContacts(){for(int i=0;i<getNumContacts();i++){ContactInfo c;if(!getContactByIdx(i,c))continue;ContactInfo* p=lookupContactByPubKey(c.id.pub_key,32);if(p)p->flags=(p->flags&~1)|((p->type==ADV_TYPE_CHAT||inUse(aliasOf(p->id.pub_key)))?1:0);}protectedAt=millis();}
+#endif
  protected:
  bool shouldOverwriteWhenFull() const override{return true;}
  void onContactOverwrite(const uint8_t* key) override{

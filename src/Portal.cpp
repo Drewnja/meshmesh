@@ -1,4 +1,6 @@
 #include "App.h"
+#include "M9Json.h"
+#include "M9Storage.h"
 #include "Pet.h"
 #include "Dice.h"
 #include "MeshRadio.h"
@@ -98,6 +100,39 @@ bool authorized() {
 #include "M9FilesHttp.inc"
 #endif
 void answer(const String& value,bool success=true) {server.send(success?200:400,"application/json",value);}
+#if defined(MM_BOARD_M9)
+struct MapChunk {uint8_t* data=(uint8_t*)malloc(2048);MapChunk()=default;MapChunk(const MapChunk&)=delete;~MapChunk(){free(data);}bool ok()const{return data;}}; // PSRAM, not the loop stack
+// The page's routes in one handler. WebServer::on() makes three or four small allocations per route, all in internal
+// RAM and also while Wi-Fi is off; here a route is a row of a PSRAM table.
+class Routes:public RequestHandler {
+ static constexpr unsigned Max=64;
+ struct Route {const char* path;HTTPMethod method;void(*run)();};
+ struct Table {Route rows[Max];};
+ Table& table=m9Storage<Table>();unsigned count=0;
+ const Route* find(HTTPMethod method,const String& uri) const {
+  for(unsigned i=0;i<count;i++)if(table.rows[i].method==method&&uri==table.rows[i].path)return &table.rows[i];
+  return nullptr;
+ }
+ // "/i18n/<lang>.js"
+ static const PortalLang* dictionary(const String& uri){
+  if(!uri.startsWith("/i18n/")||!uri.endsWith(".js"))return nullptr;
+  for(const PortalLang& l:portalLangs){size_t n=strlen(l.code);if(uri.length()==n+9&&!strncmp(uri.c_str()+6,l.code,n))return &l;}
+  return nullptr;
+ }
+ public:
+  void on(const char* path,HTTPMethod method,void(*run)()){if(count==Max)abort();table.rows[count++]={path,method,run};} // paths are literals
+  bool canHandle(HTTPMethod method,String uri) override {return find(method,uri)||(method==HTTP_GET&&dictionary(uri));}
+  bool handle(WebServer&,HTTPMethod method,String uri) override {
+    if(const Route* r=find(method,uri)){r->run();return true;}
+    const PortalLang* l=method==HTTP_GET?dictionary(uri):nullptr;if(!l)return false;
+    server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");
+    server.send_P(200,"application/javascript; charset=utf-8",(PGM_P)l->data,l->size);return true;
+  }
+} routes;
+#else
+WebServer& routes=server;
+struct MapChunk {uint8_t data[2048];bool ok()const{return true;}};
+#endif
 // Do not leave an incoming command waiting behind a keyboard or screen-off timer.
 template<class T> void postBle(QueueHandle_t queue,const T& item){
   if(xQueueSend(queue,&item,0)==pdTRUE){
@@ -174,7 +209,7 @@ bool bleTransferPending(){
 #endif
 uint32_t blePin() {return pinCode;}
 String connectionCredentials() {
-  StaticJsonDocument<512> d;d["wifi"]=wifiOn;d["ssid"]="MM-"+meshRadio.idText(meshRadio.nodeId).substring(6);
+  RequestJson<512> d;d["wifi"]=wifiOn;d["ssid"]="MM-"+meshRadio.idText(meshRadio.nodeId).substring(6);
   d["password"]=password;d["ip"]="192.168.4.1";if(internet.online())d["lan_ip"]=internet.address();d["ble"]=bluetoothOn;
   d["ble_name"]=bleName();d["pin"]=pinCode;
   if(bluetoothOn)d["ble_address"]=NimBLEDevice::getAddress().toString().c_str();
@@ -187,49 +222,54 @@ void portalBegin() {
   uint8_t entropy[12];bootloader_random_enable();esp_fill_random(entropy,sizeof(entropy));bootloader_random_disable();
   const char alphabet[]="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   for(int i=0;i<12;i++) password+=alphabet[entropy[i]%32];pinCode=config.blePin;
+#if defined(MM_BOARD_M9)
+  server.addHandler(&routes);
+#endif
   // The page and its dictionaries (i18n/<lang>.js), kept compressed in flash and sent as they are.
-  server.on("/",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.send_P(200,"text/html; charset=utf-8",(PGM_P)portalPage,portalPageSize);});
-  server.on("/networks.json",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");server.send_P(200,"application/json",(PGM_P)portalNetworks,sizeof(portalNetworks));}); // the catalogue of web/index.html renderNet
-  server.on("/i18n/keys.js",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");server.send_P(200,"application/javascript; charset=utf-8",(PGM_P)portalKeys,sizeof(portalKeys));}); // the keys of every dictionary (tools/pio_web.py)
+  routes.on("/",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.send_P(200,"text/html; charset=utf-8",(PGM_P)portalPage,portalPageSize);});
+  routes.on("/networks.json",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");server.send_P(200,"application/json",(PGM_P)portalNetworks,sizeof(portalNetworks));}); // the catalogue of web/index.html renderNet
+  routes.on("/i18n/keys.js",HTTP_GET,[]{server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");server.send_P(200,"application/javascript; charset=utf-8",(PGM_P)portalKeys,sizeof(portalKeys));}); // the keys of every dictionary (tools/pio_web.py)
+#if !defined(MM_BOARD_M9)
   for(const PortalLang& l:portalLangs){const PortalLang* p=&l;server.on(String("/i18n/")+l.code+".js",HTTP_GET,[p]{server.sendHeader("Content-Encoding","gzip");server.sendHeader("Cache-Control","no-cache");server.send_P(200,"application/javascript; charset=utf-8",(PGM_P)p->data,p->size);});}
-  server.on("/api/clock",HTTP_GET,[]{if(authorized())answer(hardware.clockInfo());});
-  server.on("/api/status",HTTP_GET,[]{if(authorized())answer(statusJson());});
-  server.on("/api/nodes",HTTP_GET,[]{if(authorized())answer(nodesJson());});
-  server.on("/api/navigation",HTTP_GET,[]{if(authorized())answer(navigation.info());});
-  server.on("/api/maps/areas",HTTP_GET,[]{if(authorized())answer(maps.areas());});
-  server.on("/api/maps",HTTP_GET,[]{if(authorized())answer(maps.info());});
-  server.on("/api/maps/chunk",HTTP_POST,[]{if(!authorized())return;DynamicJsonDocument d(4096);if(deserializeJson(d,server.arg("plain"))||!d["data"].is<const char*>()){answer("ERR map chunk JSON",false);return;}String encoded=d["data"];uint8_t bytes[2048];size_t n=0;if(mbedtls_base64_decode(bytes,sizeof(bytes),&n,(const uint8_t*)encoded.c_str(),encoded.length())){answer("ERR map base64",false);return;}bool ok=maps.uploadChunk(bytes,n);answer(ok?"OK map chunk":"ERR "+maps.error,ok);});
-  server.on("/api/maps/tile",HTTP_GET,[]{if(!authorized())return;if(!server.hasArg("z")||!server.hasArg("x")||!server.hasArg("y")){answer("ERR tile coordinates",false);return;}File f=maps.openTile(server.arg("z").toInt(),server.arg("x").toInt(),server.arg("y").toInt());if(!f){server.send(404,"text/plain","Map tile not saved");return;}server.streamFile(f,"application/octet-stream");f.close();});
-  server.on("/api/connections",HTTP_GET,[]{if(authorized())answer(connectionCredentials());});
-  server.on("/api/radar",HTTP_GET,[]{if(!authorized())return;if(server.arg("open")=="1"){if(!radar.active)radar.open();webRadar=true;webRadarAt=millis();}answer(radar.webJson());});
-  server.on("/api/radar",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<256>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}if(webRadar)webRadarAt=millis();String reply=radarAction(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK"));});
+#endif
+  routes.on("/api/clock",HTTP_GET,[]{if(authorized())answer(hardware.clockInfo());});
+  routes.on("/api/status",HTTP_GET,[]{if(authorized())answer(statusJson());});
+  routes.on("/api/nodes",HTTP_GET,[]{if(authorized())answer(nodesJson());});
+  routes.on("/api/navigation",HTTP_GET,[]{if(authorized())answer(navigation.info());});
+  routes.on("/api/maps/areas",HTTP_GET,[]{if(authorized())answer(maps.areas());});
+  routes.on("/api/maps",HTTP_GET,[]{if(authorized())answer(maps.info());});
+  routes.on("/api/maps/chunk",HTTP_POST,[]{if(!authorized())return;DynamicJsonDocument d(4096);if(deserializeJson(d,server.arg("plain"))||!d["data"].is<const char*>()){answer("ERR map chunk JSON",false);return;}String encoded=d["data"];MapChunk bytes;size_t n=0;if(!bytes.ok()||mbedtls_base64_decode(bytes.data,2048,&n,(const uint8_t*)encoded.c_str(),encoded.length())){answer("ERR map base64",false);return;}bool ok=maps.uploadChunk(bytes.data,n);answer(ok?"OK map chunk":"ERR "+maps.error,ok);});
+  routes.on("/api/maps/tile",HTTP_GET,[]{if(!authorized())return;if(!server.hasArg("z")||!server.hasArg("x")||!server.hasArg("y")){answer("ERR tile coordinates",false);return;}File f=maps.openTile(server.arg("z").toInt(),server.arg("x").toInt(),server.arg("y").toInt());if(!f){server.send(404,"text/plain","Map tile not saved");return;}server.streamFile(f,"application/octet-stream");f.close();});
+  routes.on("/api/connections",HTTP_GET,[]{if(authorized())answer(connectionCredentials());});
+  routes.on("/api/radar",HTTP_GET,[]{if(!authorized())return;if(server.arg("open")=="1"){if(!radar.active)radar.open();webRadar=true;webRadarAt=millis();}answer(radar.webJson());});
+  routes.on("/api/radar",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<256>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}if(webRadar)webRadarAt=millis();String reply=radarAction(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK"));});
   // Chess: the list with the latest news, or one game (?id=3F2A); moves go through /api/command.
-  server.on("/api/pet",HTTP_GET,[]{if(authorized())answer(creature.json());}); // actions through /api/command ("pet ...")
-  server.on("/api/dice",HTTP_GET,[]{if(authorized())answer(dicer.json());}); // actions through /api/command ("dice ...")
-  server.on("/api/tour",HTTP_GET,[]{if(!authorized())return;answer(tour::net.json());});
-  server.on("/api/duel",HTTP_GET,[]{if(!authorized())return;if(!server.hasArg("id")){answer(duels.json());return;}String r=duels.command("duel show "+server.arg("id"));answer(r,!r.startsWith("ERR"));}); // checkers and sea battle; actions through /api/command ("duel ...")
-  server.on("/api/chess",HTTP_GET,[]{if(!authorized())return;if(server.hasArg("rating")){answer(chessNet.command("chess rating"));return;}if(!server.hasArg("id")){answer(chessNet.web());return;}char* e=nullptr;unsigned long id=strtoul(server.arg("id").c_str(),&e,16);ChessMatch* m=id&&e&&!*e?chessNet.find(uint16_t(id)):nullptr;if(!m){answer("Unknown game",false);return;}answer(chessNet.detail(*m));});
+  routes.on("/api/pet",HTTP_GET,[]{if(authorized())answer(creature.json());}); // actions through /api/command ("pet ...")
+  routes.on("/api/dice",HTTP_GET,[]{if(authorized())answer(dicer.json());}); // actions through /api/command ("dice ...")
+  routes.on("/api/tour",HTTP_GET,[]{if(!authorized())return;answer(tour::net.json());});
+  routes.on("/api/duel",HTTP_GET,[]{if(!authorized())return;if(!server.hasArg("id")){answer(duels.json());return;}String r=duels.command("duel show "+server.arg("id"));answer(r,!r.startsWith("ERR"));}); // checkers and sea battle; actions through /api/command ("duel ...")
+  routes.on("/api/chess",HTTP_GET,[]{if(!authorized())return;if(server.hasArg("rating")){answer(chessNet.command("chess rating"));return;}if(!server.hasArg("id")){answer(chessNet.web());return;}char* e=nullptr;unsigned long id=strtoul(server.arg("id").c_str(),&e,16);ChessMatch* m=id&&e&&!*e?chessNet.find(uint16_t(id)):nullptr;if(!m){answer("Unknown game",false);return;}answer(chessNet.detail(*m));});
   // Channels: the private keys only over the access point, as /api/key (the home network carries plain HTTP).
-  server.on("/api/channels",HTTP_GET,[]{if(authorized())answer(channelsJson(wifiOn));});
-  server.on("/api/channels",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<512>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=channelCommand(d.as<JsonObjectConst>());answer(reply,!reply.startsWith("ERR"));});
-  server.on("/api/groupmap",HTTP_GET,[]{if(authorized())answer(executeCommand("groupmap "+String(server.arg("from").toInt())));});
-  server.on("/api/wardrive",HTTP_GET,[]{if(authorized())answer(executeCommand("wardrive"));});
-  server.on("/api/wardrive",HTTP_POST,[]{if(authorized()){String reply=executeCommand("wardrive do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));}});
-  server.on("/api/wardrive/log",HTTP_GET,[]{if(authorized()){String reply=executeCommand("wardrive log "+server.arg("kind")+" "+String(server.arg("from").toInt()));answer(reply,!reply.startsWith("ERR"));}});
-  server.on("/api/people",HTTP_GET,[]{if(authorized())server.send(200,"application/json",executeCommand("people"));});
-  server.on("/api/people",HTTP_POST,[]{if(authorized()){String reply=executeCommand("people do "+server.arg("plain"));server.send(reply.startsWith("ERR")?400:200,"text/plain",reply);}});
-  server.on("/api/quick",HTTP_GET,[]{if(authorized())answer(executeCommand("quick"));});
-  server.on("/api/quick",HTTP_POST,[]{if(authorized()){String reply=executeCommand("quick do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));}});
-  server.on("/api/messages",HTTP_GET,[]{if(!authorized())return;HistoryReply h;if(!h.begin()){server.send(503,"text/plain","ERR history snapshot memory");return;}
+  routes.on("/api/channels",HTTP_GET,[]{if(authorized())answer(channelsJson(wifiOn));});
+  routes.on("/api/channels",HTTP_POST,[]{if(!authorized())return;RequestJson<512> d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=channelCommand(d.as<JsonObjectConst>());answer(reply,!reply.startsWith("ERR"));});
+  routes.on("/api/groupmap",HTTP_GET,[]{if(authorized())answer(executeCommand("groupmap "+String(server.arg("from").toInt())));});
+  routes.on("/api/wardrive",HTTP_GET,[]{if(authorized())answer(executeCommand("wardrive"));});
+  routes.on("/api/wardrive",HTTP_POST,[]{if(authorized()){String reply=executeCommand("wardrive do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));}});
+  routes.on("/api/wardrive/log",HTTP_GET,[]{if(authorized()){String reply=executeCommand("wardrive log "+server.arg("kind")+" "+String(server.arg("from").toInt()));answer(reply,!reply.startsWith("ERR"));}});
+  routes.on("/api/people",HTTP_GET,[]{if(authorized())server.send(200,"application/json",executeCommand("people"));});
+  routes.on("/api/people",HTTP_POST,[]{if(authorized()){String reply=executeCommand("people do "+server.arg("plain"));server.send(reply.startsWith("ERR")?400:200,"text/plain",reply);}});
+  routes.on("/api/quick",HTTP_GET,[]{if(authorized())answer(executeCommand("quick"));});
+  routes.on("/api/quick",HTTP_POST,[]{if(authorized()){String reply=executeCommand("quick do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));}});
+  routes.on("/api/messages",HTTP_GET,[]{if(!authorized())return;HistoryReply h;if(!h.begin()){server.send(503,"text/plain","ERR history snapshot memory");return;}
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);server.send(200,"application/json","");
     for(size_t n=0;;){const uint8_t* b=h.peek(n);if(!b||!n)break;server.sendContent((const char*)b,n);h.advance(n);}server.sendContent("");});
-  server.on("/api/config",HTTP_GET,[]{if(authorized())answer(configJson());});
+  routes.on("/api/config",HTTP_GET,[]{if(authorized())answer(configJson());});
   // The private key only over the access point: on the home network the page is plain HTTP.
-  server.on("/api/key",HTTP_GET,[]{if(!authorized())return;if(!wifiOn){answer("ERR the key is given out on the device access point only",false);return;}answer(configJson(true));});
-  server.on("/api/config",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<2048>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=applySettings(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK"));});
+  routes.on("/api/key",HTTP_GET,[]{if(!authorized())return;if(!wifiOn){answer("ERR the key is given out on the device access point only",false);return;}answer(configJson(true));});
+  routes.on("/api/config",HTTP_POST,[]{if(!authorized())return;RequestJson<2048> d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=applySettings(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK"));});
   // Commands can enter SD/FAT while the WebServer call chain is on the loop stack.
-  server.on("/api/command",HTTP_POST,[]{if(!authorized())return;DynamicJsonDocument d(2048);if(deserializeJson(d,server.arg("plain"))||!d["command"].is<const char*>()){answer("Invalid command",false);return;}if(d["command"]=="wifi"){wifiOffPending=true;answer("OK Wi-Fi off after this reply");return;}String line=d["command"].as<String>();line.trim();if(!wifiOn&&line.startsWith("identity")){answer("ERR the key is given out on the device access point only",false);return;}String reply=executeCommand(d["command"].as<String>());answer(reply,!reply.startsWith("ERR"));});
-  server.on("/api/send",HTTP_POST,[]{if(!authorized())return;StaticJsonDocument<1024>d;if(deserializeJson(d,server.arg("plain"))||!d["text"].is<const char*>()||!d["to"].is<const char*>()){answer("Invalid message",false);return;}String reply=executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());answer(reply,reply.startsWith("OK"));});
+  routes.on("/api/command",HTTP_POST,[]{if(!authorized())return;DynamicJsonDocument d(2048);if(deserializeJson(d,server.arg("plain"))||!d["command"].is<const char*>()){answer("Invalid command",false);return;}if(d["command"]=="wifi"){wifiOffPending=true;answer("OK Wi-Fi off after this reply");return;}String line=d["command"].as<String>();line.trim();if(!wifiOn&&line.startsWith("identity")){answer("ERR the key is given out on the device access point only",false);return;}String reply=executeCommand(d["command"].as<String>());answer(reply,!reply.startsWith("ERR"));});
+  routes.on("/api/send",HTTP_POST,[]{if(!authorized())return;RequestJson<1024> d;if(deserializeJson(d,server.arg("plain"))||!d["text"].is<const char*>()||!d["to"].is<const char*>()){answer("Invalid message",false);return;}String reply=executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());answer(reply,reply.startsWith("OK"));});
   server.onNotFound([]{server.send(404,"text/plain","Not found");});
 }
 void portalToggle() {

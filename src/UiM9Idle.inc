@@ -31,10 +31,10 @@ void menu(Snapshot& s){
  s.add(config.apps);s.add(folderOpen);s.add(selected);
  s.add(config.name);s.add(config.frequency);s.add(config.sf);s.add(config.bandwidth);s.add(config.cr);
  s.add(meshRadio.radioError);s.add(meshRadio.txCount);s.add(meshRadio.rxCount);
+ auto put=[&](const AppTile& t){s.add(t.ic);s.add(t.hue);s.add(t.badge);s.label(t.name);s.label(t.detail);};
  for(int i=0;i<shown;i++){
   if(i<first||i>=end){if(page==Folder)s.add(tiles[order[i]].badge);continue;}
-  auto t=(order[i]&AppFolder)?folderTile(order[i]&~AppFolder,tiles):tiles[order[i]];
-  s.add(t.ic);s.add(t.hue);s.add(t.badge);s.label(t.name);s.label(t.detail);
+  if(order[i]&AppFolder)put(folderTile(order[i]&~AppFolder,tiles));else put(tiles[order[i]]); // read in place, no copies
  }
 }
 bool unchanged(uint32_t now){

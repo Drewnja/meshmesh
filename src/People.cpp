@@ -6,6 +6,7 @@
 #include <esp_system.h>
 #endif
 #include "BlobStore.h"
+#include "M9Storage.h"
 #include "App.h"
 #include "I18n.h"
 #include "Radar.h"
@@ -13,7 +14,13 @@
 namespace people {
 Settings settings;Tally tally;
 namespace {constexpr uint32_t Magic=0x4d4d7001,TallyMagic=0x4d4d7401;constexpr unsigned Max=128;
-struct Seen {uint32_t hash=0,at=0;int8_t rssi=0;};Seen seen[2][Max];uint32_t fullAt[2]={},lost[2]={},salt=0,saveAt=0;
+struct Seen {uint32_t hash=0,at=0;int8_t rssi=0;};
+#if MM_M9_EXTERNAL_OBJECTS
+struct SeenTables {Seen entries[2][Max];};auto& seen=m9Storage<SeenTables>().entries;
+#else
+Seen seen[2][Max];
+#endif
+uint32_t fullAt[2]={},lost[2]={},salt=0,saveAt=0;
 bool valid(const Settings& s){return s.manual>=0&&s.manual<=999999&&(s.window==30||s.window==60||s.window==300)&&s.rssi>=-100&&s.rssi<=-30;}
 bool nameOk(const char* v,size_t n){if(n>NameBytes||!meshmesh::validUtf8((const uint8_t*)v,n))return false;for(size_t i=0;i<n;i++)if(uint8_t(v[i])<32)return false;return true;}
 bool valid(const Tally& t){if(!t.count||t.count>Counters||t.current>=t.count)return false;

@@ -3,6 +3,7 @@
 #endif
 #include "Wardrive.h"
 #include "BlobStore.h"
+#include "M9Storage.h"
 #include "Config.h"
 #include "MeshRadio.h"
 #include "App.h"
@@ -23,10 +24,19 @@ constexpr unsigned PointCap=256,NetCap=1,RecentMax=48,NetSeen=1; // 100 KB of st
 #else
 constexpr unsigned PointCap=4096,NetCap=2048,RecentMax=256,NetSeen=128;
 #endif
+// Tables on the heap: static memory is short on the classic ESP32 (dram0). They are made before main() raises the
+// PSRAM preference, so the M9 asks for PSRAM itself.
+template<class T,size_t N> T* heapTable(){
+#if MM_M9_EXTERNAL_OBJECTS
+ return m9Table<T,N>();
+#else
+ return new T[N];
+#endif
+}
 // One log: the current file and the previous one; records wait in RAM until 16 or 30 s. A file whose size is no
 // multiple of its record (a reset in the middle of a write) becomes the previous one: whole records stay readable.
 template<class T> struct Log {
- const char* path;const char* old;unsigned cap;T* const waiting=new T[16]; // on the heap: static memory is short on the classic ESP32 (dram0)
+ const char* path;const char* old;unsigned cap;T* const waiting=heapTable<T,16>();
  unsigned pending=0;uint32_t current=0,previous=0,firstAt=0,lost=0;
  Log(const char* p,const char* o,unsigned c):path(p),old(o),cap(c){}
  static uint32_t bytes(const char* p){if(!LittleFS.exists(p))return 0;File f=LittleFS.open(p,FILE_READ);if(!f)return 0;uint32_t n=f.size();f.close();return n;}
@@ -62,9 +72,9 @@ bool heldRadar=false;
 struct Probe {uint32_t id=0,hash=0,queuedAt=0,sentAt=0,time=0;int32_t lat=0,lon=0;bool phone=false;uint8_t count=0,size=0,hash3[3]={},seen[8][3]={},seenSize[8]={};int8_t best=-128;} probe;
 Result result;
 Repeater table[24];unsigned tableCount=0;
-Recent* const ring=new Recent[RecentMax];unsigned ringCount=0,ringNext=0; // heap, as the logs' buffers
+Recent* const ring=heapTable<Recent,RecentMax>();unsigned ringCount=0,ringNext=0;
 // The last log entry of each repeater (passive) and MAC (nets): logged again after moving or a while.
-struct Seen {uint32_t key=0,at=0;int32_t lat=0,lon=0;};Seen hops[16];unsigned hopNext=0;Seen* const macs=new Seen[NetSeen];unsigned macNext=0;
+struct Seen {uint32_t key=0,at=0;int32_t lat=0,lon=0;};Seen hops[16];unsigned hopNext=0;Seen* const macs=heapTable<Seen,NetSeen>();unsigned macNext=0;
 uint8_t three(uint8_t size){return size<3?size:3;}
 uint32_t clockNow(){return MeshRadio::clockSet()?uint32_t(time(nullptr)):0;}
 int8_t quarter(float snr){return int8_t(constrain(lroundf(snr*4),-128L,127L));}

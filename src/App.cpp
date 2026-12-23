@@ -3,6 +3,7 @@
 #pragma GCC optimize("Os") // 1 MB flash: the USB and web commands and their JSON are not speed-critical (the rest of the nRF52 image is -O2)
 #endif
 #include "HistoryJson.h"
+#include "M9Json.h"
 #include "Version.h"
 #include <Utils.h>
 #include <esp_ota_ops.h>
@@ -46,7 +47,7 @@
 #endif
 #include <time.h>
 String statusJson() {
-  StaticJsonDocument<3072> d;
+  RequestJson<3072> d;
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
 #if defined(MM_COMPACT)
@@ -128,7 +129,7 @@ String statusJson() {
 String messagesJson() {
   // Do not reserve a 32 KB JSON pool in addition to the serialized history on small nRF52 heaps.
   // Measure first so allocation failure is an explicit error, never a misleading empty array.
-  StaticJsonDocument<1024> d;
+  RequestJson<1024> d;
   auto record=[&](unsigned i){historyJsonRecord(d,meshRadio.history[i]);};
   size_t bytes=2;
   for(unsigned i=0;i<meshRadio.historyCount;i++){record(i);if(d.overflowed())return "ERR history JSON capacity";bytes+=measureJson(d)+(i?1:0);}
@@ -149,7 +150,7 @@ String channelsJson(bool secrets){
   a=d.createNestedArray("heard");
   for(unsigned i=0;i<meshRadio.heardCount;i++){const auto& h=meshRadio.heard[i];JsonObject j=a.createNestedObject();char hash[3];snprintf(hash,3,"%02X",h.hash);j["hash"]=hash;j["packets"]=h.packets;j["age"]=(millis()-h.at)/1000;if(h.name[0])j["name"]=h.name;}
   d["samples"]=meshRadio.heardSamples;d["region"]=config.region;
-  {StaticJsonDocument<1024> r;if(!deserializeJson(r,regions::json()))d["regions"]=r.as<JsonObjectConst>();} // the last region search
+  {RequestJson<1024> r;if(!deserializeJson(r,regions::json()))d["regions"]=r.as<JsonObjectConst>();} // the last region search
   String s;serializeJson(d,s);return s;
 }
 // Replies: "OK channel added|exists ID", "OK ..." or "ERR <reason>: ..." (the page translates the reason).
@@ -354,19 +355,19 @@ String executeCommand(const String& input) {
   if(line=="identity"){String k=meshRadio.privateKeyText();return k.length()?"{\"private_key\":\""+k+"\",\"public_key\":\""+meshRadio.publicKeyText()+"\"}":"ERR identity unavailable";}
   if(line.startsWith("identity set ")){int r=meshRadio.restoreKey(line.substring(13));if(r==1)restartAt=millis()+1500;
     return r==1?"OK identity saved; restarting":r==0?"OK identity unchanged":r==-1?"ERR identity: 128 hexadecimal digits of a MeshCore private key":"ERR identity storage";}
-  if(line.startsWith("contact add ")){StaticJsonDocument<384>d;uint8_t key[32];const char* k=nullptr;bool ok=!deserializeJson(d,line.substring(12))&&(k=d["key"])&&strlen(k)==64;for(int i=0;ok&&i<64;i++)ok=isxdigit((unsigned char)k[i]);
+  if(line.startsWith("contact add ")){RequestJson<384> d;uint8_t key[32];const char* k=nullptr;bool ok=!deserializeJson(d,line.substring(12))&&(k=d["key"])&&strlen(k)==64;for(int i=0;ok&&i<64;i++)ok=isxdigit((unsigned char)k[i]);
     if(!ok||!mesh::Utils::fromHex(key,32,k))return "ERR contact add {key,name[,type,lat,lon]}";
     return meshRadio.learnContact(key,d["name"]|"",d["type"]|1,lroundf((d["lat"]|0.0f)*1e6f),lroundf((d["lon"]|0.0f)*1e6f))?"OK contact saved":"ERR contact: the normal mode, type 1..4";}
 #ifndef MM_NRF52
   if(line=="groupmap"||line.startsWith("groupmap "))return groupmap::command(line.substring(9));
 #endif
   if(line=="wardrive")return wardrive::json();
-  if(line.startsWith("wardrive do ")){StaticJsonDocument<512>d;if(deserializeJson(d,line.substring(12))||!d.is<JsonObject>())return "ERR wardrive do {JSON}";return wardrive::command(d.as<JsonObjectConst>());}
+  if(line.startsWith("wardrive do ")){RequestJson<512> d;if(deserializeJson(d,line.substring(12))||!d.is<JsonObject>())return "ERR wardrive do {JSON}";return wardrive::command(d.as<JsonObjectConst>());}
   if(line.startsWith("wardrive log "))return wardrive::log(line.substring(13));
   if(line=="people")return people::json();
   if(line.startsWith("people do ")){StaticJsonDocument<256>d;if(deserializeJson(d,line.substring(10))||!d.is<JsonObject>())return "ERR people JSON";return people::command(d.as<JsonObjectConst>());}
   if(line=="quick")return quickSend::json();
-  if(line.startsWith("quick do ")){StaticJsonDocument<512>d;if(deserializeJson(d,line.substring(9))||!d.is<JsonObject>())return "ERR quick do {JSON}";return quickSend::command(d.as<JsonObjectConst>());}
+  if(line.startsWith("quick do ")){RequestJson<512> d;if(deserializeJson(d,line.substring(9))||!d.is<JsonObject>())return "ERR quick do {JSON}";return quickSend::command(d.as<JsonObjectConst>());}
   if(line=="messages")return messagesJson();
   if(line=="nodes")return nodesJson();
   if(line=="channels")return channelsJson(true); // USB and a paired BLE client: the private links too
@@ -384,7 +385,7 @@ String executeCommand(const String& input) {
     return netfind::start(a=="all",at?&lat:nullptr,at?&lon:nullptr)?"OK network search started":meshRadio.busy()||regions::searching()?"ERR radio busy; retry":"ERR radio offline";
   }
   if(line=="regions find")return config.role!=RoleNormal?"ERR mode: the region search needs the normal mode":regions::find()?"OK region search started":"ERR radio offline";
-  if(line.startsWith("channel do ")){StaticJsonDocument<512>d;if(deserializeJson(d,line.substring(11))||!d.is<JsonObject>())return "ERR channel do {JSON}";return channelCommand(d.as<JsonObjectConst>());}
+  if(line.startsWith("channel do ")){RequestJson<512> d;if(deserializeJson(d,line.substring(11))||!d.is<JsonObject>())return "ERR channel do {JSON}";return channelCommand(d.as<JsonObjectConst>());}
   if(line=="hello")return meshRadio.sendHello()?"OK hello queued":"ERR hello failed";
   if(line=="position")return meshRadio.sendPosition()?"OK position queued":"ERR position needs GPS fix";
   if(line=="txframe")return meshRadio.diagnosticFrame();
@@ -425,7 +426,7 @@ String executeCommand(const String& input) {
     return meshRadio.removeContact(id)?"OK contact removed; its next advert adds it again":"ERR contact not removed";
   }
   // The app over USB or BLE: text with line breaks, which a command line cannot carry.
-  if(line.startsWith("sendjson ")){StaticJsonDocument<1024>d;if(deserializeJson(d,line.substring(9))||!d["to"].is<const char*>()||!d["text"].is<const char*>())return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";return executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());}
+  if(line.startsWith("sendjson ")){RequestJson<1024> d;if(deserializeJson(d,line.substring(9))||!d["to"].is<const char*>()||!d["text"].is<const char*>())return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";return executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());}
   if(line.startsWith("send ")) {
     int at=line.indexOf(' ',5);if(at<0)return "ERR send ALL|NODE_ID text";
     String to=line.substring(5,at);uint64_t id=meshmesh::Broadcast;

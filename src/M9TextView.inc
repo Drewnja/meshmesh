@@ -8,7 +8,7 @@
 namespace m9text {
 
 enum Kind:uint8_t{Plain,Json,Csv,Log,Markup,Hex};
-constexpr uint32_t MaxSegments=65536,SoftBreak=480,HardBreak=1024,PrettyInput=128u*1024,PrettyOutput=512u*1024;
+constexpr uint32_t MaxSegments=65536,SoftBreak=480,HardBreak=1024,PrettyInput=128u*1024,PrettyOutput=512u*1024,ReadBuffer=4096;
 
 inline String lower(const String& s){String r=s;r.toLowerCase();return r;}
 inline String extension(const String& path){
@@ -127,7 +127,7 @@ struct Doc{
   if(indexed||!segs)return true;
   auto* buf=reinterpret_cast<uint8_t*>(segs+capacity);uint32_t len=length();
   while(budget&&scanned<len){
-   size_t n=0;if(!read(scanned,buf,min<size_t>(4096,budget),n)||!n)return false;
+   size_t n=0;if(!read(scanned,buf,min<size_t>(ReadBuffer,budget),n)||!n)return false;
    for(size_t i=0;i<n;i++){
     uint32_t at=scanned+i;uint8_t c=buf[i];uint32_t run=at-segStart;
     bool cut=false;uint32_t next=0;
@@ -147,9 +147,10 @@ struct Doc{
  uint32_t segEnd(uint32_t i)const{return i+1<segCount?segs[i+1]:indexed?(capped?scanned:length()):scanned;}
  // A displayable line: invalid UTF-8 and control bytes become '?', tabs two spaces.
  String segment(uint32_t i){
-  if(i>=segCount)return String();
+  if(i>=segCount||!segs)return String();
   uint32_t a=segs[i],b=segEnd(i);size_t want=min<uint32_t>(b-a,HardBreak+8);
-  static uint8_t buf[HardBreak+8];size_t n=0;read(a,buf,want,n);
+  static_assert(HardBreak+8<=ReadBuffer,"a segment fits the read buffer");
+  auto* buf=reinterpret_cast<uint8_t*>(segs+capacity);size_t n=0;read(a,buf,want,n); // free between index steps
   while(n&&(buf[n-1]=='\n'||buf[n-1]=='\r'))n--;
   String s;s.reserve(n+8);
   for(size_t k=0;k<n;){
@@ -166,8 +167,10 @@ struct Doc{
   String ext=extension(p);
   kind=ext=="json"||ext=="geojson"||ext=="jsonl"||ext=="ndjson"?Json:ext=="csv"||ext=="tsv"?Csv:
    ext=="log"?Log:ext=="xml"||ext=="kml"||ext=="gpx"||ext=="html"||ext=="htm"||ext=="svg"?Markup:Plain;
-  static uint8_t head[1024];size_t n=0;
-  if(size&&!read(0,head,sizeof head,n))return false;
+  constexpr size_t HeadBytes=1024;size_t n=0;
+  std::unique_ptr<uint8_t,void(*)(void*)> start((uint8_t*)m9img::big(HeadBytes),m9img::release);
+  uint8_t* head=start.get();
+  if(!head||(size&&!read(0,head,HeadBytes,n)))return false;
   if(n>=6&&!memcmp(head,"MMAP1\n",6)&&n>=10){ // MeshMesh map package: show its manifest
    uint32_t ml=m9img::le32(head+6);
    if(ml<=2048){
@@ -178,7 +181,7 @@ struct Doc{
   }
   if(!mem){
    size_t check=n;
-   if(check==sizeof head){while(check&&(head[check-1]&0xc0)==0x80)check--;if(check&&head[check-1]>=0xc0)check--;}
+   if(check==HeadBytes){while(check&&(head[check-1]&0xc0)==0x80)check--;if(check&&head[check-1]>=0xc0)check--;}
    for(size_t i=0;i<check;i++)if(!head[i]||(head[i]<32&&head[i]!='\n'&&head[i]!='\r'&&head[i]!='\t'&&head[i]!=12&&head[i]!=27)){binary=true;break;}
    if(!binary&&check&&!meshmesh::validUtf8(head,check))binary=true;
    if(binary)kind=Hex;
@@ -191,7 +194,7 @@ struct Doc{
   if(kind!=Hex){
    // At most one segment per input byte. The read buffer shares the allocation.
    capacity=min(MaxSegments,max(1u,length()));
-   segs=(uint32_t*)m9img::big(capacity*sizeof(uint32_t)+4096);if(!segs)return false;
+   segs=(uint32_t*)m9img::big(capacity*sizeof(uint32_t)+ReadBuffer);if(!segs)return false;
    resetIndex();indexStep(16384);
   }
   return true;

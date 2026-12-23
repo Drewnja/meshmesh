@@ -190,16 +190,20 @@ unsigned segRows(uint32_t i,String* out,unsigned max){
  unsigned n=wrap(s,out,max,TextW);if(!n){out[0]="";n=1;}return n;
 }
 bool haveSeg(uint32_t i){while(i>=doc.segCount&&!doc.indexed&&!doc.broken())doc.indexStep(16384);return i<doc.segCount;}
+// The rows of one segment, held only while the view is laid out: 640 bytes and their texts.
+constexpr unsigned WrapMax=40;
+std::unique_ptr<String[]> wrapRows(){return std::unique_ptr<String[]>(new(std::nothrow) String[WrapMax]);}
 void textRefresh(){
  shownCount=0;viewEnd=false;
  if(doc.kind==m9text::Hex){
-  static uint8_t buf[TextRows*8];size_t n=0;doc.read(hexTop*8,buf,sizeof buf,n);
+  uint8_t buf[TextRows*8];size_t n=0;doc.read(hexTop*8,buf,sizeof buf,n);
   for(size_t r=0;r*8<n&&r<TextRows;r++){shown[r]=m9text::hexRow((hexTop+r)*8,buf+r*8,min<size_t>(8,n-r*8));tones[r]=0;shownCount++;}
   viewEnd=shownCount<TextRows||(hexTop+TextRows)*8>=doc.length();return;
  }
- static String tmp[40];uint32_t i=top;unsigned skip=sub;
+ auto tmp=wrapRows();uint32_t i=top;unsigned skip=sub;
+ if(!tmp){topRows=1;viewEnd=true;return;}
  while(shownCount<TextRows&&haveSeg(i)){
-  unsigned n=segRows(i,tmp,40);uint8_t tone=doc.kind==m9text::Csv&&i==0?4:m9text::Doc::tone(tmp[0],doc.kind);
+  unsigned n=segRows(i,tmp.get(),WrapMax);uint8_t tone=doc.kind==m9text::Csv&&i==0?4:m9text::Doc::tone(tmp[0],doc.kind);
   if(i==top)topRows=n;
   for(unsigned k=skip;k<n&&shownCount<TextRows;k++){shown[shownCount]=tmp[k];tones[shownCount++]=tone;}
   skip=0;i++;
@@ -219,7 +223,8 @@ bool textUp(){
  if(doc.kind==m9text::Hex){if(!hexTop)return false;hexTop--;return true;}
  if(sub){sub--;return true;}
  if(!top)return false;
- static String tmp[40];top--;topRows=segRows(top,tmp,40);sub=topRows-1;return true;
+ auto tmp=wrapRows();if(!tmp)return false;
+ top--;topRows=segRows(top,tmp.get(),WrapMax);sub=topRows-1;return true;
 }
 void textOpen(const String& p,uint32_t size){
  picClose();
@@ -231,7 +236,10 @@ void textEnd(){
  for(int i=0;i<TextRows-1&&textUp();i++){}
  textRefresh();dirty=true;
 }
-void closeView(){doc.close();picClose();jumpEnd=false;}
+void closeView(){
+ doc.close();picClose();jumpEnd=false;shownCount=0;
+ for(auto& row:shown){row.~String();new(&row) String();} // assigning an empty string would keep the text's buffer
+}
 // Reopens the shown file after a change through the network or USB.
 void reopenView(){
  String p=layer==Image?pic.path:doc.path;bool hex=layer==Preview&&doc.kind==m9text::Hex&&!doc.binary;

@@ -7,6 +7,7 @@
 #include "BoardPins.h"
 #include "Channels.h"
 #include "Config.h"
+#include "M9Storage.h"
 #if defined(MM_RADIO_SX1262)
 using DeviceRadio=SX1262;
 #elif defined(MM_RADIO_SX1276)
@@ -73,7 +74,11 @@ class MeshRadio {
   uint32_t historyRevision()const{return historyGeneration;}
 #endif
   ChatMessage* const history=new ChatMessage[64];unsigned historyCount=0;
+#if MM_M9_EXTERNAL_OBJECTS
+  Peer (&peers)[MAX_CONTACTS]=m9Table<Peer,MAX_CONTACTS>();unsigned peerCount=0; // PSRAM: only tasks read it, never an interrupt
+#else
   Peer peers[MAX_CONTACTS];unsigned peerCount=0;
+#endif
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.
   channels::Channel channelList[channels::Max];unsigned channelCount=0;
   HeardChannel heard[8];unsigned heardCount=0,heardSamples=0;
@@ -142,7 +147,12 @@ class MeshRadio {
   bool app=false;uint8_t appAttempt=0;
   bool probe=false; // a wardrive ping
   // Its region, fixed when queued (an app may choose another right after): scoped - with scopeKey.
-  bool scoped=false;uint8_t scopeKey[16]={};} pending[4];
+  bool scoped=false;uint8_t scopeKey[16]={};};
+#if MM_M9_EXTERNAL_OBJECTS
+  Pending (&pending)[4]=m9Table<Pending,4>();
+#else
+  Pending pending[4];
+#endif
   uint32_t sequence=0,autoHelloDue=0;
   bool transmitting=false;
   uint8_t lastFrame[255]={};size_t lastFrameSize=0;
@@ -152,7 +162,13 @@ class MeshRadio {
   Peer* contact(uint64_t id);
   bool historyProtected(const ChatMessage& m) const;void historyErase(unsigned index);void compactHistoryTick();
   uint32_t historyGeneration=0;bool compactRequested=false;
-  struct Sample {uint8_t length=0,data[184]={};} samples[6];unsigned nextSample=0; // packets of unjoined channels
+  struct Sample {uint8_t length=0,data[184]={};};
+#if MM_M9_EXTERNAL_OBJECTS
+  Sample (&samples)[6]=m9Table<Sample,6>();
+#else
+  Sample samples[6];
+#endif
+  unsigned nextSample=0; // packets of unjoined channels
   uint32_t seenGroup[16]={};unsigned nextSeenGroup=0;
   void loadChannels();bool saveChannels();void noteChannel(const uint8_t* payload,size_t length,uint32_t packetHash);
 };

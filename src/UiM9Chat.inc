@@ -3,13 +3,17 @@ namespace inbox {
 enum Alert:uint8_t {Default,Every,Tagged,Silent};
 struct Rule {uint64_t id=0;uint32_t until=0;Alert mode=Default;};
 struct Rules {uint32_t version=1;Rule entries[MAX_CONTACTS+channels::Max];uint32_t crc=0;};
+#if MM_M9_EXTERNAL_OBJECTS
+Rules& rules=m9Storage<Rules>();
+#else
 Rules rules;
+#endif
 Rule* find(uint64_t id){
  static bool loaded=false;
  if(!loaded){
   loaded=true;
   if(!readStored("/meshmesh/alerts.bin","/meshmesh/alerts.tmp",&rules,sizeof rules)||
-     rules.version!=1||rules.crc!=fnv((const uint8_t*)&rules,offsetof(Rules,crc)))rules={};
+     rules.version!=1||rules.crc!=fnv((const uint8_t*)&rules,offsetof(Rules,crc)))new(&rules) Rules{}; // in place, not through the stack
  }
  for(auto& row:rules.entries)if(row.id==id)return &row;
  return nullptr;
@@ -92,7 +96,11 @@ const char* kbEmojiFor(const String& name){for(const auto& e:kbEmoji)if(name==e.
 enum Sheet {Closed,Profile,MessageInfo};
 Sheet sheet=Closed;
 int choice=0,detailLine=0;
+#if MM_M9_EXTERNAL_OBJECTS
+ChatMessage& snapshot=m9Storage<ChatMessage>();
+#else
 ChatMessage snapshot;
+#endif
 bool browsing=false;
 int pending=0,window=0,reaction=0;
 // Bytes after the insertion point. Appending and restoring a draft start at the end.
@@ -136,7 +144,11 @@ void resolve(){
  if(hadLinks)++reactionRevision;
  hadLinks=false;
  revision=meshRadio.historyRevision();window=archive::view.revision();size=chatRows();
+#if MM_M9_EXTERNAL_OBJECTS
+ static auto& hashes=m9Table<char[reactions::HashLen+1],64>();
+#else
  static char hashes[64][reactions::HashLen+1];
+#endif
  for(unsigned i=0;i<size;i++){links[i]={};hashes[i][0]=0;}
  for(unsigned i=0;i<size;i++){
   const auto& reaction=chatRow(i);reactions::Parsed p;

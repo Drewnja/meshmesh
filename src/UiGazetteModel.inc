@@ -15,7 +15,13 @@ struct Issue {
  uint32_t crc;
 };
 static_assert(sizeof(Issue)<2048,"bounded daily edition");
+#if MM_M9_EXTERNAL_OBJECTS
+struct Issues {Issue today,archive;Story shown[3];uint64_t known[MAX_CONTACTS];uint32_t noted[MAX_CONTACTS];};
+Issues& issues=m9Storage<Issues>();
+Issue &today=issues.today,&archive=issues.archive;
+#else
 Issue today{},archive{};
+#endif
 uint64_t feeds[channels::Max]={meshmesh::Broadcast};
 int age=0;
 bool choosing=false,failed=false;
@@ -113,11 +119,11 @@ void collect(){
  auto newer=[](uint32_t ts,uint32_t id,const Story& b){return ts>b.stamp||(ts==b.stamp&&id>b.id);};
  for(unsigned i=0;i<meshRadio.historyCount;i++){
   const auto& m=meshRadio.history[i];
-#if defined(MM_BOARD_M9)
-  if(inbox::isReaction(m))continue;
-#endif
   if(m.game||!today.day||dayOf(m.timestamp)!=today.day||!enabled(m.destination)||!m.text[0]||
      m.status==ChatMessage::Failed||m.status==ChatMessage::Queued)continue;
+#if defined(MM_BOARD_M9)
+  if(inbox::isReaction(m))continue; // reads the text: only for today's messages of the chosen channels
+#endif
   bool seen=false;
   for(auto& a:s)if(a.channel==m.destination&&a.stamp==m.timestamp&&a.id==m.id&&!strcmp(a.text,m.text))seen=true;
   if(seen)continue;
@@ -149,7 +155,12 @@ void repeater(uint32_t key){
 void tick(uint32_t now){
  static uint32_t last=0;
  static bool started=false;
+#if MM_M9_EXTERNAL_OBJECTS
+ auto& known=issues.known;auto& noted=issues.noted;
+#else
  static uint64_t known[MAX_CONTACTS];
+ static uint32_t noted[MAX_CONTACTS]={}; // the day a repeater at this place was added to the issue
+#endif
  static unsigned n=0;
  if(started&&now-last<1000)return;
  last=now;
@@ -168,7 +179,8 @@ void tick(uint32_t now){
  bool rollover=day!=today.day;
  if(rollover){
   if(today.day)failed=!save();
-  if(!load(day,today)){today={};today.version=1;today.day=day;}
+  if(!load(day,today)){new(&today) Issue{};today.version=1;today.day=day;} // in place: the issue does not fit the stack twice
+  memset(noted,0,sizeof noted);
   age=0;
   if(page==Gazette)dirty=true;
  }
@@ -186,11 +198,12 @@ void tick(uint32_t now){
  for(unsigned i=0;i<meshRadio.peerCount;i++){
   auto& p=meshRadio.peers[i];
   if(!p.heard||dayOf(stamp-(now-p.seen)/1000)!=day)continue;
-  if(p.type==2){uint32_t key;memcpy(&key,p.publicKey,4);repeater(key);}
-  if(std::find(known,known+n,p.id)==known+n&&today.fresh<65535)today.fresh++;
+  bool same=i<n&&known[i]==p.id; // contacts keep their places, so the lists are searched only after a change
+  if(p.type==2&&!(same&&noted[i]==day)){uint32_t key;memcpy(&key,p.publicKey,4);repeater(key);if(same)noted[i]=day;}
+  if(!same&&std::find(known,known+n,p.id)==known+n&&today.fresh<65535)today.fresh++;
  }
+ for(unsigned i=0;i<meshRadio.peerCount;i++)if(i>=n||known[i]!=meshRadio.peers[i].id){known[i]=meshRadio.peers[i].id;noted[i]=0;}
  n=meshRadio.peerCount;
- for(unsigned i=0;i<n;i++)known[i]=meshRadio.peers[i].id;
  collect();
  if(rollover||now-lastSave>=900000)failed=!save();
 }
@@ -215,7 +228,11 @@ bool key(int code){
  if(!choosing&&!move(code==KeyLeft?1:-1))notice(t("No more issues","Больше выпусков нет"));
  return true;
 }
+#if MM_M9_EXTERNAL_OBJECTS
+auto& shown=issues.shown;
+#else
 Story shown[3];
+#endif
 void tap(int cmd,int i){
  if(cmd==PaperFeeds){choosing=true;return;}
  if(cmd==PaperToggle){

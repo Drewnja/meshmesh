@@ -17,14 +17,57 @@ struct Item {
  int depth=0, height=0, width=0;
  uint8_t index=0;
  bool named=false;
+#if defined(MM_BOARD_M9)
+ // The wrapped rows, each ended by a zero. They depend on the same things as the height. 0 lines: too long to keep.
+ uint8_t lines=0;
+ char body[288];
+#endif
 };
+// At most one wrapped row per byte, including explicit line breaks.
+constexpr unsigned RowsMax=sizeof(ChatMessage::text);
+#if MM_M9_EXTERNAL_OBJECTS
+struct Layout {Item items[2][64];String rows[RowsMax];};
+Layout& layout=m9Storage<Layout>();
+auto& layouts=layout.items;
+auto& rows=layout.rows;
+#else
 Item layouts[2][64];
+String rows[RowsMax];
+#endif
 Item* items=layouts[0];
 int count=0, room=0;
 bool ready=false, namedChat=false;
-uint8_t lang=0, channelCount=0;
-// At most one wrapped row per byte, including explicit line breaks.
-String rows[sizeof(ChatMessage::text)];
+uint8_t lang=0;
+uint64_t channelSet=0;
+// An invitation reads differently once its channel is joined.
+uint64_t channelsNow(){
+#if defined(MM_BOARD_M9)
+ uint64_t h=meshRadio.channelCount;
+ for(unsigned i=0;i<meshRadio.channelCount;i++)h=(h^meshRadio.channelList[i].id)*1099511628211ULL;
+ return h;
+#else
+ return meshRadio.channelCount;
+#endif
+}
+// Assigning an empty string would keep the buffer of the longest text.
+void dropRows(unsigned n){
+#if defined(MM_BOARD_M9)
+ for(unsigned i=0;i<n;i++){rows[i].~String();new(&rows[i]) String();}
+#else
+ (void)n;
+#endif
+}
+#if defined(MM_BOARD_M9)
+void keepRows(Item& item,unsigned n){
+ size_t at=0;item.lines=0;
+ for(unsigned r=0;r<n;r++){
+  size_t len=rows[r].length()+1;
+  if(at+len>sizeof item.body)return;
+  memcpy(item.body+at,rows[r].c_str(),len);at+=len;
+ }
+ item.lines=n;
+}
+#endif
 struct Outline {
  Key key;
  bool visible=false;
@@ -66,7 +109,8 @@ void arrange(int boxY){
  for(int j=int(chatRows())-1;j>=0;j--)if(belongs(chatRow(j),recipient))indices[n++]=j;
  static uint32_t layoutRevision=0;
  inbox::resolve();
- bool reuse=layoutRevision==inbox::reactionRevision&&ready&&named==namedChat&&lang==config.lang&&channelCount==meshRadio.channelCount;
+ uint64_t channelState=channelsNow();
+ bool reuse=layoutRevision==inbox::reactionRevision&&ready&&named==namedChat&&lang==config.lang&&channelSet==channelState;
  layoutRevision=inbox::reactionRevision;
  bool same=reuse&&n==count;
  for(int i=0;i<n&&same;i++)same=items[i].key==key(chatRow(indices[i]));
@@ -89,15 +133,19 @@ void arrange(int boxY){
   if(old>=0)item=items[old];
   else{
    item.key=id;item.named=named&&!m.outgoing;
-   unsigned lines=wrap(bubbleText(m),rows,sizeof rows/sizeof *rows,BodyWidth);
+   unsigned lines=wrap(bubbleText(m),rows,RowsMax,BodyWidth);
    item.height=17+(item.named?11:0)+lines*Row;
    item.width=item.named?measure(m.name,small):0;
    for(unsigned r=0;r<lines;r++)item.width=max(item.width,measure(rows[r]));
+#if defined(MM_BOARD_M9)
+   keepRows(item,lines);
+#endif
+   dropRows(lines);
   }
   item.index=indices[i];item.depth=depth;
   depth+=item.height+Gap;
  }
- items=updated;count=n;namedChat=named;lang=config.lang;channelCount=meshRadio.channelCount;
+ items=updated;count=n;namedChat=named;lang=config.lang;channelSet=channelState;
  chatOffset=constrain(chatOffset,0,max(0,count-1));
  if(!count){
   if(!archive::view.loading())inbox::browsing=false;
@@ -208,9 +256,20 @@ void draw(int boxY){
    ty+=11;
   }
   if(ty+max(0,item.height-17-(item.named?11:0)-Row)+3>=Top&&ty-13<clipEnd){
-   int lines=wrap(bubbleText(m),rows,sizeof rows/sizeof *rows,BodyWidth);
+#if defined(MM_BOARD_M9)
+   // Wrapping measures every glyph: do it once per message, not for every frame of a glide.
+   if(item.lines){
+    const char* row=item.body;
+    for(int r=0;r<item.lines&&ty+r*Row-13<clipEnd;r++,row+=strlen(row)+1)
+     if(ty+r*Row+3>=Top)text(x+8,ty+r*Row,row);
+   }else
+#endif
+   {
+   int lines=wrap(bubbleText(m),rows,RowsMax,BodyWidth);
    for(int r=max(0,(Top-ty)/Row);r<lines&&ty+r*Row-13<clipEnd;r++)
     if(ty+r*Row+3>=Top)text(x+8,ty+r*Row,rows[r]);
+   dropRows(lines);
+   }
   }
   if(bottom>Top&&bottom-14<clipEnd){
    int mx=x+w-7-(m.outgoing?11:0),my=bottom-4;

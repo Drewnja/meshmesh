@@ -108,9 +108,18 @@ public:
   }
 };
 
-FolderCache<256,128> rootFolders;
-FolderCache<512,24> nestedFolders;
-FolderCache<128,8> nestedMapFolders;
+struct FolderSizes {
+  FolderCache<256,128> root;
+  FolderCache<512,24> nested;
+  FolderCache<128,8> nestedMaps;
+};
+FolderSizes* sizes=nullptr;
+// One block of PSRAM, taken on the first scan.
+struct Scratch {
+  Frame stack[MaxDepth];
+  FolderSizes sizes;
+  char path[PathCapacity];
+};
 
 bool preparePath() {
 #if MM_UI_PREVIEW
@@ -181,9 +190,9 @@ void popFolder(bool complete) {
     const uint64_t bytes=totals.bytes-frame.startBytes;
     const char* relative=path+prefixLength;
     if(depth==0) rootComplete=true;
-    else if(depth==1) rootFolders.add(relative,bytes);
-    else if(frame.maps) nestedMapFolders.add(relative,bytes);
-    else nestedFolders.add(relative,bytes);
+    else if(depth==1) sizes->root.add(relative,bytes);
+    else if(frame.maps) sizes->nestedMaps.add(relative,bytes);
+    else sizes->nested.add(relative,bytes);
   }
   if(depth) {
     pathEnd=stack[depth-1].pathEnd;
@@ -301,13 +310,15 @@ void scanStart() {
   // Keep the walk's scratch space out of internal RAM, including at boot.
   if(!stack){
 #if MM_UI_PREVIEW
-    void* memory=malloc(sizeof(Frame)*MaxDepth+PathCapacity);
+    void* memory=malloc(sizeof(Scratch));
 #else
-    void* memory=ps_malloc(sizeof(Frame)*MaxDepth+PathCapacity);
+    void* memory=ps_malloc(sizeof(Scratch));
 #endif
     if(!memory){totals.skipped=1;totals.done=true;return;}
-    stack=new(memory) Frame[MaxDepth]{};
-    path=reinterpret_cast<char*>(stack+MaxDepth);
+    auto* scratch=new(memory) Scratch{};
+    stack=scratch->stack;
+    sizes=&scratch->sizes;
+    path=scratch->path;
   }
   totals.running=true;
 }
@@ -315,9 +326,11 @@ void scanStart() {
 void scanStop() {
   using namespace sdusage;
   while(depth) popFolder(false);
-  rootFolders.clear();
-  nestedFolders.clear();
-  nestedMapFolders.clear();
+  if(sizes) {
+    sizes->root.clear();
+    sizes->nested.clear();
+    sizes->nestedMaps.clear();
+  }
   rootComplete=false;
   totals={};
 }
@@ -353,6 +366,7 @@ bool folderSize(const String& folder,uint64_t& bytes) {
     bytes=totals.bytes;
     return true;
   }
-  if(!strchr(name+1,'/')) return rootFolders.find(name,bytes);
-  return nestedFolders.find(name,bytes) || nestedMapFolders.find(name,bytes);
+  if(!sizes) return false;
+  if(!strchr(name+1,'/')) return sizes->root.find(name,bytes);
+  return sizes->nested.find(name,bytes) || sizes->nestedMaps.find(name,bytes);
 }
