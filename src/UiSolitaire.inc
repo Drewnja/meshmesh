@@ -2,7 +2,11 @@
 // namespace: it uses the same drawing helpers, fonts and toasts as the other pages.
 // Arrows move the cursor, Up/Down in a column choose how many cards to take, OK takes and places.
 namespace sol=solitaire;
+#if MM_M9_EXTERNAL_OBJECTS
+sol::Game& game=m9Storage<sol::Game>();
+#else
 sol::Game game;
+#endif
 bool gameReady=false,gameWinRecorded=false,gameHelp=false,gameNewArmed=false,gameFinishing=false,gameUnsaved=false;
 int8_t gameCursor=sol::Tableau,gameHeld=-1;uint8_t gameDepth=1,gameHeldCount=0,gameNextDraw=1;
 uint32_t gameClockAt=0,gameChangedAt=0,gameStepAt=0,gameHintAt=0,gameWonAt=0,gamePlayed=0,gameWins=0,gameBest=0;

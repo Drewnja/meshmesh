@@ -80,14 +80,20 @@ static void motionScenario(){
  motionRun("lock",0x88,3);
  motionRun("unlock",0xa3,4);
  key(0x90);key(0xb6);key(13);at("display"); // an unlock may open a game waiting on the lock screen
+ auto saveMotion=[](){
+#if defined(MM_M9_PANEL_LAB)
+  key(0xb6); // Advanced settings
+#endif
+  key(0xb6);key(13);
+ };
  // Reduced motion: fades, no slides; off: one frame.
  for(int i=0;i<12;i++)key(0xb6);if(uiStatus().indexOf("\"selected\":12")<0){printf("FAIL motion: Animations row: %s\n",uiStatus().c_str());exit(1);}
- key(0xb4);key(0xb6);key(13);if(uiStatus().indexOf("\"motion\":1")<0){printf("FAIL motion: reduced not saved: %s\n",uiStatus().c_str());exit(1);}
+ key(0xb4);saveMotion();if(uiStatus().indexOf("\"motion\":1")<0){printf("FAIL motion: reduced not saved: %s\n",uiStatus().c_str());exit(1);}
  key(0x82);motionRun("reduced-push",0x81,3);
- key(0x90);key(0xb6);key(13);for(int i=0;i<12;i++)key(0xb6);key(0xb4);key(0xb6);key(13);
+ key(0x90);key(0xb6);key(13);for(int i=0;i<12;i++)key(0xb6);key(0xb4);saveMotion();
  if(uiStatus().indexOf("\"motion\":0")<0){printf("FAIL motion: off not saved: %s\n",uiStatus().c_str());exit(1);}
  key(0x82);if(motionRun("off-push",0x81,1)!=1){printf("FAIL motion: animations off still move\n");exit(1);}
- key(0x90);key(0xb6);key(13);for(int i=0;i<12;i++)key(0xb6);key(0xb7);key(0xb7);key(0xb6);key(13);
+ key(0x90);key(0xb6);key(13);for(int i=0;i<12;i++)key(0xb6);key(0xb7);key(0xb7);saveMotion();
  if(uiStatus().indexOf("\"motion\":2")<0){printf("FAIL motion: full not restored: %s\n",uiStatus().c_str());exit(1);}
  key(0x82);
  motionInterrupt("push+key",0x81,3,0xb6);at("threads"); // a key during a push: the push goes on over the new focus

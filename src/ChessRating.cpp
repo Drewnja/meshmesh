@@ -7,7 +7,11 @@
 #include <math.h>
 #if MM_CHESS
 namespace rating {
+#if MM_M9_EXTERNAL_OBJECTS
+Book& book=m9Storage<Book>();
+#else
 Book book;
+#endif
 namespace {
 const char Magic[]="MMR1";
 constexpr uint8_t FileVersion=1;
@@ -181,6 +185,10 @@ size_t storeRead(uint8_t* data,size_t cap){
 #endif
 #else
 namespace rating {
-Book book; // never ready: nothing reads the records
+#if MM_M9_EXTERNAL_OBJECTS
+Book& book=m9Storage<Book>();
+#else
+Book book;
+#endif // never ready: nothing reads the records
 }
 #endif

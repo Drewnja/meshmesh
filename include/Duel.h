@@ -1,4 +1,5 @@
 #pragma once
+#include "M9Storage.h"
 #include "Modules.h"
 #include <Arduino.h>
 #include "Checkers.h"
@@ -81,4 +82,8 @@ class DuelNet {
   void save();void load();
 };
 #endif
+#if MM_M9_EXTERNAL_OBJECTS
+extern DuelNet& duels;
+#else
 extern DuelNet duels;
+#endif

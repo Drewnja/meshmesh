@@ -9,7 +9,11 @@
 #include <ArduinoJson.h>
 #if MM_CHESS
 namespace tour {
+#if MM_M9_EXTERNAL_OBJECTS
+Net& net=m9Storage<Net>();
+#else
 Net net;
+#endif
 namespace {
 const char Tag[]="\xe2\x99\x9e"; // ♞
 constexpr uint8_t SaveVersion=1,DueStart=1,DueRound=2;
@@ -78,9 +82,18 @@ bool Net::delivery(uint32_t id,uint8_t status){
 }
 void Net::tick(){
   uint32_t now=millis();
+#if MM_M9_EXTERNAL_OBJECTS
+  // Only delayed retries need a periodic scan. Pairings and saves remain immediate.
+  static uint32_t lastRetryScan=0;
+  if(now-lastRetryScan>=50){
+   lastRetryScan=now;
+#endif
   for(auto& o:outbox){if(!o.used||o.status!=ChatMessage::Failed||int32_t(now-o.retryAt)<0)continue;
     if(now-o.since>RetryWindow){o.used=false;dirty=true;continue;}
     o.retries=o.retries<255?o.retries+1:255;transmit(o);}
+#if MM_M9_EXTERNAL_OBJECTS
+  }
+#endif
   for(auto& t:tours){if(!t.due)continue;uint8_t due=t.due;t.due=0;if(due&DueStart)start(t);if(due&DueRound&&t.state==Running)roundDone(t);}
   // A pairing that found no free chess board: tried again every 30 s.
   if(now-boardAt>=30000){boardAt=now;
@@ -387,7 +400,11 @@ size_t storeRead(uint8_t* data,size_t cap){
 #endif
 #else
 namespace tour {
+#if MM_M9_EXTERNAL_OBJECTS
+Net& net=m9Storage<Net>();
+#else
 Net net;
+#endif
 void Net::begin(){}void Net::tick(){}void Net::save(){}
 bool Net::receive(uint64_t,const char*,const char*){return false;}
 bool Net::delivery(uint32_t,uint8_t){return false;}

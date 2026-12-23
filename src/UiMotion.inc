@@ -368,13 +368,18 @@ float eased(uint32_t now){
 bool toastWaits(uint32_t now){return toastShownAt&&int32_t(toastShownAt-now)>0;}
 // One frame: the motion's rows composed, the toast band composed, every other row is B; a row goes out only when it
 // differs from what the panel shows. Rows go out in windows of consecutive rows; a row that needs nothing closes it.
-void frame(uint32_t now){
+#if defined(MM_BOARD_M9)
+#include "UiM9Mute.inc"
+#endif
+void frame(uint32_t now,bool intermediate=false){
  uint32_t began=usNow();lastFrame=now;
  if(a.kind!=Idle&&a.tw.done(now))a.kind=Idle; // the end: B as it is, through the row diff below
  toastHold=toastWaits(now);
  float e=a.kind!=Idle?eased(now):1;
 #if defined(MM_BOARD_M9)
  if(a.kind==Camera)camera::prepare(e);
+ bool soundOnly=intermediate&&panelOk&&a.kind==Idle&&toastBox.empty()&&soundHud::moving(now);
+ bool soundOverlay=soundHud::paint(now);
 #endif
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
  int open=-1,sent=0; // the first row of the open window, or -1
@@ -415,6 +420,9 @@ void frame(uint32_t now){
  }else
 #endif
  for(int y=0;y<H;y++){
+#if defined(MM_BOARD_M9)
+  if(soundOnly&&soundOverlay&&(y<soundHud::Top||y>=soundHud::Bottom))continue;
+#endif
   bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
   const uint16_t* px=rowBuf;
   if(!composed)px=rowB(y);
@@ -470,7 +478,11 @@ void frame(uint32_t now){
   });
   sent++;
  }
- close();panelOk=true;sentRows+=sent;frames++;
+ close();
+#if defined(MM_BOARD_M9)
+ if(soundOverlay)soundHud::restore();
+#endif
+ panelOk=true;sentRows+=sent;frames++;
  uint32_t elapsed=usNow()-began;
  frameMs=elapsed/1000;
 #if defined(MM_M9_PANEL_LAB)
@@ -630,7 +642,11 @@ void motionToast(int x,int w){
  if(mo::toastSeenAt!=toastAt){mo::toastSeenAt=toastAt;mo::toastShownAt=mo::enabled()?millis():0;}
 }
 void motionNoToast(){mo::toastShownAt=0;mo::toastBox=mo::Rect();}
-bool motionBusy(uint32_t now){float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)));}
+bool motionBusy(uint32_t now){
+#if defined(MM_BOARD_M9)
+ if(mo::soundHud::moving(now))return true;
+#endif
+ float s;int r;return mo::a.kind!=mo::Idle||(mo::enabled()&&(mo::toastWaits(now)||mo::toastMoving(now,s,r)));}
 // The next frame of a motion under way, when uiTick drew nothing this time (one frame per tick: the radio and USB
 // are served between frames).
 void motionTick(uint32_t now){
@@ -638,13 +654,13 @@ void motionTick(uint32_t now){
 #if defined(MM_M9_PANEL_LAB)
  // No spin wait. An absent, noisy or sleeping panel falls back to the timer.
  if(hardware.panelTeReady()){
-  if(hardware.panelTeEdges()-mo::frameEdge>=hardware.panelTeMode())mo::frame(now);
+  if(hardware.panelTeEdges()-mo::frameEdge>=hardware.panelTeMode())mo::frame(now,true);
   return;
  }
  if(mo::intervalUs){
-  if(int32_t(mo::usNow()-mo::nextFrameUs)>=0)mo::frame(now);
+  if(int32_t(mo::usNow()-mo::nextFrameUs)>=0)mo::frame(now,true);
   return;
  }
 #endif
- if(now-mo::lastFrame>=15)mo::frame(now);
+ if(now-mo::lastFrame>=15)mo::frame(now,true);
 }

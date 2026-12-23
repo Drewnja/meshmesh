@@ -9,7 +9,11 @@
 #include <ArduinoJson.h>
 #include <time.h>
 #if MM_DUEL
+#if MM_M9_EXTERNAL_OBJECTS
+DuelNet& duels=m9Storage<DuelNet>();
+#else
 DuelNet duels;
+#endif
 namespace {
 const char TagCheckers[]="\xf0\x9f\x8f\x81",TagSea[]="\xf0\x9f\x9a\xa2"; // 🏁 🚢
 const char* tagOf(const Duel& g){return g.kind==Duel::Sea?TagSea:TagCheckers;}
@@ -330,5 +334,9 @@ String DuelNet::command(const String& line){
   return done?"OK "+verb:"ERR "+verb+" not possible now";
 }
 #else
-DuelNet duels; // Duel.h: the stand-in
+#if MM_M9_EXTERNAL_OBJECTS
+DuelNet& duels=m9Storage<DuelNet>();
+#else
+DuelNet duels;
+#endif // Duel.h: the stand-in
 #endif

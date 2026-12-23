@@ -1,5 +1,9 @@
 # ThinkNode M9 chats and maps
 
+Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
+
+Open **Settings → Screen & device → Advanced settings** to test the display. From the first row press **↑** twice, then **OK**. **Back** stops a running test. Press it again to return to the display settings.
+
 Press **/** in the chat list to search names and history. Latin input also matches transliterated Cyrillic text. Press **OK** to open a result in context.
 
 Press **OK** with an empty composer to open a channel or contact card. Settings inherits channel and device rules. Choose all notifications, mentions only, mute, or a pause of 2, 6, 8 or 24 hours. A pause requires a clock and restores the previous mode when it expires. Rules live in LittleFS on the device. Phone notifications are independent. Individual chats retain their unread counts.

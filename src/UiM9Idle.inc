@@ -51,6 +51,7 @@ bool unchanged(uint32_t now){
  if(config.batteryVolts)s.label(String(mv/1000.f,2));else s.add(batteryPercent(mv));
  s.add(meshRadio.ready);s.add(meshRadio.busy());s.add(snrLevel(meshRadio.lastSnr));
  s.add(meshRadio.lastRxAt&&now-meshRadio.lastRxAt<600000);
+ s.add(config.sound);s.add(energy::active);
  s.add(config.gps);s.add(hardware.gpsFix());s.add(hardware.clockConflict);
  s.add(portalActive());s.add(internet.state);s.add(internet.online());s.add(bleActive());
  s.add(unreadTotal());

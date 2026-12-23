@@ -258,6 +258,10 @@ static void gazetteScenario();
 #endif
 #include "wishlist_checks.inc"
 #include "live.inc"
+#if defined(MM_BOARD_M9)
+static void panelSave(const std::string&);
+static void panelCheck(const char*);
+#endif
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
  config.lang=argc>2?max(0,langFromCode(argv[2])):LangRu; // a language code, Russian by default

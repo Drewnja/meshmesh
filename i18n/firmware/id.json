@@ -139,6 +139,16 @@
   "ru": "Журнал рейтинга: получено записей ",
   "text": "Catatan rating: diterima "
  },
+ "6a7780cf": {
+  "en": "Tournament: 2-10 players, 1-9 rounds",
+  "ru": "Турнир: 2-10 игроков, 1-9 туров",
+  "text": "Turnamen: 2-10 pemain, 1-9 babak"
+ },
+ "e5bc090c": {
+  "en": "Tournament: no free place",
+  "ru": "Турнир: нет свободного места",
+  "text": "Turnamen: tak ada slot kosong"
+ },
  "00ece744": {
   "en": "Tournament: choose chat contacts",
   "ru": "Турнир: выберите чат-контакты",
@@ -223,16 +233,6 @@
   "en": "Tournament: message queue full",
   "ru": "Турнир: очередь сообщений переполнена",
   "text": "Turnamen: antrean pesan penuh"
- },
- "6a7780cf": {
-  "en": "Tournament: 2-10 players, 1-9 rounds",
-  "ru": "Турнир: 2-10 игроков, 1-9 туров",
-  "text": "Turnamen: 2-10 pemain, 1-9 babak"
- },
- "e5bc090c": {
-  "en": "Tournament: no free place",
-  "ru": "Турнир: нет свободного места",
-  "text": "Turnamen: tak ada slot kosong"
  },
  "a521fdd8": {
   "en": "General",
@@ -1626,11 +1626,6 @@
   "ru": "Без звука",
   "text": "Bisukan"
  },
- "b0a2d7e0": {
-  "en": "Sound",
-  "ru": "Звук",
-  "text": "Suara"
- },
  "369317f0": {
   "en": "Reset peak",
   "ru": "Сброс пика",
@@ -1953,6 +1948,11 @@
   "ru": "Профили справочника городов; <>: все",
   "text": "Profil katalog kota; <>: semua"
  },
+ "c27c80fa": {
+  "en": "Advanced settings",
+  "ru": "Дополнительные настройки",
+  "text": "Pengaturan lanjutan"
+ },
  "0210412b": {
   "en": "Frequency",
   "ru": "Частота",
@@ -2151,6 +2151,11 @@
   "en": "Mentions",
   "ru": "Упоминания",
   "text": "Sebutan"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Uji layar"
  },
  "e1f39c44": {
   "en": "1 kHz steps; must match every node",
@@ -2436,15 +2441,15 @@
   "ru": "Нет изменений",
   "text": "Tak ada perubahan"
  },
- "8759568a": {
-  "en": "Edit name",
-  "ru": "Изменить имя",
-  "text": "Ubah nama"
- },
  "a33a94f9": {
   "en": "Cancel",
   "ru": "Отмена",
   "text": "Batal"
+ },
+ "8759568a": {
+  "en": "Edit name",
+  "ru": "Изменить имя",
+  "text": "Ubah nama"
  },
  "9cd3c842": {
   "en": "Keep",
@@ -3115,6 +3120,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "Tak bisa hapus saat mengirim"
  },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "Memori tidak cukup"
+ },
  "a34dbdc4": {
   "en": "Name saved",
   "ru": "Имя сохранено",
@@ -3190,15 +3200,25 @@
   "ru": "Пик сброшен",
   "text": "Puncak reset"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Kontak"
+ },
  "8b1ba9b1": {
   "en": "Map unavailable",
   "ru": "Карта недоступна",
   "text": "Peta tak tersedia"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Kontak"
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "On"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Off"
  },
  "dfaaae87": {
   "en": "Settings not saved",
@@ -3224,16 +3244,6 @@
   "en": "Radio settings changed",
   "ru": "Настройки радио изменены",
   "text": "Pengaturan radio diubah"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "On"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Off"
  },
  "0a9fb2e4": {
   "en": "Internet over Wi-Fi is off in this mode",
@@ -3983,6 +3993,11 @@
   "en": "Lock",
   "ru": "Блок",
   "text": "Kunci"
+ },
+ "b0a2d7e0": {
+  "en": "Sound",
+  "ru": "Звук",
+  "text": "Suara"
  },
  "8244dadc": {
   "en": " waiting",
@@ -8398,11 +8413,6 @@
   "ru": "Нет узлов с координатами",
   "text": "Tak ada simpul berkoordinat"
  },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "Memori tidak cukup"
- },
  "38037c8f": {
   "en": "First image",
   "ru": "Первое изображение",
@@ -8627,11 +8637,6 @@
   "en": "Fade",
   "ru": "Затухание",
   "text": "Pudar"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "Uji layar"
  },
  "fdcf4c4a": {
   "en": "Night",

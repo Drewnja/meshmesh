@@ -1,4 +1,5 @@
 #pragma once
+#include "M9Storage.h"
 #include "Modules.h"
 #include <Arduino.h>
 #include "Chess.h"
@@ -88,7 +89,11 @@ class ChessNet {
   void changed(ChessMatch& m,bool now=true);
   void save();void load();
 };
+#if MM_M9_EXTERNAL_OBJECTS
+extern ChessNet& chessNet;
+#else
 extern ChessNet chessNet;
+#endif
 // Storage for the saved games; LittleFS on the boards, memory in the host preview.
 // Notation in the interface language: K Q R B N, or Кр Ф Л С К in Russian.
 String chessLocalSan(const char* san);

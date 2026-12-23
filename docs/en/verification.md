@@ -112,7 +112,7 @@ M9 V1.1, lab build `490e241`, boot 24. GPIO19 measured about 17.09 ms per TE pul
 
 On `c17014d`, boot 25, 80 MHz DMA, six transitions per mode. Waiting for two pulses gave 29.1 fps for leftward bands, 29.2 rightward and 30.1 for rows. Rows with one pulse gave 42.8 fps with a maximum gap of 31 ms. The panel period was 17.08 ms. Frame start can lag the edge, so gating does not guarantee writing during blanking. Three SD tiles were read with no DMA errors or restarts. The largest internal free block after testing was 7668 bytes. No LoRa packets arrived during this interval. BLE exchange and the full hardware suite remain untested.
 
-Open Settings → Diagnostics → E. F restores the startup preset. Use `panel scan right` to compare Right with row transfers.
+Open Settings → Screen & device → Advanced settings. F restores the startup preset. Use `panel scan right` to compare Right with row transfers.
 
 > **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
 > `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast
@@ -1294,7 +1294,7 @@ In m9_panel_lab, `panel pace 30|40|50|60` sets software frame pacing. `panel pac
 
 ### M9 display tests and map provider
 
-Press E in M9 Diagnostics. Up and Down select a row, Left and Right change it. T repeats the selected test. Each test runs six synthetic transitions. Press 1 for page navigation, 2 for scrolling, 3 for the grid or 4 for fades. Any key stops a run and HOME exits. Tests require animations enabled. FPS counts intervals between transmitted frames within transitions, excluding pauses. Max shows the longest interval.
+On M9 open Settings → Screen & device → Advanced settings. Up and Down select a row, Left and Right change it. T repeats the selected test. Each test runs six synthetic transitions. Press 1 for page navigation, 2 for scrolling, 3 for the grid or 4 for fades. Any key stops a run and HOME exits. Tests require animations enabled. FPS counts intervals between transmitted frames within transitions, excluding pauses. Max shows the longest interval.
 
 R restores 40 MHz SPI without DMA or TE. F selects 80 MHz SPI with DMA and TE 1/1. Both use a nominal 60 Hz scan. R sends rows, F sends strips from left to right. LCD sets FRCTRL2 (`panel hz 40|50|60|72|75|82|90`). TE shows the measured rate. XY selects rows or the direction of vertical DMA strips for full page transitions. A software FPS cap disables TE. Restarting clears these experiments.
 
@@ -1306,7 +1306,7 @@ Test 1 measured 19.0 FPS with R and 46.7 FPS with F. In F, scrolling reached 38.
 
 ### M9 display comparison targeting 50 FPS
 
-In M9 Diagnostics press **E → F → B**. F selects 80 MHz, DMA, TE 1/1, LCD 60 Hz and M1. G uses a 50 FPS timer with TE off. B runs the selected scene through M0, M1 and M2 with the same display settings, then restores the original mode on completion or cancellation. BACK closes the table. M cycles modes for normal UI use. R restores the baseline. Restarting clears the settings.
+On M9 open Settings → Screen & device → Advanced settings and press **F → B**. F selects 80 MHz, DMA, TE 1/1, LCD 60 Hz and M1. G uses a 50 FPS timer with TE off. B runs the selected scene through M0, M1 and M2 with the same display settings, then restores the original mode on completion or cancellation. BACK closes the table. M cycles modes for normal UI use. R restores the baseline. Restarting clears the settings.
 
 - M0 keeps the previous row transfers and loop delays.
 - M1 accelerates DMA pixel preparation, holds the IDF bus lock for a single window, shortens inter-frame delays and speeds up scrolling. The vector byte swap runs a self-test with a 32-bit fallback.

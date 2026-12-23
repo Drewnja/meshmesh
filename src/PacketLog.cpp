@@ -1,6 +1,7 @@
 // Port of BasOnTech/meshcore-murmur-firmware 599bb0c and bd930ac (MIT).
 #if !defined(MM_NRF52)
 #include "PacketLog.h"
+#include "M9Storage.h"
 #include "MeshRadio.h"
 #include <ArduinoJson.h>
 #include <time.h>
@@ -11,7 +12,12 @@
 #endif
 namespace packetlog {
 namespace {
+#if MM_M9_EXTERNAL_OBJECTS
+struct LogStorage {Entry entries[Max];};
+auto& ring=m9Storage<LogStorage>().entries;
+#else
 Entry ring[Max];
+#endif
 unsigned head = 0, n = 0;
 uint32_t added = 0;
 #if !defined(MM_UI_PREVIEW)

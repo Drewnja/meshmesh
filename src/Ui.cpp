@@ -1,4 +1,5 @@
 #include "PacketLog.h"
+#include "M9Storage.h"
 #include "ChannelPolicy.h"
 #include "App.h"
 #include "Hardware.h"
@@ -243,6 +244,9 @@ void avatar(int cx,int cy,int r,uint64_t id,const String& name,int type=-1){
  g().fillCircle(cx,cy,r,hue);textCenter(cx,cy+(r>12?5:4),initial(name),ink,r>12?bold:small);
 }
 #if MM_MOTION
+#if defined(MM_BOARD_M9)
+namespace energy {extern bool active;}
+#endif
 #include "UiMotion.inc"
 uint8_t motionDraft=mo::Full; // the Animations row of the screen settings, saved with them (NVS meshmesh-ui "motion")
 String motionName(uint8_t m){return m==mo::Off?t("Off","Выкл"):m==mo::Reduced?t("Reduced","Меньше движения"):t("On","Вкл");}
@@ -586,8 +590,12 @@ String title(){
 void statusBar(){
  auto& d=g();d.fillRect(0,0,320,20,bar);d.drawFastHLine(0,20,320,line);int x=313;
  uint16_t mv=hardware.batteryMv;bool external=mv>4250;unsigned pct=batteryPercent(mv);uint16_t level=!mv?faint:external?accent:pct<=15?bad:pct<=30?warn:ok;
- d.drawRoundRect(x-19,5,19,10,2,dim);d.fillRect(x,8,2,4,dim);
- if(external){d.fillTriangle(x-8,6,x-13,11,x-9,11,accent);d.fillTriangle(x-10,9,x-6,9,x-11,14,accent);}else if(mv)d.fillRect(x-17,7,max(1u,15*pct/100),6,level);
+ uint16_t shell=dim;
+#if defined(MM_BOARD_M9)
+ if(energy::active)shell=level=rgb(0xffd60a);
+#endif
+ d.drawRoundRect(x-19,5,19,10,2,shell);d.fillRect(x,8,2,4,shell);
+ if(external){d.fillTriangle(x-8,6,x-13,11,x-9,11,level);d.fillTriangle(x-10,9,x-6,9,x-11,14,level);}else if(mv)d.fillRect(x-17,7,max(1u,15*pct/100),6,level);
  x-=23;if(mv&&(config.batteryVolts||!external)){String p=config.batteryVolts?String(mv/1000.f,2)+"V":String(pct)+"%";textRight(x,14,p,dim,small);x-=measure(p,small)+6;}
  String clock=clockText();textRight(x,15,clock,ink,bold);x-=measure(clock,bold)+8;
  bool fresh=meshRadio.lastRxAt&&millis()-meshRadio.lastRxAt<600000;bars(x-15,15,meshRadio.ready&&fresh?max(1u,snrLevel(meshRadio.lastSnr)):0,ok);
@@ -597,6 +605,9 @@ void statusBar(){
  if(portalActive()){icon(IcWifi,x-6,10,7,accent,bar);x-=17;}
  else if(internet.state!=Internet::Off&&internet.state!=Internet::Paused){icon(IcWifi,x-6,10,7,internet.online()?ok:faint,bar);if(monoUi&&!internet.online())monoCut(x-6,10,7,false);x-=17;}
  if(bleActive()){icon(IcBle,x-3,10,6,info,bar);x-=12;}
+#if defined(MM_BOARD_M9)
+ if(!config.sound){mo::soundHud::smallBell(x-7);x-=17;}
+#endif
  unsigned n=page==Threads||page==Chat?0:unreadTotal();
  if(n){String c=String(n);textRight(x,14,c,warn,small);x-=measure(c,small)+2;icon(IcMail,x-7,10,7,warn,bar);x-=19;}
  String name=title();if(page==Chat||page==Node){tri(10,10,3,4,dim);text(17,15,fit(name,x-22,bold),ink,bold);}else text(8,15,fit(name,x-14,bold),page==Home?accent:ink,bold);
@@ -702,7 +713,11 @@ void drawHome(){
  textRight(302,41,String(meshRadio.txCount),ink,small);tri(302-measure(String(meshRadio.txCount),small)-7,38,0,3,accent);
  textRight(302,56,String(meshRadio.rxCount),ink,small);tri(302-measure(String(meshRadio.rxCount),small)-7,53,2,3,ok);
  AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];drawTiles(order,appsShown(order),tiles);
- footer({{"OK",t("Open","Открыть")},{"MSG",t("Chats","Чаты")},{"MAP",t("Map","Карта")},{LockKey,t("Lock","Блок")}});
+ footer({{"OK",t("Open","Открыть")},{"MSG",t("Chats","Чаты")},{"MAP",t("Map","Карта")},{LockKey,t("Lock","Блок")}
+#if defined(MM_BOARD_M9)
+ ,{"M",t("Sound","Звук")}
+#endif
+ });
 }
 // A folder: its apps in the same grid; folders are arranged on the web page or in the app.
 void drawFolder(){
@@ -1255,7 +1270,10 @@ void drawSettings(){
   g().fillRoundRect(16,y+4,22,22,5,card);icon(menu.icons[i],27,y+15,7,hues[i],card);text(46,y+14,fit(menu.names[i],244,bold),ink,bold);text(46,y+26,fit(menu.details[i],250,small),dim,small);tri(302,y+15,1,4,focus?accent:faint);}
  scrollbar(first,6,settingsCount,24,190);footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Menu","Меню")}});
 }
-#if defined(MM_BOARD_T5)
+#if defined(MM_M9_PANEL_LAB)
+constexpr int DisplayAdvanced=13;
+int settingRows(){return page==Radio?13:15;}
+#elif defined(MM_BOARD_T5)
 int settingRows(){return page==Radio?13:14;} // T5 Display: one more value, the screen rotation
 #elif MM_MOTION
 int settingRows(){return page==Radio?13:14;} // Display: one more value, the animations
@@ -1288,6 +1306,9 @@ String netHint(){
 }
 String regionsFound(){String n;for(unsigned i=0;i<regions::search.count;i++)n+=String(i?", ":"")+regions::search.found[i].name;return n;}
 String settingName(int i){
+#if defined(MM_M9_PANEL_LAB)
+ if(page==Display&&i==DisplayAdvanced)return t("Advanced settings","Дополнительные настройки");
+#endif
  if(page==Radio){const char* names[]={tr("Frequency","Частота"),tr("Bandwidth","Полоса"),tr("Spreading factor","Фактор SF"),tr("Coding rate","Кодирование CR"),tr("TX power","Мощность"),tr("Relay hop limit","Предел ретрансляции"),tr("Relay packets","Ретрансляция"),tr("Path hash size","Размер хэша пути"),tr("Region","Регион"),tr("Find regions","Найти регионы")};if(i==RowNet)return t("Find network","Найти сеть");if(i==RowPrev)return config.trial.set()?t("Radio test","Тест радио"):t("Previous radio","Прежнее радио");return i<10?names[i]:"";}
  const char* names[]={tr("Name","Имя"),tr("Language","Язык"),tr("Brightness","Яркость"),tr("Sounds","Звуки"),tr("Auto lock","Автоблокировка"),tr("Dim screen","Гасить экран"),tr("GPS receiver","Приёмник GPS"),tr("UTC offset","Смещение UTC"),tr("Battery shows","Батарея в строке"),tr("Lock screen","Экран блокировки"),tr("Wake on message","Будить сообщением"),tr("Message popup","Окно сообщения")};
 #if defined(MM_BOARD_T5)
@@ -1308,6 +1329,9 @@ String settingValue(const Config& c,int i){
  }return "";
 }
 String settingHint(int i){
+#if defined(MM_M9_PANEL_LAB)
+ if(page==Display&&i==DisplayAdvanced)return String(t("Display lab","Тест экрана"))+" · DMA / TE / FPS";
+#endif
  if(page==Radio){switch(i){case 0:return t("1 kHz steps; must match every node","Шаг 1 кГц; должна совпадать у всех узлов");case 1:return t("62.5 / 125 / 250 / 500 kHz","62.5 / 125 / 250 / 500 кГц");case 2:return t("Higher SF: longer range, slower","Больше SF - дальше, но медленнее");case 3:return t("Error correction 4/5 to 4/8","Избыточность кода 4/5 ... 4/8");case 4:return t("Radio chip setting, 0-22 dBm","Настройка чипа, 0-22 dBm");case 5:return t("Relay packets with fewer hops than this","Пересылать пакеты, у которых пересылок меньше");case 6:return t("Forward other nodes' MeshCore packets","Пересылать чужие пакеты MeshCore");case 7:return t("Per hop in our floods; older MeshCore drops 2-3","На пересылку; старые MeshCore не пересылают 2-3");
   case RowRegion:return t("Repeaters pass on our floods by it; OK: type","По нему репитеры пересылают наши пакеты; OK: ввести");
   case RowNet:return netHint();
@@ -1375,11 +1399,17 @@ void drawEditor(){
   if(i==rows-1){panel(8,y,304,21,changed?(focus?accent:rgb(0x14524b)):card,6);if(focus&&!changed)ring(8,y,304,21,6,line);textCenter(160,y+15,changed?t("Save changes","Сохранить изменения"):t("No changes","Нет изменений"),changed?(focus?bg:ink):dim,bold);continue;}
   listRow(y,21,focus);String value=settingValue(draft,i);bool diff=value!=settingValue(config,i);
   if(diff)g().fillCircle(17,y+10,2,accent);text(24,y+15,settingName(i),focus?ink:dim);
+#if defined(MM_M9_PANEL_LAB)
+  if(page==Display&&i==DisplayAdvanced){tri(300,y+10,1,4,focus?accent:dim);continue;}
+#endif
   if(focus&&!(page==Display&&i==0)&&!(page==Radio&&(i==RowFind||i==RowPrev||i==RowNet))){int w=measure(value,bold);tri(300,y+10,1,4,accent);text(292-w,y+15,value,accent,bold);tri(284-w,y+10,3,4,accent);}
   else textRight((page==Display&&i==0)||(page==Radio&&(i==RowFind||i==RowPrev||i==RowNet))?306:300,y+15,fit(value,150),diff?accent:ink,focus?bold:body);
   if(page==Radio&&((i==RowFind&&regions::searching())||(i==RowNet&&netfind::running())))spinner(306-measure(fit(value,150),focus?bold:body)-11,y+10,5,accent,focus?cardHi:bg); // still listening
  }
  scrollbar(first,7,rows,25,160);text(10,207,fit(settingHint(selected),300,small),faint,small);
+#if defined(MM_M9_PANEL_LAB)
+ if(page==Display&&selected==DisplayAdvanced){footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Cancel","Отмена")}});return;}
+#endif
  if(page==Display&&selected==0)footer({{"OK",t("Edit name","Изменить имя")},{"^v",t("Select","Выбор")},{"BACK",t("Cancel","Отмена")}});
  else if(page==Radio&&selected==RowPrev)footer({{"OK",config.trial.set()?t("Keep","Оставить"):t("Return","Вернуть")},{"^v",t("Select","Выбор")},{"BACK",t("Cancel","Отмена")}});
  else if(page==Radio&&selected==RowNet){auto& s=netfind::state;footer({{"OK",netfind::running()?t("Stop","Стоп"):s.phase==netfind::State::Done&&s.best!=255?t("Test","Тест"):t("Search","Искать")},{"<>",t("All","Все")},{"BACK",t("Cancel","Отмена")}});}
@@ -1469,9 +1499,6 @@ void drawDiagnostics(){
  for(int i=0;i<8;i++){int x=16+(i%4)*75,y=134+(i/4)*32;text(x,y,cells[i][0],dim,small);text(x,y+15,cells[i][1],ink,bold);}
  text(10,207,t("Boot ","Загрузка ")+String(config.bootCounter)+t(" · last key: "," · последняя клавиша: ")+keyName(hardware.lastKey),faint,small);
  footer({
-#if defined(MM_M9_PANEL_LAB)
- {"E",lab::title()},
-#endif
  {"OK",hardware.fsOk?t("Crypto test + sound","Тест шифрования и звука"):t("Create storage...","Создать хранилище...")},{"BACK",t("Back","Назад")}});
 }
 void drawHelp(){
@@ -1825,7 +1852,7 @@ String uiStatus(){
 #if defined(MM_M9_PANEL_LAB)
  d["ui_draws"]=idleDisplay::drawn;d["ui_skipped"]=idleDisplay::skipped;
 #endif
- d["saver"]=energy::active;d["saver_policy"]=energy::policy;d["backlight"]=energy::level;
+ d["sound_hud"]=mo::soundHud::visible;d["sound"]=config.sound;d["saver"]=energy::active;d["saver_policy"]=energy::policy;d["backlight"]=energy::level;
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
  if(page==Chat){d["archive"]=archive::view.active();d["archive_loading"]=archive::view.loading();d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
 #endif
@@ -1946,9 +1973,13 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #endif
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
+#if defined(MM_BOARD_M9)
+ if(page==Home&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
+#endif
 #if defined(MM_M9_PANEL_LAB)
- if(lab::active&&page==Diagnostics){lab::key(key);return;}
- if(page==Diagnostics&&(key=='e'||key=='E')&&mo::allocate()){
+ if(lab::active&&page==Display){lab::key(key);return;}
+ if(page==Display&&!editing&&selected==DisplayAdvanced&&(key==Enter||key==KeyRight)){
+  if(!mo::allocate()){notice(t("Not enough memory","Недостаточно памяти"),bad);return;}
   lab::stop();lab::active=true;return;
  }
 #endif
@@ -2375,6 +2406,7 @@ void uiTick(){uint32_t now=millis();
  now=millis();
  if(config.autoLock&&now-lastInput>=config.autoLock*1000UL&&!locked){locked=true;dirty=true;}
 #if defined(MM_BOARD_M9)
+ mo::soundHud::tick(now);
  if(!energy::tick(now))return;
 #else
  if(config.dimAfter&&now-lastInput>=config.dimAfter*1000UL){hardware.brightness(0);wakeOnly=true;}
@@ -2396,7 +2428,7 @@ void uiTick(){uint32_t now=millis();
  if(toast.length()&&now-toastAt>=3500){toast="";dirty=true;}
 #if defined(MM_M9_PANEL_LAB)
  if(lab::active){
-  if(page==Diagnostics&&!locked&&!wakeOnly&&!farewell&&!powerOffPending()){lab::tick(now);return;}
+  if(page==Display&&!locked&&!wakeOnly&&!farewell&&!powerOffPending()){lab::tick(now);return;}
   lab::stop();lab::active=false;
  }
 #endif

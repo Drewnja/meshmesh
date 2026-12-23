@@ -1,4 +1,5 @@
 #pragma once
+#include "M9Storage.h"
 #include "Modules.h"
 #include <Arduino.h>
 // Rated chess results (docs/chess.md). Both players sign the same record of a finished game with their
@@ -67,7 +68,11 @@ class Book {
   bool save(const Record* all,unsigned n);
   unsigned load(Record* all);
 };
+#if MM_M9_EXTERNAL_OBJECTS
+extern Book& book;
+#else
 extern Book book;
+#endif
 // One file replaced whole; LittleFS on the boards, memory in the host checks.
 bool storeWrite(const uint8_t* data,size_t size);
 size_t storeRead(uint8_t* data,size_t cap);

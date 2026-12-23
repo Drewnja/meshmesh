@@ -12,7 +12,10 @@ static void panelScenario(){
  check(hardware.panelDmaOn()&&hardware.panelHz()==80000000&&hardware.panelTeMode()==1&&
        command("").indexOf("\"scan\":0")>=0&&command("").indexOf("\"render\":1")>=0&&
        command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
- key(0x83);key('e');key('g');
+ key(0x83);key('e');check(command("").indexOf("\"lab\":false")>=0,"removed diagnostic shortcut");key(0x86);
+ key(0x90);key(0xb6);key(13);key(0xb5);key(0xb5);
+ check(uiStatus().indexOf("\"page\":\"display\"")>=0&&uiStatus().indexOf("\"selected\":13")>=0,"display advanced row");
+ shot("display-advanced");key(13);check(command("").indexOf("\"lab\":true")>=0,"open advanced");key('g');
  check(command("").indexOf("\"period_us\":20000")>=0&&!hardware.panelTeMode(),"50 FPS timer");
  key('m');check(command("").indexOf("\"render\":2")>=0,"adaptive preset");
  key('r');check(!hardware.panelDmaOn()&&hardware.panelHz()==40000000,"restore");
@@ -87,7 +90,9 @@ static void panelScenario(){
  hardware.panelDma(true);
  key('t');fakeMillis+=120;uiTick();check(uiMotionBusy(),"replay");
  key(0x86);check(!uiMotionBusy()&&command("").indexOf("\"lab\":true")>=0,"stop");
- key(0x86);check(command("").indexOf("\"lab\":false")>=0,"exit to diagnostics");
+ key(0x86);check(command("").indexOf("\"lab\":false")>=0,"exit display lab");
+ check(uiStatus().indexOf("\"selected\":13")>=0,"back to advanced");
+ key(0x86);check(uiStatus().indexOf("\"page\":\"settings\"")>=0,"back to settings");
  key(0x86);check(uiStatus().indexOf("\"page\":\"home\"")>=0,"back");
  for(int mode=0;mode<3;mode++){
   command(" render "+String(mode));
@@ -138,11 +143,14 @@ static void panelScenario(){
  hardware.batteryMv=3400;
  for(int i=0;i<5;i++){fakeMillis+=1001;uiTick();}
  check(uiStatus().indexOf("\"saver\":true")>=0&&light()==initial,"low battery keeps idle page visible");
+ check(previewPanel[8*320+313]==0xfea1,"yellow battery terminal");
+ panelSave(std::string(outDir)+"/saver-yellow.ppm");
  fakeMillis+=5500;uiTick();check(light()==initial*2/5,"saver dim");
  hardware.batteryMv=mv;config.dimAfter=0;
  for(int i=0;i<59;i++){fakeMillis+=1001;uiTick();}
  check(uiStatus().indexOf("\"saver\":true")>=0&&!uiScreenOff(),"recovery hysteresis and disabled timeout");
  fakeMillis+=1001;uiTick();check(uiStatus().indexOf("\"saver\":false")>=0,"sustained recovery");
+ check(previewPanel[8*320+313]!=0xfea1,"normal battery after recovery");
  auto oldLock=config.autoLock;
  config.dimAfter=10;config.autoLock=15;key(0x82);
  fakeMillis+=10100;uiTick();check(uiScreenOff(),"sleep before auto-lock");

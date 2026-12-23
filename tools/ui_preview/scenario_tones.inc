@@ -7,7 +7,16 @@
   auto pass=[](unsigned ms){for(unsigned i=0;i<ms;i+=20){fakeMillis+=20;uiTick();}};
   auto snap=[](const char* name){save(outDir+"/"+name+".ppm");printf("%s\n",name);}; // the frame now: shot() lets a second pass
   auto toList=[&]{key(0x90);for(int i=0;i<20&&!has("\"page\":\"tones\"");i++){if(has("\"selected\":9"))key(13);else key(0xb6);}must("\"page\":\"tones\"");};
-  tones::begin();toList();must("\"tones_selected\":0");must("\"tones_row\":0");shot("tones-list");
+  tones::begin();
+  key(0x82);pass(500);config.sound=true;
+  auto hud=[&](const char* name){panelSave(outDir+"/"+name+".ppm");};
+  uiKey('m');pass(180);must("\"sound_hud\":true");hud("mute-cut");
+  pass(350);must("\"sound\":false");hud("mute");
+  pass(1100);must("\"sound_hud\":false");hud("mute-rest");panelCheck("mute expired");
+  uiKey('M');pass(250);must("\"sound\":true");hud("unmute");
+  key(0x88);pass(500);uiKey('m');pass(100);must("\"sound\":true");
+  key(0xa3);key(0x82);pass(500);
+  toList();must("\"tones_selected\":0");must("\"tones_row\":0");shot("tones-list");
   // Listening does not choose; OK does. Leaving the page stops the sound.
   for(int i=0;i<6;i++)key(0xb6);uiKey(' ');must("\"tones_playing\":true");must("\"tones_selected\":0");
   pass(300);uiKey(' ');must("\"tones_playing\":false");

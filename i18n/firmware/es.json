@@ -139,6 +139,16 @@
   "ru": "Журнал рейтинга: получено записей ",
   "text": "Registro de ELO: registros recibidos "
  },
+ "6a7780cf": {
+  "en": "Tournament: 2-10 players, 1-9 rounds",
+  "ru": "Турнир: 2-10 игроков, 1-9 туров",
+  "text": "Torneo: 2-10 jugadores, 1-9 rondas"
+ },
+ "e5bc090c": {
+  "en": "Tournament: no free place",
+  "ru": "Турнир: нет свободного места",
+  "text": "Torneo: no hay plaza libre"
+ },
  "00ece744": {
   "en": "Tournament: choose chat contacts",
   "ru": "Турнир: выберите чат-контакты",
@@ -223,16 +233,6 @@
   "en": "Tournament: message queue full",
   "ru": "Турнир: очередь сообщений переполнена",
   "text": "Torneo: cola de mensajes llena"
- },
- "6a7780cf": {
-  "en": "Tournament: 2-10 players, 1-9 rounds",
-  "ru": "Турнир: 2-10 игроков, 1-9 туров",
-  "text": "Torneo: 2-10 jugadores, 1-9 rondas"
- },
- "e5bc090c": {
-  "en": "Tournament: no free place",
-  "ru": "Турнир: нет свободного места",
-  "text": "Torneo: no hay plaza libre"
  },
  "a521fdd8": {
   "en": "General",
@@ -1629,11 +1629,6 @@
   "ru": "Без звука",
   "text": "Silencio"
  },
- "b0a2d7e0": {
-  "en": "Sound",
-  "ru": "Звук",
-  "text": "Sonido"
- },
  "369317f0": {
   "en": "Reset peak",
   "ru": "Сброс пика",
@@ -1959,6 +1954,11 @@
   "ru": "Профили справочника городов; <>: все",
   "text": "Perfiles del catálogo de ciudades; <>: todos"
  },
+ "c27c80fa": {
+  "en": "Advanced settings",
+  "ru": "Дополнительные настройки",
+  "text": "Ajustes avanzados"
+ },
  "0210412b": {
   "en": "Frequency",
   "ru": "Частота",
@@ -2158,6 +2158,11 @@
   "en": "Mentions",
   "ru": "Упоминания",
   "text": "Menciones"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Prueba de pantalla"
  },
  "e1f39c44": {
   "en": "1 kHz steps; must match every node",
@@ -2444,15 +2449,15 @@
   "ru": "Нет изменений",
   "text": "Sin cambios"
  },
- "8759568a": {
-  "en": "Edit name",
-  "ru": "Изменить имя",
-  "text": "Editar nombre"
- },
  "a33a94f9": {
   "en": "Cancel",
   "ru": "Отмена",
   "text": "Cancelar"
+ },
+ "8759568a": {
+  "en": "Edit name",
+  "ru": "Изменить имя",
+  "text": "Editar nombre"
  },
  "9cd3c842": {
   "en": "Keep",
@@ -3124,6 +3129,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "No se puede borrar al enviar"
  },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "Memoria insuficiente"
+ },
  "a34dbdc4": {
   "en": "Name saved",
   "ru": "Имя сохранено",
@@ -3199,15 +3209,25 @@
   "ru": "Пик сброшен",
   "text": "Pico borrado"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contactos"
+ },
  "8b1ba9b1": {
   "en": "Map unavailable",
   "ru": "Карта недоступна",
   "text": "Mapa no disponible"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Contactos"
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "Sí"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "No"
  },
  "dfaaae87": {
   "en": "Settings not saved",
@@ -3233,16 +3253,6 @@
   "en": "Radio settings changed",
   "ru": "Настройки радио изменены",
   "text": "Ajustes de radio cambiados"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "Sí"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "No"
  },
  "0a9fb2e4": {
   "en": "Internet over Wi-Fi is off in this mode",
@@ -3998,6 +4008,11 @@
   "en": "Lock",
   "ru": "Блок",
   "text": "Bloq."
+ },
+ "b0a2d7e0": {
+  "en": "Sound",
+  "ru": "Звук",
+  "text": "Sonido"
  },
  "8244dadc": {
   "en": " waiting",
@@ -8424,11 +8439,6 @@
   "ru": "Нет узлов с координатами",
   "text": "Sin nodos con posición"
  },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "Memoria insuficiente"
- },
  "38037c8f": {
   "en": "First image",
   "ru": "Первое изображение",
@@ -8653,11 +8663,6 @@
   "en": "Fade",
   "ru": "Затухание",
   "text": "Fundido"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "Prueba de pantalla"
  },
  "fdcf4c4a": {
   "en": "Night",

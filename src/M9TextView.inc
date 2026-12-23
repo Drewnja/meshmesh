@@ -104,7 +104,7 @@ struct Pretty{
 struct Doc{
  String path;uint32_t size=0;
  char* mem=nullptr;uint32_t memLen=0;
- uint32_t* segs=nullptr;uint32_t segCount=0,scanned=0,segStart=0,lastSoft=0;bool indexed=false,capped=false;
+ uint32_t capacity=0;uint32_t* segs=nullptr;uint32_t segCount=0,scanned=0,segStart=0,lastSoft=0;bool indexed=false,capped=false;
  Kind kind=Plain;bool pretty=false,binary=false,failed=false,changed=false;
  bool broken()const{return failed||changed;}
  uint32_t length()const{return mem?memLen:size;}
@@ -125,9 +125,9 @@ struct Doc{
  // punctuation/space, or at HardBreak on a UTF-8 boundary.
  bool indexStep(uint32_t budget){
   if(indexed||!segs)return true;
-  static uint8_t buf[4096];uint32_t len=length();
+  auto* buf=reinterpret_cast<uint8_t*>(segs+capacity);uint32_t len=length();
   while(budget&&scanned<len){
-   size_t n=0;if(!read(scanned,buf,min<size_t>(sizeof buf,budget),n)||!n)return false;
+   size_t n=0;if(!read(scanned,buf,min<size_t>(4096,budget),n)||!n)return false;
    for(size_t i=0;i<n;i++){
     uint32_t at=scanned+i;uint8_t c=buf[i];uint32_t run=at-segStart;
     bool cut=false;uint32_t next=0;
@@ -135,7 +135,7 @@ struct Doc{
     else if(run>=HardBreak&&(c&0xc0)!=0x80){cut=true;next=at;}
     else if(run>=SoftBreak&&(c==' '||c==','||c==';'||c=='>')){cut=true;next=at+1;}
     if(cut&&next<len){
-     if(segCount>=MaxSegments){capped=indexed=true;scanned=at;return true;}
+     if(segCount>=capacity){capped=indexed=true;scanned=at;return true;}
      segs[segCount++]=next;segStart=next;
     }
    }
@@ -189,7 +189,9 @@ struct Doc{
    }
   }
   if(kind!=Hex){
-   segs=(uint32_t*)m9img::big(MaxSegments*4);if(!segs)return false;
+   // At most one segment per input byte. The read buffer shares the allocation.
+   capacity=min(MaxSegments,max(1u,length()));
+   segs=(uint32_t*)m9img::big(capacity*sizeof(uint32_t)+4096);if(!segs)return false;
    resetIndex();indexStep(16384);
   }
   return true;

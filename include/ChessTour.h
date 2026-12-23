@@ -1,4 +1,5 @@
 #pragma once
+#include "M9Storage.h"
 #include "Modules.h"
 #include <Arduino.h>
 struct ChessMatch;
@@ -64,7 +65,11 @@ class Net {
   void localGame(Tour& t,const Pair& p);void reset(Tour& t);
   void save();void load();
 };
+#if MM_M9_EXTERNAL_OBJECTS
+extern Net& net;
+#else
 extern Net net;
+#endif
 // Storage: one file replaced whole; LittleFS on the boards, memory in the host preview.
 bool storeWrite(const uint8_t* data,size_t size);
 size_t storeRead(uint8_t* data,size_t cap);

@@ -13,7 +13,11 @@
 #include <time.h>
 #include <vector>
 #if MM_CHESS
+#if MM_M9_EXTERNAL_OBJECTS
+ChessNet& chessNet=m9Storage<ChessNet>();
+#else
 ChessNet chessNet;
+#endif
 using namespace chess;
 namespace {
 const char Tag[]="\xe2\x99\x9f"; // ♟
@@ -451,7 +455,11 @@ size_t chessStoreRead(uint8_t* data,size_t cap){
 #endif
 #else
 // Chess left out of this image (Modules.h): the radio passes it nothing, the command says so.
+#if MM_M9_EXTERNAL_OBJECTS
+ChessNet& chessNet=m9Storage<ChessNet>();
+#else
 ChessNet chessNet;
+#endif
 void ChessNet::begin(){}void ChessNet::tick(){}void ChessNet::save(){}
 bool ChessNet::receive(uint64_t,const char*,const char*){return false;}
 void ChessNet::delivery(uint32_t,uint8_t){}

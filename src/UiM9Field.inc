@@ -5,7 +5,11 @@ enum {PaperFeeds,PaperToggle,PaperStory};
 #include "UiLinkScan.inc"
 namespace gm {int pageSize(){return 4;}}
 #include "UiGroupModel.inc"
+#if MM_M9_EXTERNAL_OBJECTS
+LinkModel& scan=m9Storage<LinkModel>();
+#else
 LinkModel scan;
+#endif
 int paperRow=0,groupRow=0,antenna=1;
 bool toolsOpen=false;
 uint64_t picked=0;
