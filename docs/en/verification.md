@@ -1,5 +1,13 @@
 # MeshMesh verification
 
+> **M9 V1.1 · 23 December 2026 · `fd45cba` · `m9_panel_lab` · boot 53.** Verified running application hash and settings after flashing.
+> At 80 MHz SPI with DMA, 60 Hz and TE 1/1, eight USB-triggered Home/Chats transitions per mode yielded
+> median rates of 46.1 FPS for M0, 53.0 for M1 and 50.8 for M2. A second M1 run reached 52.9 with a maximum
+> interval of 107 ms. The M1 fade demo ran at 32 FPS. No DMA errors or restarts occurred. Tearing was not assessed visually.
+> Yandex over Wi-Fi rendered 3/4/6/2 tiles in 1765/2693/5019/848 ms respectively. With Wi-Fi off and RAM entries evicted,
+> SD supplied 3 and 4 tiles in 1463 and 2165 ms. These are whole-view timings and do not bound individual tile latency.
+> RX increased from 0 to 21 with BLE enabled. BLE traffic and delivery acknowledgments were not tested.
+
 > **M9 V1.1 · 21 December 2026 · `0a938f1`.** Verified backup, flash digest, running hash and settings.
 > SD failed to mount on boot 16 and mounted after a hardware reset on boot 17.
 > With BLE and Wi-Fi active, the device downloaded four tiles and reported SD 4/4. USB readback
