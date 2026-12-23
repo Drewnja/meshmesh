@@ -24,14 +24,14 @@ struct AppMenu { // plain data: AppMenu() is all zero
 extern const char* const uiApps[];extern const uint8_t uiAppCount;
 bool appsParse(const char* text,AppMenu& menu,bool strict); // strict: unknown or repeated IDs, bad folders fail
 String appsText(const char* text); // every ID once, in the chosen order and folders
-String appsText(const AppMenu& menu);
 const AppMenu& appsMenu();         // config.apps parsed
 // The shown entries (AppEntriesMax) at the top (folder -1) or in a folder: apps, and the folders with a shown app.
 unsigned appsShown(uint8_t* out,int folder=-1);
 int appsFolderOf(uint8_t app);     // the folder holding an app, or -1
 String appsFolderName(uint8_t folder); // as shown: spaces, the games folder in the interface language
-String appsFolderTitle(const char* name); // the same for a name of any AppMenu
 #if defined(MM_BOARD_M9)
+String appsText(const AppMenu& menu);
+String appsFolderTitle(const char* name); // the same for a name of any AppMenu
 bool appsSave(const AppMenu& menu); // writes only this setting; false: nothing changed, neither in NVS nor here
 #endif
 bool appsOldDefault(const char* text); // the saved order is only a default before 0.24.0 (Config::load resets it once)

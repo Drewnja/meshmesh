@@ -55,9 +55,14 @@ bool appsParse(const char* text,AppMenu& m,bool strict){
   for(uint8_t i=0;i<uiAppCount;i++)if(!seen[i]){if(isGame(i)&&games>=0){auto& f=m.folder[games];f.apps[f.count++]=i;}else m.top[m.topCount++]=i;}
   return true;
 }
+#if defined(MM_BOARD_M9)
 String appsText(const char* text){AppMenu m;appsParse(text,m,false);return appsText(m);}
 String appsText(const AppMenu& m){
   String s;
+#else
+String appsText(const char* text){
+  AppMenu m;appsParse(text,m,false);String s;
+#endif
   for(uint8_t k=0;k<m.topCount;k++){uint8_t e=m.top[k];if(k)s+=' ';
     if(!(e&AppFolder)){if(m.hidden[e])s+='-';s+=uiApps[e];continue;}
     auto& f=m.folder[e&~AppFolder];if(f.hidden)s+='-';s+='{';s+=f.name;
@@ -105,9 +110,14 @@ unsigned appsShown(uint8_t* out,int folder){
   return n;
 }
 int appsFolderOf(uint8_t app){const AppMenu& m=appsMenu();for(uint8_t f=0;f<m.folders;f++)for(uint8_t j=0;j<m.folder[f].count;j++)if(m.folder[f].apps[j]==app)return f;return -1;}
+#if !defined(MM_BOARD_M9)
+String appsFolderName(uint8_t folder){
+  const AppMenu& m=appsMenu();if(folder>=m.folders)return "";const char* n=m.folder[folder].name;
+  if(!strcmp(n,GamesFolder))return tr("Games","Игры");String s=n;s.replace('_',' ');return s;
+}
+#else
 String appsFolderName(uint8_t folder){const AppMenu& m=appsMenu();return folder<m.folders?appsFolderTitle(m.folder[folder].name):String();}
 String appsFolderTitle(const char* name){if(!strcmp(name,GamesFolder))return tr("Games","Игры");String s=name;s.replace('_',' ');return s;}
-#if defined(MM_BOARD_M9)
 // The layout of the home screen editor: this one NVS value, read back, before the menu follows it. NVS replaces a
 // value whole, so after a failed write both the storage and config.apps keep the old layout.
 bool appsSave(const AppMenu& m){
