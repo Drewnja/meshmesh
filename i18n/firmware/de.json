@@ -1159,6 +1159,81 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
+ "abea9faa": {
+  "en": "GPS off",
+  "ru": "GPS выкл",
+  "text": "GPS aus"
+ },
+ "46b2c002": {
+  "en": "GPS: old date",
+  "ru": "GPS: старая дата",
+  "text": "GPS: altes Datum"
+ },
+ "2c425015": {
+  "en": "Pan",
+  "ru": "Сдвиг",
+  "text": "Schieben"
+ },
+ "ecc9ef8c": {
+  "en": "Zoom",
+  "ru": "Масштаб",
+  "text": "Zoom"
+ },
+ "c6e21243": {
+  "en": "Following",
+  "ru": "Следую",
+  "text": "Folgen"
+ },
+ "a1bb0c43": {
+  "en": "To GPS",
+  "ru": "К GPS",
+  "text": "Zu GPS"
+ },
+ "cbdba42f": {
+  "en": "Maps",
+  "ru": "Карты",
+  "text": "Karten"
+ },
+ "4dff575f": {
+  "en": "No saved maps",
+  "ru": "Сохранённых карт нет",
+  "text": "Keine Karten gespeichert"
+ },
+ "d8772b41": {
+  "en": "Upload a map via Wi-Fi or USB",
+  "ru": "Загрузите карту по Wi-Fi или USB",
+  "text": "Karte per Wi-Fi oder USB laden"
+ },
+ "0e82977b": {
+  "en": {
+   "one": "tile on SD",
+   "other": "tiles on SD"
+  },
+  "ru": {
+   "one": "тайл на SD",
+   "few": "тайла на SD",
+   "many": "тайлов на SD"
+  },
+  "forms": {
+   "one": "{n} Kachel auf SD",
+   "other": "{n} Kacheln auf SD"
+  }
+ },
+ "5bf49151": {
+  "en": "No nodes discovered yet",
+  "ru": "Узлы пока не обнаружены",
+  "text": "Noch keine Knoten gefunden"
+ },
+ "18721989": {
+  "en": "ADV sends your announcement",
+  "ru": "ADV отправит ваше объявление",
+  "text": "ADV: eigene Ankündigung senden"
+ },
+ "5d2fc914": {
+  "en": "saved",
+  "ru": "сохранён",
+  "text": "gespeichert"
+ },
  "4ac9ad0f": {
   "en": "Message",
   "ru": "Написать",
@@ -3179,6 +3254,11 @@
   "ru": "Не удалось объявить узел",
   "text": "Ankündigung fehlgeschlagen"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Kontakte"
+ },
  "aa9ad8ae": {
   "en": "Message queued",
   "ru": "Сообщение в очереди",
@@ -3194,15 +3274,20 @@
   "ru": "Ожидание GPS-позиции",
   "text": "Warte auf GPS-Fix"
  },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "An"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Aus"
+ },
  "916ad0e6": {
   "en": "This node has not shared GPS",
   "ru": "Узел пока не передал GPS",
   "text": "Knoten hat kein GPS geteilt"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Kontakte"
  },
  "26314428": {
   "en": "This board is now the beacon",
@@ -3218,16 +3303,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "Spitze weg"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "An"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Aus"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4263,81 +4338,6 @@
   "en": " · loading",
   "ru": " · загрузка",
   "text": " · lädt"
- },
- "abea9faa": {
-  "en": "GPS off",
-  "ru": "GPS выкл",
-  "text": "GPS aus"
- },
- "46b2c002": {
-  "en": "GPS: old date",
-  "ru": "GPS: старая дата",
-  "text": "GPS: altes Datum"
- },
- "2c425015": {
-  "en": "Pan",
-  "ru": "Сдвиг",
-  "text": "Schieben"
- },
- "ecc9ef8c": {
-  "en": "Zoom",
-  "ru": "Масштаб",
-  "text": "Zoom"
- },
- "c6e21243": {
-  "en": "Following",
-  "ru": "Следую",
-  "text": "Folgen"
- },
- "a1bb0c43": {
-  "en": "To GPS",
-  "ru": "К GPS",
-  "text": "Zu GPS"
- },
- "cbdba42f": {
-  "en": "Maps",
-  "ru": "Карты",
-  "text": "Karten"
- },
- "4dff575f": {
-  "en": "No saved maps",
-  "ru": "Сохранённых карт нет",
-  "text": "Keine Karten gespeichert"
- },
- "d8772b41": {
-  "en": "Upload a map via Wi-Fi or USB",
-  "ru": "Загрузите карту по Wi-Fi или USB",
-  "text": "Karte per Wi-Fi oder USB laden"
- },
- "0e82977b": {
-  "en": {
-   "one": "tile on SD",
-   "other": "tiles on SD"
-  },
-  "ru": {
-   "one": "тайл на SD",
-   "few": "тайла на SD",
-   "many": "тайлов на SD"
-  },
-  "forms": {
-   "one": "{n} Kachel auf SD",
-   "other": "{n} Kacheln auf SD"
-  }
- },
- "5bf49151": {
-  "en": "No nodes discovered yet",
-  "ru": "Узлы пока не обнаружены",
-  "text": "Noch keine Knoten gefunden"
- },
- "18721989": {
-  "en": "ADV sends your announcement",
-  "ru": "ADV отправит ваше объявление",
-  "text": "ADV: eigene Ankündigung senden"
- },
- "5d2fc914": {
-  "en": "saved",
-  "ru": "сохранён",
-  "text": "gespeichert"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8853,11 +8853,6 @@
   "en": "Reset",
   "ru": "Сброс",
   "text": "Reset"
- },
- "83162271": {
-  "en": "Home screen",
-  "ru": "Главный экран",
-  "text": "Startbildschirm"
  },
  "e579e933": {
   "en": "Unsaved layout restored",

@@ -4,7 +4,7 @@ Press **M** on the home screen to toggle device sound. A crossed-out bell in the
 
 ## Home screen
 
-Hold **OK** on an icon. Icons start to wiggle and the selected icon follows the arrow keys immediately. Press **OK** to drop it or pick up another one. **Home** saves changes and exits editing.
+Hold **OK** on an icon on the home screen or inside a folder. The header, grid and labels stay in place. Icons start to wiggle and the selected icon follows the arrow keys immediately. Press **OK** to drop it or pick up another one. **Home** saves changes and exits editing.
 
 - **D** asks whether to hide the icon. **OK** confirms and **Back** cancels. Hiding an app preserves its data.
 - **H** shows hidden apps. By default these are Quick Send and Quick Counter. Select a hidden icon and press **D** to restore it.

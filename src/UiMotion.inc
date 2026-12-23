@@ -440,7 +440,7 @@ void frame(uint32_t now,bool intermediate=false){
   bool composed=(a.kind!=Idle&&y>=a.y0&&y<a.y1)||(toastNow&&y>=ToastTop&&y<ToastTop+ToastRows);
   const uint16_t* px=rowBuf;
 #if defined(MM_BOARD_M9)
-  if(y>=Bar&&y<Foot&&(a.kind==Grid||swaying)){composed=true;grid::compose(y,e,show,rise,rowBuf);}else
+  if(y>=65&&y<Foot&&(a.kind==Grid||swaying)){composed=true;grid::compose(y,e,show,rise,rowBuf);}else
 #endif
   if(!composed)px=rowB(y);
   else if(a.kind==Push||a.kind==Pop||a.kind==Fade){
@@ -589,7 +589,7 @@ bool grid::decide(uint32_t now,bool input,bool full){
   mixed[i]=q.at.empty()?Out:p.at.empty()?In:p.seen&&q.seen&&p.look!=q.look&&p.at.w==q.at.w&&p.at.h==q.at.h?Mix:Solid;
  }
  top=live.lifted>=0?live.lifted:old.lifted;
- mo::start(Grid,now,live.lifted!=old.lifted||!moved?200:280);a.y0=Bar;a.y1=Foot;return true;
+ mo::start(Grid,now,live.lifted!=old.lifted||!moved?200:280);a.y0=65;a.y1=Foot;return true;
 }
 #endif
 void decideMotion(uint32_t now);
@@ -626,10 +626,11 @@ void decideMotion(uint32_t now){
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
 #if defined(MM_BOARD_M9)
- if((cur.page==FilesView||cur.page==AdvancedView||cur.page==HomeEdit)&&input&&cur.fileDepth!=last.fileDepth){
+ if((cur.page==FilesView||cur.page==AdvancedView)&&input&&cur.fileDepth!=last.fileDepth){
   start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
   a.y0=Bar;a.y1=Foot;return;
  }
+ if(cur.tiles!=last.tiles){a.kind=Idle;return;} // begin or finish arranging in place
  if(grid::decide(now,input,full))return;
  if(cur.page==Map||cur.page==TraceView){
   if(cur.mapScene!=last.mapScene||cur.mapFade||cur.mapMove){

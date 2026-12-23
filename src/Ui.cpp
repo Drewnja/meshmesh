@@ -87,7 +87,7 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView,TraceView,EnergyView,TonesView,AdvancedView,HomeEdit
+ ,FilesView,TraceView,EnergyView,TonesView,AdvancedView
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
@@ -95,7 +95,7 @@ const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settin
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files","trace","energy","tones","advanced","home_edit"
+ ,"files","trace","energy","tones","advanced"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -278,6 +278,10 @@ int hintKey(const char* k){
 #include "UiM9Keys.inc"
 #endif
 // Softkey footer: [KEY] action pairs; "<>" and "^v" draw arrow pairs.
+#if defined(MM_BOARD_M9)
+struct AppTile;
+namespace homeedit {bool arranging=false;extern AppMenu plan;void draw(const AppTile* tiles);}
+#endif
 struct Hint{const char* key;String action;};
 void footer(std::initializer_list<Hint> hints){
 #if defined(MM_BOARD_T5)
@@ -287,7 +291,7 @@ void footer(std::initializer_list<Hint> hints){
 #endif
  const Face* labelFont=&body;
 #if defined(MM_BOARD_M9)
- if(page==HomeEdit){
+ if(homeedit::arranging){
   int needed=0;
   for(const auto& h:hints){
    int width=m9Legend(h.key,0,0,false)?19:!strcmp(h.key,"<>")?17:measure(h.key,small)+8;
@@ -489,6 +493,9 @@ bool liveChatRows(){
 #endif
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
+ homeedit::arranging=false; // navigation suspends the draft until the next hold
+#endif
+#if defined(MM_BOARD_M9)
  // Preserve the SD window across route details, including a return via Back.
  if(next!=Map&&next!=Diagnostics&&!(back&&next==Chat))archive::view.close();
  if(next==Nodes&&!back){contactsOnly=page==Threads;directory::kind=contactsOnly?1:0;focusNode=0;}
@@ -571,8 +578,24 @@ String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("
 #if defined(MM_BOARD_M9)
 namespace tonesui {String title();}
 namespace advanced {String title();}
-namespace homeedit {String title();}
 #endif
+String shownFolderName(int id){
+#if defined(MM_BOARD_M9)
+ if(homeedit::arranging)return id>=0&&id<homeedit::plan.folders?appsFolderTitle(homeedit::plan.folder[id].name):String();
+#endif
+ return appsFolderName(id);
+}
+unsigned folderContents(uint8_t* out,int id){
+#if defined(MM_BOARD_M9)
+ if(homeedit::arranging){
+  const auto& menu=homeedit::plan;if(id<0||id>=menu.folders)return 0;
+  const auto& folder=menu.folder[id];unsigned n=0;
+  for(unsigned j=0;j<folder.count;j++)if(!menu.hidden[folder.apps[j]])out[n++]=folder.apps[j];
+  return n;
+ }
+#endif
+ return appsShown(out,id);
+}
 // Status bar (HUD): title on the left; radio, GPS, links, clock and battery on the right.
 String title(){
  if(locked)return config.name;
@@ -582,7 +605,6 @@ String title(){
 #if defined(MM_BOARD_M9)
  case TonesView:return tonesui::title();
  case AdvancedView:return advanced::title();
- case HomeEdit:return homeedit::title();
  case EnergyView:return t("Battery saver","Энергосбережение");
  case FilesView:return t("Files","Файлы");
  case TraceView:return field::traceui::title();
@@ -602,7 +624,7 @@ String title(){
 #if !defined(MM_BOARD_M9)
  case Remote:return t("Server and route","Сервер и маршрут");
 #endif
- case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return appsFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
+ case Sensors:return t("Navigation","Навигация");case Settings:return t("Settings","Настройки");case Radio:return t("Radio","Радио");case Display:return t("Screen & device","Экран и устройство");case Network:return t("Connections","Подключения");case PacketsView:return t("Packets","Пакеты");case SpectrumView:return t("Spectrum","Спектр");case Diagnostics:return t("Module health","Состояние модулей");case Help:return t("Keys","Клавиши");case Library:return t("Saved maps","Сохранённые карты");case Scope:return t("Radar: signals","Радар: сигналы");case Homing:return t("Homing","Пеленг");case Game:return gameTitle();case Motion:return t("Radar: motion (CSI)","Радар: движение (CSI)");case NetList:return t("Internet over Wi-Fi","Интернет по Wi-Fi");case ChessList:return t("Chess","Шахматы")+" · ELO "+String(rating::book.myElo());case ChessPick:return t("New chess game","Новая партия");case ChessBoard:return chessTitle();case ChessTour:return tourTitle();case ChessTourNew:return t("New tournament","Новый турнир");case PetView:return t("Pet","Питомец");case DiceView:return t("Dice","Кости");case PeopleView:return t("Quick counter","Быстрый счётчик");case WardriveView:return t("Wardrive","Вардрайв");case QuickView:return t("Quick send","Быстрая отправка");case RolePick:return t("Device mode","Режим работы");case ChannelAdd:return t("Add a channel","Добавить канал");case ChannelInfo:return nameOf(focusChannel);case Folder:return shownFolderName(folderOpen);case CheckersList:case SeaList:case DuelPick:case CheckersBoard:case SeaBoard:return duelTitle();case ServerHome:return config.role==RoleRoom?t("Room server","Комната"):t("Repeater","Репитер");}return "";
 }
 void statusBar(){
  auto& d=g();d.fillRect(0,0,320,20,bar);d.drawFastHLine(0,20,320,line);int x=313;
@@ -699,20 +721,17 @@ void appTiles(AppTile* out,uint32_t mask=UINT32_MAX){
 }
 // A folder's tile: the names of its shown apps and the sum of their badges (games waiting, new messages).
 AppTile folderTile(uint8_t f,const AppTile* tiles){
- uint8_t in[AppEntriesMax];unsigned n=appsShown(in,f);AppTile t{IcFolder,warn,appsFolderName(f),String(),0};
+ uint8_t in[AppEntriesMax];unsigned n=folderContents(in,f);AppTile t{IcFolder,warn,shownFolderName(f),String(),0};
 #if defined(MM_BOARD_M9)
  if(t.name==tr("Games","Игры")){t.ic=IcGamepad;t.hue=violet;}
 #endif
  for(unsigned i=0;i<n;i++){t.badge+=tiles[in[i]].badge;if(i<4)t.detail+=String(i?", ":"")+tiles[in[i]].name;}return t;
 }
-// Two rows of three from y 71 (home and a folder); a folder's tile has a tab, as a folder.
-void drawTiles(const uint8_t* order,int shown,const AppTile* tiles){
- auto& d=g();selected=max(0,min(selected,shown-1));int firstRow=max(0,selected/tileColumns-1);
- for(int i=firstRow*tileColumns;i<shown&&i<(firstRow+2)*tileColumns;i++){
-  bool folder=order[i]&AppFolder;AppTile tile=folder?folderTile(order[i]&~AppFolder,tiles):tiles[order[i]];
-  int x=8+(i%tileColumns)*104,y=71+(i/tileColumns-firstRow)*74;bool focus=selected==i;
+// Keep the badges, details and layout identical while arranging the same tiles.
+void drawTileFace(const AppTile& tile,bool folder,int x,int y,bool focus){
+ auto& d=g();
   if(folder)d.fillRoundRect(x+6,y-3,40,10,4,focus?accent:line);
-  panel(x,y,96,68,focus?cardHi:card,8);if(focus){ring(x,y,96,68,8);focusCard(x,y,96,68,8);}target(x,y,96,min(68,219-y),i);
+  panel(x,y,96,68,focus?cardHi:card,8);if(focus){ring(x,y,96,68,8);focusCard(x,y,96,68,8);}
 #if MM_MOTION
   mo::rowAt(8,y,96,68);
 #endif
@@ -720,6 +739,14 @@ void drawTiles(const uint8_t* order,int shown,const AppTile* tiles){
   if(tile.badge){String b=tile.badge>99?"99+":String(tile.badge);int w=max(16,measure(b,small)+8);d.fillRoundRect(x+88-w,y+8,w,13,6,bad);textCenter(x+88-w/2,y+18,b,ink,small);}
   String rows[2];if(measure(tile.name,bold)>80&&wrap(tile.name,rows,2,80,bold)==2){text(x+9,y+45,rows[0],ink,bold);text(x+9,y+57,fit(rows[1],80,bold),ink,bold);text(x+9,y+65,fit(tile.detail,80,small),dim,small);} // a long name takes two rows
   else{text(x+9,y+49,fit(tile.name,80,bold),ink,bold);text(x+9,y+61,fit(tile.detail,80,small),dim,small);}
+}
+// Two rows of three from y 71 (home and a folder); a folder's tile has a tab, as a folder.
+void drawTiles(const uint8_t* order,int shown,const AppTile* tiles){
+ selected=max(0,min(selected,shown-1));int firstRow=max(0,selected/tileColumns-1);
+ for(int i=firstRow*tileColumns;i<shown&&i<(firstRow+2)*tileColumns;i++){
+  bool folder=order[i]&AppFolder;AppTile tile=folder?folderTile(order[i]&~AppFolder,tiles):tiles[order[i]];
+  int x=8+(i%tileColumns)*104,y=71+(i/tileColumns-firstRow)*74;bool focus=selected==i;
+  drawTileFace(tile,folder,x,y,focus);target(x,y,96,min(68,219-y),i);
  }
  scrollbar(firstRow,2,(shown+tileColumns-1)/tileColumns,71,142);
 }
@@ -729,7 +756,11 @@ void drawHome(){
  text(44,56,fit(meshRadio.ready?String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · BW "+String(config.bandwidth,1)+" · CR 4/"+String(config.cr):t("Radio error ","Ошибка радио ")+String(meshRadio.radioError),200,small),meshRadio.ready?dim:bad,small);
  textRight(302,41,String(meshRadio.txCount),ink,small);tri(302-measure(String(meshRadio.txCount),small)-7,38,0,3,accent);
  textRight(302,56,String(meshRadio.rxCount),ink,small);tri(302-measure(String(meshRadio.rxCount),small)-7,53,2,3,ok);
- AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];drawTiles(order,appsShown(order),tiles);
+ AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);
+#if defined(MM_BOARD_M9)
+ if(homeedit::arranging){homeedit::draw(tiles);return;}
+#endif
+ uint8_t order[AppEntriesMax];drawTiles(order,appsShown(order),tiles);
  footer({{"OK",t("Open","Открыть")},{"MSG",t("Chats","Чаты")},{"MAP",t("Map","Карта")},{LockKey,t("Lock","Блок")}
 #if defined(MM_BOARD_M9)
  ,{"M",t("Sound","Звук")}
@@ -738,13 +769,16 @@ void drawHome(){
 }
 // A folder: its apps in the same grid; folders are arranged on the web page or in the app.
 void drawFolder(){
- AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];int shown=appsShown(order,folderOpen);unsigned badge=0;for(int i=0;i<shown;i++)badge+=tiles[order[i]].badge;
+ AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];int shown=folderContents(order,folderOpen);unsigned badge=0;for(int i=0;i<shown;i++)badge+=tiles[order[i]].badge;
  panel(8,26,304,38,card,8);auto folder=folderTile(folderOpen,tiles);icon(folder.ic,26,44,9,folder.hue,card);
  text(44,41,fit(count(shown,"app","apps","приложение","приложения","приложений")+(badge?" · "+String(badge)+t(" waiting"," ждут"):String()),258,bold),ink,bold);
 #if defined(MM_BOARD_M9)
  text(44,56,fit(t("Hold OK: arrange. Folders: web page or app","Удерж. OK: порядок. Папки: веб или приложение"),258,small),dim,small);
 #else
  text(44,56,fit(t("Folders and order: web page or app","Папки и порядок: веб-страница или приложение"),258,small),dim,small);
+#endif
+#if defined(MM_BOARD_M9)
+ if(homeedit::arranging){homeedit::draw(tiles);return;}
 #endif
  if(!shown){textCenter(160,130,t("No apps in this folder","В папке нет приложений"),dim);footer({{"BACK",t("Menu","Меню")}});return;}
  drawTiles(order,shown,tiles);
@@ -1658,7 +1692,6 @@ void draw(){
  case TonesView:tonesui::draw();break;
  case EnergyView:energy::draw();break;
  case AdvancedView:advanced::draw();break;
- case HomeEdit:homeedit::draw();break;
  case FilesView:filesui::draw();break;
  case TraceView:field::traceui::draw();break;
 #endif
@@ -1867,10 +1900,10 @@ String uiStatus(){
  }
  if(page==Threads){d["searching"]=inbox::searching;if(inbox::searching){d["matches"]=inbox::lookup::base+inbox::lookup::used;d["scanning"]=inbox::lookup::running;}}
  if(page==Nodes){d["saved_nodes"]=true;d["node_filter"]=directory::kind;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
- if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
+ if(page==Home&&!homeedit::arranging){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==TonesView)tonesui::status(d);
  if(page==AdvancedView)d["advanced"]=advanced::layerName();
- if(page==HomeEdit)homeedit::status(d);
+ if(homeedit::arranging)homeedit::status(d);
 #if defined(MM_M9_PANEL_LAB)
  d["ui_draws"]=idleDisplay::drawn;d["ui_skipped"]=idleDisplay::skipped;
 #endif
@@ -1891,7 +1924,7 @@ String uiStatus(){
 #endif
  d["t5_alternative"]=alternative;d["t5_portrait"]=t5screen::view.portrait;d["t5_keyboard"]=t5screen::keyboardShown();d["toast"]=toast;d["t5_latin_only"]=t5screen::view.langLocked;d["edit_bytes"]=edit.length();d["t5_window"]=t5screen::windowTop();
 #endif
-if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
+if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=shownFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 #if defined(MM_M9_PANEL_LAB)
 uint8_t uiPanelRenderer(){return mo::renderer;}
 // Short IRQ-interruptible waits are safe only for settled, passive pages.
@@ -1996,14 +2029,14 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(key==KeyMic){locked=true;return;}
  if(layoutHelp){layoutHelp=false;return;}
 #if defined(MM_BOARD_M9)
- if(page==Home&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
+ if(page==Home&&!homeedit::arranging&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
  mo::soundHud::visible=false;
 #endif
 #if !defined(MM_TOUCH_UI)
 #if defined(MM_BOARD_M9)
  if(page==TonesView&&tonesui::key(key))return;
  if(page==AdvancedView&&advanced::key(key))return;
- if(page==HomeEdit&&homeedit::key(key))return;
+ if(homeedit::arranging&&homeedit::key(key))return;
  if((page==Home||page==Folder)&&key==KeyHold){homeedit::open(page);return;} // a phone's long press: the icons shake, the held one is taken
  if(page==EnergyView){
   if(key==KeyLeft||key==KeyUp){energy::adjust(-1);return;}

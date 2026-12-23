@@ -40,7 +40,7 @@ void slot(const Rect& at,int y,uint16_t* out){
  Rect in={int16_t(at.x+1),int16_t(at.y+1),int16_t(at.w-2),int16_t(at.h-2)};Span i=span(in,Radius-1,y);
  for(int x=max(0,s.x0);x<min(Right,s.x1);x++)out[x]=i.has(x)?bar:line;
 }
-Rect slotOf(const Rect& lifted){return {int16_t(lifted.x+1),int16_t(lifted.y+5),int16_t(lifted.w-2),int16_t(lifted.h-1)};}
+Rect slotOf(const Rect& lifted){return {lifted.x,int16_t(lifted.bottom()-66),lifted.w,68};}
 // Row y of the tiles: moving (e of the way) or at rest, turned by their angles; show and rise are the toast's.
 void compose(int y,float e,float show,int rise,uint16_t* out){
  const bool moving=a.kind==Grid,toastRow=y>=ToastTop&&y<ToastTop+ToastRows&&!toastBox.empty();
