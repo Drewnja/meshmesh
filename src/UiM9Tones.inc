@@ -111,7 +111,7 @@ void saveEdited(){
 bool editKey(int k){
  if(k==KeyBack){if(changed()){silence();layer=Discard;choice=0;}else{silence();layer=List;load(editId);}return true;}
  if(k==Enter){saveEdited();return true;}
- if(k==KeyAt||(k==' '&&!inName())){
+ if(k==KeyHold||(k==' '&&!inName())){
   if(!tune->count)notice(errorText(tune->error),warn);
   else if(tune->error!=tones::Fine){at=min<unsigned>(tune->at,value.length());notice(errorText(tune->error),bad);}
   else play(Draft,value.c_str());
@@ -220,7 +220,7 @@ void drawEditor(){
  scrollbar(topRow,Rows,lines,88,112);
  text(16,212,fit(t("+ types =   # sharp   . dotted   p pause","+ вводит =   # диез   . с точкой   p пауза"),236,small),faint,small);
  textRight(304,212,String(length)+"/"+String(tones::MaxText),length>=int(tones::MaxText)?warn:faint,small);
- footer({{"OK",t("Save","Сохранить")},{inName()?"@":"SPC",played>=0?t("Stop","Стоп"):t("Listen","Слушать")},{"BACK",t("Back","Назад")}});
+ footer({{"OK",t("Save","Сохранить")},{inName()?tr("hold OK","удерж. OK"):"SPC",played>=0?t("Stop","Стоп"):t("Listen","Слушать")},{"BACK",t("Back","Назад")}});
 }
 void drawQuestion(const String& question,const String& detail,const String& no,const String& yes){
  auto& c=g();mo::cur.focusCount=0;

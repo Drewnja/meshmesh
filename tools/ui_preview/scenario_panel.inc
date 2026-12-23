@@ -137,12 +137,14 @@ static void panelScenario(){
  fakeMillis+=9900;uiTick();check(light()==1&&!uiScreenOff(),"minimum before sleep");
  fakeMillis+=101;uiTick();check(uiScreenOff()&&light()==0,"sleep after fade");
  key(0x81);check(!light(),"replace stale frame in the dark");fakeMillis+=150;uiTick();check(light()==initial&&uiStatus().indexOf("\"page\":\"home\"")>=0,"wake only");
+ command(" hz 72");
  auto mv=hardware.batteryMv;
  config.dimAfter=60;
  fakeMillis+=16000;uiTick();
  hardware.batteryMv=3400;
  for(int i=0;i<5;i++){fakeMillis+=1001;uiTick();}
  check(uiStatus().indexOf("\"saver\":true")>=0&&light()==initial,"low battery keeps idle page visible");
+ check(command("").indexOf("\"lcd_hz\":40")>=0,"saver panel scan");
  check(previewPanel[8*320+313]==0xfea1,"yellow battery terminal");
  panelSave(std::string(outDir)+"/saver-yellow.ppm");
  fakeMillis+=5500;uiTick();check(light()==initial*2/5,"saver dim");
@@ -150,6 +152,7 @@ static void panelScenario(){
  for(int i=0;i<59;i++){fakeMillis+=1001;uiTick();}
  check(uiStatus().indexOf("\"saver\":true")>=0&&!uiScreenOff(),"recovery hysteresis and disabled timeout");
  fakeMillis+=1001;uiTick();check(uiStatus().indexOf("\"saver\":false")>=0,"sustained recovery");
+ check(command("").indexOf("\"lcd_hz\":72")>=0,"user scan rate restored");command(" hz 60");
  check(previewPanel[8*320+313]!=0xfea1,"normal battery after recovery");
  auto oldLock=config.autoLock;
  config.dimAfter=10;config.autoLock=15;key(0x82);

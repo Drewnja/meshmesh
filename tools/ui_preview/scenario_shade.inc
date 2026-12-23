@@ -19,6 +19,9 @@
   // The face of the banner's card (UiM9Banner.inc) at its place at rest.
   auto cardOut=[]{const uint16_t* px=hardware.canvas->getBuffer();unsigned n=0;for(int y=28;y<84;y++)for(int x=66;x<300;x++)n+=px[y*320+x]==0x2167;return n>6000;};
   const uint64_t all=meshmesh::Broadcast,first=peerId(0),second=peerId(3),third=peerId(5);
+  key(0x82);pass(800);must("\"unread\":39","saved unread badge");count(39,"restored from history");banner(false,"silent restoration");
+  press('n');field("shade_stacks",1,"saved messages grouped");look("shade-restored");
+  press(0xb7);press(0x82);press('n');count(0,"dismissal lasts across visits");press(0x82);
   meshRadio.historyCount=0;const uint32_t clock=uint32_t(time(nullptr))+60;
   auto receive=[&](uint64_t from,uint64_t to,const char* body){
    check(meshRadio.historyCount<64,"the scenario fits the history");
@@ -69,9 +72,11 @@
   receive(third,all,"Кто сегодня на Кабане?");look("banner-channel");direct(second,"Длинное сообщение: три строки, эмодзи 🔥 и многоточие, но не весь экран целиком");
   banner(true,"the next message takes the place");look("banner-replaced");count(3,"three kept");
   press(0x81);in(second,"MSG opens the last message");banner(false,"the banner leaves with MSG");count(2,"its chat leaves the shade, the others stay");panelCheck("banner opened");
-  // In its open chat a message is read on arrival; @ keeps switching the input language there.
+  // In its open chat a message is read on arrival.
   {int n=kept();direct(second,"Уже читаю");banner(false,"no banner over its own chat");count(n,"nor a notification");}
-  {bool ru=has("\"keyboard_language\":\"RU\"");press(0x83);shade(false,"@ in a chat");check(has("\"keyboard_language\":\"RU\"")!=ru,"@ switches the language");press(0x83);}
+  {bool ru=has("\"keyboard_language\":\"RU\"");press('a');press(0x83);shade(true,"bubble while composing");
+   press(0x83);shade(false,"bubble closes shade");in(second,"same chat");check(!has("\"composer_bytes\":0"),"draft preserved");
+   press(8);uiKey(' ');uiKey(' ');pass(400);check(has("\"keyboard_language\":\"RU\"")!=ru,"double space switches language");must("\"composer_bytes\":0","no extra spaces");}
   key(0x82);pass(8000);press(0x81);must("\"page\":\"threads\"","MSG without a banner");press(0x83);shade(true,"@ outside of typing");close();must("\"page\":\"threads\"","the page under the shade stays");
   key(0x82);receive(third,all,"@[M9] ответь, пожалуйста");banner(true,"mention");look("banner-mention");pass(9500);banner(false,"the mention leaves");
 
@@ -117,19 +122,25 @@
 
   // Many: a message while the shade is open, the list end to end, reduced and no motion.
   open();direct(first,"Пришло в открытую шторку");shade(true,"stays open");banner(false,"no banner over the shade");count(1,"joins the list");must("\"unread\":","the status is whole");close();
-  // Not in the history: the shade has copies of its own, the newest 32.
-  for(int i=0;i<40;i++){ChatMessage m;const Peer* p=meshRadio.findContact(i%3==1?third:first);m.source=p->id;m.destination=meshRadio.nodeId;m.id=0x9000+i;m.session=m.timestamp=clock+100+i;strlcpy(m.name,p->name,sizeof m.name);snprintf(m.text,sizeof m.text,"Поток %d",i);notifications::incoming(m);pass(100);}
-  count(32,"the newest 32");pass(8000);open();field("shade_stacks",2,"two stacks of the flood");press(0xb6);press(13);look("shade-many");for(int i=0;i<30;i++)uiKey(0xb6),pass(60);look("shade-many-end");for(int i=0;i<30;i++)uiKey(0xb5),pass(60);field("shade_focus",-1,"UP from the list reaches the switches");look("shade-many-top");close();clear();
+  // Not in the history: the shade has copies of its own, the newest 64.
+  for(int i=0;i<72;i++){ChatMessage m;const Peer* p=meshRadio.findContact(i%3==1?third:first);m.source=p->id;m.destination=meshRadio.nodeId;m.id=0x9000+i;m.session=m.timestamp=clock+100+i;strlcpy(m.name,p->name,sizeof m.name);snprintf(m.text,sizeof m.text,"Поток %d",i);notifications::incoming(m);pass(100);}
+  count(64,"the newest 64");pass(8000);open();field("shade_stacks",2,"two stacks of the flood");press(0xb6);press(13);look("shade-many");for(int i=0;i<66;i++)uiKey(0xb6),pass(60);look("shade-many-end");for(int i=0;i<66;i++)uiKey(0xb5),pass(60);field("shade_focus",-1,"UP from the list reaches the switches");look("shade-many-top");close();clear();
   for(uint8_t mode:{uint8_t(1),uint8_t(0)}){
    previewMotion(mode);direct(first,"Без лишнего движения");banner(true,"without motion");panelCheck("banner without motion");pass(9000);banner(false,"leaves without motion");panelCheck("banner gone without motion");
    open();panelCheck("shade without motion");press(0xb7);count(0,"removes without motion");panelCheck("delete without motion");close();panelCheck("closed without motion");
   }
   previewMotion(2);key(0x82);
   // A full list evicts the oldest selected card, never retarget an open mute action.
-  for(int i=0;i<32;++i)direct(first,"Overflow");
-  open();press(13);for(int i=1;i<32;i++){uiKey(0xb6);pass(60);}
+  meshRadio.historyCount=0;for(int i=0;i<64;++i)direct(first,"Overflow");
+  open();press(13);for(int i=1;i<64;i++){uiKey(0xb6);pass(60);}
   press(0xb4);field("shade_mute",1,"mute is open");
-  direct(first,"Replacement");field("shade_mute",0,"eviction cancels mute");
-  key(0x82);puts("shade UI checks passed");return 0;
+  meshRadio.historyCount=0;direct(first,"Replacement");field("shade_mute",0,"eviction cancels mute");
+  key(0x82);previewSaver(1);pass(500);
+  unsigned start=previewFrameCount();
+  for(int i=0;i<100;i++){if(i%3==0)uiKey(i%2?0xb7:0xb4);fakeMillis+=10;uiTick();}
+  unsigned frames=previewFrameCount()-start;
+  check(frames>=8&&frames<=10,"10 fps under constant input");pass(500);panelCheck("saver settled");
+  previewSaver(0);pass(300);start=previewFrameCount();uiKey(0x90);pass(500);
+  check(previewFrameCount()-start>5,"page animation restored");key(0x82);puts("shade UI checks passed");return 0;
  }
 #endif

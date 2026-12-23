@@ -1,5 +1,5 @@
 // The notification shade of the M9: a sheet pulled down over any page. Quick settings on top (quickpanel, 78 px),
-// under them the newest messages of this boot, stacked by author and chat. Included by Ui.cpp inside its namespace,
+// under them recent messages and restored unread history, stacked by author and chat. Included by Ui.cpp inside its namespace,
 // after UiM9QuickPanel.inc.
 //
 // The messages are copies: the history may trim or lose them, and dismissing one never touches the history.
@@ -11,7 +11,7 @@
 bool shadeOpenChat(const ChatMessage& m);            // opens its chat at the message; false: not possible (it says why)
 bool shadeMute(const ChatMessage& m,unsigned hours); // mutes its chat; 0: forever; false: not saved (it says why)
 namespace shade {
-constexpr unsigned Max=32,Slots=Max+8;                    // live ones and those still flying away
+constexpr unsigned Max=64,Slots=Max+8;                    // live ones and those still flying away
 constexpr int W=mo::W,Top=mo::Bar,Foot=mo::Foot,View=Foot-Top; // the sheet's window: 199 rows
 constexpr int Quick=78,ListY=Quick+20,CardX=8,CardW=304,Round=10,Corner=14;
 constexpr int TextX=42,TextW=CardW-TextX-12,Pitch=14,MaxLines=6,Gap=6;
@@ -166,7 +166,7 @@ void drop(unsigned place,bool fly,uint32_t delay=0){
  if(!fly||!shown||closing||level()==mo::Off){it.serial=0;return;}
  it.leaving=true;it.leftAt=millis()+delay;it.y.jump(it.y.v-scroll.v); // it no longer scrolls with the list
 }
-void incoming(const ChatMessage& m,bool mention){
+void incoming(const ChatMessage& m,bool mention,bool restoring=false){
  if(m.outgoing||m.game)return;
  for(unsigned i=0;i<total;i++){const auto& o=items[order[i]].m;
   if(o.source==m.source&&o.destination==m.destination&&o.session==m.session&&o.id==m.id&&!strcmp(o.text,m.text))return;}
@@ -178,7 +178,7 @@ void incoming(const ChatMessage& m,bool mention){
  it->m=m;it->serial=++serials?serials:++serials;it->arrived=millis();it->mention=mention;
  it->leaving=it->placed=false;it->of=1;it->depth=0;
  it->direct=!channels::isChannel(m.destination)&&!isRoom(m.source);shape(*it,bubbleText(m));
- memmove(order+1,order,total*sizeof *order);order[0]=it-items;++total;hush();
+ memmove(order+1,order,total*sizeof *order);order[0]=it-items;++total;if(!restoring)hush();
  if(shown){
   if(!buttons&&!find(focused)){tray=false;focused=it->serial;}
   layout();if(level()!=mo::Full)advance(16);
@@ -414,7 +414,7 @@ bool tick(uint32_t now){
  if(locked){reset();return false;}
  if(quickpanel::tick(now)&&scroll.v<Quick)stale=true;
  uint32_t ms=now-stepped; // a slow frame stretches the motion a little; after a real pause it is simply over
- if(ms>=8){stepped=now;moving=advance(ms>250?ms:min<uint32_t>(ms,50));stale|=moving;}
+ if(ms>=8){stepped=now;if(moving){moving=advance(ms>250?ms:min<uint32_t>(ms,50));stale|=moving;}}
  if(closing&&open.v<=.004f){quickpanel::leave();finish();return true;} // the page comes back live
  return stale;
 }

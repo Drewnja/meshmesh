@@ -39,8 +39,8 @@ void sample(uint32_t now){
  trace[traced++]=live.ram/1024;
 }
 // The gauges fill once the page has slid in.
-float grown(uint32_t now){return mo::mode!=mo::Full?1:!grow?0:motion::EaseOut(min(1.f,(now-grownAt)/420.f));}
-bool animating(uint32_t now){return page==AdvancedView&&layer==Vitals&&mo::mode==mo::Full&&grow&&now-grownAt<460;}
+float grown(uint32_t now){return !mo::enabled()||mo::mode!=mo::Full?1:!grow?0:motion::EaseOut(min(1.f,(now-grownAt)/420.f));}
+bool animating(uint32_t now){return page==AdvancedView&&layer==Vitals&&mo::enabled()&&mo::mode==mo::Full&&grow&&now-grownAt<460;}
 
 // ---- Icons that the common set lacks
 void sliders(int cx,int cy,uint16_t c,uint16_t hole){
@@ -233,7 +233,7 @@ bool key(int k){
   if(!stay&&page==AdvancedView)leave();
   return true;
  }
- if(k==KeyAt||k==KeyAdv||k==KeyGps)return false;
+ if(k=='@'||k==KeyAdv||k==KeyGps)return false;
  if(k==KeyUp||k==KeyDown)selected=(selected+(k==KeyUp?Sections-1:1))%Sections;
  else if(k==Enter||k==KeyHold||k==KeyRight)show(sections[constrain(selected,0,Sections-1)]);
  else if(k==KeyBack)change(Settings,true);

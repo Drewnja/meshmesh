@@ -32,7 +32,7 @@
   key(0xb7);key(0xb7);key(13);layer("trips");look("wd-trips-empty");key(0x86);layer("dash");
   // A trip: a new antenna, a name, the mode and the step; OK starts it.
   key(0xb4);key(0xb4);key(13);layer("start");look("wd-start");
-  key(0xb6);key(13);layer("choose");look("wd-antennas-empty");key(0xb6);key(13);must("\"editing\":true","antenna name");if(config.lang==LangRu||config.lang==LangUk)key(0x83);type("Whip 17 cm");look("wd-antenna-name");key(13);
+  key(0xb6);key(13);layer("choose");look("wd-antennas-empty");key(0xb6);key(13);must("\"editing\":true","antenna name");if(config.lang==LangRu||config.lang==LangUk){uiKey(' ');uiKey(' ');::tick();}type("Whip 17 cm");look("wd-antenna-name");key(13);
   layer("start");check(antennas()==1&&plan().antenna==antenna(0)->id,"the new antenna is chosen");
   key(0xb6);key(13);type("Old town");key(13);check(!strcmp(plan().name,"Old town"),"trip name");
   key(0xb6);key(0xb7);check(plan().mode==MeshCoreTel,"mode");look("wd-start-meshcoretel");

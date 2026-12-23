@@ -1,7 +1,7 @@
 // M9 display diagnostics. Draw synthetic frames without navigating or touching the inbox.
 namespace lab {
 bool active=false,redraw=false,entering=false;
-uint8_t row=0,demo=0,steps=0,hz=60;
+uint8_t row=0,demo=0,steps=0,hz=60,preferredHz=60;
 uint32_t due=0,elapsed=0,gap=0,samples=0;
 struct Result{uint16_t fps10,max10,p95;uint32_t sent;};
 Result runs[3]={};
@@ -38,7 +38,9 @@ template<size_t N> uint8_t cycle(const uint8_t (&values)[N],int current,int dir)
 }
 bool refresh(int value){
  for(unsigned i=0;i<sizeof rates;i++)if(value==rates[i]){
-  hardware.panelRefresh(codes[i]);hz=value;redraw=true;return true;
+  preferredHz=value;
+  unsigned actual=energy::active?0:i;
+  hardware.panelRefresh(codes[actual]);hz=rates[actual];redraw=true;return true;
  }
  return false;
 }
@@ -62,7 +64,7 @@ void adjust(int dir){
  case 0:demo=(demo+4+dir)%4;break;
  case 1:hardware.panelClock(hardware.panelHz()==40000000?80000000:40000000);mo::panelOk=false;break;
  case 2:hardware.panelDma(!hardware.panelDmaOn());mo::panelOk=false;break;
- case 3:refresh(cycle(rates,hz,dir));break;
+ case 3:if(!energy::active)refresh(cycle(rates,hz,dir));break;
  case 4:pace(0);hardware.panelTe((hardware.panelTeMode()+3+dir)%3);break;
  case 5:mo::stripeDirection=(int(mo::stripeDirection)+4+dir)%3-1;break;
  case 6:pace(cycle(limits,fps(),dir));break;

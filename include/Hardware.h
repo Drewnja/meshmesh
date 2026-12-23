@@ -2,6 +2,9 @@
 #include <Arduino.h>
 #include "Board.h"
 #include "BoardPins.h"
+#if defined(MM_BOARD_M9)
+#include "M9ArrowRepeat.h"
+#endif
 #if defined(MM_HELTEC_V4)
 #include <Adafruit_SSD1306.h>
 #elif defined(MM_COMPACT) || defined(MM_BOARD_T5)
@@ -83,6 +86,9 @@ class Hardware {
   void tick();
   int readKey();
 #if defined(MM_BOARD_M9)
+  M9ArrowRepeat arrows;
+  uint32_t keyEdges() const;
+  uint32_t keyPulseUs() const;
   uint32_t keyPollIn(uint32_t now) const {
     const uint32_t elapsed=now-lastKeyPoll;
     return elapsed>=15?0:15-elapsed;

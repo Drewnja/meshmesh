@@ -379,15 +379,18 @@ uint32_t readAt(uint64_t id){
 #if !defined(MM_TOUCH_UI)
 namespace inbox {bool counts(uint64_t id,const ChatMessage* m);}
 #endif
+bool unreadMessage(const ChatMessage& m,uint64_t id,uint32_t at,bool aggregate){
+ if(m.outgoing||m.seen||!(m.timestamp>at||(!m.timestamp&&m.uptime))||!belongs(m,id))return false;
+#if !defined(MM_TOUCH_UI)
+ if(aggregate&&!inbox::counts(id,&m))return false;
+#endif
+ return true;
+}
 unsigned unread(uint64_t id,bool aggregate=false){
  uint32_t at=readAt(id);unsigned n=0;
  for(unsigned i=0;i<meshRadio.historyCount;i++){
   const auto& m=meshRadio.history[i];
-  if(!belongs(m,id)||m.outgoing||m.seen||!(m.timestamp>at||(!m.timestamp&&m.uptime)))continue;
-#if !defined(MM_TOUCH_UI)
-  if(aggregate&&!inbox::counts(id,&m))continue;
-#endif
-  ++n;
+  if(unreadMessage(m,id,at,aggregate))++n;
  }
  return n;
 }
@@ -507,6 +510,7 @@ namespace alertLink {extern bool pending;}
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
  closeAlerts();alertLink::pending=false;
+ hardware.arrows.cancel();
 #endif
 #if defined(MM_BOARD_M9)
  homeedit::arranging=false; // navigation suspends the draft until the next hold
@@ -1555,6 +1559,9 @@ void drawNetList(){
  footer({{"OK",selected==0?t("On/off","Вкл/выкл"):t("Connect","Подключить")},{"DEL",saved?t("Forget","Забыть"):t("Rescan","Обновить")},{"BACK",t("Back","Назад")}});
 }
 String keyName(uint32_t k){
+#if defined(MM_BOARD_M9)
+ if(k==KeyAt)return t("Notifications","Уведомления");
+#endif
  switch(k){case 0:return "-";case KeyMsg:return "MSG";case KeyHome:return "HOME";case KeyAt:return t("@ (input language)","@ (язык ввода)");case KeyAdv:return "ADV";case 0x87:return t("hold ADV (GPS)","удерж. ADV (GPS)");case KeyMap:return "MAP";case KeyBack:return "BACK";case KeyMic:return hardware.keyboardAt==0x6d?t("Lock","Блок"):"MIC";case KeySet:return "CTRL";case KeyHold:return t("hold OK","удерж. OK");case KeyLeft:return t("Left","Влево");case KeyUp:return t("Up","Вверх");case KeyDown:return t("Down","Вниз");case KeyRight:return t("Right","Вправо");case Enter:return "OK";case Erase:return "DEL";case ' ':return t("space","пробел");}
  char b[16];if(k>32&&k<127)snprintf(b,sizeof b,"'%c'",char(k));else snprintf(b,sizeof b,"0x%02X",unsigned(k));return b;
 }
@@ -1594,7 +1601,11 @@ void drawHelp(){
   {"OK",t("Open / send; twice or hold: unlock","Открыть / отправить; дважды или удерж.: вход")},{tr("2x space","2×пробел"),t("in text: switch RU/EN; Right: capital","в тексте: RU/EN; -> : заглавная")}};
 #endif
 #if !defined(MM_TOUCH_UI)
+#if defined(MM_BOARD_M9)
+ keys[6].action=t("Notifications","Уведомления");
+#else
  keys[6].action=t("Module health","Состояние модулей")+" / RU/EN";
+#endif
  if(hardware.keyboardAt==0x6d)keys[7].action=t("Lock the screen","Заблокировать экран");
 #endif
  for(int i=0;i<int(sizeof keys/sizeof *keys);i++){int y=24+i*19;int kw=max(30,measure(keys[i].key,small)+10);g().fillRoundRect(10,y,kw,15,3,line);
@@ -1944,7 +1955,11 @@ void uiBegin(){
  uiPortrait=p.getBool("ui_portrait",false);
  kbPortrait=p.getBool("kb_portrait",true);
 #endif
- p.end();}lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
+ p.end();}
+#if defined(MM_BOARD_M9)
+ alertLink::restoreUnread();
+#endif
+ lastInput=millis();page=homePage();openRolePick(true);draw();} // the role choice after every boot
 String uiStatus(){
 #if defined(MM_BOARD_M9)
  StaticJsonDocument<1408>d;
@@ -2031,7 +2046,7 @@ String uiPanelCommand(const String& command) {
   lab::clearMetrics();lab::redraw=true;
  }
  const auto& stats=mo::panelStats;
- StaticJsonDocument<JSON_OBJECT_SIZE(40)+4*JSON_ARRAY_SIZE(3)>d;
+ StaticJsonDocument<JSON_OBJECT_SIZE(44)+4*JSON_ARRAY_SIZE(3)>d;
  d["render"]=mo::renderer;
  d["simd_ready"]=hardware.panelVectorReady();
  d["compare"]=lab::comparing;
@@ -2044,6 +2059,10 @@ String uiPanelCommand(const String& command) {
   }
  }
  d["pixels"]=stats.pixels;
+#if !defined(MM_UI_PREVIEW)
+ d["key_edges"]=hardware.keyEdges();d["key_pulse_us"]=hardware.keyPulseUs();
+ d["arrow_repeats"]=hardware.arrows.repeats;
+#endif
  d["lcd_hz"]=lab::hz;
  d["lab"]=lab::active;
  d["demo"]=lab::demo;
@@ -2075,6 +2094,22 @@ String uiPanelCommand(const String& command) {
  String reply;serializeJson(d,reply);return reply;
 }
 #endif
+#if defined(MM_BOARD_M9)
+bool uiCanRepeatArrow(int key){
+ if(locked||wakeOnly||editing||layoutHelp||powerOffPending()||homeedit::arranging)return false;
+ const bool vertical=key==KeyUp||key==KeyDown;
+ if(shade::visible())return vertical&&!shade::tray&&!shade::closing;
+ switch(page){
+ case Home:case Folder:case Map:case TraceView:return true;
+ case FilesView:return filesui::layer==filesui::Browse?vertical:filesui::layer==filesui::Preview;
+ case Chat:return vertical&&inbox::sheet==inbox::Closed&&!alertLink::pending;
+ case Threads:case Nodes:case Settings:case Display:case Radio:case Network:case NetList:
+ case Library:case PacketsView:case QuickView:case ChessList:case ChessPick:case CheckersList:
+ case SeaList:case DuelPick:case TonesView:case ChannelInfo:case Node:return vertical;
+ default:return false;
+ }
+}
+#endif
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
 #if MM_MOTION
  if(!asleep)mo::inputFrame=true; // the next frame answers a key: it may move
@@ -2085,7 +2120,16 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #if defined(MM_BOARD_M9)
   if(twice)return; // Double OK resumes the interrupted page. Hold opens the featured game.
 #endif
-  int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}if(asleep)return;
+  int game=lockGame();if(game==1)chessEnter(const_cast<ChessMatch*>(lockChess()));else if(game==2)duelEnter(const_cast<Duel*>(lockDuel()));}return;}
+#if defined(MM_BOARD_M9)
+ if(key==KeyAt){
+#if defined(MM_M9_PANEL_LAB)
+  if(lab::active)lab::stop();
+#endif
+  lastSpace=0;mo::soundHud::visible=false;banner::reset();toast="";shade::toggle();return;
+ }
+#endif
+ if(asleep)return;
 #if defined(MM_TOUCH_UI) && !defined(MM_BOARD_T5) // the T5 strip has BACK: its DEL is the M9 DEL
  // The touch board (T-Deck) has no BACK key: DEL goes back when there is no text here to delete (DEL tapped in the footer stays DEL).
  bool erase=realErase;realErase=false;
@@ -2097,15 +2141,16 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #endif
   locked=true;return;
  }
- if(layoutHelp){layoutHelp=false;return;}
 #if defined(MM_BOARD_M9)
  if(shade::visible()){
-  if(key==KeyAt){shade::toggle();return;}
   if(shade::key(key))return;
   if(key!=KeyHome&&key!=KeyMap&&key!=KeyMsg&&key!=KeySet)return;
  }
 
- if(page==Home&&!homeedit::arranging&&(key=='n'||key=='N'||key==KeyAt)){
+#endif
+ if(layoutHelp){layoutHelp=false;return;}
+#if defined(MM_BOARD_M9)
+ if(page==Home&&!homeedit::arranging&&(key=='n'||key=='N')){
   mo::soundHud::visible=false;banner::reset();toast="";shade::toggle();return;
  }
  if(page==Home&&!homeedit::arranging&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
@@ -2178,7 +2223,9 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   if(key==Enter&&!composer.length()){inbox::profile();return;}
  }
 #endif
+#if !defined(MM_BOARD_M9)
  if(key==KeyAt&&(page==Chat||((page==Display||page==ChessTourNew||page==PetView||page==PeopleView||page==WardriveView||(page==DiceView&&!diceEditRaw())||serverPostEdit()||(page==ChannelAdd&&!channelEditRaw()))&&editing))){toggleLanguage();return;}
+#endif
  if(editing){if(key==KeyBack){editing=false;return;}if(key==Erase){edit.remove(meshmesh::previousCharacter(edit.c_str(),edit.length()));return;}if(key==KeyRight&&page!=Network){toggleLastCase(edit);return;}if(key==Enter){
 #if defined(MM_BOARD_T5)
  if(page==Map){strlcpy(paperui::gm::draft.label,edit.c_str(),sizeof paperui::gm::draft.label);editing=false;return;}
@@ -2264,12 +2311,10 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  }
  if(key==KeyBack){change(page==ChannelAdd?Threads:page==ChannelInfo?infoReturn:page==NetList?Network:page==Homing?Scope:page==Chat?chatReturn:page==Node?Nodes:sharedPage(page)?subReturn:homePage(),true);return;}
 #if defined(MM_BOARD_M9)
- if(key==KeyAt&&page!=Settings&&page!=Display&&page!=Radio&&page!=Network&&page!=AdvancedView&&page!=NetList){
-  banner::reset();toast="";shade::toggle();return;
- }
- if(key=='@'&&page==Home){change(Diagnostics);return;}
-#endif
+ if(key=='@'&&(page==Home||page==Settings||page==Display||page==Radio||page==Network||page==AdvancedView||page==NetList)){change(Diagnostics);return;}
+#else
  if(key==KeyAt){change(Diagnostics);return;}
+#endif
  if(page==ChannelInfo){channelInfoKey(key);return;}
  if(page==Threads&&(key==KeyLeft||key==KeyRight)){threads();if(selected<int(conversationCount)&&channels::isChannel(conversations[selected]))openChannelInfo(conversations[selected],Threads);return;}
  if(page==Chat){if(key==Enter){if(meshRadio.sendMessage(composer,recipient)){composer="";chatOffset=0;
@@ -2584,6 +2629,18 @@ void uiTick(){uint32_t now=millis();
  if(!wakeOnly&&meshRadio.dirty&&(shade::count()||banner::shown))alertLink::prune();
  if(locked||wakeOnly)closeAlerts();
  if(!energy::tick(now))return;
+ // A saver transition can interrupt a compositor pass. Settle the actual page
+ // once, including a partially slid toast, without changing the saved mode.
+ static bool saving=false;
+ if(saving!=energy::active){
+  saving=energy::active;dirty=true;
+  if(saving){mo::a.kind=mo::Idle;motionNoToast();}
+ }
+#if defined(MM_M9_PANEL_LAB)
+ // The LCD scans independently of SPI. Apply the lowest supported scan rate
+ // only while awake and preserve the user's engineering preset.
+ if(!wakeOnly&&lab::hz!=(saving?lab::rates[0]:lab::preferredHz))lab::refresh(lab::preferredHz);
+#endif
  bool bannerDue=banner::tick(now);
  bool shadeDue=shade::tick(now);
 
@@ -2606,8 +2663,11 @@ void uiTick(){uint32_t now=millis();
  ){notice(eventLabel(eventSeen),eventSeen.startsWith("Delivered")?ok:eventSeen.startsWith("No delivery")||eventSeen.startsWith("Radio TX")?bad:accent);}}
  if(toast.length()&&now-toastAt>=3500){toast="";dirty=true;}
 #if defined(MM_M9_PANEL_LAB)
- if(lab::active){
-  if(page==AdvancedView&&!locked&&!wakeOnly&&!farewell&&!powerOffPending()){lab::tick(now);return;}
+ if(lab::active&&!shade::visible()){
+  if(page==AdvancedView&&!locked&&!wakeOnly&&!farewell&&!powerOffPending()){
+   if(!energy::active||now-mo::lastFrame>=100)lab::tick(now);
+   return;
+  }
   advanced::leave();
  }
 #endif
@@ -2674,6 +2734,13 @@ void uiTick(){uint32_t now=millis();
 #endif
 #if defined(MM_BOARD_M9)
  if(shadeDue){update=true;gap=16;}
+ // Throttle only presentation. Keep keys, incoming packets, fades and storage
+ // serviced every loop, and retain dirty flags until the next eligible frame.
+ if(energy::active){
+  if(!energy::refresh&&(now-lastDraw<100||now-mo::lastFrame<100))return;
+  if(bannerDue)update=true;
+  if(dirty||shadeDue||bannerDue)gap=100;
+ }
  if(energy::refresh){update=true;gap=0;}
 #if defined(MM_M9_PANEL_LAB)
  if(update&&!wakeOnly&&now-lastDraw>=gap){
@@ -2693,6 +2760,7 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
  lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
 #if MM_MOTION
 #if defined(MM_BOARD_M9)
+ else if(energy::active)return; // no independent animation frames between draws
  else if(!wakeOnly&&bannerDue&&!locked)banner::present(now);
 #endif
  else if(!wakeOnly)motionTick(now); // the next frame of a motion under way: one frame per tick, the radio is served between them
@@ -2703,6 +2771,7 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 String previewReactions(unsigned i){return inbox::reactionSummary(meshRadio.history[i]);}
 void previewMotion(uint8_t mode){mo::mode=mode;}
 bool previewSway(){return mo::grid::swayOn;}
+uint32_t previewFrameCount(){return mo::frames;}
 uint8_t previewSaver(uint8_t policy){uint8_t was=energy::policy;energy::policy=policy;energy::sample(millis(),true);dirty=true;return was;}
 #endif
 #if defined(MM_BOARD_T5) && defined(MM_UI_PREVIEW)

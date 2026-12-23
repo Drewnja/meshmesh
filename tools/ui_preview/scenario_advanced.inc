@@ -29,7 +29,7 @@ static void advancedScenario(){
  key(13);must("\"advanced\":\"resources\"","resources");
  for(int i=0;i<40;i++){fakeMillis+=500;uiTick();}
  shot("advanced-resources-graph");key(0xb7);shot("advanced-resources-more");key(0xb4);
- key(0x86);key(0x83);must("\"page\":\"diagnostics\"","module health from the menu");
+ key(0x86);key(0x83);key(0x83);key('@');must("\"page\":\"diagnostics\"","module health from the menu");
  key(0x86);must("\"page\":\"advanced\"","back from module health");
  key(0x86);must("\"page\":\"settings\"","back to the settings");must("\"selected\":10","settings row again");
  // A dark screen: the display lab closes (it draws past the page), the other sections stay open.

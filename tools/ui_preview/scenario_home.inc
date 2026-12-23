@@ -69,19 +69,23 @@ static void homeScenario(){
 
  // A lifted tile goes with the arrows, the others make room; BACK returns it.
  for(int still=1;still>=0;still--){previewSaver(still);key(0x82);key(0xb7);key(0xa3);key(13);must("\"edit_lifted\":false","OK puts it down");
- motionRun("home-edit-focus",0xb7,3);motionRun("home-edit-focus-back",0xb4,3);motionRun("home-edit-lift",13,3);must("\"edit_lifted\":true","OK takes it");shot("home-edit-lifted");
- motionRun("home-edit-right",0xb7,4);motionRun("home-edit-down",0xb6,4);must("\"edit_changed\":true","moved");
- motionRun("home-edit-scroll",0xb6,4);shot("home-edit-carried");
+ auto step=[&](const char* title,int k,int minimum){
+  int frames=motionRun(title,k,still?1:minimum);
+  if(still&&frames!=1)fail("the saver should paint only the final grid");
+ };
+ step("home-edit-focus",0xb7,3);step("home-edit-focus-back",0xb4,3);step("home-edit-lift",13,3);must("\"edit_lifted\":true","OK takes it");shot("home-edit-lifted");
+ step("home-edit-right",0xb7,4);step("home-edit-down",0xb6,4);must("\"edit_changed\":true","moved");
+ step("home-edit-scroll",0xb6,4);shot("home-edit-carried");
  key('r');key(0x86);must("\"edit_lifted\":true","cancel reset keeps the move");
  key(0x86);must("\"edit_lifted\":false","BACK puts it back");must("\"edit_changed\":false","in its old place");if(!app("nodes"))fail("still selected");
  key(13);for(int i=0;i<40;i++)key(0xb5);for(int i=0;i<40;i++)key(0xb4);if(!app("nodes"))fail("clamped at the start");
  for(int i=0;i<40;i++)key(0xb6);for(int i=0;i<40;i++)key(0xb7);must("\"edit_lifted\":true","clamped at the end");shot("home-edit-end");key(0x86);must("\"edit_changed\":false","cancelled from the end");
  // Fast arrows: a move that replaces another one goes on from where the tiles are and ends on the frame.
  key(13);settle();for(int k:{0xb7,0xb7,0xb6,0xb6,0xb6,0xb5,0xb4,0xb6}){uiKey(k);for(int i=0;i<3;i++){fakeMillis+=30;uiTick();}}
- if(!uiMotionBusy())fail("fast arrows move");settle();fakeMillis+=40;uiTick();panelCheck("home-edit fast arrows");
+ if(uiMotionBusy()==bool(still))fail("fast arrows follow saver mode");settle();fakeMillis+=110;uiTick();panelCheck("home-edit fast arrows");
  // A step never leaves a tile far from both of its places (no jump): the first frame differs little from the last.
  {static uint16_t was[320*240];for(int round=0;round<2;round++){settle();memcpy(was,previewPanel,sizeof was);uiKey(round?0xb4:0xb7);for(int i=0;i<4&&!uiMotionBusy();i++){fakeMillis+=16;uiTick();}
-   fakeMillis+=300;for(int i=0;i<20&&uiMotionBusy();i++){fakeMillis+=16;uiTick();}panelCheck("home-edit step");
+   fakeMillis+=300;if(still)uiTick();for(int i=0;i<20&&uiMotionBusy();i++){fakeMillis+=16;uiTick();}panelCheck("home-edit step");
    if(round&&!memcmp(was,previewPanel,sizeof was))fail("a step changes the screen");}}
  key(0x86);must("\"edit_changed\":false","cancelled after fast arrows");key(0x86);mode("home",false,"home");}
 

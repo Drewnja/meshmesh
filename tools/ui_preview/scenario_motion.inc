@@ -140,7 +140,7 @@ static void motionScenario(){
  expect("Base camp");expect("\"unread\":0");
  motionRun("chat-send",13,4);shot("chat-sent");
  key('a');key('b');key(0xb4);key(8);key(0xb7);key(8);expect("\"composer_bytes\":0");
- if(uiStatus().indexOf("\"keyboard_language\":\"RU\"")>=0)key(0x83);
+ if(uiStatus().indexOf("\"keyboard_language\":\"RU\"")>=0){uiKey(' ');uiKey(' ');tick();}
  for(char c:std::string(":fire:"))key(c);
  expect("🔥");key(8);expect("\"composer_bytes\":0");
  key(0x86);key('/');for(char c:std::string("bridge"))key(c);

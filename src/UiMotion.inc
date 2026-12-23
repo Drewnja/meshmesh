@@ -105,6 +105,9 @@ bool allocate(){
 }
 // Motion needs a lit screen at full clock; a dark screen is not drawn at all (uiTick).
 bool enabled(){
+#if defined(MM_BOARD_M9)
+ if(energy::active)return false;
+#endif
 #if !defined(MM_UI_PREVIEW)
  if(getCpuFrequencyMhz()<160)return false;
 #endif

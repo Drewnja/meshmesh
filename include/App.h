@@ -39,6 +39,9 @@ void appsAddGames(char* text,size_t cap); // 0.33.0: the games of an order saved
 String executeCommand(const String& line);
 // Role changes restart the device; the restart waits for the reply to leave over USB, Wi-Fi or BLE.
 const char* roleName(uint8_t role);String setRole(uint8_t role);void restartTick();
+#if defined(MM_BOARD_M9)
+bool uiCanRepeatArrow(int key);
+#endif
 void uiBegin();void uiTick();void uiKey(int key);bool uiScreenOff();
 #if defined(MM_BOARD_M9)
 bool uiMotionBusy();

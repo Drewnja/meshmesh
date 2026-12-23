@@ -27,7 +27,7 @@ for(int i=0;i<8;i++){
 expect("\"files_depth\":1");shot("files-folder");
 motionRun("files-parent",0x86,3);expect("\"files_depth\":0");key(0x86);at("home");
 // A detour through hardware status must resume the original editor row.
-key(0x90);key(13);at("radio");key(0xb6);key(0x83);at("diagnostics");
+key(0x90);key(13);at("radio");key(0xb6);key(0x83);key(0x83);key('@');at("diagnostics");
 key(0x86);at("radio");expect("\"selected\":1");key(0x86);at("settings");
 
 tile("radar");key(13);at("radar");key(0xb7);at("motion");key(0x86);at("radar");key(0x86);at("home");

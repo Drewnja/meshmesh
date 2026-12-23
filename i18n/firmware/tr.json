@@ -3244,6 +3244,21 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "Gönderim sırasında silinemez"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Kişiler"
+ },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "Açık"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Kapalı"
+ },
  "a34dbdc4": {
   "en": "Name saved",
   "ru": "Имя сохранено",
@@ -3269,11 +3284,6 @@
   "ru": "Имя: 1-24 байта UTF-8",
   "text": "Ad: 1-24 bayt UTF-8"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Kişiler"
- },
  "0b2e473c": {
   "en": "Not in this mode: Settings > Device mode",
   "ru": "Недоступно в этом режиме: Настройки > Режим работы",
@@ -3288,16 +3298,6 @@
   "en": "Announcement failed",
   "ru": "Не удалось объявить узел",
   "text": "Duyuru başarısız"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "Açık"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Kapalı"
  },
  "aa9ad8ae": {
   "en": "Message queued",

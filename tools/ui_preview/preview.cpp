@@ -264,7 +264,7 @@ static void gazetteScenario();
 static void panelSave(const std::string&);
 static void panelCheck(const char*);
 static void homeScenario();
-void previewMotion(uint8_t mode);
+void previewMotion(uint8_t mode);uint32_t previewFrameCount();uint8_t previewSaver(uint8_t);
 #endif
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
@@ -338,7 +338,18 @@ int main(int argc,char** argv){
   return 0;}
  // "--live LANG [DIR]": the interactive T5 simulator (live.inc, tools/ui_preview/live.py): no scenario, commands on stdin.
  if(std::string(outDir)=="--live"){quickSend::begin();people::begin();wardrive::begin();uiBegin();return liveMain(argc>3?argv[3]:".");}
- quickSend::begin();people::begin();wardrive::begin();wishlistChecks();uiBegin();
+ quickSend::begin();people::begin();wardrive::begin();wishlistChecks();
+#if defined(MM_BOARD_M9)
+ if(getenv("M9_SHADE_CHECK")){
+  meshRadio.historyCount=41;
+  for(unsigned i=0;i<41;i++){
+   auto& m=meshRadio.history[i];m={};m.source=peerId(0);m.destination=meshmesh::Broadcast;
+   m.id=m.session=m.timestamp=1000+i;m.seen=i==39;m.outgoing=i==40;
+   strcpy(m.name,"Camp");snprintf(m.text,sizeof m.text,"Saved %u",i);
+  }
+ }
+#endif
+ uiBegin();
 #if defined(MM_BOARD_T5)
  if(getenv("MM_GAZETTE")){gazetteScenario();return 0;}
 #endif

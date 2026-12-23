@@ -71,7 +71,7 @@ void drawDash(){
  auto& d=g();const Trip* trip=wdtrips::active();uint16_t gpsColor;String gps=place(gpsColor);String trouble=troubleText();
  panel(8,25,304,63,trip?cardHi:card,11);
  if(trip){
-  uint32_t beat=millis()%2000;int glow=mo::mode==mo::Full?int(16-16*cosf(beat*float(M_PI)/1000)):0;
+  uint32_t beat=millis()%2000;int glow=mo::enabled()&&mo::mode==mo::Full?int(16-16*cosf(beat*float(M_PI)/1000)):0;
   d.fillCircle(23,41,7,motion::blend(cardHi,bad,glow/3));d.fillCircle(23,41,4,bad);
   text(36,45,fit(heat::tripName(*trip),150,bold),ink,bold);textRight(300,45,fit(trip->antenna?heat::antennaName(trip->antenna):modeName(trip->mode),108,small),dim,small);
   text(18,77,timer(trip->seconds),ink,big);textRight(300,77,way(trip->metres),accent,big);
@@ -421,7 +421,7 @@ void tick(uint32_t now,bool shown){
  if(now-at>=gap&&(seen!=wdtrips::revision()||load||(layer==Dash&&wdtrips::active()))){seen=wdtrips::revision();at=now;dirty=true;}
 }
 // The beat of the recording mark.
-bool animating(){return page==WardriveView&&layer==Dash&&ask==NoAsk&&!wdshare::visible&&wdtrips::active()&&mo::mode==mo::Full&&!locked&&!wakeOnly;}
+bool animating(){return page==WardriveView&&layer==Dash&&ask==NoAsk&&!wdshare::visible&&wdtrips::active()&&mo::enabled()&&mo::mode==mo::Full&&!locked&&!wakeOnly;}
 template<class D> void status(D& d){
  static const char* const names[]={"dash","start","trips","options","compare","detail","choose","filter"};
  d["wardrive_layer"]=names[layer];d["wardrive_ask"]=int(ask);d["wardrive_trips"]=wdtrips::count();d["wardrive_recording"]=bool(wdtrips::active());d["wardrive_loading"]=wdtrips::loading();d["share"]=wdshare::visible;

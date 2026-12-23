@@ -4,7 +4,7 @@ Press **M** on the home screen to toggle device sound. A crossed-out bell in the
 
 ## Notification shade
 
-On Home press **N** or the single speech bubble. The bubble still switches input languages while typing. Press **@** (Sym + P) on Home for diagnostics.
+Press the single speech bubble below and to the left of the D-pad to toggle the shade in any app while unlocked. **N** also opens it on Home. Double-tap space to switch input languages. Press **@** (Sym + P) on Home for diagnostics.
 
 The top banner shows the author, conversation and text. Press the double bubble **MSG** while it is visible to open the message. Banners stay hidden when locked. Turning off popups still lets you review notifications in the shade.
 
@@ -13,7 +13,7 @@ To connect from home, select the connected Wi-Fi tile in the shade and hold **OK
 - **Up / Down** move between tiles, brightness and messages. Select a tile with **Left / Right**, toggle it with **OK** or hold **OK** to open its settings. On the brightness bar use **Left / Right** to adjust the backlight.
 - **OK** expands a stack. On an individual alert it opens the chat.
 - **Left** offers an eight-hour or permanent mute for the chat or entire channel. Restore alerts on the chat card.
-- **Right** dismisses the selected alert or a whole collapsed stack. The shade keeps up to 32 recent alerts since boot. Messages and read receipts stay intact.
+- **Right** dismisses the selected alert or a whole collapsed stack. The shade holds 64 messages. At boot it silently restores unread messages from active history using the same chat rules as the badge. Dismissed alerts can return on reboot if the chat is still unread. Messages and read receipts stay intact.
 
 ## Home screen
 
@@ -122,7 +122,7 @@ Press ▼ to lock. In full motion mode a wave of light spreads from the lock. Th
 
 In **Settings → Battery saver**, use the arrows to choose on, off or a threshold between 10% and 50%, then press **OK**. The default is 20%. Five consecutive low readings enable the saver. Recovery takes 60 readings at least ten percentage points above the threshold. The battery estimate depends on voltage under load.
 
-After four idle seconds the saver dims to 40% of the selected brightness. It caps the screen timeout at 15 seconds and respects a disabled timeout. Press a key to restore brightness. LoRa, Wi-Fi, BLE, GPS and active animation frame rates keep their settings. See [Melodies](m9-tones.md) for sounds.
+After four idle seconds the saver dims to 40% of the selected brightness. It caps the screen timeout at 15 seconds and respects a disabled timeout. Press a key to restore brightness. The UI draws at most 10 frames per second and the panel scans at 40 Hz. Page transitions, scrolling inertia, card motion and animated map movement stop. Backlight fades remain smooth. Leaving saver mode restores the selected panel rate and animation settings. LoRa, Wi-Fi, BLE and GPS retain their settings. See [Melodies](m9-tones.md) for sounds.
 
 ## Saved nodes and archive
 

@@ -379,7 +379,7 @@ bool key(int k){
    bool ok=layer==Rename?m9files::rename(target,join(name)):m9files::mkdir(join(name));
    if(!ok){failure();return true;}
    ++m9share::session().revision;layer=Browse;load(offset,pos);
-  }else if(k==KeyAt)toggleLanguage();
+  }
   else if(k==Erase){if(name.length())name.remove(meshmesh::previousCharacter(name.c_str(),name.length()));}
   else if(k==KeyRight)toggleLastCase(name);
   else if(k>=32&&k<127&&!spaceSwitch(name,k)){

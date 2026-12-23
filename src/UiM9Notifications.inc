@@ -16,7 +16,27 @@ bool pending=false;
 uint64_t chat(const ChatMessage& m){return channels::isChannel(m.destination)?m.destination:m.source;}
 bool available(uint64_t id){
  if(channels::isChannel(id))return meshRadio.channel(id)!=nullptr;
- return meshRadio.findContact(id)||nodebook::find(id);
+ if(meshRadio.findContact(id)||nodebook::find(id))return true;
+ // A DM remains readable from history even if its contact has been evicted
+ // from RAM or the SD catalogue is still loading.
+ for(unsigned i=0;i<meshRadio.historyCount;i++){
+  const auto& m=meshRadio.history[i];
+  if(!m.outgoing&&m.source==id&&belongs(m,id))return true;
+ }
+ return false;
+}
+// The badge is based on the live history, including records loaded before
+// uiBegin(). Rebuild once, oldest first. Never re-emit radio events, light the
+// display or undo a dismissal on the next visit to the shade.
+void restoreUnread(){
+ threads();
+ for(unsigned i=0;i<meshRadio.historyCount;i++){
+  const auto& m=meshRadio.history[i];uint64_t id=chat(m);
+  if(!id||m.outgoing)continue;
+  unsigned j=0;while(j<conversationCount&&conversations[j]!=id)++j;
+  if(j==conversationCount||!unreadMessage(m,id,readAt(id),true))continue;
+  shade::incoming(m,notifications::mentioned(m.text,config.name,config.notifyWords),true);
+ }
 }
 void prune(){
  // Channel membership can also change through the companion or USB.
