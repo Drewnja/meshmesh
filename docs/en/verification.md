@@ -1,5 +1,7 @@
 # MeshMesh verification
 
+**M9 · 23 December 2026 · after `8c7710d`.** Tested DM export and outgoing copies with a local MeshCore One build (`afbd9d9a`). A frame from `src/Companion.inc` passed through the client parser into SwiftData on macOS. Tests covered reconnect in the companion model, late ACK, repeated import in stock MC1 code, retention of favorites and protection of an existing output file. The unsigned client built for the arm64 iOS simulator. Builds passed for m9, tdeck, heltec_v4, t5, t5_qemu and heltec_t114, including the Chinese T114 package (706148 bytes). Archive and companion sanitizer tests, T5 QEMU mesh_check and screen_smoke passed. No physical M9 and iPhone BLE test or current measurement.
+
 **M9 · 23 December 2026 · overnight build after `dfba767`.** Host checks passed for locking, minimum backlight before sleep, wake, battery threshold, a catalogue of 1505 synthetic nodes, archive access without recent messages, RTTTL editing and the companion queue. T5 QEMU checks covered the display and a three-node virtual mesh. Row transfer performance, current draw, wake, sound, SD restart and MeshCore One interoperability still need a physical M9. The measurements below refer to earlier builds.
 
 > **M9 V1.1 · 23 December 2026 · `dfba767` · standard m9 build · boot 55.** Application hash and settings matched.

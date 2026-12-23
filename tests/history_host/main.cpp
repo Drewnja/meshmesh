@@ -114,12 +114,23 @@ static int everyday(){
    v.close();MUST(!v.active()&&!v.size());
    MUST(v.open(0x77)&&viewIdle()&&!v.size()&&!v.hasOlder()&&!v.hasNewer());v.close();}
 
-  // BLE and USB pages.
+  // BLE and USB pages. Only the matching direct contact has import metadata.
+  meshRadio.peerCount=1;
+  auto& person=meshRadio.peers[0];person.id=Peer1;person.type=1;strcpy(person.name,"Hill");
+  for(int i=0;i<8;i++)person.publicKey[i]=uint8_t(Peer1>>(56-8*i));
   {bool ok;std::string s=reply("chats",ok);DynamicJsonDocument d(200000);MUST(ok&&s.back()=='\n'&&!deserializeJson(d,s)&&d.as<JsonArray>().size()==2);
+   unsigned matches=0;
+   for(JsonObject chat:d.as<JsonArray>()){
+     if(!chat["peer"].isNull()){
+       MUST(chat["name"]=="Hill"&&chat["chat"]==meshRadio.idText(Peer1));
+       MUST(!strncmp(chat["peer"].as<const char*>(),"0000111122223333",16));matches++;
+     }
+   }
+   MUST(matches==1);meshRadio.peerCount=0;
    std::string id=meshRadio.idText(Peer1).c_str();uint32_t before=~0u,seen=0,last=~0u;
    for(;;){
      std::string args=id+(before==~0u?" - 64":" "+std::to_string(before)+" 64");s=reply(args.c_str(),ok);d.clear();MUST(ok&&!deserializeJson(d,s)&&d["total"]==470);
-     JsonArray a=d["messages"];MUST(a.size()&&a.size()<=64);for(size_t i=a.size();i--;){uint32_t at=a[i]["index"];MUST(last==~0u||at+1==last);last=at;seen++;}
+     JsonArray a=d["messages"];MUST(a.size()&&a.size()<=64);for(size_t i=a.size();i--;){if(a[i]["outgoing"])MUST(a[i]["app"].is<bool>()&&a[i]["sent_stamp"].is<uint32_t>());uint32_t at=a[i]["index"];MUST(last==~0u||at+1==last);last=at;seen++;}
      before=d["first"];if(!before)break;}
    MUST(seen==470&&last==0);
    for(const char* bad:{"","ALL x","zz","ALL 1 0","ALL 1 2 3","-1"}){reply(bad,ok);MUST(!ok);}

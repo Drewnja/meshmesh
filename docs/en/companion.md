@@ -75,7 +75,7 @@ message queue.
   received without the phone arrive even after a restart. CLI replies are not written to storage: they may hold passwords.
 - MeshCore One also gets what was written on the M9: channel messages once they are on air, room posts once the room
   confirmed them. Nothing is transmitted again, and what the app wrote is not returned to it.
-- Direct messages written on the M9 do not appear in MeshCore One. A direct message frame carries only the sender's key,
+- Direct messages written on the M9 do not appear in MeshCore One over standard BLE. A direct message frame carries only the sender's key,
   and the app stores it as incoming from that contact. Neither protocol version 10 nor 14 has a "sent from the device"
   frame, and our message must not pass for one from the other person. This needs support in the app.
 - The app shows an own channel message as incoming under the node's name: it counts as unread and may notify. An own room
@@ -88,6 +88,34 @@ message queue.
 - The first contact list after a restart is complete, later ones hold only the changes. Removing a contact in the app keeps
   the node in the M9 catalogue and on its map.
 - A channel message from the app goes on air with the app's time, so that the app recognises repeats by repeaters.
+
+## M9 outgoing direct messages
+
+**Stock MeshCore One.** First pair the M9 in the app so the device is known. Disconnect from the M9. On a Bluetooth-enabled computer run
+
+```sh
+.venv/bin/python tools/ble_device.py --node NAME --output backups/m9-direct.mc1backup mc1-export
+```
+
+Use a unique part of the node name and a fresh filename. Transfer the file privately to the phone. While disconnected, open backup and restore in MeshCore One settings, select import and review the summary. The app matches the device and contacts by public key. Importing the same file again does not duplicate its messages.
+
+The file contains incoming and outgoing DMs in the SD archive for the current identity with known contact keys. Channels, rooms, queued sends and messages sent from the app are excluded. Imported messages are marked read. The file contains unencrypted names, public keys and text, created with mode 0600. It excludes private keys, the actual PIN and network settings. Keep a separate full phone backup. The computer needs memory for the export. Import limits are 50 MiB compressed and 512 MiB uncompressed.
+
+**Automatic BLE copies in an optional local build.** On macOS install Xcode, XcodeGen, SwiftGen and GNU Make. The script requires a clean checkout of the exact MeshCore One revision below. Installing on an iPhone requires signing in Xcode.
+
+```sh
+git clone https://github.com/Avi0n/MeshCoreOne.git upstream/mc1-m9-auto
+git -C upstream/mc1-m9-auto checkout --detach afbd9d9a08e1484a87087f64da26ab54115239b9
+python3 tools/mc1/prepare.py upstream/mc1-m9-auto
+MC1_SOURCE="$PWD/upstream/mc1-m9-auto" sh tests/mc1_host/run.sh
+cd upstream/mc1-m9-auto
+gmake generate
+open MC1.xcodeproj
+```
+
+The client requests the extension with ID `M9DM1` in `CMD_APP_START`. After the normal queue, M9 offers terminal outgoing DMs to known active contacts from the last 64 messages across all chats. Delivery requires an ACK. Copies travel over the companion link only. Reconnecting may restore a recently deleted message within this window. Unknown, blocked or ambiguous contacts are skipped. Use import for older messages.
+
+Frame `7d 4d 39` carries status (3 or 4), the first 8 recipient key bytes, the 4-byte little-endian sender timestamp and UTF-8 text. Both methods use the first 16 bytes of SHA-256 over two 8-byte key prefixes (sender then recipient), timestamp in the same format and text as the outgoing message UUID. Stock clients are never offered this frame.
 
 ## What is missing
 

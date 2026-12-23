@@ -73,7 +73,7 @@ struct CompanionCore {
  // Received messages until the app takes them, kept over a restart (CompanionQueue.h). mc1: the linked app is
  // MeshCore One. It recognises a repeated message (sender, sender's time, text), so an unconfirmed frame is sent
  // to it again after a lost link, and it also gets what this node wrote to channels and rooms.
- companion::Queue* box=nullptr;bool boxTried=false,mc1=false;uint32_t storeAt=0;
+ companion::Queue* box=nullptr;bool boxTried=false,mc1=false,m9Direct=false;uint32_t storeAt=0;
  uint32_t appName=0,listedApps[4]={};unsigned nextListed=0;bool listAll=false; // contact list, see list()
 #else
  Frame inbox[12];unsigned inHead=0,inCount=0; // received messages until the app takes them (also while away)
@@ -122,7 +122,7 @@ struct CompanionCore {
  void ok(){start(RespOk);send();}
  void err(uint8_t code){start(RespErr);u8(code);send();}
 #if defined(MM_BOARD_M9)
- void clearLink(){outHead=outCount=0;listing=false;scope=0;if(box)box->release();mc1=false;appName=0;}
+ void clearLink(){outHead=outCount=0;listing=false;scope=0;if(box)box->release();mc1=m9Direct=false;appName=0;}
  companion::Queue* queue(){
   if(!boxTried&&core()){boxTried=true;void* memory=heap_caps_malloc(sizeof(companion::Queue),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
    if(memory){box=new(memory) companion::Queue;QueueFile file;box->load(file,aliasOf(core()->self_id.pub_key));file.close();}}
@@ -136,6 +136,36 @@ struct CompanionCore {
   QueueFile file;bool saved=box->flush(file);storeAt=saved?0:millis()+15000;
  }
  void tickle(){if(link){start(PushMsgWaiting);send();}}
+ // Opt-in extension for the M9 build of MC1. Stock clients never see
+ // this frame. Replay recent terminal sends on reconnect, with no writes
+ // to flash and without taking any slots from the incoming queue.
+ struct OfferedDM {uint32_t stamp;uint8_t status;};
+ OfferedDM mirrored[64]={};
+ bool directCopy(){
+  if(!m9Direct)return false;
+  for(unsigned i=0;i<meshRadio.historyCount;i++){
+   const auto& m=meshRadio.history[i];
+   if(!m.outgoing||m.source!=meshRadio.nodeId||m.protocol!=2||m.game||m.app||!m.sentStamp||
+      channels::isChannel(m.destination)||(m.status!=ChatMessage::Delivered&&m.status!=ChatMessage::Failed))continue;
+   OfferedDM* slot=nullptr;
+   for(auto& old:mirrored)if(old.stamp==m.sentStamp){slot=&old;break;}
+   if(slot&&slot->status==m.status)continue;
+   const Peer* peer=meshRadio.findContact(m.destination);
+   if(!peer||peer->type!=ADV_TYPE_CHAT||!m.text[0])continue;
+   // Never evict a still-visible record (ACKs can arrive out of order).
+   if(!slot)for(auto& old:mirrored){
+    bool active=false;
+    if(old.stamp)for(unsigned j=0;j<meshRadio.historyCount;j++){
+     if(meshRadio.history[j].sentStamp==old.stamp){active=true;break;}
+    }
+    if(!active){slot=&old;break;}
+   }
+   if(!slot||strlen(m.text)>companion::MaxFrame-16)continue;
+   start(0x7d);u8('M');u8('9');u8(m.status);put(peer->publicKey,8);u32(m.sentStamp);put(m.text,strlen(m.text));
+   send();*slot={m.sentStamp,uint8_t(m.status)};return true;
+  }
+  return false;
+ }
  // The next waiting message. The request itself confirms the previous one.
  void syncNext(){
   auto* q=queue();if(q)q->confirm();
@@ -147,6 +177,7 @@ struct CompanionCore {
    }
    send();q->offer(i);if(!mc1)q->confirm();return;
   }
+  if(directCopy())return;
   start(RespNoMore);send();
  }
  // What this node itself wrote and the mesh has: a channel message on air, a post the room confirmed. The frames
@@ -183,7 +214,9 @@ struct CompanionCore {
  void appStart(const uint8_t* frame,size_t len){
   if(box)box->release();
   // MeshCore One gives the first five letters of "MeshCore-Swift"; MeshCore Open and the libraries differ.
-  mc1=len==13&&!memcmp(frame+8,"MeshC",5);
+  m9Direct=len==13&&!memcmp(frame+8,"M9DM1",5);
+  mc1=m9Direct||(len==13&&!memcmp(frame+8,"MeshC",5));
+  if(m9Direct){memset(mirrored,0,sizeof mirrored);}
   appName=2166136261u;for(size_t i=8;i<len;i++){appName^=frame[i];appName*=16777619u;}
   if(mc1)backfill();
  }
@@ -506,6 +539,7 @@ void storeAdvertPath(const ContactInfo& c,uint8_t pathLen,const uint8_t* path){a
 void logRxRaw(float snr,float rssi,const uint8_t* raw,int len){app().pushLogRx(snr,rssi,raw,len);}
 #if defined(MM_BOARD_M9)
 void ownMessage(const ChatMessage& m,uint32_t stamp){app().ownMessage(m,stamp);}
+void localDMReady(){if(appCore&&appCore->m9Direct)appCore->tickle();}
 #endif
 }
 namespace companion {

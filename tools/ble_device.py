@@ -99,6 +99,18 @@ async def run(args):
             await asyncio.wait_for(client.write_gatt_char(RX, encoded, response=True), 100)
             return await asyncio.wait_for(response, 120 if command.startswith('archive ') else 45)
 
+        if args.command == 'mc1-export':
+            from m9_mc1 import export
+            if not args.output or args.output.suffix != '.mc1backup':
+                raise RuntimeError('mc1-export requires --output FILE.mc1backup')
+            if args.output.exists():
+                raise RuntimeError('Backup already exists. Choose a new filename.')
+            try:
+                count, skipped = await export(request, args.output)
+            except (TypeError, KeyError, ValueError, OverflowError):
+                raise RuntimeError('Invalid M9 metadata. Check firmware and archive.') from None
+            print(f'Saved {count} direct messages. Skipped {skipped} channels, rooms or unknown contacts.')
+            return
         if args.command == 'archive-export':
             if not args.output:
                 raise RuntimeError('archive-export requires --output FILE')
@@ -125,7 +137,7 @@ def main():
     parser.add_argument('command', nargs='?', default='status')
     try:
         asyncio.run(run(parser.parse_args()))
-    except (BleakError, TimeoutError, RuntimeError) as error:
+    except (BleakError, OSError, RuntimeError) as error:
         raise SystemExit('BLE: ' + str(error)) from None
 
 if __name__ == '__main__':

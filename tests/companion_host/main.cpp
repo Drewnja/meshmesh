@@ -127,5 +127,24 @@ int main(){
  auto gone=ask("\x0f"+Bytes((char*)anna.id.pub_key,32));CHECK(gone[0][0]==RespOk&&!meshRadio.erased); // stays in the catalogue
  // A burst of pushes never pushes out a reply.
  for(int i=0;i<20;i++)appLink::advert(anna,false);command((const uint8_t*)"\x0a",1,LinkBle);auto v=drain();CHECK(v.size()==6&&v.back()[0]==RespNoMore);
+ // Opt-in only. A reconnect replays the terminal result without transmitting again.
+ disconnected(LinkBle);restart();
+ Peer direct;memset(direct.publicKey,34,32);direct.type=ADV_TYPE_CHAT;direct.id=aliasOf(direct.publicKey);
+ meshRadio.peers.push_back(direct);
+ ChatMessage dm;dm.outgoing=true;dm.destination=direct.id;dm.source=meshRadio.nodeId;
+ dm.sentStamp=1750000000;dm.status=ChatMessage::Delivered;strcpy(dm.text,"Ответ");
+ meshRadio.historyCount=0;meshRadio.addMessage(dm);
+ dm.sentStamp++;dm.app=true;meshRadio.addMessage(dm);
+ dm.sentStamp++;dm.app=false;dm.status=ChatMessage::Queued;meshRadio.addMessage(dm);
+ one.connect();CHECK(!one.sync());disconnected(LinkBle);
+ Client custom{"M9DM1"};custom.connect();appLink::localDMReady();
+ CHECK(drain()==std::vector<Bytes>{Bytes(1,char(PushMsgWaiting))});
+ auto frame=ask("\x0a");
+ CHECK(frame==std::vector<Bytes>{Bytes("\x7dM9\x03",4)+Bytes(8,34)+le(1750000000)+"Ответ"});
+ if(const char* path=getenv("M9_FRAME_PATH")){
+  FILE* f=fopen(path,"wb");CHECK(f&&fwrite(frame[0].data(),1,frame[0].size(),f)==frame[0].size()&&!fclose(f));
+ }
+ CHECK(!custom.sync());disconnected(LinkBle);custom.connect();CHECK(ask("\x0a")==frame);
+ disconnected(LinkBle);one.connect();CHECK(!one.sync());
  printf("companion: %u checks passed\n",checks);
 }

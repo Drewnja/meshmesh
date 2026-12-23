@@ -2,6 +2,7 @@
 #if defined(MM_BOARD_M9)
 #include "Hardware.h"
 #include "HistoryJson.h"
+#include "NodeBook.h"
 #include <cerrno>
 #include <dirent.h>
 #include <fcntl.h>
@@ -627,7 +628,27 @@ void ArchiveReply::next(){
       char* e=nullptr;if(strlen(entry->d_name)!=16+sizeof(Suffix)-1)continue;
       uint64_t chat=strtoull(entry->d_name,&e,16);if(e!=entry->d_name+16||strcasecmp(e,Suffix))continue;
       uint32_t total;if(!count(chat,total)){fail();return;}
-      text=String(comma?",":"")+"{\"chat\":\""+meshRadio.idText(chat)+"\",\"count\":"+String(total)+"}";comma=true;return;
+      StaticJsonDocument<512> item;
+      item["chat"]=meshRadio.idText(chat);item["count"]=total;
+      // Only public metadata. A room or a channel is never a direct conversation.
+      const uint8_t* key=nullptr;const char* name=nullptr;
+      if(!channels::isChannel(chat)){
+        if(const Peer* p=meshRadio.findContact(chat)){
+          if(p->type==1){key=p->publicKey;name=p->name;}
+        }
+#if !defined(MM_HISTORY_HOST)
+        else if(const auto* n=nodebook::find(chat);n&&n->type==1){key=n->key;name=n->name;}
+#endif
+      }
+      char hex[65];
+      if(key){
+        for(int i=0;i<32;i++)snprintf(hex+i*2,3,"%02X",key[i]);
+        item["peer"]=hex;item["name"]=name;
+      }
+      if(comma)text=",";
+      size_t previous=text.length();serializeJson(item,text);
+      if(item.overflowed()||text.length()!=previous+measureJson(item)){fail();return;}
+      comma=true;return;
     }
   }
   for(;;){
@@ -638,7 +659,9 @@ void ArchiveReply::next(){
       blockAt=at;
     }
     unsigned i=at-blockAt;at++;if(!good[i])continue;
-    StaticJsonDocument<1024> d;historyJsonRecord(d,rows[i]);d["index"]=at-1;size_t bytes=measureJson(d);
+    StaticJsonDocument<1024> d;historyJsonRecord(d,rows[i]);d["index"]=at-1;
+    if(rows[i].outgoing){d["app"]=rows[i].app;d["sent_stamp"]=rows[i].sentStamp;}
+    size_t bytes=measureJson(d);
     String row;if(d.overflowed()||!row.reserve(bytes+1)){fail();return;}
     serializeJson(d,row);if(row.length()!=bytes){fail();return;}
     if(comma)text=",";
