@@ -40,4 +40,4 @@ Read the last result over USB with `internet speed` (read-only JSON).
 - `bash tests/m9speed_host/run.sh` checks the meter, HTTP responses, addresses, dropped connections, stopping, the PC tool and a loopback download from it.
 - `M9_SPEED_CHECK=1 bash tools/ui_preview/build.sh m9 OUT` runs the screen scenario in `scenario_speed.inc` with a simulated network.
 
-On 23 December 2026 the certificates of all three servers were validated from a PC over TLS 1.2 using the roots in `include/RootCerts.h`. Speed, TLS with three connections, free RAM and simultaneous LoRa and BLE operation have not been checked on the board.
+On 23 December 2026 the certificates of all three servers were validated from a PC over TLS 1.2 using the roots in `include/RootCerts.h`. On M9 firmware `575a7be`, three HTTPS connections to Cloudflare averaged 2.82 Mbit/s over 10 s. The lowest sampled free internal RAM was 118,924 bytes. BLE transfers and ACK delivery under load remain untested.
