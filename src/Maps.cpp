@@ -1,4 +1,8 @@
 #include "Maps.h"
+#if defined(MM_BOARD_T5) && defined(ARDUINO_ARCH_ESP32)
+#define T5_NETWORK_MAP 1
+#include "T5Vector.h"
+#endif
 #if defined(MM_BOARD_T5)
 #include "PaperMap.h"
 #include "T5Screen.h"
@@ -25,6 +29,10 @@ const uint32_t Pixels=256*256;
 uint32_t u32(const uint8_t* p) {return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t(p[2])<<16|uint32_t(p[3])<<24;}
 void put32(uint8_t* p,uint32_t v) {for(int i=0;i<4;i++)p[i]=v>>(i*8);}
 String path(int z,int x,int y) {return "/meshmesh/maps/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
+#if T5_NETWORK_MAP
+String vectorRoot(uint32_t id){return "/meshmesh/maps/osm/"+String(id,HEX);}
+String vectorPath(uint32_t id,int z,int x,int y){return vectorRoot(id)+"/"+String(z)+"/"+String(x)+"_"+String(y)+".mmt";}
+#endif
 double px(double lon,int z) {return (lon+180)/360*(256UL<<z);}
 double py(double lat,int z) {double r=constrain(lat,-85.05112878,85.05112878)*M_PI/180;return (1-log(tan(r)+1/cos(r))/M_PI)/2*(256UL<<z);}
 }
@@ -64,6 +72,9 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   int count=1<<z;if(x<0||y<0||x>=count||y>=count)return nullptr;
   for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y) {
     t.stamp=millis();t.used=++useCounter;
+#if T5_NETWORK_MAP
+    if(style==Region)return &t;
+#endif
     if(t.missing&&t.pixels&&internet.online()&&!recentlyFailed(z,x,y)){t.missing=false;t.fetch=true;}
     return &t;
   }
@@ -74,9 +85,20 @@ Maps::Tile* Maps::request(int z,int x,int y) {
   if(!t.pixels)t.pixels=(Pixel*)heap_caps_malloc(Pixels*sizeof(Pixel),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   if(!t.pixels) {t.missing=true;error="Map RAM allocation";return &t;}
   uint8_t h[24];
-  if(available){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
+  bool local=available;
+#if T5_NETWORK_MAP
+  if(style==Region){
+    String target=vectorPath(regionId,z,x,y);
+    if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);
+    local=false;if(SD.exists(target))input=SD.open(target);
+  }
+#endif
+  if(local){String target=path(z,x,y);if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);input=SD.open(target);}
   if(!input || input.read(h,24)!=24 || memcmp(h,"MMT1",4) || h[4]!=z || u32(h+8)!=uint32_t(x) || u32(h+12)!=uint32_t(y) || !u32(h+16) || u32(h+16)>Pixels*4 || u32(h+16)%4 || input.size()!=24+u32(h+16)) {
     if(input)input.close();
+#if T5_NETWORK_MAP
+    if(style==Region){t.missing=true;return &t;}
+#endif
     if(internet.online()&&!recentlyFailed(z,x,y))t.fetch=true;else t.missing=true;
     return &t;
   }
@@ -177,6 +199,9 @@ void Maps::drawPaper(GFXcanvas8& d,int x,int y,int w,int h){
 String Maps::info() {
   StaticJsonDocument<1024> d;d["available"]=available;d["tiles"]=tileCount;d["name"]=title;d["latitude"]=latitude;d["longitude"]=longitude;d["center"]=haveCenter;d["zoom"]=zoom;d["follow"]=follow;d["uploading"]=bool(output);d["received"]=writeSize;d["expected"]=uploadSize;d["error"]=error;d["compressed_upload"]=true;d["online"]=internet.online();d["fetching"]=fetching;d["located"]=located;d["min_zoom"]=MinZoom;d["max_zoom"]=MaxZoom;
 #if defined(MM_BOARD_T5)
+#if T5_NETWORK_MAP
+  d["style"]=int(style);d["region_stage"]=int(stage);d["region_done"]=completed;d["region_count"]=area.count;d["terrain_busy"]=terrainBusy;
+#endif
   d["view_tiles"]=viewTiles;d["sd_tiles"]=sdTiles;
 #endif
   unsigned ready=0;for(auto& t:tiles)if(t.ready)ready++;d["cached"]=ready;
@@ -184,6 +209,9 @@ String Maps::info() {
 }
 File Maps::openTile(unsigned z,uint32_t x,uint32_t y){if(!available||(z==19?x>=4096||y>=4096:(z<MinZoom||z>MaxZoom||x>=1UL<<z||y>=1UL<<z)))return File();return SD.open(path(z,x,y));}
 bool Maps::uploadBegin(unsigned z,uint32_t x,uint32_t y,uint32_t size,uint32_t crc) {
+#if T5_NETWORK_MAP
+  if(working()||terrainBusy){error="SD busy";return false;}
+#endif
   if(!available||(z==19?(x>=4096||y>=4096||size>65536):(z<10||z>17))||x>=(1UL<<z)||y>=(1UL<<z)||!size||size>Pixels*4||size%4) {error="Invalid map tile or SD unavailable";return false;}
   if(output){error="Map upload already active";return false;}
 #if defined(MM_BOARD_T5)
@@ -220,7 +248,9 @@ bool Maps::uploadFinish() {
   if(output.write(uploadBuffer,writeExpected)!=writeExpected){uploadCancel();error="SD map write error";return false;}free(uploadBuffer);uploadBuffer=nullptr;
   output.flush();output.close();
   // FAT rename cannot replace. Keep the previous complete tile until the new one is verified.
-  String old=destination+".old";SD.remove(old);bool previous=SD.exists(destination);
+  String old=destination+".old";
+  if(!SD.exists(destination)&&SD.exists(old)&&!SD.rename(old,destination)){error="Map recovery";return false;}
+  SD.remove(old);bool previous=SD.exists(destination);
   if(previous&&!SD.rename(destination,old)){SD.remove(destination+".part");error="Map replace failed";return false;}
   if(!SD.rename(destination+".part",destination)){if(previous)SD.rename(old,destination);error="Map commit failed";return false;}
   SD.remove(old);invalidate();error="";return true;
@@ -271,6 +301,9 @@ bool Maps::savePaperView(const String& name){
   if(label.length()>96)return false;
   StaticJsonDocument<1024> d;
   d["version"]=1;d["name"]=label;d["latitude"]=latitude;d["longitude"]=longitude;
+#if T5_NETWORK_MAP
+  if(style==Region)d["vector_id"]=regionId;
+#endif
   d["default_zoom"]=zoom;d["tiles"]=sdTiles;d["paper_view"]=true;
   d.createNestedArray("zooms").add(zoom);
   const double world=256UL<<zoom;
@@ -291,6 +324,13 @@ bool Maps::applyManifest(const String& value,bool persist) {
   DynamicJsonDocument d(2048);if(!available||output||deserializeJson(d,value)||!d.is<JsonObject>()||!d["latitude"].is<double>()||!d["longitude"].is<double>()||!d["tiles"].is<unsigned>()||!d["name"].is<const char*>()){error="Invalid map manifest";return false;}
   double lat=d["latitude"],lon=d["longitude"];unsigned z=d["default_zoom"]|15;
   const char* name=d["name"];if(!isfinite(lat)||!isfinite(lon)||fabs(lat)>85.05112878||fabs(lon)>180||z<MinZoom||z>MaxZoom||!strlen(name)||strlen(name)>96||!meshmesh::validUtf8((const uint8_t*)name,strlen(name))){error="Invalid map bounds or name";return false;}
+#if T5_NETWORK_MAP
+  if(!persist){
+    uint32_t id=d["vector_id"]|0u;
+    if(!setStyle(id?Region:Standard))return false;
+    if(id&&regionId!=id){regionId=id;invalidate();}
+  }
+#endif
   if(persist){
   if(!storeCatalog(catalogName(name,lat,lon,z),value)){error="Cannot save map catalog entry";return false;}
   String p="/meshmesh/maps/area.json";SD.remove(p+".part");File f=SD.open(p+".part",FILE_WRITE);if(!f){error="Cannot save map manifest";return false;}
@@ -334,6 +374,9 @@ String Maps::command(const String& line) {
 }
 // Web tiles: the worker downloads and decodes; the loop shows the tile at once and
 // writes the same MMT1 file an upload would, in 4 KB steps so LoRa keeps its turn.
+#if T5_NETWORK_MAP
+#include "T5Area.inc"
+#endif
 void Maps::netTick(){
 #if !defined(MM_COMPACT)
   bool on=internet.online();
@@ -341,7 +384,27 @@ void Maps::netTick(){
   if(!cacheOut){
     int z,x,y;const uint16_t* pixels;double lat,lon;
     switch(internet.result(z,x,y,pixels,lat,lon)){
+#if T5_NETWORK_MAP
+    case Internet::VectorOk:case Internet::VectorFailed:
+      internet.release();
+      if(stage==Cancel)endRegion(Idle);
+      else if(internet.error.length()){error=internet.error;endRegion(Failed);}
+      else{stage=Render;dirty=true;}
+      break;
+    case Internet::RenderOk:
+      if(stage==Render){
+        vectorWrite=true;cacheBegin(z,x,y,pixels);vectorWrite=false;
+        if(!cacheOut){error="SD write";endRegion(Failed);}else stage=Writing;
+      }
+      internet.release();break;
+#endif
     case Internet::TileOk:
+#if T5_NETWORK_MAP
+      if(z==19){
+        if(terrainBusy){cacheBegin(z,x,y,pixels);if(!cacheOut){terrainBusy=false;terrainFailed=true;}}
+        internet.release();break;
+      }
+#endif
       for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y&&t.fetch&&t.pixels){
         if(output&&destination==path(z,x,y)){t.z=-1;t.fetch=false;dirty=true;break;}
 #if defined(MM_BOARD_T5)
@@ -355,6 +418,9 @@ void Maps::netTick(){
       }
       internet.release();break;
     case Internet::TileFailed:
+#if T5_NETWORK_MAP
+      if(z==19){terrainBusy=false;terrainFailed=true;error=internet.error;dirty=true;internet.release();break;}
+#endif
       failed[failedNext]={z,x,y,millis()};failedNext=(failedNext+1)%(sizeof failed/sizeof *failed);
       for(auto& t:tiles)if(t.z==z&&t.x==x&&t.y==y&&t.fetch){t.fetch=false;t.missing=true;dirty=true;}
       internet.release();break;
@@ -365,7 +431,14 @@ void Maps::netTick(){
     default:break;
     }
   }
+#if T5_NETWORK_MAP
+  if(terrainBusy&&!cacheOut&&internet.idle()){terrainFailed=!stored;terrainBusy=false;dirty=true;}
+  if(working()&&regionTick())return;
+#endif
   if(!on||!internet.idle())return;
+#if T5_NETWORK_MAP
+  if(style==Region||selectingArea)return;
+#endif
   if(!haveCenter){if(!locateAt||millis()-locateAt>300000){locateAt=millis();internet.locate();}return;}
   Tile* next=nullptr;
   for(auto& t:tiles)if(t.fetch&&t.z==zoom&&millis()-t.stamp<3000&&(!next||int32_t(t.stamp-next->stamp)>0))next=&t;
@@ -373,14 +446,24 @@ void Maps::netTick(){
 #endif
 }
 void Maps::cacheBegin(int z,int x,int y,const uint16_t* pixels){
+#if T5_NETWORK_MAP
+  stored=false;
+#endif
   if(output)return;
   if(!cacheBuffer)cacheBuffer=(uint8_t*)heap_caps_malloc(Pixels*4,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);if(!cacheBuffer)return;
-  uint32_t n=0;for(uint32_t i=0;i<Pixels;){uint16_t c=pixels[i];uint32_t run=1;while(i+run<Pixels&&run<65535&&pixels[i+run]==c)run++;
+  uint32_t n=0;for(uint32_t i=0;i<Pixels;){uint16_t c=pixels[i];uint32_t run=1;while(i+run<Pixels&&run<(z==19?65532u:65535u)&&pixels[i+run]==c)run++;
     cacheBuffer[n]=run;cacheBuffer[n+1]=run>>8;cacheBuffer[n+2]=c;cacheBuffer[n+3]=c>>8;n+=4;i+=run;}
   // Free space is slow to compute on a large FAT volume: refresh it once a minute.
   if(!freeAt||millis()-freeAt>60000){freeAt=millis();freeBytes=SD.totalBytes()-SD.usedBytes();}
   if(freeBytes<n+65536){error="SD full: web tiles not cached";return;}
-  SD.mkdir("/meshmesh/maps/"+String(z));cacheZ=z;cacheX=x;cacheY=y;cacheTarget=path(z,x,y);SD.remove(cacheTarget+".part");cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);if(!cacheOut)return;
+#if T5_NETWORK_MAP
+  if(vectorWrite){
+    SD.mkdir(vectorRoot(writingId)+"/"+String(z));
+    cacheTarget=vectorPath(writingId,z,x,y);
+  }else
+#endif
+  {SD.mkdir("/meshmesh/maps/"+String(z));cacheTarget=path(z,x,y);}
+  cacheZ=z;cacheX=x;cacheY=y;SD.remove(cacheTarget+".part");cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);if(!cacheOut)return;
   uint8_t h[24]={};memcpy(h,"MMT1",4);h[4]=z;put32(h+8,x);put32(h+12,y);put32(h+16,n);put32(h+20,mapCrc(0xffffffff,cacheBuffer,n)^0xffffffff);
   if(cacheOut.write(h,24)!=24){cacheOut.close();SD.remove(cacheTarget+".part");return;}
   cacheSize=n;cacheAt=0;freeBytes-=n+24;
@@ -392,10 +475,16 @@ void Maps::cacheTick(){
   cacheAt+=n;if(cacheAt<cacheSize)return;
   cacheOut.flush();cacheOut.close();
   // Same replacement order as uploads: the previous complete tile survives a power cut.
-  String old=cacheTarget+".old";SD.remove(old);bool previous=SD.exists(cacheTarget);
+  String old=cacheTarget+".old";
+  if(!SD.exists(cacheTarget)&&SD.exists(old)&&!SD.rename(old,cacheTarget)){error="SD recovery";return;}
+  SD.remove(old);bool previous=SD.exists(cacheTarget);
   if(previous&&!SD.rename(cacheTarget,old)){SD.remove(cacheTarget+".part");return;}
   if(!SD.rename(cacheTarget+".part",cacheTarget)){if(previous)SD.rename(old,cacheTarget);return;}
   SD.remove(old);
+#if T5_NETWORK_MAP
+  stored=true;
+  if(stage==Writing||stage==Cancel)return;
+#endif
   for(auto& t:tiles)if(t.z==cacheZ&&t.x==cacheX&&t.y==cacheY&&t.ready){t.saved=true;dirty=true;}
 }
 
@@ -424,6 +513,9 @@ bool Maps::heightAt(double lat,double lon,float& height){
 #else
  if(!available||fabs(lat)>85.05112878)return true;
  if(output)return false;
+#if T5_NETWORK_MAP
+ if(terrainBusy)return false;
+#endif
  if(pending){
   auto& g=*pending;
   uint8_t block[1024];
@@ -466,6 +558,16 @@ bool Maps::heightAt(double lat,double lon,float& height){
     if(!SD.exists(target)&&SD.exists(target+".old"))SD.rename(target+".old",target);
     demFile=SD.open(target);
     if(demFile){pending=&g;bytesLeft=0;}
+#if T5_NETWORK_MAP
+    else if(internet.online()&&!working()){
+      if(terrainFailed&&tx==terrainX&&ty==terrainY){terrainFailed=false;return true;}
+      if(internet.backingOff())return true;
+      g.x=g.y=-1;
+      if(!cacheOut&&internet.idle()&&internet.fetchTile(19,tx,ty)){
+        terrainX=tx;terrainY=ty;terrainBusy=true;terrainFailed=false;dirty=true;
+      }
+    }
+#endif
    }
    return false;
   }

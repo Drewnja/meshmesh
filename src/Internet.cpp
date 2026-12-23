@@ -8,12 +8,19 @@ Internet internet;
 #include "Version.h"
 #include "WifiDiagnostics.h"
 #include "RootCerts.h"
+#if defined(MM_BOARD_T5)
+#include "T5Vector.h"
+bool decodeTerrain(const uint8_t*,size_t,uint16_t*,String&);
+#endif
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <esp_heap_caps.h>
+#if defined(MM_BOARD_T5)
+#include <mbedtls/platform.h>
+#endif
 #include <esp_sntp.h>
 #include <esp_wifi.h>
 bool decodePngTile(const uint8_t* png,size_t size,uint16_t* out,String& error);
@@ -29,18 +36,30 @@ const size_t BodyMax=768*1024;
 // Worker hand-off: the loop fills a job and sets Busy; the worker sets Done;
 // the loop reads the result and sets Idle. Buffers belong to whoever holds the phase.
 enum Phase {Idle,Busy,Done};
-enum Kind {JobTile,JobLocate};
+enum Kind {JobTile,JobLocate,JobQuery,JobRender};
+#if defined(MM_BOARD_T5)
+String queryUrl;
+#endif
 struct Job {Kind kind;int z,x,y;bool ok;int code;double lat,lon;uint32_t bytes;char error[64];char url[192];};
 volatile Phase phase=Idle;Job job;portMUX_TYPE guard=portMUX_INITIALIZER_UNLOCKED;
 TaskHandle_t worker=nullptr;uint16_t* pixels=nullptr;uint8_t* body=nullptr;
 
+#if defined(MM_BOARD_T5)
+// The SDK defaults to internal RAM. With BLE and Wi-Fi up even a single
+// 16 KiB TLS record may not fit. Only the map worker uses external RAM.
+void* tlsCalloc(size_t count,size_t size){
+  bool mapTask=worker && xTaskGetCurrentTaskHandle()==worker;
+  return heap_caps_calloc(count,size,MALLOC_CAP_8BIT|(mapTask?MALLOC_CAP_SPIRAM:MALLOC_CAP_INTERNAL));
+}
+#endif
 Phase current(){taskENTER_CRITICAL(&guard);Phase p=phase;taskEXIT_CRITICAL(&guard);return p;}
 void setPhase(Phase p){taskENTER_CRITICAL(&guard);phase=p;taskEXIT_CRITICAL(&guard);}
 // Collects a response body in PSRAM; HTTPClient handles chunked encoding.
 class Sink:public Stream{
  public:
   size_t size=0;bool overflow=false;
-  size_t write(const uint8_t* bytes,size_t n) override{if(size+n>BodyMax){overflow=true;return 0;}memcpy(body+size,bytes,n);size+=n;return n;}
+  uint8_t* buffer=body;size_t capacity=BodyMax;
+  size_t write(const uint8_t* bytes,size_t n) override{if(n>capacity-size){overflow=true;return 0;}memcpy(buffer+size,bytes,n);size+=n;return n;}
   size_t write(uint8_t c) override{return write(&c,1);}
   int available() override{return 0;}int read() override{return -1;}int peek() override{return -1;}void flush() override{}
 };
@@ -49,13 +68,17 @@ bool get(const char* url,Sink& sink,int& code,char* error){
   bool secure=!strncmp(url,"https://",8);
   if(secure!=lastSecure){http->end();tls->stop();plain->stop();lastSecure=secure;}
   if(!(secure?http->begin(*tls,url):http->begin(*plain,url))){strlcpy(error,"Bad URL",64);code=0;return false;}
-  http->setUserAgent(Agent);http->setConnectTimeout(10000);http->setTimeout(12000);
+  http->setUserAgent(Agent);http->setConnectTimeout(10000);http->setTimeout(strstr(url,"/interpreter?")?32000:12000);
   code=http->GET();
   if(code!=200){
     if(code<0)snprintf(error,64,"%s",HTTPClient::errorToString(code).c_str());else snprintf(error,64,"HTTP %d",code);
+#if defined(MM_BOARD_T5)
+    if(secure&&code<0){char reason[96]={};int rc=tls->lastError(reason,sizeof(reason));
+      if(rc)snprintf(error,64,"TLS %d %.44s",rc,reason);}
+#endif
     http->end();if(code<0){tls->stop();plain->stop();}return false;
   }
-  int length=http->getSize();if(length>int(BodyMax)){http->end();strlcpy(error,"Response too large",64);return false;}
+  int length=http->getSize();if(length>int(sink.capacity)){http->end();strlcpy(error,"Response too large",64);return false;}
   int got=http->writeToStream(&sink);http->end();
   if(got<0||sink.overflow||(length>0&&got!=length)){snprintf(error,64,"Transfer error %d",got);tls->stop();plain->stop();return false;}
   return true;
@@ -76,10 +99,27 @@ void work(void*){
     ulTaskNotifyTake(pdTRUE,portMAX_DELAY);if(current()!=Busy)continue;
     Job j=job;j.ok=false;j.code=0;j.bytes=0;j.error[0]=0;
     // Certificate validity needs the date; NTP normally sets it within seconds.
-    if(time(nullptr)<1735689600)strlcpy(j.error,"Clock not set",64);
+    if(j.kind!=JobRender&&time(nullptr)<1735689600)strlcpy(j.error,"Clock not set",64);
+#if defined(MM_BOARD_T5)
+    else if(j.kind==JobQuery){
+      Sink sink;sink.capacity=1536*1024;
+      sink.buffer=(uint8_t*)heap_caps_malloc(sink.capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+      if(!sink.buffer)strlcpy(j.error,"Region RAM",64);
+      else{
+        j.ok=get(queryUrl.c_str(),sink,j.code,j.error);j.bytes=sink.size;
+        if(j.ok){String reason;j.ok=t5vector::parse(sink.buffer,sink.size,reason);if(!j.ok)strlcpy(j.error,reason.c_str(),64);}
+        free(sink.buffer);
+      }
+    }else if(j.kind==JobRender){t5vector::render(j.z,j.x,j.y,pixels);j.ok=true;}
+#endif
     else if(j.kind==JobTile){
       Sink sink;j.ok=get(j.url,sink,j.code,j.error);j.bytes=sink.size;
-      if(j.ok){String reason;j.ok=decodePngTile(body,sink.size,pixels,reason);if(!j.ok)strlcpy(j.error,reason.c_str(),64);}
+      if(j.ok){String reason;
+#if defined(MM_BOARD_T5)
+        if(j.z==19)j.ok=decodeTerrain(body,sink.size,pixels,reason);
+        else
+#endif
+        j.ok=decodePngTile(body,sink.size,pixels,reason);if(!j.ok)strlcpy(j.error,reason.c_str(),64);}
     }
     else j.ok=locateBy("https://get.geojs.io/v1/ip/geo.json",j)||locateBy("https://ipapi.co/json/",j);
     job=j;setPhase(Done);
@@ -95,6 +135,9 @@ void Internet::begin(){
   else strlcpy(tileTemplate,DefaultTiles,sizeof tileTemplate);
   sntp_set_time_sync_notification_cb(ntpReady);ntpDue=millis()+60000;
 #if !defined(MM_COMPACT)
+#if defined(MM_BOARD_T5)
+  if(psramFound())mbedtls_platform_set_calloc_free(tlsCalloc,heap_caps_free);
+#endif
   pixels=(uint16_t*)heap_caps_malloc(256*256*2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);body=(uint8_t*)heap_caps_malloc(BodyMax,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
   // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
   if(!pixels||!body||xTaskCreatePinnedToCore(work,"internet",12288,nullptr,1,&worker,0)!=pdPASS){free(pixels);free(body);pixels=nullptr;body=nullptr;worker=nullptr;error="Internet task RAM";}
@@ -215,13 +258,32 @@ bool Internet::idle(){return worker&&current()==Idle;}
 bool Internet::backingOff(){return int32_t(millis()-backoffUntil)<0;}
 bool Internet::fetchTile(int z,int x,int y){
   if(!online()||!idle()||backingOff())return false;
-  job.kind=JobTile;job.z=z;job.x=x;job.y=y;strlcpy(job.url,urlFor(z,x,y).c_str(),sizeof job.url);setPhase(Busy);xTaskNotifyGive(worker);return true;
+  String url=urlFor(z,x,y);
+#if defined(MM_BOARD_T5)
+  if(z==19)url="https://elevation-tiles-prod.s3.amazonaws.com/terrarium/12/"+String(x)+"/"+String(y)+".png";
+#endif
+  if(!url.length()||url.length()>=sizeof job.url)return false;
+  job.kind=JobTile;job.z=z;job.x=x;job.y=y;strlcpy(job.url,url.c_str(),sizeof job.url);setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
+#if defined(MM_BOARD_T5)
+bool Internet::queryVector(const String& url){
+  if(!online()||!idle()||backingOff()||!url.length())return false;
+  queryUrl=url;if(queryUrl.length()!=url.length())return false;
+  job.kind=JobQuery;setPhase(Busy);xTaskNotifyGive(worker);return true;
+}
+bool Internet::renderVector(int z,int x,int y){
+  if(!idle())return false;
+  job.kind=JobRender;job.z=z;job.x=x;job.y=y;setPhase(Busy);xTaskNotifyGive(worker);return true;
+}
+#endif
 bool Internet::locate(){if(!online()||!idle())return false;job.kind=JobLocate;setPhase(Busy);xTaskNotifyGive(worker);return true;}
 Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,double& lat,double& lon){
   if(!worker||current()!=Done)return None;
   z=job.z;x=job.x;y=job.y;out=pixels;lat=job.lat;lon=job.lon;bytes+=job.bytes;
+  if(job.ok)error="";
   if(!job.ok){error=job.error;if(job.code==403||job.code==418||job.code==429)backoffUntil=millis()+120000;}
+  if(job.kind==JobQuery)return job.ok?VectorOk:VectorFailed;
+  if(job.kind==JobRender)return job.ok?RenderOk:VectorFailed;
   if(job.kind==JobLocate)return job.ok?Located:LocateFailed;
   if(job.ok)tiles++;else tileErrors++;return job.ok?TileOk:TileFailed;
 }

@@ -1159,6 +1159,16 @@
   "ru": "Батарея садится",
   "text": "Pil az"
  },
+ "45646152": {
+  "en": "Wi-Fi client on",
+  "ru": "Wi-Fi-клиент включён",
+  "text": "Wi-Fi istemcisi açık"
+ },
+ "71a638af": {
+  "en": "Wi-Fi client off",
+  "ru": "Wi-Fi-клиент выключен",
+  "text": "Wi-Fi istemcisi kapalı"
+ },
  "674356ff": {
   "en": "Connecting to ",
   "ru": "Подключение к ",
@@ -4208,16 +4218,6 @@
   "en": "SD full: web tiles not cached",
   "ru": "SD заполнена: тайлы не сохраняются",
   "text": "SD dolu: web karoları saklanmıyor"
- },
- "45646152": {
-  "en": "Wi-Fi client on",
-  "ru": "Wi-Fi-клиент включён",
-  "text": "Wi-Fi istemcisi açık"
- },
- "71a638af": {
-  "en": "Wi-Fi client off",
-  "ru": "Wi-Fi-клиент выключен",
-  "text": "Wi-Fi istemcisi kapalı"
  },
  "13c4173d": {
   "en": "None",
@@ -9074,6 +9074,11 @@
   "ru": "Не удалось сохранить вид",
   "text": "Görünüm kaydedilemedi"
  },
+ "bfdc6e67": {
+  "en": "Files",
+  "ru": "Файлы",
+  "text": "Dosyalar"
+ },
  "51f22cd2": {
   "en": "Prediction",
   "ru": "Прогноз",
@@ -9158,11 +9163,6 @@
   "en": "Network",
   "ru": "Сеть",
   "text": "Ağ"
- },
- "f85efdd0": {
-  "en": "Repeaters",
-  "ru": "Репитеры",
-  "text": "Röleler"
  },
  "9a9f567b": {
   "en": "New nodes",
@@ -9254,15 +9254,55 @@
   "ru": "Убрать точку",
   "text": "Noktayı sil"
  },
+ "cb323aec": {
+  "en": "Standard",
+  "ru": "Обычный",
+  "text": "Standart"
+ },
+ "975b03c7": {
+  "en": "Monochrome",
+  "ru": "Монохром",
+  "text": "Tek renk"
+ },
+ "f85efdd0": {
+  "en": "Repeaters",
+  "ru": "Репитеры",
+  "text": "Röleler"
+ },
+ "76958187": {
+  "en": "Labels",
+  "ru": "Подписи",
+  "text": "Etiketler"
+ },
+ "14964c6d": {
+  "en": "Download",
+  "ru": "Скачать",
+  "text": "İndir"
+ },
+ "3de74bfa": {
+  "en": "Busy",
+  "ru": "Занято",
+  "text": "Meşgul"
+ },
  "95852298": {
   "en": "Group map",
   "ru": "Общая карта",
   "text": "Grup haritası"
  },
+ "7259da4c": {
+  "en": "Layers",
+  "ru": "Слои",
+  "text": "Katmanlar"
+ },
  "418c0719": {
   "en": "Save view",
   "ru": "Сохранить вид",
   "text": "Görünümü kaydet"
+ },
+ "f247a26b": {
+  "en": "File operation failed",
+  "ru": "Ошибка операции с файлом",
+  "text": "Dosya işlemi başarısız"
  },
  "ef59e9cf": {
   "en": "New counter",

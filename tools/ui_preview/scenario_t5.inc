@@ -69,6 +69,8 @@ static void t5Scenario(){
  hitKey(K::Lang);if(t5screen::keyboard().russian())t5Fail("locked portrait layout");
  shot("native-latin");portrait(40,36);t5Tap(40,36);
  t5Tap(230,506);t5Expect("map","\"page\":\"map\"");shot("native-map");groupScenario(false);
+ t5Tap(180,120);shot("layers");t5Tap(710,138);t5Tap(62,34);shot("monochrome");
+ t5Tap(180,120);t5Tap(225,138);t5Tap(468,480);shot("overpass");t5Tap(62,34);t5Tap(62,34);
  t5Tap(535,493);t5Expect("view saved",tr("View saved on SD","Вид сохранён на SD"));shot("native-map-saved");
  t5Tap(224,34);
  // The SD card vanishes between rendering the action and tapping it.
@@ -77,7 +79,17 @@ static void t5Scenario(){
  t5Tap(912,215);if(maps.zoom!=z+1)t5Fail("map zoom in");
  t5Tap(912,326);if(maps.zoom!=z)t5Fail("map zoom out");
  t5Tap(450,316);shot("native-map-pin");t5Tap(891,504);t5Expect("map contact","\"page\":\"node\"");shot("native-node");
+ {
+  auto& contact=meshRadio.peers[0];auto oldLength=contact.pathLength;auto oldTrace=remote::trace;
+  contact.pathLength=2;meshRadio.dirty=true;tick();
+  auto& tr=remote::trace;tr.id=contact.id;tr.state=remote::Done;tr.hops=2;
+  tr.hashes[0]=0x12;tr.hashes[1]=0x34;tr.snr[0]=24;tr.snr[1]=-9;tr.snr[2]=4;
+  t5Tap(785,340);t5Expect("trace card","\"page\":\"remote\"");shot("trace-card");
+  t5Tap(62,34);t5Expect("trace back","\"page\":\"node\"");
+  contact.pathLength=oldLength;remote::trace=oldTrace;
+ }
  key(0x85);t5Tap(891,39);t5Expect("saved maps","\"page\":\"library\"");shot("native-library");
+ t5Tap(865,34);shot("documents");t5Tap(196,121);shot("reader");t5Tap(893,494);shot("reader-next");t5Tap(62,34);t5Tap(62,34);
  t5Tap(245,124);t5Expect("open saved map","\"page\":\"map\"");
  if(portalActive())portalToggle();
  internet.state=Internet::Online;internet.ssid="Studio";internet.enabled=true;internet.seenCount=3;
@@ -142,7 +154,7 @@ static void t5Scenario(){
   t5Press(0x82);t5Expect("home before the rotation","\"page\":\"home\"");
   static uint8_t straight[t5screen::Width*t5screen::Height];
   memcpy(straight,t5screen::frame(),sizeof straight);
-  config.rotate180=true;tick();
+  config.rotate180=true;fakeMillis+=200;uiTick(); // Redraw before time-dependent home counters advance a full second.
   if(!t5screen::rotated())t5Fail("the frame is rotated");
   const uint8_t* turned=t5screen::frame();
   for(int i=0;i<t5screen::Width*t5screen::Height;i++)if(turned[i]!=straight[t5screen::Width*t5screen::Height-1-i])t5Fail("rotated frame is the straight one turned");
@@ -278,6 +290,8 @@ static void t5Scenario(){
  while(status("composer").length())key(8);
  t5TapKey(t5KeyOf(K::Hide));
  key(0x82);key(0x85);shot("portrait-map");groupScenario(true);
+ portrait(180,120);shot("portrait-layers");portrait(395,166);portrait(62,34);shot("portrait-mono");
+ portrait(180,120);portrait(130,166);portrait(260,852);shot("portrait-overpass");portrait(62,34);portrait(62,34);
  portrait(315,909);t5Expect("portrait view saved",tr("View saved on SD","Вид сохранён на SD"));
  portrait(163,34); // dismiss the save confirmation
  double lon=maps.longitude,lat=maps.latitude;

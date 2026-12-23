@@ -9,6 +9,9 @@
 #include "Maps.h"
 #if defined(MM_BOARD_T5)
 #include "RadioAtlas.h"
+#if !MM_UI_PREVIEW && !MM_QEMU
+#include <SD.h>
+#endif
 #endif
 #include "Navigation.h"
 #include "Radar.h"

@@ -25,7 +25,7 @@ void caption(int x,int y,int w,const String& s,int align=0,bool inverse=false){
 void symbol(Icon i,int x,int y,int size=18,bool inverse=false){
  drawIcon(screen(),i,x,y,size,inverse?255:0,inverse?0:255,inverse?255:0);
 }
-enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas, PaperStory, PaperFeeds, PaperToggle, Group };
+enum Command { Pick=512, Path, Reply, OpenInput, Cursor, Place, Extra, Previous, Next, AdjustMinus, AdjustPlus, ChooseRole, Shortcuts, Shortcut, MapLocate, MapNetwork, MapContact, JoinWifi, ForgetWifi, RescanWifi, PickGame, NodeButton, SaveMap, RefitMap, Atlas, PaperStory, PaperFeeds, PaperToggle, Group, Layer, Reader };
 struct Spot { int16_t x,y,w,h,cmd,arg,limit; };
 Spot spots[48];int used=0,previous=-1,next=-1;
 bool expanded=false,shortcuts=false;Page drawnPage=Home;
@@ -86,6 +86,8 @@ void header(){
    if(index>=0)action(tall()?270:780,y,tall()?270:180,h,t("Reply","Ответить"),Reply,false,index);
   }
   if(tall()&&(left.length()||channels::isChannel(recipient)))d.drawFastHLine(20,138,w-40,0);
+ }else if(page==Library){
+  action(w-176,2,170,68,t("Files","Файлы"),Reader,true,-1);
  }else{
   int mv=hardware.batteryMv;
   if(!tall()||page==Home){
@@ -520,14 +522,17 @@ void shared(){
 }
 #include "UiT5Map.inc"
 #include "UiT5Connections.inc"
+#include "UiT5Reader.inc"
 #include "UiT5Gazette.inc"
-bool direct(){return !locked&&(page==Gazette||editing||page==Home||page==Folder||page==Settings||page==Threads||page==Chat||
+bool direct(){return !locked&&(tracePage()||page==Gazette||editing||page==Home||page==Folder||page==Settings||page==Threads||page==Chat||
  page==Library||page==Network||page==NetList||page==Node||page==Nodes||page==Map||page==Radio||page==Display||page==RolePick);}
 void render(GFXcanvas8& d){
  surface.panel=&d;hardware.font.begin(surface);
  if(page!=drawnPage||locked||editing)expanded=shortcuts=false;
+ if(page!=Library||locked){notes::open=false;notes::content="";}
  if(page!=NetList||locked||editing)forgetSsid="";
- if(page!=Map||locked)pinId=0;
+ if(page!=Map||locked){pinId=0;layers::sheet=layers::Closed;}
+ maps.selectingArea=layers::sheet==layers::Area;
  if(page!=Map||mapPathShown)gm::mode=gm::Closed;
  if(page==Map&&mapPathShown&&drawnPage==Chat)fitPaperRoute();
  if(page==Gazette&&drawnPage!=Gazette&&drawnPage!=Chat)gazette::resetView();
@@ -535,6 +540,8 @@ void render(GFXcanvas8& d){
  if(!direct())shared();
  else{
   if(editing||t5screen::view.keyboard)input();
+  else if(tracePage())traceCard();
+  else if(page==Library&&notes::open)notes::draw();
   else if(page==Gazette)gazette::draw();
   else if(page==Map)paperMap();
   else{
@@ -572,7 +579,9 @@ bool swipe(char gesture){
  if(editing||t5screen::view.keyboard)return true;
  if(dirty)return true;
  forgetSsid="";
+ if(page==Library&&notes::open)return true;
  if(page==Map){
+  if(layers::sheet!=layers::Closed)return true;
   if(scan.mode>=LinkScan::Running&&!scan.overlay)return true;
   if(gm::mode!=gm::Closed&&gm::mode!=gm::Drawing)return true;
   int dx=tall()?180:320,dy=tall()?320:180;
@@ -599,6 +608,8 @@ bool tap(char gesture,int x,int y){
   case PickGame:if(playMenu){playSel=r.arg;uiKey(Enter);}break;
   case NodeButton:nodeTap(r.arg);break;
   case Atlas:scan.command(r.arg);break;
+  case Reader:notes::tap(r.arg);break;
+  case Layer:layers::tap(r.arg);break;
   case Group:gm::action(r.arg);break;
   case RefitMap:pinId=0;fitPaperRoute();break;
   case SaveMap:
@@ -655,7 +666,7 @@ bool tap(char gesture,int x,int y){
   return true;
  }
  if(page==Map&&!locked&&!editing&&gm::mode!=gm::Closed)gm::point(x,y);
- else if(page==Map&&!locked&&!editing)mapTap(gesture,x,y);
+ else if(page==Map&&!locked&&!editing&&layers::sheet==layers::Closed)mapTap(gesture,x,y);
  return shortcuts||direct()||(tall()?y>=405:x>=640||y<30||y>=510);
 }
 } // namespace paperui

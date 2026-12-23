@@ -203,7 +203,7 @@ struct LinkScan {
   if(mode!=Ready){
    int cw=min(w-48,520),ch=136,cx=(w-cw)/2,cy=(h+66-ch)/2;
    for(int j=0;j<2;j++)d.drawRoundRect(cx+j,cy+j,cw-2*j,ch-2*j,14-j,0);
-   String head=mode==Running?t("Reading map from SD...","Чтение карты с SD..."):
+   String head=mode==Running?(maps.terrainBusy?String("Wi-Fi → SD…"):t("Reading map from SD...","Чтение карты с SD...")):
                mode==Range?"A–B · 100"+t(" m"," м")+" – 50"+t(" km"," км"):
                t("Load relief on SD","Загрузите рельеф на SD");
    caption(cx+16,cy+56,cw-32,head,1);

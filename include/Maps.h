@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include "Board.h"
 #include <ArduinoJson.h>
 #if defined(MM_NRF52)
 // nRF52 boards: no SD card for offline maps (src/nrf52/Stubs.cpp answers the map commands).
@@ -11,6 +12,9 @@ class Maps {
 };
 #else
 #include <FS.h>
+#if defined(MM_BOARD_T5)
+#include "T5Area.h"
+#endif
 class GFXcanvas8;
 class Maps {
  public:
@@ -20,6 +24,24 @@ class Maps {
   String title="",error="";
   uint32_t tileCount=0;
   unsigned visibleTiles=0,fetching=0;bool waiting=false,located=false;
+#if defined(MM_BOARD_T5)
+  enum Style {Standard,Region};
+  Style style=Standard;
+  enum Stage {Idle,Query,Render,Writing,Finished,Failed,Cancel} stage=Idle;
+  T5Area area;
+  unsigned completed=0;
+  bool working() const{return (stage>=Query&&stage<=Writing)||stage==Cancel;}
+  bool terrainBusy=false,selectingArea=false;
+#if defined(ARDUINO_ARCH_ESP32)
+  bool setStyle(Style next);
+  bool download(const T5Area& box);
+  void cancelRegion(){if(working())stage=Cancel;}
+#else
+  bool setStyle(Style next){style=next;dirty=true;return true;}
+  bool download(const T5Area& box){area=box;stage=Query;return true;}
+  void cancelRegion(){stage=Idle;}
+#endif
+#endif
   static const int MinZoom=3,MaxZoom=18;
   void begin();void tick();void draw(int x,int y,int w,int h);
 #if defined(MM_BOARD_T5)
@@ -59,6 +81,14 @@ class Maps {
   double bounds[4]={};bool haveBounds=false;
   void readBounds(JsonVariantConst d);
   bool wasOnline=false,viewChanged=false;uint32_t viewChangedAt=0,locateAt=0;
+#if defined(MM_BOARD_T5) && defined(ARDUINO_ARCH_ESP32)
+  uint32_t regionId=0,writingId=0;
+  int areaZ=0,areaX=0,areaY=0;
+  bool stored=false,vectorWrite=false,terrainFailed=false;
+  int terrainX=-1,terrainY=-1;
+  bool regionTick();
+  void endRegion(Stage state);
+#endif
   void netTick();void cacheTick();void cacheBegin(int z,int x,int y,const uint16_t* pixels);bool recentlyFailed(int z,int x,int y);
   void markView();void saveView();
   File input,output;String destination;

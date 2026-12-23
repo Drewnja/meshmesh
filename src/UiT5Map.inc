@@ -90,10 +90,16 @@ void paperStops(const PaperProjection& proj){
   d.fillCircle(x,y,17,255);d.fillCircle(x,y,14,0);d.fillCircle(x,y,10,255);d.fillCircle(x,y,6,0);
  }
 }
+void mapPanel(int x,int y,int w,int h,bool inv=false){
+ auto& d=screen();d.fillRoundRect(x,y,w,h,16,inv?0:255);
+ for(int j=0;j<2;j++)d.drawRoundRect(x+j,y+j,w-2*j,h-2*j,16-j,0);
+}
+#include "UiT5Layers.inc"
 void paperPins(const PaperProjection& proj){
  auto& d=screen();
  for(unsigned i=0;i<meshRadio.peerCount;i++){
   const auto& p=meshRadio.peers[i];int x,y;
+  if(!mapPathShown&&!(p.type==2?layers::relays:layers::peers))continue;
   if(!p.position||!proj.project(p.latitude,p.longitude,x,y))continue;
   pins[pinCount++]={p.id,int16_t(x),int16_t(y),0};
  }
@@ -103,7 +109,7 @@ void paperPins(const PaperProjection& proj){
   auto* p=meshRadio.findContact(pt.id);if(!p)continue;
   // The footer identifies a tapped stop. Keep even its own label off the dashed path.
   String name;int w=0;
-  bool show=!mapPathShown&&y>94&&y<proj.h-92;
+  bool show=layers::names&&!mapPathShown&&y>94&&y<proj.h-92;
   if(show){name=fit(p->name,80,small);w=measure(name,small)*2+18;show=x+w+20<proj.w-94;}
   for(int k=0;k<pinCount&&show;k++)if(i!=k&&abs(pins[k].y-y)<36&&
     pins[k].x<x+w+38&&pins[k].x+pins[k].labelWidth>=x-4)show=false;
@@ -130,17 +136,16 @@ void paperScale(const PaperProjection& proj){
  d.fillRect(18,y-24,px,3,0);d.fillRect(18,y-30,3,9,0);d.fillRect(15+px,y-30,3,9,0);
  label(18,y,176,"© OpenStreetMap",small);
 }
-void mapPanel(int x,int y,int w,int h,bool inv=false){
- auto& d=screen();d.fillRoundRect(x,y,w,h,16,inv?0:255);
- for(int j=0;j<2;j++)d.drawRoundRect(x+j,y+j,w-2*j,h-2*j,16-j,0);
-}
 #include "UiT5Atlas.inc"
 #include "UiT5Group.inc"
 void paperMap(){
+ layers::load();
+ if(layers::sheet!=layers::Closed){layers::draw();return;}
  if(scan.mode>=LinkScan::Running&&!scan.overlay){scan.panel();return;}
  if(gm::mode!=gm::Closed){gm::draw();return;}
  auto& d=screen();int w=d.width(),h=d.height();
  maps.drawPaper(d,0,0,w,h);
+ if(layers::mono)layers::contrast();
  pinCount=0;
  if(maps.haveCenter){
   PaperProjection proj;
@@ -149,7 +154,7 @@ void paperMap(){
    d.fillRect(w/2-16,h/2-1,33,3,0);d.fillRect(w/2-1,h/2-16,3,33,0);
   }
   if(scan.overlay)scan.mapOverlay(proj);
-  else{paperTrail(proj);paperPins(proj);paperStops(proj);gm::overlay(proj);}
+  else{if(mapPathShown||layers::trail)paperTrail(proj);paperPins(proj);paperStops(proj);gm::overlay(proj);}
  }else{
   symbol(IcPin,w/2,h/2-56,32);
   caption(16,h/2+12,w-32,internet.online()?t("Finding location by IP...","Определяю положение по IP..."):t("Connect Wi-Fi or load a map","Подключите Wi-Fi или загрузите карту"),1);
@@ -193,6 +198,7 @@ void paperMap(){
  if(scan.overlay)return;
  if(scan.mode!=LinkScan::Off){scan.picker();return;}
  if(!mapPathShown&&maps.haveCenter){
+  layers::button(116,89,140,70,t("Layers","Слои"),layers::Open,layers::mono);
   mapPanel(12,94,96,60,true);
   caption(14,132,92,"A–B",1,true);spot(8,90,104,68,Atlas,3);
  }

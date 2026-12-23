@@ -158,3 +158,24 @@ void nodeTap(int kind){
  NodeAction acts[6];int n=nodeActions(*p,acts);
  for(int i=0;i<n;i++)if(acts[i]==kind){::action=i;uiKey(Enter);return;}
 }
+
+// A chat node has no server controls. Give its trace the entire display.
+bool tracePage(){auto* p=focusedPeer();return page==Remote&&p&&p->type==1;}
+void traceCard(){
+ auto& d=screen();int w=d.width(),h=d.height();
+ auto& tr=remote::trace;
+ action(8,6,150,72,t("Back","Назад"),KeyBack,true);
+ caption(168,50,w-188,focusedPeer()->name,1);
+ d.fillRect(0,84,w,2,0);
+ if(tr.id==focusNode&&tr.state==remote::Done&&tr.hops<=16){
+  int rows=tall()?17:9,cols=tall()?1:2;
+  for(int i=0;i<=tr.hops;i++){
+   int x=20+(i/rows)*(w/cols),y=121+(i%rows)*(tall()?43:37);
+   char hash[4];snprintf(hash,sizeof hash,"%02X",tr.hashes[min(i,15)]);
+   label(x,y,62,String(i+1),small);
+   caption(x+62,y,124,i==tr.hops?t("you ","вы "):String(hash));
+   label(x+190,y,w/cols-224,"SNR "+String(tr.snr[i]/4.f,1)+" dB",body,2);
+  }
+ }else caption(18,h/2,w-36,tr.id==focusNode&&tr.state!=remote::Idle?remoteState(tr.state,""):t("No route through repeaters to trace","Нет маршрута через ретрансляторы"),1);
+ if(tr.id!=focusNode||tr.state!=remote::Waiting)action(16,h-90,w-32,82,t("Trace","Трасса"),Enter,true);
+}

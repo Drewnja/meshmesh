@@ -37,7 +37,11 @@ class Internet {
   // Tile and location jobs; one at a time. Results stay owned by the worker
   // until the loop calls release().
   bool idle();bool fetchTile(int z,int x,int y);bool locate();
-  enum Result {None,TileOk,TileFailed,Located,LocateFailed};
+  enum Result {None,TileOk,TileFailed,Located,LocateFailed,VectorOk,VectorFailed,RenderOk};
+#if defined(MM_BOARD_T5)
+  bool queryVector(const String& url);
+  bool renderVector(int z,int x,int y);
+#endif
   Result result(int& z,int& x,int& y,const uint16_t*& pixels,double& lat,double& lon);
   void release();
   String tileUrl();bool setTileUrl(const String& value);

@@ -1159,6 +1159,16 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
+ "45646152": {
+  "en": "Wi-Fi client on",
+  "ru": "Wi-Fi-клиент включён",
+  "text": "Wi-Fi-Client an"
+ },
+ "71a638af": {
+  "en": "Wi-Fi client off",
+  "ru": "Wi-Fi-клиент выключен",
+  "text": "Wi-Fi-Client aus"
+ },
  "674356ff": {
   "en": "Connecting to ",
   "ru": "Подключение к ",
@@ -4208,16 +4218,6 @@
   "en": "SD full: web tiles not cached",
   "ru": "SD заполнена: тайлы не сохраняются",
   "text": "SD voll: Web-Kacheln nicht gespeichert"
- },
- "45646152": {
-  "en": "Wi-Fi client on",
-  "ru": "Wi-Fi-клиент включён",
-  "text": "Wi-Fi-Client an"
- },
- "71a638af": {
-  "en": "Wi-Fi client off",
-  "ru": "Wi-Fi-клиент выключен",
-  "text": "Wi-Fi-Client aus"
  },
  "13c4173d": {
   "en": "None",
@@ -9074,6 +9074,11 @@
   "ru": "Не удалось сохранить вид",
   "text": "Ansicht konnte nicht gespeichert werden"
  },
+ "bfdc6e67": {
+  "en": "Files",
+  "ru": "Файлы",
+  "text": "Dateien"
+ },
  "51f22cd2": {
   "en": "Prediction",
   "ru": "Прогноз",
@@ -9158,11 +9163,6 @@
   "en": "Network",
   "ru": "Сеть",
   "text": "Netz"
- },
- "f85efdd0": {
-  "en": "Repeaters",
-  "ru": "Репитеры",
-  "text": "Repeater"
  },
  "9a9f567b": {
   "en": "New nodes",
@@ -9254,15 +9254,55 @@
   "ru": "Убрать точку",
   "text": "Punkt zurück"
  },
+ "cb323aec": {
+  "en": "Standard",
+  "ru": "Обычный",
+  "text": "Standard"
+ },
+ "975b03c7": {
+  "en": "Monochrome",
+  "ru": "Монохром",
+  "text": "Monochrom"
+ },
+ "f85efdd0": {
+  "en": "Repeaters",
+  "ru": "Репитеры",
+  "text": "Repeater"
+ },
+ "76958187": {
+  "en": "Labels",
+  "ru": "Подписи",
+  "text": "Beschriftungen"
+ },
+ "14964c6d": {
+  "en": "Download",
+  "ru": "Скачать",
+  "text": "Herunterladen"
+ },
+ "3de74bfa": {
+  "en": "Busy",
+  "ru": "Занято",
+  "text": "Belegt"
+ },
  "95852298": {
   "en": "Group map",
   "ru": "Общая карта",
   "text": "Gruppenkarte"
  },
+ "7259da4c": {
+  "en": "Layers",
+  "ru": "Слои",
+  "text": "Ebenen"
+ },
  "418c0719": {
   "en": "Save view",
   "ru": "Сохранить вид",
   "text": "Ansicht speichern"
+ },
+ "f247a26b": {
+  "en": "File operation failed",
+  "ru": "Ошибка операции с файлом",
+  "text": "Dateivorgang fehlgeschlagen"
  },
  "ef59e9cf": {
   "en": "New counter",
