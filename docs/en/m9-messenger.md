@@ -7,6 +7,7 @@ Press **M** on the home screen to toggle device sound. A crossed-out bell in the
 On Home press **N** or the single speech bubble. The bubble still switches input languages while typing. Press **@** (Sym + P) on Home for diagnostics.
 
 The top banner shows the author, conversation and text. Press the double bubble **MSG** while it is visible to open the message. Banners stay hidden when locked. Turning off popups still lets you review notifications in the shade.
+On your home network the shade shows the web address next to the notification heading. Select Wi-Fi and press **S** to see the address and password on the network card. Use HTTP on a trusted network. The address can change with the network and the password changes on reboot.
 
 - **Up / Down** move between tiles, brightness and messages. Select a tile with **Left / Right**, toggle it with **OK** or open settings with **S**. On the brightness bar use **Left / Right** to adjust the backlight.
 - **OK** expands a stack. On an individual alert it opens the chat.

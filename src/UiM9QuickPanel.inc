@@ -45,8 +45,17 @@ mo::Rect ringNow(uint32_t now){
  r.w=mo::lerp(ringFrom.w,ringTo.w,e);r.h=mo::lerp(ringFrom.h,ringTo.h,e);return r;
 }
 // Takes the values from the device, whoever changed them (a key, the page, the app); true: the block looks different.
+String portalUrl;
+uint32_t addressAt=0;
 bool sync(uint32_t now){
  bool changed=!primed;
+ // Avoid a Wi-Fi stack call per frame. Refresh the lease even if the SSID is unchanged.
+ if(!primed||seenState!=internet.state||seenSsid!=internet.ssid||now-addressAt>=2000){
+  addressAt=now;
+  String ip=internet.online()?internet.address():String();
+  String url=ip.length()&&ip!="0.0.0.0"?"http://"+ip:String();
+  if(portalUrl!=url){portalUrl=url;changed=true;}
+ }
  for(int i=0;i<Tiles;i++){
   float v=wanted(i);
   if(!primed){from[i]=goal[i]=v;turnedAt[i]=now-1000;}
@@ -111,11 +120,11 @@ void switchBle(){
 }
 void settings(){
  flush();
- Page target=slider?Display:column==Wifi?(config.role==RoleNormal?NetList:Network):column==Ble?Network:column==Sound?TonesView:EnergyView;
+ Page target=slider?Display:column==Wifi?(config.role==RoleNormal&&!internet.online()?NetList:Network):column==Ble?Network:column==Sound?TonesView:EnergyView;
  if(page==target){shadeSettings(target);return;} // its draft, editor or selection stays
  if(target==EnergyView)energy::draftPolicy=energy::policy;
  if(target==TonesView)tonesui::open();
- int row=slider||(column==Ble&&target==Network)?2:0; // Brightness; Bluetooth LE
+ int row=slider||column==Ble?2:target==Network&&internet.online()?1:0; // Brightness; Bluetooth LE
  shadeSettings(target);
  if(row&&page==target)selected=row;
 }

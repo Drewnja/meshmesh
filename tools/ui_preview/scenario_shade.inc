@@ -44,6 +44,10 @@
   for(unsigned i=0;i<meshRadio.channelCount;i++)meshRadio.channelList[i].policy=channels::Channel().policy;
   previewMotion(2);key(0x82);pass(8000);banner(false,"nothing yet");shade(false,"closed at first");count(0,"empty at first");
   press('n');shade(true,"N on Home");look("shade-empty");
+  internet.enabled=true;internet.state=Internet::Online;internet.ssid="Home-WiFi";
+  look("shade-lan");press('s');must("\"page\":\"network\"","S shows the LAN credentials");
+  must("\"selected\":1","the connected network card");press(0x82);
+  internet.enabled=false;internet.state=Internet::Off;internet.ssid="";press('n');
   const bool radioBefore=bleActive(),soundBefore=config.sound;
   press(0xb7);press(13);check(bleActive()!=radioBefore,"BLE tile");press(13);
   press(0xb7);press(13);check(config.sound!=soundBefore,"sound tile");press(13);

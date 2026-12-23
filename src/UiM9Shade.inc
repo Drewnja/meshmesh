@@ -362,8 +362,12 @@ void draw(){
  if(edge>Top)d.fillRect(0,Top,W,min(edge,Foot)-Top,bg);
  if(from+Quick>Top||quickpanel::unfinished)quickpanel::draw(from,buttons&&!closing);
  if(from+ListY>Top){
-  text(12,from+Quick+14,t("Notifications","Уведомления"),dim);
-  if(total)textRight(308,from+Quick+14,String(total),dim,bold);
+  int right=308;
+  const String& url=quickpanel::portalUrl;
+  if(url.length()){textRight(right,from+Quick+14,url,accent);right-=measure(url)+12;}
+  String title=t("Notifications","Уведомления");
+  if(total)title+=" · "+String(total);
+  text(12,from+Quick+14,fit(title,right-12),dim);
  }
  if(blank.v>.05f){uint32_t k=mo::alpha(blank.v);int y=from+Quick+42;
   String none=t("All caught up","Новых нет");int w=measure(none)+22,x=(W-w)/2;
