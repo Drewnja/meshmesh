@@ -1717,6 +1717,9 @@ String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool
 #endif
 #endif
 void draw(){
+#if defined(MM_BOARD_M9)
+ if(shade::slideFrame())return;
+#endif
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
 #if MM_MOTION
  mo::frameBegin();mo::final=farewell||powerOffPending();
@@ -1737,7 +1740,7 @@ void draw(){
  return;}
 #if defined(MM_BOARD_M9)
  if(!locked&&!wakeOnly&&shade::cached()){
-  statusBar();mo::final=true;shade::draw();drawToast();motionPresent();return;
+  statusBar();mo::final=true;shade::draw();if(shade::slideFrame())return;drawToast();motionPresent();return;
  }
 #endif
  if(locked)drawLocked();
@@ -1784,7 +1787,7 @@ void draw(){
  statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();
 #if defined(MM_BOARD_M9)
  if(!locked&&!wakeOnly){
-  if(shade::visible()){mo::final=true;shade::draw();}
+  if(shade::visible()){mo::final=true;shade::draw();if(shade::slideFrame())return;}
   else if(banner::shown){mo::final=true;banner::draw();}
  }
 #endif

@@ -74,7 +74,9 @@ void hush(){for(unsigned i=0;i<total;i++){auto& it=items[order[i]];uint64_t id=c
  it.quiet=inbox::mode(id)==inbox::Silent||(c&&c->policy.muted&&inbox::mode(id)==inbox::Default);}}
 
 // Where everything belongs now. The springs take it there; a card new on the sheet starts just above its place.
+bool sliding=false;
 void layout(){
+ sliding=false;
  stopCount=stackCount=0;unsigned n=0;int y=ListY;bool taken[Max]={};
  for(unsigned i=0;i<total;i++)if(!taken[i]){
   unsigned from=n;
@@ -120,7 +122,7 @@ bool advance(uint32_t ms){
  bool any=false;
  auto run=[&](Spring& p,float w,float e,float still){if(full)any|=p.step(s,w,e,still);else if(p.v!=p.to||p.speed){p.jump(p.to);any=true;}};
  const float slow=17,quick=24,eSlow=expf(-slow*s),eQuick=expf(-quick*s);
- if(off){if(open.v!=open.to){open.jump(open.to);any=true;}}else any|=open.step(s,slow,eSlow,.003f);
+ if(off){if(open.v!=open.to){open.jump(open.to);any=true;}}else any|=open.step(s,21,expf(-21*s),.005f);
  for(Spring* p:{&scroll,&tall})run(*p,slow,eSlow,.3f);
  for(Spring* p:{&ringY,&ringH})run(*p,slow,eSlow,.3f); // at the pace of the cards
  run(ringOn,quick,eQuick,.02f);run(blank,slow,eSlow,.02f);
@@ -135,11 +137,13 @@ bool advance(uint32_t ms){
 }
 
 void finish(){
+ sliding=false;
  for(auto& it:items)if(it.leaving){it.leaving=false;it.serial=0;}
  shown=closing=tray=buttons=stale=moving=kept=skip=false;expanded=0;open.jump(0);dirty=true;
 }
 void reset(){if(shown){quickpanel::leave();finish();}}
 void close(){
+ sliding=false;
  quickpanel::leave();
  if(level()==mo::Off){finish();return;}
  closing=stale=moving=true;open.to=0;
@@ -218,7 +222,7 @@ void openChat(Item& it){
 bool key(int k){
  if(!shown)return false;
  if(closing){reset();return false;}
- stale=true;
+ sliding=false;stale=true;
  if(k==KeyHome||k==KeyMsg||k==KeyMap||k==KeySet){
   if(page==(k==KeyHome?homePage():k==KeyMsg?Threads:k==KeyMap?Map:Settings)){close();return true;}
   reset();return false;
@@ -347,6 +351,53 @@ void foot(){
   hints({{"OK",f->of>1&&!wide?t("Expand","Раскрыть"):t("Open","Открыть")},{"<",t("Mute","Без звука")},{">",t("Hide","Скрыть")},{"BACK",wide?t("Collapse","Свернуть"):t("Close","Закрыть")}});
  }
 }
+// The canvas holds the fully unfolded sheet. Keep it intact while the panel
+// reads a different slice on each frame. No second sheet or full-frame copy.
+int lift,lip;
+uint32_t dimLevel,footAlpha;
+const uint16_t* slideRow(int y,uint16_t* out){
+ const auto* src=g().getBuffer();
+ const auto* back=under+y*W;
+ if(y<Top)return back;
+ if(y>=Foot){
+  if(y==Foot)return src+y*W;
+  const auto* label=src+y*W;
+  if(open.v<.5f)for(int x=0;x<W;x++)out[x]=motion::blend(back[x],bar,footAlpha);
+  else for(int x=0;x<W;x++)out[x]=motion::blend(bar,label[x],footAlpha);
+  return out;
+ }
+ const int dist=lip-y;
+ if(dist>Corner)return src+(y+lift)*W;
+ if(dist>0){
+  if(y+lift<Foot)memcpy(out,src+(y+lift)*W,W*2);
+  else std::fill_n(out,W,bg);
+  if(dist>=5&&dist<=7)std::fill_n(out+142,36,faint);
+ }
+ int pad=dist<=0?W/2:mo::inset(2*Corner-dist,2*Corner,Corner);
+ uint32_t shadow=dist<=0&&dist>-8&&open.v>.05f?8+dist:0;
+ uint32_t scale=32-min<uint32_t>(32,dimLevel+shadow);
+ if(dist<=0){
+  for(int x=0;x<W;x++)out[x]=mo::pageShade(back[x],scale);
+ }else{
+  for(int x=0;x<pad;x++){out[x]=mo::pageShade(back[x],scale);out[W-1-x]=mo::pageShade(back[W-1-x],scale);}
+  if(dist==1)std::fill(out+pad,out+W-pad,line);
+  else if(pad)out[pad]=out[W-1-pad]=line;
+ }
+ return out;
+}
+bool slideFrame(){
+ if(!sliding)return false;
+ if(!shown||locked||wakeOnly||powerOffPending()||keptPage!=page||level()!=mo::Full||open.v>=1||toast.length()){
+  sliding=false;return false;
+ }
+ int height=min(View+Corner,int(lroundf(tall.v)));
+ lift=lroundf((1-open.v)*height);lip=Top+height-lift;
+ dimLevel=mo::alpha(.6f*open.v);footAlpha=mo::alpha(open.v<.5f?open.v*2:open.v*2-1);
+ mo::sheetRow=slideRow;
+ mo::frame(millis());
+ mo::sheetRow=nullptr;stale=false;mo::inputFrame=false;
+ return true;
+}
 // The page under the sheet needs no painting: it was kept less than a second ago, or a motion is under way.
 bool cached(){return skip=shown&&under&&kept&&keptPage==page&&(moving||millis()-keptAt<900);}
 void draw(){
@@ -356,7 +407,8 @@ void draw(){
  else{keptMarks=mo::cur;kept=true;keptPage=page;keptAt=millis();if(under)memcpy(under+Top*W,px+Top*W,(mo::H-Top)*W*2);}
  skip=false;
  if(under)memcpy(under,px,Top*W*2);
- const float part=!under?1:min(1.f,max(0.f,open.v));
+ sliding=full&&under&&open.v<1&&toast.length()==0&&mo::panelOk;
+ const float part=(!under||sliding)?1:min(1.f,max(0.f,open.v));
  const int length=under?lroundf(tall.v):View+Corner+2,base=Top+(full?lroundf((part-1)*length):0),edge=base+length;
  const int from=base-lroundf(scroll.v);
  if(edge>Top)d.fillRect(0,Top,W,min(edge,Foot)-Top,bg);
@@ -405,6 +457,7 @@ void draw(){
   memcpy(px,under,Top*W*2); // what slid under the status bar
  }
  targetCount=hintCount=0;stale=false;
+ if(sliding){motionNoToast();memset(mo::held,0,sizeof mo::held);}
  // Settle the compositor: this frame replaces the last one as it is, now and when the sheet is gone.
  auto& f=mo::cur;f.tiles=f.mapMove=f.mapFade=false;f.page=int8_t(page);f.locked=locked;f.selected=selected;
  mo::last=f;mo::a.kind=mo::Idle;mo::inputFrame=false;mo::chatStep=0;

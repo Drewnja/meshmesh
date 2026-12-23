@@ -381,6 +381,9 @@ bool toastWaits(uint32_t now){return toastShownAt&&int32_t(toastShownAt-now)>0;}
 // differs from what the panel shows. Rows go out in windows of consecutive rows; a row that needs nothing closes it.
 #if defined(MM_BOARD_M9)
 #include "UiM9Mute.inc"
+// Set only for a synchronous frame. The shade supplies source rows directly
+// to the same diff/DMA path as ordinary transitions.
+const uint16_t* (*sheetRow)(int,uint16_t*)=nullptr;
 #endif
 void frame(uint32_t now,bool intermediate=false){
  uint32_t began=usNow();lastFrame=now;
@@ -444,6 +447,10 @@ void frame(uint32_t now,bool intermediate=false){
   const uint16_t* px=rowBuf;
 #if defined(MM_BOARD_M9)
   if(y>=65&&y<Foot&&(a.kind==Grid||swaying)){composed=true;grid::compose(y,e,show,rise,rowBuf);}else
+#endif
+#if defined(MM_BOARD_M9)
+  if(sheetRow)px=sheetRow(y,rowBuf);
+  else
 #endif
   if(!composed)px=rowB(y);
   else if(a.kind==Push||a.kind==Pop||a.kind==Fade){

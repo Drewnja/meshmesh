@@ -20,7 +20,23 @@
   auto cardOut=[]{const uint16_t* px=hardware.canvas->getBuffer();unsigned n=0;for(int y=28;y<84;y++)for(int x=66;x<300;x++)n+=px[y*320+x]==0x2167;return n>6000;};
   const uint64_t all=meshmesh::Broadcast,first=peerId(0),second=peerId(3),third=peerId(5);
   key(0x82);pass(800);must("\"unread\":39","saved unread badge");count(39,"restored from history");banner(false,"silent restoration");
-  press('n');field("shade_stacks",1,"saved messages grouped");look("shade-restored");
+  previewMotion(2);
+  auto slide=[&](int k){
+   uiKey(k);pass(20);
+   static uint16_t last[320*240],layer[320*240];
+   memcpy(layer,hardware.canvas->getBuffer(),sizeof layer);
+   int changes=0;
+   for(int i=0;i<10;i++){
+    memcpy(last,previewPanel,sizeof last);pass(20);
+    changes+=memcmp(last,previewPanel,sizeof last)!=0;
+    check(!memcmp(layer,hardware.canvas->getBuffer(),sizeof layer),"static canvas during slide");
+   }
+   check(changes>=9,"at least nine different panel frames in 200 ms");
+   pass(550);panelCheck("settled slide");
+  };
+  slide('n');slide(0x83);shade(false,"bubble closes");
+  uiKey(0x83);pass(80);uiKey(0x83);pass(60);uiKey(0x83);pass(650);shade(true,"reverse mid-slide");panelCheck("reversed slide");
+  field("shade_stacks",1,"saved messages grouped");look("shade-restored");
   press(0xb7);press(0x82);press('n');count(0,"dismissal lasts across visits");press(0x82);
   meshRadio.historyCount=0;const uint32_t clock=uint32_t(time(nullptr))+60;
   auto receive=[&](uint64_t from,uint64_t to,const char* body){
