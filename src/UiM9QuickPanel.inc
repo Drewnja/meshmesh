@@ -13,7 +13,7 @@ constexpr float Half=.45f;        // on, but not working now: searching, paused,
 constexpr uint16_t saverHue=rgb(0xffd60a); // as the battery in the status bar
 
 int column=0;bool slider=false;
-bool visible=false,primed=false,unfinished=false,ringOn=false;
+bool visible=false,primed=false,unfinished=false,ringOn=false,refresh=true;
 float goal[Tiles],from[Tiles];uint32_t turnedAt[Tiles];
 mo::Rect ringFrom,ringTo;uint32_t ringAt=0;
 int barFrom=0,barTo=0;uint32_t barAt=0;
@@ -194,6 +194,9 @@ void draw(int y,bool focused){
  sun(20,top+12,focus?bg:ink);
  textRight(312,top+16,String((config.brightness*100+127)/255)+"%",focus?ink:dim,bold);
  if(full()&&now-barAt<110)unfinished=true;
+}
+void drawRing(int y,bool focused){
+ uint32_t now=millis();
  // The ring glides between the switches and the bar; it is relative to the block, which may be sliding itself.
  mo::Rect spot;
  if(slider){spot.x=8;spot.y=BarY;spot.w=BarW;spot.h=BarH;}
@@ -232,6 +235,7 @@ bool tick(uint32_t now){
  if((lightEdited||saverEdited)&&int32_t(now-editedAt)>=int32_t(SaveAfter))flush();
  if(!visible)return false;
  bool changed=sync(now);
+ refresh|=changed||(searching()&&full()&&now/160!=seenStep);
  return changed||unfinished||(searching()&&full()&&now/160!=seenStep);
 }
 void leave(){flush();visible=primed=unfinished=ringOn=slider=false;}

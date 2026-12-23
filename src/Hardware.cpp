@@ -129,17 +129,6 @@ void Hardware::gpsPower(bool enabled) {
   else{gpsRestAt=millis();movedSinceRest=stillCounted=false;}
 }
 #include "GpsRest.inc"
-namespace {
-volatile uint32_t keyEdgesSeen=0,keyRiseUs=0,keyLastWidth=0;
-void ARDUINO_ISR_ATTR keyboardEdge(){
- uint32_t now=micros();
- if(digitalRead(pins::keyboardInt))keyRiseUs=now;
- else if(keyEdgesSeen)keyLastWidth=now-keyRiseUs;
- ++keyEdgesSeen;
-}
-}
-uint32_t Hardware::keyEdges()const{return keyEdgesSeen;}
-uint32_t Hardware::keyPulseUs()const{return keyLastWidth;}
 void Hardware::begin() {
   REG_CLR_BIT(USB_SERIAL_JTAG_CONF0_REG,USB_SERIAL_JTAG_USB_PAD_ENABLE);
   gpio_deep_sleep_hold_dis();
@@ -157,8 +146,6 @@ void Hardware::begin() {
   Wire.begin(pins::sda,pins::scl,100000);Wire.setTimeOut(20);
   Wire1.begin(pins::keyboardSda,pins::keyboardScl,100000);Wire1.setTimeOut(20);
   analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
-  pinMode(pins::keyboardInt,INPUT);
-  attachInterrupt(digitalPinToInterrupt(pins::keyboardInt),keyboardEdge,CHANGE);
   probeKeyboard();splash::step(5);
   setGps(config.gps);splash::step(14);
   rtcOk=rtc.begin(&Wire);
@@ -270,17 +257,8 @@ void Hardware::probeKeyboard() {
 int Hardware::readKey() {
   uint32_t now=millis();if(!keyboardOk||keyPollIn(now))return 0;
   lastKeyPoll=now;
-  uint8_t key=0;
-  if(!read(Wire1,keyboardAt,1,&key,1,true)){arrows.cancel();return 0;}
-  const uint32_t edges=keyEdgesSeen;
-  const bool active=edges&&digitalRead(pins::keyboardInt);
-  if(key&&key!=255){
-    lastKey=key;keyCount++;
-    arrows.press(key,now,edges,active&&uint32_t(micros()-keyRiseUs)<80000u&&uiCanRepeatArrow(key));
-    return key;
-  }
-  if(arrows.arrow&&!uiCanRepeatArrow(arrows.arrow))arrows.cancel();
-  return arrows.poll(now,edges,active);
+  uint8_t key=0;if(!read(Wire1,keyboardAt,1,&key,1,true)) return 0;
+  if(key==0 || key==255) return 0;lastKey=key;keyCount++;return key;
 }
 // Off: the backlight and the screen, GPS and sensor supply off (both active LOW), the LR1110 deselected.
 // The M9 has no button on a GPIO: RESET or the power slider turns it on.

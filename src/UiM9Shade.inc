@@ -46,6 +46,7 @@ unsigned total=0,stopCount=0,stackCount=0;
 uint32_t serials=0,focused=0,expanded=0;                 // serials: the focused message, any message of the open stack
 bool shown=false,closing=false,buttons=false,tray=false,stale=false,moving=false;
 int choice=0;                                            // of the tray: 8 hours, forever
+float phase=0;
 Spring open,scroll,tall,ringY,ringH,ringOn,blank;
 uint32_t stepped=0,keptAt=0;
 uint16_t* under=nullptr;                                 // the page under the sheet; rows 0..20: the live status bar
@@ -75,8 +76,11 @@ void hush(){for(unsigned i=0;i<total;i++){auto& it=items[order[i]];uint64_t id=c
 
 // Where everything belongs now. The springs take it there; a card new on the sheet starts just above its place.
 bool sliding=false;
+bool controlsValid=false,footValid=false;
+bool reuseStatus(){return moving||quickpanel::unfinished;}
+
 void layout(){
- sliding=false;
+ sliding=false;footValid=false;
  stopCount=stackCount=0;unsigned n=0;int y=ListY;bool taken[Max]={};
  for(unsigned i=0;i<total;i++)if(!taken[i]){
   unsigned from=n;
@@ -122,7 +126,12 @@ bool advance(uint32_t ms){
  bool any=false;
  auto run=[&](Spring& p,float w,float e,float still){if(full)any|=p.step(s,w,e,still);else if(p.v!=p.to||p.speed){p.jump(p.to);any=true;}};
  const float slow=17,quick=24,eSlow=expf(-slow*s),eQuick=expf(-quick*s);
- if(off){if(open.v!=open.to){open.jump(open.to);any=true;}}else any|=open.step(s,21,expf(-21*s),.005f);
+ // One reversible timeline. A spring used to spend its last 100 ms
+ // moving less than a pixel, then repaint the entire page to settle.
+ if(open.v!=open.to){
+  phase=off?open.to:constrain(phase+(closing?-1.f:1.f)*ms/(full?310.f:160.f),0.f,1.f);
+  open.v=phase*phase*(3-2*phase);any=true;
+ }
  for(Spring* p:{&scroll,&tall})run(*p,slow,eSlow,.3f);
  for(Spring* p:{&ringY,&ringH})run(*p,slow,eSlow,.3f); // at the pace of the cards
  run(ringOn,quick,eQuick,.02f);run(blank,slow,eSlow,.02f);
@@ -139,14 +148,14 @@ bool advance(uint32_t ms){
 void finish(){
  sliding=false;
  for(auto& it:items)if(it.leaving){it.leaving=false;it.serial=0;}
- shown=closing=tray=buttons=stale=moving=kept=skip=false;expanded=0;open.jump(0);dirty=true;
+ shown=closing=tray=buttons=stale=moving=kept=skip=false;expanded=0;open.jump(0);phase=0;dirty=true;
 }
 void reset(){if(shown){quickpanel::leave();finish();}}
 void close(){
  sliding=false;
  quickpanel::leave();
  if(level()==mo::Off){finish();return;}
- closing=stale=moving=true;open.to=0;
+ closing=stale=moving=true;open.to=0;stepped=millis();advance(12);
  if(tray){tray=false;layout();}
 }
 void toggle(){
@@ -158,10 +167,10 @@ void toggle(){
   hush();scroll.jump(0);layout();
   for(unsigned i=0;i<total;i++){auto& it=items[order[i]];for(Spring* p:{&it.y,&it.h,&it.x,&it.inset,&it.show,&it.lit,&it.fade})p->jump(p->to);}
   for(Spring* p:{&scroll,&tall,&ringY,&ringH,&ringOn,&blank})p->jump(p->to);
-  open.jump(0);
+  open.jump(0);phase=0;
  }
  closing=false;open.to=1;stale=moving=true;stepped=millis();advance(12); // the first frame already moves
- if(!under)open.jump(1);
+ if(!under){open.jump(1);phase=1;}
 }
 // Takes a message off the list: at once from the count, with a flight from the screen.
 void drop(unsigned place,bool fly,uint32_t delay=0){
@@ -222,7 +231,7 @@ void openChat(Item& it){
 bool key(int k){
  if(!shown)return false;
  if(closing){reset();return false;}
- sliding=false;stale=true;
+ sliding=false;footValid=false;stale=true;
  if(k==KeyHome||k==KeyMsg||k==KeyMap||k==KeySet){
   if(page==(k==KeyHome?homePage():k==KeyMsg?Threads:k==KeyMap?Map:Settings)){close();return true;}
   reset();return false;
@@ -278,27 +287,66 @@ void smallBell(int x,int y,uint16_t c,uint16_t base){
  auto& d=g();d.fillRoundRect(x-3,y-4,7,7,3,c);d.drawFastHLine(x-4,y+2,9,c);d.drawFastHLine(x-1,y+4,3,c);
  d.drawLine(x-5,y-4,x+3,y+4,base);d.drawLine(x-4,y-4,x+4,y+4,c);
 }
-void trayButton(int x,int y,int h,const String& name,uint16_t hue,bool focus){
+constexpr int LabelRows=28;
+int trayLook=-1;
+void trayButton(int x,int y,int h,const String& name,uint16_t hue,bool focus,const uint16_t* label=nullptr){
  if(x>=W)return;
  uint16_t fill=focus?hue:motion::blend(bg,hue,9);panel(x,y,ButtonW,h,fill,Round);
- int mid=y+h/2;textCenter(x+ButtonW/2,mid-3,fit(t("Mute","Без звука"),ButtonW-6,small),focus?bg:dim,small);
+ int mid=y+h/2;
+ if(label){
+  for(int row=0;row<LabelRows;row++){
+   int dy=mid-LabelRows/2+row;
+   if(dy>=Top&&dy<Foot)memcpy(g().getBuffer()+dy*W+x,label+row*ButtonW,min(ButtonW,W-x)*2);
+  }
+  if(focus)ring(x,y,ButtonW,h,Round,ink);
+  return;
+ }
+ textCenter(x+ButtonW/2,mid-3,fit(t("Mute","Без звука"),ButtonW-6,small),focus?bg:dim,small);
  textCenter(x+ButtonW/2,mid+11,fit(name,ButtonW-6,bold),focus?bg:hue,bold);
  if(focus)ring(x,y,ButtonW,h,Round,ink);
 }
-void card(Item& it,int y,int slide,float presence){
+// While the shade owns the display the page-transition buffers are idle.
+// shown holds four short cards and the footer. prev holds the quick settings
+// and one long card. A cache miss or interrupted move can always draw live.
+constexpr int Short=24+Pitch*2,Long=24+Pitch*MaxLines;
+static_assert(4*Short+mo::H-Foot<=mo::H && ListY+Long<=mo::H,"shade cache bounds");
+struct FaceCache{
+ uint32_t serial=0,stamp=0;
+ int height=0,badge=0;
+ bool quiet=false,lit=false;
+ uint16_t* pixels=nullptr;
+};
+FaceCache faces[5];
+uint32_t paintId=0;
+bool useCache=false;
+int badge(const Item& it){return it.of>1&&!it.depth&&!isOpen(it)?it.of:0;}
+uint16_t* trayLabel(int i){
+ static_assert((ListY+Long)*W+2*ButtonW*LabelRows<=mo::H*W,"tray labels");
+ return mo::prev+(ListY+Long)*W+i*ButtonW*LabelRows;
+}
+void card(Item& it,int y,int slide,float presence,bool baking=false){
  auto& d=g();const int h=lroundf(it.h.v),in=lroundf(it.inset.v),x=CardX+in+lroundf(it.x.v)+slide,w=CardW-2*in;
  if(y>=Foot||y+h<=Top||x>=W||presence<=.02f)return;
- const float show=min(1.f,max(0.f,it.show.v)),lit=min(1.f,max(0.f,it.lit.v));
+ const float show=min(1.f,max(0.f,it.show.v));
+ const float lit=useCache&&!in&&show>=.99f&&presence>=.99f?it.lit.to:min(1.f,max(0.f,it.lit.v));
  const uint32_t seen=mo::alpha(presence);
  uint16_t fill=motion::blend(motion::blend(bg,::card,26+lroundf(6*show)),cardHi,mo::alpha(lit));
  fill=motion::blend(bg,fill,seen);
  panel(x,y,w,h,fill,Round);d.drawRoundRect(x,y,w,h,Round,motion::blend(fill,line,seen*(show<.5f?28:16)/32)); // the edge parts the cards of a stack
  if(it.x.v<-1&&!it.leaving){
   int left=CardX+CardW+lroundf(it.x.v)+Gap;
-  trayButton(left,y,h,"8"+t(" h"," ч"),warn,tray&&!choice);
-  trayButton(left+ButtonW+Gap,y,h,t("Forever","Навсегда"),bad,tray&&choice);
+  trayButton(left,y,h,"8"+t(" h"," ч"),warn,tray&&!choice,useCache&&trayLook>=0?trayLabel(0):nullptr);
+  trayButton(left+ButtonW+Gap,y,h,t("Forever","Навсегда"),bad,tray&&choice,useCache&&trayLook>=0?trayLabel(1):nullptr);
  }
  if(show<.05f)return;
+ if(useCache&&!baking&&!in&&show>=.99f&&presence>=.99f){
+  for(const auto& f:faces)if(f.serial==it.serial&&f.stamp==paintId){
+   const int left=max(8,-x),right=min(CardW-8,W-x);
+   if(right>left)for(int row=max(2,Top-y);row<min(min(h,f.height)-2,Foot-y);row++)
+    memcpy(d.getBuffer()+(y+row)*W+x+left,f.pixels+row*W+CardX+left,(right-left)*2);
+   return;
+  }
+ }
  const uint32_t k=mo::alpha(show*presence);auto on=[&](uint16_t c){return motion::blend(fill,c,k);};
  const uint64_t id=chatOf(it),who=it.m.source;const String name=it.m.name[0]?String(it.m.name):nameOf(id);
  d.fillCircle(x+22,y+19,13,on(avatarHues[(who^who>>17^who>>41)%8]));textCenter(x+22,y+23,letters(name),on(ink),bold);
@@ -323,6 +371,42 @@ void card(Item& it,int y,int slide,float presence){
   float room=(h-10-Pitch*(i+1))/float(Pitch);if(room<=0)break;
   String row(it.rows+it.at[i]);if(brief&&i==1&&it.lines>2)row=fit(row+"...",TextW);
   text(x+TextX,y+31+Pitch*i,row,motion::blend(fill,words,mo::alpha(min(1.f,room)*show*presence)));
+ }
+}
+void prepareFaces(int from){
+ ++paintId;
+ const int state=tray?choice:2;
+ if(trayLook!=state&&(tray||trayLook>=0||(find(focused)&&find(focused)->x.v<-1))){
+  trayLook=state;
+  for(int i=0;i<2;i++){
+   trayButton(0,Top,52,i?t("Forever","Навсегда"):"8"+t(" h"," ч"),i?bad:warn,state==i);
+   for(int row=0;row<LabelRows;row++)
+    memcpy(trayLabel(i)+row*ButtonW,g().getBuffer()+(Top+26-LabelRows/2+row)*W,ButtonW*2);
+  }
+ }
+ for(unsigned j=0;j<total;j++){
+  Item& it=items[seq[j]];
+  const int y=from+lroundf(it.y.v),height=lroundf(it.h.to);
+  if(y>=Foot||y+lroundf(it.h.v)<=Top||it.show.v<.99f||it.fade.v<.99f||it.inset.v>.49f)continue;
+  const bool big=height>Short;
+  if(height>Long||height<1)continue;
+  int slot=-1;
+  for(int i=big?4:0;i<(big?5:4);i++){
+   auto& f=faces[i];
+   if(f.serial==it.serial){slot=i;break;}
+   if(f.stamp!=paintId&&(slot<0||f.stamp<faces[slot].stamp))slot=i;
+  }
+  if(slot<0)continue;
+  auto& f=faces[slot];f.stamp=paintId;
+  if(f.serial==it.serial&&f.height==height&&f.badge==badge(it)&&f.quiet==it.quiet&&f.lit==bool(it.lit.to))continue;
+  f.serial=it.serial;f.height=height;f.badge=badge(it);f.quiet=it.quiet;f.lit=it.lit.to;
+  f.pixels=big?mo::prev+W*ListY:mo::shown+slot*W*Short;
+  // Rasterize once at a safe position, before the viewport is cleared.
+  float oldX=it.x.v,oldH=it.h.v;
+  it.x.v=0;it.h.v=height;
+  card(it,Top,0,1,true);
+  it.x.v=oldX;it.h.v=oldH;
+  memcpy(f.pixels,g().getBuffer()+Top*W,W*height*2);
  }
 }
 // The footer in the style of footer(), with an arrow to the right; the small face when the words are long.
@@ -377,6 +461,7 @@ const uint16_t* slideRow(int y,uint16_t* out){
  uint32_t shadow=dist<=0&&dist>-8&&open.v>.05f?8+dist:0;
  uint32_t scale=32-min<uint32_t>(32,dimLevel+shadow);
  if(dist<=0){
+  if(scale==32)return back;
   for(int x=0;x<W;x++)out[x]=mo::pageShade(back[x],scale);
  }else{
   for(int x=0;x<pad;x++){out[x]=mo::pageShade(back[x],scale);out[W-1-x]=mo::pageShade(back[W-1-x],scale);}
@@ -385,10 +470,22 @@ const uint16_t* slideRow(int y,uint16_t* out){
  }
  return out;
 }
+bool resumePage=false;
 bool slideFrame(){
  if(!sliding)return false;
- if(!shown||locked||wakeOnly||powerOffPending()||keptPage!=page||level()!=mo::Full||open.v>=1||toast.length()){
+ if(!shown||locked||wakeOnly||powerOffPending()||keptPage!=page||level()!=mo::Full||toast.length()){
   sliding=false;return false;
+ }
+ if(open.v==1||open.v==0){
+  // Both endpoints already exist. Present them immediately and update
+  // any changing content on the next loop, outside the transition.
+  sliding=false;
+  if(closing){
+   memcpy(g().getBuffer(),under,mo::W*mo::H*2);
+   mo::last=mo::cur=keptMarks;quickpanel::leave();finish();resumePage=true;
+  }
+  mo::frame(millis());stale=false;mo::inputFrame=false;
+  return true;
  }
  int height=min(View+Corner,int(lroundf(tall.v)));
  lift=lroundf((1-open.v)*height);lip=Top+height-lift;
@@ -399,10 +496,15 @@ bool slideFrame(){
  return true;
 }
 // The page under the sheet needs no painting: it was kept less than a second ago, or a motion is under way.
-bool cached(){return skip=shown&&under&&kept&&keptPage==page&&(moving||millis()-keptAt<900);}
+bool cached(){return skip=shown&&under&&kept&&keptPage==page&&(reuseStatus()||millis()-keptAt<900);}
 void draw(){
  if(!shown)return;
  auto& d=g();uint16_t* px=d.getBuffer();const bool full=level()==mo::Full;
+ useCache=full&&under&&mo::panelOk&&toast.length()==0;
+ if(!skip||!useCache){
+  controlsValid=footValid=false;trayLook=-1;
+  for(auto& f:faces)f=FaceCache{};
+ }
  if(skip)mo::cur=keptMarks;
  else{keptMarks=mo::cur;kept=true;keptPage=page;keptAt=millis();if(under)memcpy(under+Top*W,px+Top*W,(mo::H-Top)*W*2);}
  skip=false;
@@ -411,11 +513,28 @@ void draw(){
  const float part=(!under||sliding)?1:min(1.f,max(0.f,open.v));
  const int length=under?lroundf(tall.v):View+Corner+2,base=Top+(full?lroundf((part-1)*length):0),edge=base+length;
  const int from=base-lroundf(scroll.v);
+ if(useCache)prepareFaces(from);
  if(edge>Top)d.fillRect(0,Top,W,min(edge,Foot)-Top,bg);
- if(from+Quick>Top||quickpanel::unfinished)quickpanel::draw(from,buttons&&!closing);
- if(from+ListY>Top){
-  text(12,from+Quick+14,t("Notifications","Уведомления"),dim);
-  if(total)textRight(308,from+Quick+14,String(total),dim,bold);
+ const bool controls=buttons&&!closing;
+ const int style=controls?(quickpanel::slider?5:1+quickpanel::column):0;
+ static int previousStyle=-1,previousTotal=-1;
+ if(from+ListY>Top||quickpanel::unfinished){
+  const bool restore=useCache&&controlsValid&&style==previousStyle&&previousTotal==int(total)&&!quickpanel::refresh;
+  quickpanel::unfinished=false;
+  if(restore){
+   int offset=Top-from;
+   if(offset>=0&&offset<ListY)memcpy(px+Top*W,mo::prev+offset*W,(ListY-offset)*W*2);
+  }else{
+   quickpanel::draw(from,controls);
+   text(12,from+Quick+14,t("Notifications","Уведомления"),dim);
+   if(total)textRight(308,from+Quick+14,String(total),dim,bold);
+   controlsValid=useCache&&from==Top&&!quickpanel::unfinished;
+   if(controlsValid){
+    memcpy(mo::prev,px+Top*W,W*ListY*2);previousStyle=style;previousTotal=total;
+    quickpanel::refresh=false;
+   }
+  }
+  quickpanel::drawRing(from,controls);
  }
  if(blank.v>.05f){uint32_t k=mo::alpha(blank.v);int y=from+Quick+42;
   String none=t("All caught up","Новых нет");int w=measure(none)+22,x=(W-w)/2;
@@ -446,7 +565,11 @@ void draw(){
    else if(y==edge-1)for(int x=in;x<W-in;x++)out[x]=line;
   }
  }
- foot();
+ if(useCache&&footValid)memcpy(px+Foot*W,mo::shown+Foot*W,W*(mo::H-Foot)*2);
+ else{
+  foot();
+  if(useCache){memcpy(mo::shown+Foot*W,px+Foot*W,W*(mo::H-Foot)*2);footValid=true;}
+ }
  if(under){
   // The footer: the page's words fade out, then these fade in. Reduced motion: the whole sheet fades.
   const uint32_t k=mo::alpha(part),half=mo::alpha(part<.5f?part*2:part*2-1);
@@ -463,12 +586,13 @@ void draw(){
  mo::last=f;mo::a.kind=mo::Idle;mo::inputFrame=false;mo::chatStep=0;
 }
 bool tick(uint32_t now){
+ if(resumePage){resumePage=false;dirty=true;}
  if(!shown)return false;
  if(locked){reset();return false;}
  if(quickpanel::tick(now)&&scroll.v<Quick)stale=true;
  uint32_t ms=now-stepped; // a slow frame stretches the motion a little; after a real pause it is simply over
  if(ms>=(sliding?16u:8u)){stepped=now;if(moving){moving=advance(ms>250?ms:min<uint32_t>(ms,50));stale|=moving;}}
- if(closing&&open.v<=.004f){quickpanel::leave();finish();return true;} // the page comes back live
+ if(closing&&open.v==0&&!sliding){quickpanel::leave();finish();return true;} // the page comes back live
  return stale;
 }
 // For uiStatus(): no names and no texts.

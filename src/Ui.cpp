@@ -510,7 +510,6 @@ namespace alertLink {extern bool pending;}
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
  closeAlerts();alertLink::pending=false;
- hardware.arrows.cancel();
 #endif
 #if defined(MM_BOARD_M9)
  homeedit::arranging=false; // navigation suspends the draft until the next hold
@@ -1720,7 +1719,15 @@ void draw(){
 #if defined(MM_BOARD_M9)
  if(shade::slideFrame())return;
 #endif
- auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
+ auto& c=g();
+#if defined(MM_BOARD_M9)
+ if(!locked&&!wakeOnly&&!farewell&&!powerOffPending()&&shade::cached()){
+  targetCount=hintCount=0;spinnerShown=false;mo::frameBegin();
+  if(shade::reuseStatus())memcpy(c.getBuffer(),shade::under,shade::Top*shade::W*2);else statusBar();
+  mo::final=true;shade::draw();if(shade::slideFrame())return;drawToast();motionPresent();return;
+ }
+#endif
+ c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
 #if MM_MOTION
  mo::frameBegin();mo::final=farewell||powerOffPending();
 #endif
@@ -1738,11 +1745,6 @@ void draw(){
  hardware.flush();
 #endif
  return;}
-#if defined(MM_BOARD_M9)
- if(!locked&&!wakeOnly&&shade::cached()){
-  statusBar();mo::final=true;shade::draw();if(shade::slideFrame())return;drawToast();motionPresent();return;
- }
-#endif
  if(locked)drawLocked();
  else switch(page){
 #if defined(MM_BOARD_T5)
@@ -2021,7 +2023,7 @@ bool uiPanelIdle(){
  return locked||page==Home||page==Folder||page==Settings||page==Threads||
         page==Nodes||page==Chat||page==EnergyView;
 }
-bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(shade::moving||mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
+bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(shade::reuseStatus()||mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
 String uiPanelCommand(const String& command) {
  if(lab::steps&&command!="panel")return "ERR panel busy";
  if(command=="panel render 0"||command=="panel render 1"||command=="panel render 2"){
@@ -2065,10 +2067,6 @@ String uiPanelCommand(const String& command) {
   }
  }
  d["pixels"]=stats.pixels;
-#if !defined(MM_UI_PREVIEW)
- d["key_edges"]=hardware.keyEdges();d["key_pulse_us"]=hardware.keyPulseUs();
- d["arrow_repeats"]=hardware.arrows.repeats;
-#endif
  d["lcd_hz"]=lab::hz;
  d["lab"]=lab::active;
  d["demo"]=lab::demo;
@@ -2098,22 +2096,6 @@ String uiPanelCommand(const String& command) {
  d["frame_span_us"]=stats.lastAt-stats.firstAt;
  if(d.overflowed())return "ERR panel metrics overflow";
  String reply;serializeJson(d,reply);return reply;
-}
-#endif
-#if defined(MM_BOARD_M9)
-bool uiCanRepeatArrow(int key){
- if(locked||wakeOnly||editing||layoutHelp||powerOffPending()||homeedit::arranging)return false;
- const bool vertical=key==KeyUp||key==KeyDown;
- if(shade::visible())return vertical&&!shade::tray&&!shade::closing;
- switch(page){
- case Home:case Folder:case Map:case TraceView:return true;
- case FilesView:return filesui::layer==filesui::Browse?vertical:filesui::layer==filesui::Preview;
- case Chat:return vertical&&inbox::sheet==inbox::Closed&&!alertLink::pending;
- case Threads:case Nodes:case Settings:case Display:case Radio:case Network:case NetList:
- case Library:case PacketsView:case QuickView:case ChessList:case ChessPick:case CheckersList:
- case SeaList:case DuelPick:case TonesView:case ChannelInfo:case Node:return vertical;
- default:return false;
- }
 }
 #endif
 void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
