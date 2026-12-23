@@ -200,6 +200,8 @@ void begin(){
 }
 bool notify(){return play(Alert,text(selected()));}
 bool preview(const char* value){return play(Preview,value);}
+// As an interface sound: a message is heard over it. Five notes for the five nodes of the mark (BootSplash.cpp).
+bool startup(){return play(Effect,"Start:d=16,o=6,b=180:c,g,e,g,8c.");}
 void ping(uint16_t hz,uint16_t ms){
   if(!ready()||!config.sound||!hz||!ms)return;
   Lock lock;(void)lock;auto& p=player;

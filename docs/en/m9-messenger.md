@@ -2,7 +2,17 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
-Open **Settings → Advanced settings**. From the first settings row press **↑** twice, then **OK**.
+## Home screen
+
+Hold **OK** on an icon or open **Settings → Home screen**. Press **OK** to pick up the icon, move it with the arrows and press **OK** again to drop it. The other icons slide into place. Press **Back** while moving to return the icon to its original position.
+
+- **H** or **DEL** hides or shows an icon. Hidden icons appear dimmed in the editor. Quick Send and Quick Counter are hidden by default. Updates preserve saved messages, counts and custom layouts.
+- **F** opens a folder so you can rearrange the icons inside.
+- **S** saves the layout. Press **R** and **OK** to restore the default order and remove custom folders, then **S** to apply the reset.
+
+## Advanced settings
+
+Open **Settings → Advanced settings**. From the first settings row press **↑** three times, then **OK**.
 
 - **Advanced display settings** offers panel controls and four animation tests. **Back** stops a test. Press it again to return to Advanced settings.
 - **Advanced SD card settings** lets you limit the read clock and test writing with readback verification.
@@ -86,6 +96,12 @@ A 192 KB sector cache in PSRAM speeds up file lookups in tile folders. Writes dr
 To check over USB, run `python3 tools/m9_sd_check.py`. By default it only reads: 1.5 MB of sectors are compared at 20 MHz and at the working clock. `--write` adds the file test. Only numbers leave the device. Firmware commands: `map sd`, `map sd test`, `map sd bench`, `map sd stop`, `map sd speed auto|26|20|4`. In the `map sd` reply, `hs_trial` is the result of the latest High Speed trial, `hs_ms` its duration, `hs_reads` the card's answer at each clock (`r1` and `token` are the bytes received), and `rollbacks` counts exits from the mode during operation.
 
 Checks without a device: `bash tests/m9sd_host/run.sh` (the driver with a simulated card and a noisy bus, clock selection, the file test) and `M9_SD_CHECK=1 bash tools/ui_preview/build.sh m9 OUT` (the screen). Speeds shown in the preview are made up. On the device, 20 MHz has been checked: the 4 MB file test passed. The card in that device accepted High Speed but could no longer be read, even at 4 MHz. On M9 firmware `575a7be`, recovery to 20 MHz took 100 ms. Two sector comparisons and a 4 MiB file test passed immediately afterwards. Reads at 40 MHz have not been confirmed on a real card.
+
+## Start-up screen
+
+Five mesh nodes form the letter M. Light runs along it as start-up stages finish, and stops if start-up stops. The start-up code draws the frames between its stages: the screen, SD card and LoRa share one SPI bus, so there is no second task and no wait for the picture. The backlight turns on with the first finished frame. A five-note melody plays for 0.6 s at power-on. It stays silent when muted and on software restarts.
+
+The code is `src/BootSplash.cpp`. Stages are marked by `splash::step` in `src/Hardware.cpp` and `src/main.cpp`. To check without a board, run `sh tests/m9splash_host/run.sh`. With a folder argument it also saves frames and a GIF of a made-up start-up. On the device, the `SPLASH` line in the USB log gives frame times.
 
 ## Lock and power
 

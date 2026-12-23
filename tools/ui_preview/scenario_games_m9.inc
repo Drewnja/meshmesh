@@ -13,7 +13,7 @@
   std::stable_sort(v.begin(),v.end(),[&](const Peer* a,const Peer* b){if(a->heard!=b->heard)return a->heard;return a->heard&&now-a->seen<now-b->seen;});
   for(size_t i=0;i<v.size();i++)if(v[i]->id==id)return int(i);return -1;};
  // Nodes: the card of a contact (the list follows the node; down until it is selected).
- auto nodeCard=[&](int i){key(0x82);key(0xb7);key(0xb7);key(13);String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(i))+"\"";for(int k=0;k<12&&!has(want.c_str());k++)key(0xb6);must(has(want.c_str()),"the contact in the node list");key(13);};(void)nodeCard;
+ auto nodeCard=[&](int i){tile("nodes");key(13);String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(i))+"\"";for(int k=0;k<12&&!has(want.c_str());k++)key(0xb6);must(has(want.c_str()),"the contact in the node list");key(13);};(void)nodeCard;
  auto lastSent=[](){return previewSent.empty()?std::string():previewSent.back().text;};
  previewOff=false; // the M9 scenario turned the board off just before
  config.dimAfter=0;config.autoLock=0;config.apps[0]=0;bool ru=config.lang==LangRu||config.lang==LangUk;(void)ru;

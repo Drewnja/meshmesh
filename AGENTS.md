@@ -38,6 +38,7 @@ Wi-Fi-пароли, BLE PIN, реальные адреса узлов и коо�
 
 - M9: ESP32-S3, 16 МБ flash, 8 МБ PSRAM, LR1110, экран 320×240,
   клавиатура, SD, RTC, GPS, IMU, магнитометр. Цель PlatformIO `m9`. Чаты, поиск, местные правила уведомлений, газета и карта — `docs/m9-messenger.md`.
+  Редактор главного экрана M9 проверять через `M9_HOME_CHECK=1 bash tools/ui_preview/build.sh m9`, заставку через `sh tests/m9splash_host/run.sh`. Сохранять пользовательские раскладки `apps`.
 - Подключённый Heltec V4: ESP32-S3, 16 МБ flash, 2 МБ PSRAM, SX1262,
   OLED 128×64 и кнопка PRG. Цель `heltec_v4`.
 - Цель `heltec_v4_r8` предназначена для другой ревизии с 8 МБ PSRAM;

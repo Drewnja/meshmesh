@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "Batería baja"
  },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "Escribir"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Anunciar"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "En mapa"
+ },
  "8c87b0a8": {
   "en": "Play with ",
   "ru": "Играть с ",
@@ -1888,6 +1903,11 @@
   "en": "Display, SD card, Wi-Fi, memory",
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "Pantalla, SD, Wi-Fi, memoria"
+ },
+ "2cf5d2b4": {
+  "en": "Order of the icons, hidden apps",
+  "ru": "Порядок значков, скрытые приложения",
+  "text": "Orden de los iconos, apps ocultas"
  },
  "31760903": {
   "en": "Searching: ",
@@ -3184,6 +3204,11 @@
   "ru": "Узел пока не передал GPS",
   "text": "Este nodo no ha compartido GPS"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contactos"
+ },
  "26314428": {
   "en": "This board is now the beacon",
   "ru": "Эта плата — маяк",
@@ -3198,11 +3223,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "Pico borrado"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Contactos"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4024,6 +4044,11 @@
    "other": "{n} apps"
   }
  },
+ "6b455f43": {
+  "en": "Hold OK: arrange. Folders: web page or app",
+  "ru": "Удерж. OK: порядок. Папки: веб или приложение",
+  "text": "Mant. OK: ordenar. Carpetas: web o app"
+ },
  "86f6e8f7": {
   "en": "Folders and order: web page or app",
   "ru": "Папки и порядок: веб-страница или приложение",
@@ -4318,21 +4343,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "guardado"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "Escribir"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Anunciar"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "En mapa"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8768,6 +8778,81 @@
   "en": "Enable",
   "ru": "Включить",
   "text": "Activar"
+ },
+ "5cb2b7df": {
+  "en": "Save the new layout?",
+  "ru": "Сохранить новую раскладку?",
+  "text": "¿Guardar la nueva disposición?"
+ },
+ "5657cb61": {
+  "en": "Standard layout?",
+  "ru": "Стандартная раскладка?",
+  "text": "¿Disposición estándar?"
+ },
+ "1795c052": {
+  "en": "Layout changed elsewhere. Replace it?",
+  "ru": "Раскладку изменили на другом устройстве. Заменить её?",
+  "text": "Se cambió el diseño en otro dispositivo. ¿Reemplazarlo?"
+ },
+ "e0f07b3b": {
+  "en": "The home screen has unsaved changes.",
+  "ru": "На главном экране есть несохранённые изменения.",
+  "text": "La pantalla inicial tiene cambios sin guardar."
+ },
+ "c746c638": {
+  "en": "Icons return to their places. Your own folders will be removed.",
+  "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
+  "text": "Los iconos vuelven a su sitio. Tus carpetas se eliminarán."
+ },
+ "cfbed27c": {
+  "en": "Icons return to their places. S then saves it.",
+  "ru": "Значки вернутся на свои места. Затем S сохранит.",
+  "text": "Los iconos vuelven a su sitio. Después, S lo guarda."
+ },
+ "115e862a": {
+  "en": "Reset",
+  "ru": "Сбросить",
+  "text": "Restaurar"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "Mostrar"
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "Ocultar"
+ },
+ "dd4f2b14": {
+  "en": "Move",
+  "ru": "Двигать",
+  "text": "Mover"
+ },
+ "310d993c": {
+  "en": "Reset",
+  "ru": "Сброс",
+  "text": "Reset"
+ },
+ "83162271": {
+  "en": "Home screen",
+  "ru": "Главный экран",
+  "text": "Pantalla inicial"
+ },
+ "e579e933": {
+  "en": "Unsaved layout restored",
+  "ru": "Восстановлена несохранённая раскладка",
+  "text": "Disposición sin guardar recuperada"
+ },
+ "c9311ae7": {
+  "en": "Home screen saved",
+  "ru": "Главный экран сохранён",
+  "text": "Pantalla inicial guardada"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "Ajustes siempre queda en la pantalla"
  },
  "b3f61b3f": {
   "en": "Pages",

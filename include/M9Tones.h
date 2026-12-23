@@ -29,6 +29,7 @@ bool remove(int id);                  // a removed selected melody gives way to 
 void begin();                         // after LittleFS is mounted
 bool notify();                        // the selected melody; does not restart itself or interrupt a preview
 bool preview(const char* text);       // from an editor or a list; replaces what plays
+bool startup();                       // the short start-up melody, once after power-on
 void ping(uint16_t hz,uint16_t ms);   // short interface sounds, played one after another, not over a melody
 void stop();
 bool playing();

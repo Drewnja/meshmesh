@@ -49,6 +49,7 @@ bool mountStorage();
 #if defined(MM_BOARD_M9)
 #include "HistoryStorage.h"
 #include "M9Tones.h"
+#include "BootSplash.h"
 #endif
 namespace {
 #if defined(MM_BOARD_M9)
@@ -186,6 +187,11 @@ static void bootWindow(){
 #else
 #define BOOT(step) do{}while(0)
 #endif
+#if defined(MM_BOARD_M9)
+#define SPLASH(percent) splash::step(percent)
+#else
+#define SPLASH(percent) do{}while(0)
+#endif
 void appSetup() {
   powerBootCheck(); // woken from power off by a short press: back to sleep
 #if defined(MM_NRF52)
@@ -204,13 +210,17 @@ void appSetup() {
   // Hardware buses are initialized above. Explicit capability requests take precedence.
   if(psramFound())heap_caps_malloc_extmem_enable(256);
 #endif
-  BOOT("chess");chessNet.begin();duels.begin();tour::net.begin();BOOT("radio");meshRadio.begin();BOOT("pet");creature.begin();BOOT("dice");dicer.begin();BOOT("maps");maps.begin();
+  BOOT("chess");chessNet.begin();duels.begin();tour::net.begin();SPLASH(54);BOOT("radio");meshRadio.begin();SPLASH(74);BOOT("pet");creature.begin();BOOT("dice");dicer.begin();SPLASH(78);BOOT("maps");maps.begin();SPLASH(84);
 #if !defined(MM_NO_WIFI) && !defined(MM_QEMU)
   internet.begin(); // a server keeps Wi-Fi for the device page only
 #endif
-  quickSend::begin();people::begin();wardrive::begin();BOOT("navigation");navigation.begin();BOOT("portal");
+  SPLASH(87);quickSend::begin();people::begin();wardrive::begin();SPLASH(90);BOOT("navigation");navigation.begin();BOOT("portal");
 #if !defined(MM_QEMU)
   portalBegin();
+#endif
+#if defined(MM_BOARD_M9)
+  splash::end();
+  {const auto& s=splash::stats();Serial.printf("SPLASH frames=%u first_us=%u frame_us=%u max_us=%u shown_ms=%u\n",s.frames,s.firstUs,s.frameUs,s.maxUs,s.shownMs);}
 #endif
   BOOT("ui");uiBegin();
   // Bluetooth left on comes back after a restart (power, RESET, auto-reset of a USB-UART bridge), unless the restart was a crash.

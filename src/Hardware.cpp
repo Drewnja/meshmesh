@@ -1,6 +1,7 @@
 #include "Version.h"
 #include "Hardware.h"
 #include "BoardPins.h"
+#include "BootSplash.h"
 #include "Config.h"
 #include "App.h"
 #include "M9Tones.h"
@@ -59,7 +60,7 @@ bool mountSd(uint32_t& ceiling){
       if(sdSteady())return true;
       ceiling=m9sd::Slow; // 20 MHz has returned wrong data: do not raise the clock again
     }
-    SD.end();delay(100);
+    SD.end();splash::wait(100);
   }
   return false;
 }
@@ -117,7 +118,7 @@ void Hardware::gpsPower(bool enabled) {
   digitalWrite(pins::gpsReset,LOW);
   if(v11&&enabled){
     pinMode(pins::gpsWake,OUTPUT);digitalWrite(pins::gpsWake,LOW);
-    delay(50);digitalWrite(pins::gpsReset,HIGH);delay(20);digitalWrite(pins::gpsReset,LOW);
+    splash::wait(50);digitalWrite(pins::gpsReset,HIGH);splash::wait(20);digitalWrite(pins::gpsReset,LOW);
     digitalWrite(pins::gpsWake,HIGH);delay(5);digitalWrite(pins::gpsWake,LOW);
     gpsFallback=false;
   }
@@ -131,49 +132,53 @@ void Hardware::gpsPower(bool enabled) {
 void Hardware::begin() {
   REG_CLR_BIT(USB_SERIAL_JTAG_CONF0_REG,USB_SERIAL_JTAG_USB_PAD_ENABLE);
   gpio_deep_sleep_hold_dis();
-  for(int pin:{pins::backlight,pins::peripheralPower}) {rtc_gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,LOW);}
+  for(int pin:{pins::backlight,pins::peripheralPower}) {rtc_gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,pin==pins::backlight?HIGH:LOW);} // dark until the first frame
   for(int pin:{pins::radioCs,pins::lcdCs,pins::sdCs}) {gpio_hold_dis(gpio_num_t(pin));pinMode(pin,OUTPUT);digitalWrite(pin,HIGH);}
   pinMode(pins::gpsEnable,OUTPUT);pinMode(pins::gpsReset,OUTPUT);pinMode(pins::buzzer,OUTPUT);
   digitalWrite(pins::buzzer,LOW);
   SPI.begin(pins::spiClock,pins::spiMiso,pins::spiMosi);
-  display.init(240,320,SPI_MODE0);display.setSPISpeed(40000000);display.setRotation(1);display.fillScreen(0x0862);
-  ledcSetup(7,5000,8);ledcAttachPin(pins::backlight,7);brightness(config.brightness);
+  display.init(240,320,SPI_MODE0);display.setSPISpeed(40000000);display.setRotation(1);
   canvas=new GFXcanvas16(320,240); // Arduino ESP32 allocates this large buffer from PSRAM when available.
   if(!canvas || !canvas->getBuffer()) {Serial.println("FATAL framebuffer allocation");while(true) delay(1000);}
-  font.begin(*canvas);font.setFont(u8g2_font_6x13_t_cyrillic);font.setFontMode(1);
-  canvas->fillScreen(0x0862);text(14,38,MESHMM_FIRMWARE,0x07ff);text(14,65,"Starting ThinkNode M9...");flush();
+  font.begin(*canvas);font.setFontMode(1);
+  splash::begin();
+  ledcSetup(7,5000,8);ledcAttachPin(pins::backlight,7);brightness(config.brightness);
   Wire.begin(pins::sda,pins::scl,100000);Wire.setTimeOut(20);
   Wire1.begin(pins::keyboardSda,pins::keyboardScl,100000);Wire1.setTimeOut(20);
   analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
-  probeKeyboard();
-  setGps(config.gps);
+  probeKeyboard();splash::step(5);
+  setGps(config.gps);splash::step(14);
   rtcOk=rtc.begin(&Wire);
   if(rtcOk && !rtc.lostPower()) {
     rtc.start();DateTime date=rtc.now();rtcValid=date.year()>=2025 && date.year()<2100;
     if(rtcValid)setUtc(date.unixtime(),"RTC");
   }
+  splash::step(17);
   // Never auto-format an existing filesystem. Create ours only on an erased partition.
-  fsOk=LittleFS.begin(false,"/littlefs",10,"littlefs");
+  fsOk=LittleFS.begin(false,"/littlefs",10,"littlefs");splash::step(24);
   tones::begin();
+  if(esp_reset_reason()==ESP_RST_POWERON)tones::startup(); // silent on soft resets and crash recovery
   m9sd::begin();
   uint32_t ceiling=m9sd::limit();
-  sdOk=mountSd(ceiling);
+  sdOk=mountSd(ceiling);splash::step(38);
   if(sdOk&&!m9sd::tune(ceiling)){
     // The High Speed reply was lost or did not read back. A new start returns the card to default speed.
-    SD.end();delay(100);
+    SD.end();splash::wait(100);
     ceiling=min(ceiling,m9sd::Base);
     sdOk=mountSd(ceiling);
     if(sdOk&&!m9sd::tune(ceiling))m9sd::setBase(m9sd::Slow);
   }
   if(sdOk)m9sd::clean();
+  splash::step(44);
   uint8_t id=0;
   if(read(Wire,magAddress,0,&id,1) && id==0x90) {
-    compassOk=write(magAddress,0x0b,0x80)&&write(magAddress,0x0b,0);delay(10);
+    compassOk=write(magAddress,0x0b,0x80)&&write(magAddress,0x0b,0);splash::wait(10);
     compassOk=compassOk&&write(magAddress,0x0b,0x30)&&write(magAddress,magControl,magSlow);
   }
   if(read(Wire,0x6b,0,&id,1) && id==5) {
     imuOk=write(0x6b,0x02,0x40)&&write(0x6b,0x03,0x07)&&write(0x6b,0x04,0)&&write(0x6b,0x06,1)&&write(0x6b,0x08,1);
   }
+  splash::step(48);
   Serial.printf("HW keyboard=%d hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u sd_hz=%u sd_hs=%d\n",keyboardOk,keyboardHw,keyboardFw,rtcOk,rtcValid,sdOk,fsOk,compassOk,imuOk,ESP.getPsramSize(),m9sd::stats().readHz,m9sd::stats().highSpeed);
 }
 void Hardware::tick() {

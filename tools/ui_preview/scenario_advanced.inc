@@ -4,7 +4,7 @@ static void advancedScenario(){
  auto must=[](const char* field,const char* what){if(uiStatus().indexOf(field)<0){printf("FAIL advanced %s: %s\n",what,uiStatus().c_str());exit(1);}};
  auto no=[](const char* field,const char* what){if(uiStatus().indexOf(field)>=0){printf("FAIL advanced %s: %s\n",what,uiStatus().c_str());exit(1);}};
  const auto dimAfter=config.dimAfter,autoLock=config.autoLock;config.dimAfter=config.autoLock=0;
- auto enter=[&]{key(0x82);key(0x90);key(0xb5);key(0xb5);must("\"selected\":10","settings row");};
+ auto enter=[&]{key(0x82);key(0x90);for(int i=0;i<3;i++)key(0xb5);must("\"selected\":10","settings row");};
  enter();shot("settings-advanced");
  motionRun("advanced-open",13,4);must("\"page\":\"advanced\"","open");must("\"advanced\":\"menu\"","menu");shot("advanced");
  motionRun("advanced-focus",0xb6,4);key(0xb5);
@@ -35,7 +35,7 @@ static void advancedScenario(){
  // A dark screen: the display lab closes (it draws past the page), the other sections stay open.
  enter();key(13);
  for(unsigned i=0;i<names.size();i++){
-  key(0x82);key(0x90);key(0xb5);key(0xb5);key(13);for(unsigned k=0;k<i;k++)key(0xb6);
+  key(0x82);key(0x90);for(int up=0;up<3;up++)key(0xb5);key(13);for(unsigned k=0;k<i;k++)key(0xb6);
   key(13);config.dimAfter=10;for(int k=0;k<12&&!uiScreenOff();k++)tick();
   if(!uiScreenOff()){printf("FAIL advanced: the screen stays lit on %s\n",names[i]);exit(1);}
   config.dimAfter=0;key(0xb6);for(int k=0;k<4;k++)tick();panelCheck("wake");

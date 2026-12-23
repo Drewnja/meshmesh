@@ -62,6 +62,7 @@ struct Frame{
 #if defined(MM_BOARD_M9)
  bool mapLayer=false,mapMove=false,mapFade=false;
  uint8_t mapScene=0,fileDepth=0;
+ bool tiles=false;uint32_t tileLook=0; // the home screen editor (UiM9Grid.inc); look: what its tiles show
 #endif
  int8_t page=-1;bool locked=false;int selected=0;
  Style style=NoFocus;Rect focus;uint8_t focusCount=0;uint8_t radius=7;
@@ -71,7 +72,7 @@ struct Frame{
 };
 Frame cur,last;
 int chatStep=0;
-enum Kind:uint8_t{Idle,Push,Pop,Fade,LockWave,Unlock,Glide,Scroll,DialogIn,DialogOut,Camera};
+enum Kind:uint8_t{Idle,Push,Pop,Fade,LockWave,Unlock,Glide,Scroll,DialogIn,DialogOut,Camera,Grid};
 struct Anim{
  Kind kind=Idle;Tween tw;
  Rect from,to,left;Style style=NoFocus;uint8_t radius=7; // glide: where it starts and ends; left: the card it leaves
@@ -186,6 +187,9 @@ inline const uint16_t* rowPrev(int y){return held[y]?prev+y*W:panel+y*W;} // the
 #include "UiM9Camera.inc"
 #endif
 inline uint16_t darken(uint16_t c,uint32_t a){return a?blend(c,0,a):c;}
+#if defined(MM_BOARD_M9)
+#include "UiM9Grid.inc"
+#endif
 
 // Shared by every row and every DMA stripe of a page transition. Only the UI task composes pages.
 struct PageMix {
@@ -364,7 +368,7 @@ float eased(uint32_t now){
  switch(a.kind){
   case Glide:case Scroll:{float s=spring(r*a.tw.ms/1000.f,.82f,a.kind==Scroll?.30f:.26f,a.v0);return r>=1?1:s;}
   case Camera:case Push:case Pop:case Unlock:return Ease(r); // of the curves that settle softly, the smallest step per frame at ~27 fps
-  case DialogIn:return Navigate(r);
+  case DialogIn:case Grid:return Navigate(r);
   case DialogOut:return EaseOut(r);
   default:return EaseInOut(r);
  }
@@ -447,6 +451,7 @@ void frame(uint32_t now,bool intermediate=false){
 #if defined(MM_BOARD_M9)
   else if(a.kind==LockWave)composeLock(y,e,rowBuf);
   else if(a.kind==Camera)camera::compose(y,rowBuf);
+  else if(a.kind==Grid)grid::compose(y,e,rowBuf);
 #endif
   else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
   else if(a.kind==Glide)composeGlide(y,e,rowBuf);
@@ -548,13 +553,42 @@ void keepOrStop(){
  bool fits=a.kind==Glide||a.kind==Scroll?cur.focusCount==1&&cur.focus==a.to&&cur.style==a.style&&(a.kind==Glide||(cur.rows==last.rows&&cur.selected==last.selected)):true;
  if(!same||!fits)a.kind=Idle;
 }
+#if defined(MM_BOARD_M9)
+// The editor's tiles: a new order or a lifted tile moves them, a hidden or shown one fades. A pure scroll without a
+// lifted tile is left to the list motion below (the focus stays still while the rows pass).
+bool grid::decide(uint32_t now,bool input,bool full){
+ if(!cur.tiles||!last.tiles)return false;
+ bool moved=false,shift=live.lifted<0&&old.lifted<0;int dy=0;bool first=true;
+ for(int i=0;i<Items;i++){
+  const Rect &p=old.tile[i].at,&q=live.tile[i].at;if(p.empty()&&q.empty())continue;
+  if(p!=q)moved=true;
+  if(first){dy=q.y-p.y;first=false;}
+  if(p.x!=q.x||p.w!=q.w||q.y-p.y!=dy)shift=false;
+ }
+ bool looks=cur.tileLook!=last.tileLook,running=a.kind==Grid&&!a.tw.done(now);
+ if(!moved&&!looks)return false;
+ if(!input){if(moved&&a.kind==Grid)a.kind=Idle;return moved;}
+ if(!full||!moved){
+  if(running&&!moved)return true;
+  mo::start(Fade,now,full?170:130);a.y0=Bar;a.y1=Foot;return true;
+ }
+ if(shift&&!running)return false;
+ float e=running?eased(now):1;
+ for(int i=0;i<Items;i++){
+  const Tile& p=old.tile[i];Rect here=running?lerpRect(from[i],p.at,e):p.at;
+  from[i]=here.empty()?live.tile[i].at:here;leaves[i]=p.seen&&!live.tile[i].seen;gone[i]=p.at;
+ }
+ top=live.lifted>=0?live.lifted:old.lifted;
+ mo::start(Grid,now,live.lifted!=old.lifted?200:280);a.y0=Bar;a.y1=Foot;return true;
+}
+#endif
 void decideMotion(uint32_t now);
 // A new motion freezes its A: what the panel shows (a page motion that replaces another starts where that one is),
 // or for a list scroll the last drawn frame (a list that scrolls again scrolls on from where it was going).
 void decide(uint32_t now){
  Kind before=a.kind;uint32_t at=a.tw.start;decideMotion(now);
  if(a.kind==before&&a.tw.start==at){keepOrStop();return;}
- if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Camera)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll?rowPrev(y):panel+y*W,W*2);
+ if(a.kind!=Idle&&a.kind!=Glide&&a.kind!=Camera)for(int y=a.y0;y<a.y1;y++)memcpy(shown+y*W,a.kind==Scroll||a.kind==Grid?rowPrev(y):panel+y*W,W*2);
 }
 void decideMotion(uint32_t now){
  int step=chatStep;chatStep=0;
@@ -582,10 +616,11 @@ void decideMotion(uint32_t now){
   start(in?DialogIn:DialogOut,now,in?(full?260:180):150);return;
  }
 #if defined(MM_BOARD_M9)
- if((cur.page==FilesView||cur.page==AdvancedView)&&input&&cur.fileDepth!=last.fileDepth){
+ if((cur.page==FilesView||cur.page==AdvancedView||cur.page==HomeEdit)&&input&&cur.fileDepth!=last.fileDepth){
   start(!full?Fade:cur.fileDepth>last.fileDepth?Push:Pop,now,full?230:130);
   a.y0=Bar;a.y1=Foot;return;
  }
+ if(grid::decide(now,input,full))return;
  if(cur.page==Map||cur.page==TraceView){
   if(cur.mapScene!=last.mapScene||cur.mapFade||cur.mapMove){
    bool moving=full&&cur.mapMove&&cur.mapScene==last.mapScene;
@@ -637,6 +672,9 @@ void motionPresent(){
  if(!mo::allocate()){hardware.flush();return;}
  mo::cur.page=int8_t(page);mo::cur.locked=locked;mo::cur.selected=selected;
  uint32_t now=millis();mo::decide(now);mo::last=mo::cur;
+#if defined(MM_BOARD_M9)
+ mo::grid::settle();
+#endif
  // A toast new with a motion (or waiting for one) shows when the motion ends; nothing to wait for: at once.
  if(mo::toastShownAt){int32_t ahead=int32_t(mo::toastShownAt-now);
   if(mo::a.kind!=mo::Idle&&ahead>-20)mo::toastShownAt=mo::a.tw.start+mo::a.tw.ms;

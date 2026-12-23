@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "电量低"
  },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "发消息"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "通告"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "在地图上"
+ },
  "8c87b0a8": {
   "en": "Play with ",
   "ru": "Играть с ",
@@ -1884,6 +1899,11 @@
   "en": "Display, SD card, Wi-Fi, memory",
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "屏幕、SD 卡、Wi-Fi、内存"
+ },
+ "2cf5d2b4": {
+  "en": "Order of the icons, hidden apps",
+  "ru": "Порядок значков, скрытые приложения",
+  "text": "图标顺序, 隐藏的应用"
  },
  "31760903": {
   "en": "Searching: ",
@@ -3175,6 +3195,11 @@
   "ru": "Узел пока не передал GPS",
   "text": "该节点未共享 GPS"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "联系人"
+ },
  "26314428": {
   "en": "This board is now the beacon",
   "ru": "Эта плата — маяк",
@@ -3189,11 +3214,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "峰值已重置"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "联系人"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4008,6 +4028,11 @@
    "other": "{n} 个应用"
   }
  },
+ "6b455f43": {
+  "en": "Hold OK: arrange. Folders: web page or app",
+  "ru": "Удерж. OK: порядок. Папки: веб или приложение",
+  "text": "长按 OK: 排列. 文件夹: 网页或应用"
+ },
  "86f6e8f7": {
   "en": "Folders and order: web page or app",
   "ru": "Папки и порядок: веб-страница или приложение",
@@ -4301,21 +4326,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "已保存"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "发消息"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "通告"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "在地图上"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8742,6 +8752,81 @@
   "en": "Enable",
   "ru": "Включить",
   "text": "开启"
+ },
+ "5cb2b7df": {
+  "en": "Save the new layout?",
+  "ru": "Сохранить новую раскладку?",
+  "text": "保存新布局?"
+ },
+ "5657cb61": {
+  "en": "Standard layout?",
+  "ru": "Стандартная раскладка?",
+  "text": "恢复默认布局?"
+ },
+ "1795c052": {
+  "en": "Layout changed elsewhere. Replace it?",
+  "ru": "Раскладку изменили на другом устройстве. Заменить её?",
+  "text": "布局已在其他设备上更改。要覆盖吗？"
+ },
+ "e0f07b3b": {
+  "en": "The home screen has unsaved changes.",
+  "ru": "На главном экране есть несохранённые изменения.",
+  "text": "主屏幕有未保存的更改。"
+ },
+ "c746c638": {
+  "en": "Icons return to their places. Your own folders will be removed.",
+  "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
+  "text": "图标将回到原位。您自己的文件夹将被移除。"
+ },
+ "cfbed27c": {
+  "en": "Icons return to their places. S then saves it.",
+  "ru": "Значки вернутся на свои места. Затем S сохранит.",
+  "text": "图标将回到原位。然后按 S 保存。"
+ },
+ "115e862a": {
+  "en": "Reset",
+  "ru": "Сбросить",
+  "text": "重置"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "显示"
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "隐藏"
+ },
+ "dd4f2b14": {
+  "en": "Move",
+  "ru": "Двигать",
+  "text": "移动"
+ },
+ "310d993c": {
+  "en": "Reset",
+  "ru": "Сброс",
+  "text": "重置"
+ },
+ "83162271": {
+  "en": "Home screen",
+  "ru": "Главный экран",
+  "text": "主屏幕"
+ },
+ "e579e933": {
+  "en": "Unsaved layout restored",
+  "ru": "Восстановлена несохранённая раскладка",
+  "text": "已恢复未保存的布局"
+ },
+ "c9311ae7": {
+  "en": "Home screen saved",
+  "ru": "Главный экран сохранён",
+  "text": "主屏幕已保存"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "设置始终保留在屏幕上"
  },
  "b3f61b3f": {
   "en": "Pages",

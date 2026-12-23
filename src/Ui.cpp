@@ -87,7 +87,7 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView,TraceView,EnergyView,TonesView,AdvancedView
+ ,FilesView,TraceView,EnergyView,TonesView,AdvancedView,HomeEdit
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
@@ -95,7 +95,7 @@ const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settin
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files","trace","energy","tones","advanced"
+ ,"files","trace","energy","tones","advanced","home_edit"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -285,9 +285,20 @@ void footer(std::initializer_list<Hint> hints){
  for(auto& h:hints)if(touchCount<6&&hintKey(h.key)&&hintKey(h.key)!=KeyBack){
   touchHints[touchCount]=h.action;touchCodes[touchCount++]=hintKey(h.key);}
 #endif
+ const Face* labelFont=&body;
+#if defined(MM_BOARD_M9)
+ if(page==HomeEdit){
+  int needed=0;
+  for(const auto& h:hints){
+   int width=m9Legend(h.key,0,0,false)?19:!strcmp(h.key,"<>")?17:measure(h.key,small)+8;
+   needed+=width+4+measure(h.action,body)+10;
+  }
+  if(needed>320)labelFont=&small;
+ }
+#endif
  auto& d=g();d.fillRect(0,221,320,19,bar);d.drawFastHLine(0,220,320,line);int x=6;
  for(auto& h:hints){
-  bool arrows=!strcmp(h.key,"<>")||!strcmp(h.key,"^v")||!strcmp(h.key,"<");int kw=arrows?17:measure(h.key,small)+8,aw=measure(h.action,body);
+  bool arrows=!strcmp(h.key,"<>")||!strcmp(h.key,"^v")||!strcmp(h.key,"<");int kw=arrows?17:measure(h.key,small)+8,aw=measure(h.action,*labelFont);
 #if !defined(MM_TOUCH_UI)
   bool legend=m9Legend(h.key,0,0,false);
   if(legend)kw=19;
@@ -302,7 +313,7 @@ void footer(std::initializer_list<Hint> hints){
   d.fillRoundRect(x,224,kw,13,3,line);
 #endif
   if(!strcmp(h.key,"<>")){tri(x+5,230,3,3,ink);tri(x+12,230,1,3,ink);}else if(!strcmp(h.key,"<"))tri(x+8,230,3,3,ink);else if(!strcmp(h.key,"^v")){tri(x+5,231,0,3,ink);tri(x+12,229,2,3,ink);}else text(x+4,234,h.key,ink,small);
-  text(x+kw+4,235,h.action,dim);x+=kw+4+aw+10;
+  text(x+kw+4,labelFont==&small?234:235,h.action,dim,*labelFont);x+=kw+4+aw+10;
  }
 }
 // Only the visible conversation may use the paged SD window. Keep unread,
@@ -560,6 +571,7 @@ String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("
 #if defined(MM_BOARD_M9)
 namespace tonesui {String title();}
 namespace advanced {String title();}
+namespace homeedit {String title();}
 #endif
 // Status bar (HUD): title on the left; radio, GPS, links, clock and battery on the right.
 String title(){
@@ -570,6 +582,7 @@ String title(){
 #if defined(MM_BOARD_M9)
  case TonesView:return tonesui::title();
  case AdvancedView:return advanced::title();
+ case HomeEdit:return homeedit::title();
  case EnergyView:return t("Battery saver","Энергосбережение");
  case FilesView:return t("Files","Файлы");
  case TraceView:return field::traceui::title();
@@ -728,7 +741,11 @@ void drawFolder(){
  AppTile tiles[sizeof uiApps/sizeof *uiApps];appTiles(tiles);uint8_t order[AppEntriesMax];int shown=appsShown(order,folderOpen);unsigned badge=0;for(int i=0;i<shown;i++)badge+=tiles[order[i]].badge;
  panel(8,26,304,38,card,8);auto folder=folderTile(folderOpen,tiles);icon(folder.ic,26,44,9,folder.hue,card);
  text(44,41,fit(count(shown,"app","apps","приложение","приложения","приложений")+(badge?" · "+String(badge)+t(" waiting"," ждут"):String()),258,bold),ink,bold);
+#if defined(MM_BOARD_M9)
+ text(44,56,fit(t("Hold OK: arrange. Folders: web page or app","Удерж. OK: порядок. Папки: веб или приложение"),258,small),dim,small);
+#else
  text(44,56,fit(t("Folders and order: web page or app","Папки и порядок: веб-страница или приложение"),258,small),dim,small);
+#endif
  if(!shown){textCenter(160,130,t("No apps in this folder","В папке нет приложений"),dim);footer({{"BACK",t("Menu","Меню")}});return;}
  drawTiles(order,shown,tiles);
  footer({{"OK",t("Open","Открыть")},{"<>",t("Select","Выбор")},{"BACK",t("Menu","Меню")}});
@@ -1224,8 +1241,9 @@ String alternativeName(){return t("Alternative UI","Альтернативный
 #elif defined(MM_BOARD_M9)
 #include "UiM9Energy.inc"
 #include "UiM9Tones.inc"
-const int settingsCount=12;
+const int settingsCount=13,SettingsHome=11;
 namespace advanced {String menuTitle();void sliders(int cx,int cy,uint16_t c,uint16_t hole);void enter();}
+namespace homeedit {String menuTitle();void gridIcon(int cx,int cy,uint16_t c);void open(Page back);}
 #else
 const int settingsCount=9;
 #endif
@@ -1240,14 +1258,14 @@ struct SettingsMenu {
 #if defined(MM_BOARD_T5)
  IcLayout,IcOrientation,IcKeyboard,
 #elif defined(MM_BOARD_M9)
- IcSensor,IcNote,IcGear, // the last one is drawn as sliders
+ IcSensor,IcNote,IcGear,IcGear, // the last two are drawn as sliders and as a grid
 #endif
  IcPower};
  String names[settingsCount]={t("Radio","Радио"),t("Screen & device","Экран и устройство"),t("GPS & compass","GPS и компас"),t("Connections","Подключения"),t("Module health","Состояние модулей"),t("Keys & help","Клавиши и подсказки"),t("Saved maps","Сохранённые карты"),t("Device mode","Режим работы"),
 #if defined(MM_BOARD_T5)
  alternativeName(),t("UI orientation","Ориентация интерфейса"),t("Keyboard orientation","Ориентация клавиатуры"),
 #elif defined(MM_BOARD_M9)
- energy::title(),t("Melodies","Мелодии"),advanced::menuTitle(),
+ energy::title(),t("Melodies","Мелодии"),advanced::menuTitle(),homeedit::menuTitle(),
 #endif
  t("Turn off","Выключить")};
  String details[settingsCount]={String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · "+String(config.power)+" dBm",
@@ -1258,7 +1276,7 @@ struct SettingsMenu {
 #if defined(MM_BOARD_T5)
  flag(alternative),orientationName(uiPortrait),orientationName(kbPortrait),
 #elif defined(MM_BOARD_M9)
- energy::label(energy::policy)+" · "+flag(energy::active),tonesui::nameOfTone(tones::selected()),t("Display, SD card, Wi-Fi, memory","Экран, SD-карта, Wi-Fi, память"),
+ energy::label(energy::policy)+" · "+flag(energy::active),tonesui::nameOfTone(tones::selected()),t("Display, SD card, Wi-Fi, memory","Экран, SD-карта, Wi-Fi, память"),t("Order of the icons, hidden apps","Порядок значков, скрытые приложения"),
 #endif
  powerOnHint()};
 };
@@ -1268,13 +1286,13 @@ void drawSettings(){
 #if defined(MM_BOARD_T5)
  info,info,info,
 #elif defined(MM_BOARD_M9)
- ok,violet,accent,
+ ok,violet,accent,info,
 #endif
  bad};
  int first=max(0,selected-5);for(int i=first;i<settingsCount&&i<first+6;i++){int y=24+(i-first)*32;bool focus=selected==i;listRow(y,30,focus);target(8,y,304,30,i);
   g().fillRoundRect(16,y+4,22,22,5,card);
 #if defined(MM_BOARD_M9)
-  if(i==10)advanced::sliders(27,y+14,hues[i],card);else
+  if(i==10)advanced::sliders(27,y+14,hues[i],card);else if(i==SettingsHome)homeedit::gridIcon(27,y+15,hues[i]);else
 #endif
   icon(menu.icons[i],27,y+15,7,hues[i],card);
   text(46,y+14,fit(menu.names[i],244,bold),ink,bold);text(46,y+26,fit(menu.details[i],250,small),dim,small);tri(302,y+15,1,4,focus?accent:faint);}
@@ -1488,6 +1506,7 @@ String keyName(uint32_t k){
 #include "UiM9SdLab.inc"
 #include "UiM9Speed.inc"
 #include "UiM9Advanced.inc"
+#include "UiM9Home.inc"
 #endif
 void drawDiagnostics(){
  const char* names[]={"LoRa",nullptr,"SD","LittleFS","RTC","GPS / NMEA",nullptr,"IMU"};String label[8];for(int i=0;i<8;i++)label[i]=names[i]?String(names[i]):i==1?t("Keyboard","Клавиатура"):t("Compass","Компас");
@@ -1640,6 +1659,7 @@ void draw(){
  case TonesView:tonesui::draw();break;
  case EnergyView:energy::draw();break;
  case AdvancedView:advanced::draw();break;
+ case HomeEdit:homeedit::draw();break;
  case FilesView:filesui::draw();break;
  case TraceView:field::traceui::draw();break;
 #endif
@@ -1851,6 +1871,7 @@ String uiStatus(){
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==TonesView)tonesui::status(d);
  if(page==AdvancedView)d["advanced"]=advanced::layerName();
+ if(page==HomeEdit)homeedit::status(d);
 #if defined(MM_M9_PANEL_LAB)
  d["ui_draws"]=idleDisplay::drawn;d["ui_skipped"]=idleDisplay::skipped;
 #endif
@@ -1983,6 +2004,8 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #if defined(MM_BOARD_M9)
  if(page==TonesView&&tonesui::key(key))return;
  if(page==AdvancedView&&advanced::key(key))return;
+ if(page==HomeEdit&&homeedit::key(key))return;
+ if((page==Home||page==Folder)&&key==KeyHold){homeedit::open(page);return;} // a phone's long press
  if(page==EnergyView){
   if(key==KeyLeft||key==KeyUp){energy::adjust(-1);return;}
   if(key==KeyRight||key==KeyDown){energy::adjust(1);return;}
@@ -2196,6 +2219,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
 #if defined(MM_BOARD_M9)
  else if(page==Settings&&selected==9){tonesui::open();change(TonesView);}
  else if(page==Settings&&selected==10)advanced::enter();
+ else if(page==Settings&&selected==SettingsHome)homeedit::open(Settings);
  else if(page==Settings&&selected==8){energy::draftPolicy=energy::policy;change(EnergyView);}
 #endif
  else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t("OK again: turn off","Ещё раз OK: выключить"),warn);return;}powerArmed=0;powerOff();}
@@ -2517,6 +2541,7 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 
 #if defined(MM_BOARD_M9) && defined(MM_UI_PREVIEW)
 String previewReactions(unsigned i){return inbox::reactionSummary(meshRadio.history[i]);}
+void previewMotion(uint8_t mode){mo::mode=mode;}
 #endif
 #if defined(MM_BOARD_T5) && defined(MM_UI_PREVIEW)
 void previewEdition(time_t stamp,bool portrait,bool activity){

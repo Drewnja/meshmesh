@@ -20,6 +20,7 @@ static void tile(const char* id){
 #include "scenario_motion.inc"
 #if defined(MM_BOARD_M9)
 #include "scenario_advanced.inc"
+#include "scenario_home.inc"
 #endif
 #if defined(MM_M9_PANEL_LAB)
 #include "scenario_panel.inc"
@@ -163,7 +164,7 @@ static void scenario(){
  for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
  for(char ch:std::string("Privet! Kak dela? 5to novogo @ 5"))key(ch);key(0xb7);shot("compose");key(0xa3);shot("layout");key(0x86);key(0x86);key(0x86);
  key(0x85);shot("map");key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
- key(0x82);key(0xb7);key(0xb7);key(13);shot("nodes");key(13);shot("node");
+ tile("nodes");key(13);shot("nodes");key(13);shot("node");
 #if defined(MM_BOARD_M9)
  motionRun("node-down",0xb6,4);motionRun("node-forget-focus",0xb7,4);
 #else
@@ -171,14 +172,19 @@ static void scenario(){
 #endif
  key(13);shot("node-forget");key(0x86);key(0x86);
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
- key(0x82);key(0xb7);key(0xb7);key(13);
+ tile("nodes");key(13);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);
- key(0x82);key(0xb6);key(13);shot("sensors");
+ tile("nav");key(13);shot("sensors");
  // Navigation: the GPS switch, then BACK returns where the page was opened (the menu tile, the settings row).
+#if defined(MM_BOARD_M9)
+ const char* navTile="\"selected\":2,"; // Quick send before it is hidden by default
+#else
+ const char* navTile="\"selected\":3,";
+#endif
  {bool gps=config.gps;key(13);if(config.gps==gps){printf("FAIL GPS switch in navigation\n");exit(1);}shot("sensors-gps");key(13);
-  key(0x86);if(uiStatus().indexOf("\"page\":\"home\"")<0||uiStatus().indexOf("\"selected\":3,")<0){printf("FAIL back from navigation to the menu: %s\n",uiStatus().c_str());exit(1);}
+  key(0x86);if(uiStatus().indexOf("\"page\":\"home\"")<0||uiStatus().indexOf(navTile)<0){printf("FAIL back from navigation to the menu: %s\n",uiStatus().c_str());exit(1);}
   key(0x90);key(0xb6);key(0xb6);key(13);key(0x86);if(uiStatus().indexOf("\"page\":\"settings\"")<0||uiStatus().indexOf("\"selected\":2,")<0){printf("FAIL back from navigation to the settings: %s\n",uiStatus().c_str());exit(1);}}
  // Network of your city (site feature card): a catalogue profile under test, the saved one comes back on a restart.
  {RadioProfile saved=config.radio(),test;test.frequency=868.731f;test.bandwidth=62.5f;test.sf=7;test.cr=7;
@@ -198,7 +204,7 @@ static void scenario(){
  key(13);if(uiStatus().indexOf("\"locked\":true")<0){printf("FAIL slow OK presses unlocked\n");exit(1);}fakeMillis+=1500;
  uiKey(13);fakeMillis+=300;uiKey(13);tick();if(uiStatus().indexOf("\"locked\":false")<0){printf("FAIL two OK presses did not unlock: %s\n",uiStatus().c_str());exit(1);}
  key(0x88);key(0xa3);key(0x82);
- key(0xb6);key(0xb7);key(0xb7);shot("home-radar");key(0xb6);shot("home-scrolled");key(0xb5);key(13);shot("radar");key(0xb6);key(0xb6);shot("radar-select");key(0xb5);key(0xb5);key(13);shot("homing");key(0x86);shot("radar-back");key(0xb7);shot("motion");key('b');for(int i=0;i<4;i++)tick();shot("motion-beacon");key('b');key(0xb7);key(0x86);
+ tile("radar");shot("home-radar");key(0xb6);shot("home-scrolled");key(0xb5);key(13);shot("radar");key(0xb6);key(0xb6);shot("radar-select");key(0xb5);key(0xb5);key(13);shot("homing");key(0x86);shot("radar-back");key(0xb7);shot("motion");key('b');for(int i=0;i<4;i++)tick();shot("motion-beacon");key('b');key(0xb7);key(0x86);
  // Solitaire: the ninth home tile; hints, a held run and the key sheet.
  tile("solitaire");shot("home-solitaire");key(13);shot("solitaire");for(int i=0;i<12;i++){key('p');key(' ');}shot("solitaire-played");
  key(0xb5);key(0xb5);key(0xb6);key(0xb5);key(13);key(0xb7);shot("solitaire-held");key(0x86);key('h');shot("solitaire-help");key(0x86);key(0x86);
@@ -696,6 +702,7 @@ static void scenario(){
 #if !defined(MM_HELTEC_V4) && !defined(MM_BOARD_T5)
 #if defined(MM_BOARD_M9)
  advancedScenario();
+ homeScenario();
 #endif
 #if defined(MM_M9_PANEL_LAB)
  panelScenario();

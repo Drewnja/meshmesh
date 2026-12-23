@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "Słaba bateria"
  },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "Napisz"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Ogłoś"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "Na mapie"
+ },
  "8c87b0a8": {
   "en": "Play with ",
   "ru": "Играть с ",
@@ -1892,6 +1907,11 @@
   "en": "Display, SD card, Wi-Fi, memory",
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "Ekran, karta SD, Wi-Fi, pamięć"
+ },
+ "2cf5d2b4": {
+  "en": "Order of the icons, hidden apps",
+  "ru": "Порядок значков, скрытые приложения",
+  "text": "Kolejność ikon, ukryte aplikacje"
  },
  "31760903": {
   "en": "Searching: ",
@@ -3193,6 +3213,11 @@
   "ru": "Узел пока не передал GPS",
   "text": "Ten węzeł nie udostępnił GPS"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Kontakty"
+ },
  "26314428": {
   "en": "This board is now the beacon",
   "ru": "Эта плата — маяк",
@@ -3207,11 +3232,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "Szczyt wyzerowany"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Kontakty"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4040,6 +4060,11 @@
    "many": "{n} aplikacji"
   }
  },
+ "6b455f43": {
+  "en": "Hold OK: arrange. Folders: web page or app",
+  "ru": "Удерж. OK: порядок. Папки: веб или приложение",
+  "text": "Przytrz. OK: układ. Foldery: WWW lub aplikacja"
+ },
  "86f6e8f7": {
   "en": "Folders and order: web page or app",
   "ru": "Папки и порядок: веб-страница или приложение",
@@ -4335,21 +4360,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "zapisany"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "Napisz"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Ogłoś"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "Na mapie"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8794,6 +8804,81 @@
   "en": "Enable",
   "ru": "Включить",
   "text": "Włącz"
+ },
+ "5cb2b7df": {
+  "en": "Save the new layout?",
+  "ru": "Сохранить новую раскладку?",
+  "text": "Zapisać nowy układ?"
+ },
+ "5657cb61": {
+  "en": "Standard layout?",
+  "ru": "Стандартная раскладка?",
+  "text": "Układ standardowy?"
+ },
+ "1795c052": {
+  "en": "Layout changed elsewhere. Replace it?",
+  "ru": "Раскладку изменили на другом устройстве. Заменить её?",
+  "text": "Układ zmieniono na innym urządzeniu. Zastąpić?"
+ },
+ "e0f07b3b": {
+  "en": "The home screen has unsaved changes.",
+  "ru": "На главном экране есть несохранённые изменения.",
+  "text": "Ekran główny ma niezapisane zmiany."
+ },
+ "c746c638": {
+  "en": "Icons return to their places. Your own folders will be removed.",
+  "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
+  "text": "Ikony wrócą na swoje miejsca. Własne foldery zostaną usunięte."
+ },
+ "cfbed27c": {
+  "en": "Icons return to their places. S then saves it.",
+  "ru": "Значки вернутся на свои места. Затем S сохранит.",
+  "text": "Ikony wrócą na swoje miejsca. Potem S zapisze."
+ },
+ "115e862a": {
+  "en": "Reset",
+  "ru": "Сбросить",
+  "text": "Resetuj"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "Pokaż"
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "Ukryj"
+ },
+ "dd4f2b14": {
+  "en": "Move",
+  "ru": "Двигать",
+  "text": "Przesuń"
+ },
+ "310d993c": {
+  "en": "Reset",
+  "ru": "Сброс",
+  "text": "Reset"
+ },
+ "83162271": {
+  "en": "Home screen",
+  "ru": "Главный экран",
+  "text": "Ekran główny"
+ },
+ "e579e933": {
+  "en": "Unsaved layout restored",
+  "ru": "Восстановлена несохранённая раскладка",
+  "text": "Przywrócono niezapisany układ"
+ },
+ "c9311ae7": {
+  "en": "Home screen saved",
+  "ru": "Главный экран сохранён",
+  "text": "Ekran główny zapisany"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "Ustawienia zawsze zostają na ekranie"
  },
  "b3f61b3f": {
   "en": "Pages",

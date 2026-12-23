@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "배터리 부족"
  },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "메시지"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "알리기"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "지도에"
+ },
  "8c87b0a8": {
   "en": "Play with ",
   "ru": "Играть с ",
@@ -1884,6 +1899,11 @@
   "en": "Display, SD card, Wi-Fi, memory",
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "화면, SD 카드, Wi-Fi, 메모리"
+ },
+ "2cf5d2b4": {
+  "en": "Order of the icons, hidden apps",
+  "ru": "Порядок значков, скрытые приложения",
+  "text": "아이콘 순서, 숨긴 앱"
  },
  "31760903": {
   "en": "Searching: ",
@@ -3175,6 +3195,11 @@
   "ru": "Узел пока не передал GPS",
   "text": "이 노드는 GPS를 공유하지 않음"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "연락처"
+ },
  "26314428": {
   "en": "This board is now the beacon",
   "ru": "Эта плата — маяк",
@@ -3189,11 +3214,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "최고치 초기화"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "연락처"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4008,6 +4028,11 @@
    "other": "앱 {n}개"
   }
  },
+ "6b455f43": {
+  "en": "Hold OK: arrange. Folders: web page or app",
+  "ru": "Удерж. OK: порядок. Папки: веб или приложение",
+  "text": "OK 길게: 정렬. 폴더: 웹 페이지 또는 앱"
+ },
  "86f6e8f7": {
   "en": "Folders and order: web page or app",
   "ru": "Папки и порядок: веб-страница или приложение",
@@ -4301,21 +4326,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "저장됨"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "메시지"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "알리기"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "지도에"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8742,6 +8752,81 @@
   "en": "Enable",
   "ru": "Включить",
   "text": "켜기"
+ },
+ "5cb2b7df": {
+  "en": "Save the new layout?",
+  "ru": "Сохранить новую раскладку?",
+  "text": "새 배치를 저장할까요?"
+ },
+ "5657cb61": {
+  "en": "Standard layout?",
+  "ru": "Стандартная раскладка?",
+  "text": "기본 배치로 되돌릴까요?"
+ },
+ "1795c052": {
+  "en": "Layout changed elsewhere. Replace it?",
+  "ru": "Раскладку изменили на другом устройстве. Заменить её?",
+  "text": "다른 기기에서 배치를 변경했습니다. 덮어쓸까요?"
+ },
+ "e0f07b3b": {
+  "en": "The home screen has unsaved changes.",
+  "ru": "На главном экране есть несохранённые изменения.",
+  "text": "홈 화면에 저장하지 않은 변경 사항이 있습니다."
+ },
+ "c746c638": {
+  "en": "Icons return to their places. Your own folders will be removed.",
+  "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
+  "text": "아이콘이 제자리로 돌아갑니다. 직접 만든 폴더는 삭제됩니다."
+ },
+ "cfbed27c": {
+  "en": "Icons return to their places. S then saves it.",
+  "ru": "Значки вернутся на свои места. Затем S сохранит.",
+  "text": "아이콘이 제자리로 돌아갑니다. 그다음 S로 저장합니다."
+ },
+ "115e862a": {
+  "en": "Reset",
+  "ru": "Сбросить",
+  "text": "초기화"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "표시"
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "숨기기"
+ },
+ "dd4f2b14": {
+  "en": "Move",
+  "ru": "Двигать",
+  "text": "이동"
+ },
+ "310d993c": {
+  "en": "Reset",
+  "ru": "Сброс",
+  "text": "초기화"
+ },
+ "83162271": {
+  "en": "Home screen",
+  "ru": "Главный экран",
+  "text": "홈 화면"
+ },
+ "e579e933": {
+  "en": "Unsaved layout restored",
+  "ru": "Восстановлена несохранённая раскладка",
+  "text": "저장 안 된 배치 복원됨"
+ },
+ "c9311ae7": {
+  "en": "Home screen saved",
+  "ru": "Главный экран сохранён",
+  "text": "홈 화면 저장됨"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "설정은 항상 화면에 남음"
  },
  "b3f61b3f": {
   "en": "Pages",

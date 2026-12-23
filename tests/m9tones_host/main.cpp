@@ -116,6 +116,12 @@ static void player(){
   heard.clear();tones::ping(900,10);for(int i=0;i<1000;i++){tones::ping(1000+i,10);run(10000);}run(200000);assert(pitches().size()==1001&&!tones::playing());
   tones::ping(0,10);tones::ping(900,0);assert(!tones::playing());
   heard.clear();tones::ping(900,500);assert(tones::notify());tones::ping(901,500);run(100000);assert((pitches()==std::vector<uint32_t>{900,1760}));tones::stop();
+  // The start-up melody is short and gives way to a message.
+  heard.clear();from=clockUs;assert(tones::startup()&&tones::playing()&&!tones::previewing());run(700000);
+  assert((pitches()==std::vector<uint32_t>{1047,1568,1319,1568,1047})&&heard.back().at<from+600000&&!attached);
+  heard.clear();assert(tones::startup());run(100000);assert(tones::notify());run(100000);assert(pitches().back()==1760);tones::stop();
+  assert(tones::startup());config.sound=false;run(200000);assert(!tones::playing()&&!attached);
+  heard.clear();assert(!tones::startup()&&heard.empty()&&!theTimer.armed);config.sound=true;
   // The device sound off: nothing starts, a melody under way ends at its next note.
   assert(tones::notify());config.sound=false;run(1000000);assert(!tones::playing()&&!attached);
   heard.clear();assert(!tones::notify()&&!tones::preview("q::c"));tones::ping(900,10);assert(heard.empty()&&!theTimer.armed);config.sound=true;
@@ -127,7 +133,7 @@ int main(int argc,char** argv){
     if(argc>2)assert(tones::selected()==0&&tones::freeSlot()==tones::Own);
     else assert(tones::selected()==tones::Own+2&&!strcmp(tones::text(tones::Own+2),"P:d=4,o=6,b=60:a,a,p,e")&&tones::freeSlot()==tones::NoSlot);
     return 0;}
-  assert(!tones::notify());tones::ping(900,10);tones::stop();assert(!tones::playing()); // before begin()
+  assert(!tones::notify()&&!tones::startup());tones::ping(900,10);tones::stop();assert(!tones::playing()); // before begin()
   tones::begin();parser();library();player();
   if(const char* out=getenv("TONES_FILE")){auto& b=files["/meshmesh/tones.bin"];FILE* f=fopen(out,"wb");assert(f);fwrite(b.data(),1,b.size(),f);fclose(f);}
   puts("M9 melodies: parser, library and player passed");

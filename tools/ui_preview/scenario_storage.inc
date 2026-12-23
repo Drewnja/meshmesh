@@ -4,7 +4,7 @@
   auto has=[](const char* json){return uiStatus().indexOf(json)>=0;};
   config.dimAfter=config.autoLock=0;
   key(0x82);
-  key(0x90);for(int i=0;i<4;i++)key(0xb5);key(13);
+  key(0x90);for(int i=0;i<5;i++)key(0xb5);key(13);
   check(has("\"page\":\"energy\""),"settings");
   shot("energy");
   key(0x82);
@@ -12,7 +12,7 @@
   for(int n=0;n<40&&nodebook::status().loading;n++){fakeMillis+=100;nodebook::tick();}
   uint8_t synthetic[32]={0x22,0x33,0x44,0x55,0x66};
   check(nodebook::note(synthetic,"Hill",2,1735689700,1000000,2000000,255,nullptr,{}),"catalogue seed");
-  key(0xb7);key(0xb7);key(13);
+  key(0xb7);key(13); // the second tile
   check(has("\"page\":\"nodes\""),"nodes");
   check(has("\"saved_nodes\":true"),"unified catalogue");
   for(int i=0;i<MAX_CONTACTS&&!has("2233445566000000");++i)key(0xb6);shot("catalogue");

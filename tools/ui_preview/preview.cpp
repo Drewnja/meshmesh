@@ -261,6 +261,7 @@ static void gazetteScenario();
 #if defined(MM_BOARD_M9)
 static void panelSave(const std::string&);
 static void panelCheck(const char*);
+static void homeScenario();
 #endif
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
@@ -344,6 +345,9 @@ int main(int argc,char** argv){
 #include "scenario_speed.inc"
 #include "scenario_sdlab.inc"
 #include "scenario_storage.inc"
+#if defined(MM_BOARD_M9)
+ if(getenv("M9_HOME_CHECK")){homeScenario();return 0;}
+#endif
  scenario();return 0;
 }
 #include "scenario.inc"

@@ -1159,6 +1159,21 @@
   "ru": "Батарея садится",
   "text": "Batteria scarica"
  },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "Scrivi"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Annuncia"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "Mappa"
+ },
  "8c87b0a8": {
   "en": "Play with ",
   "ru": "Играть с ",
@@ -1888,6 +1903,11 @@
   "en": "Display, SD card, Wi-Fi, memory",
   "ru": "Экран, SD-карта, Wi-Fi, память",
   "text": "Schermo, SD, Wi-Fi, memoria"
+ },
+ "2cf5d2b4": {
+  "en": "Order of the icons, hidden apps",
+  "ru": "Порядок значков, скрытые приложения",
+  "text": "Ordine delle icone, app nascoste"
  },
  "31760903": {
   "en": "Searching: ",
@@ -3184,6 +3204,11 @@
   "ru": "Узел пока не передал GPS",
   "text": "Il nodo non ha condiviso il GPS"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contatti"
+ },
  "26314428": {
   "en": "This board is now the beacon",
   "ru": "Эта плата — маяк",
@@ -3198,11 +3223,6 @@
   "en": "Peak reset",
   "ru": "Пик сброшен",
   "text": "Picco azzerato"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Contatti"
  },
  "8b1ba9b1": {
   "en": "Map unavailable",
@@ -4024,6 +4044,11 @@
    "other": "{n} app"
   }
  },
+ "6b455f43": {
+  "en": "Hold OK: arrange. Folders: web page or app",
+  "ru": "Удерж. OK: порядок. Папки: веб или приложение",
+  "text": "Tieni OK: ordina. Cartelle: web o app"
+ },
  "86f6e8f7": {
   "en": "Folders and order: web page or app",
   "ru": "Папки и порядок: веб-страница или приложение",
@@ -4318,21 +4343,6 @@
   "en": "saved",
   "ru": "сохранён",
   "text": "salvato"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "Scrivi"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Annuncia"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "Mappa"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8768,6 +8778,81 @@
   "en": "Enable",
   "ru": "Включить",
   "text": "Attiva"
+ },
+ "5cb2b7df": {
+  "en": "Save the new layout?",
+  "ru": "Сохранить новую раскладку?",
+  "text": "Salvare la nuova disposizione?"
+ },
+ "5657cb61": {
+  "en": "Standard layout?",
+  "ru": "Стандартная раскладка?",
+  "text": "Disposizione standard?"
+ },
+ "1795c052": {
+  "en": "Layout changed elsewhere. Replace it?",
+  "ru": "Раскладку изменили на другом устройстве. Заменить её?",
+  "text": "Layout modificato altrove. Sostituirlo?"
+ },
+ "e0f07b3b": {
+  "en": "The home screen has unsaved changes.",
+  "ru": "На главном экране есть несохранённые изменения.",
+  "text": "La schermata home ha modifiche non salvate."
+ },
+ "c746c638": {
+  "en": "Icons return to their places. Your own folders will be removed.",
+  "ru": "Значки вернутся на свои места. Ваши папки исчезнут.",
+  "text": "Le icone tornano al loro posto. Le tue cartelle verranno rimosse."
+ },
+ "cfbed27c": {
+  "en": "Icons return to their places. S then saves it.",
+  "ru": "Значки вернутся на свои места. Затем S сохранит.",
+  "text": "Le icone tornano al loro posto. Poi S salva."
+ },
+ "115e862a": {
+  "en": "Reset",
+  "ru": "Сбросить",
+  "text": "Ripristina"
+ },
+ "0db3ae3f": {
+  "en": "Show",
+  "ru": "Показать",
+  "text": "Mostra"
+ },
+ "10eb2cb0": {
+  "en": "Hide",
+  "ru": "Скрыть",
+  "text": "Nascondi"
+ },
+ "dd4f2b14": {
+  "en": "Move",
+  "ru": "Двигать",
+  "text": "Sposta"
+ },
+ "310d993c": {
+  "en": "Reset",
+  "ru": "Сброс",
+  "text": "Reset"
+ },
+ "83162271": {
+  "en": "Home screen",
+  "ru": "Главный экран",
+  "text": "Schermata home"
+ },
+ "e579e933": {
+  "en": "Unsaved layout restored",
+  "ru": "Восстановлена несохранённая раскладка",
+  "text": "Disposizione non salvata ripristinata"
+ },
+ "c9311ae7": {
+  "en": "Home screen saved",
+  "ru": "Главный экран сохранён",
+  "text": "Schermata home salvata"
+ },
+ "ed30d93a": {
+  "en": "Settings always stay on the screen",
+  "ru": "Настройки всегда остаются на экране",
+  "text": "Le impostazioni restano sempre visibili"
  },
  "b3f61b3f": {
   "en": "Pages",
