@@ -101,7 +101,7 @@ Checks without a device: `bash tests/m9sd_host/run.sh` (the driver with a simula
 
 Five mesh nodes form the letter M. Light runs along it as start-up stages finish, and stops if start-up stops. The start-up code draws the frames between its stages: the screen, SD card and LoRa share one SPI bus, so there is no second task and no wait for the picture. The backlight turns on with the first finished frame. A five-note melody plays for 0.6 s at power-on. It stays silent when muted and on software restarts.
 
-The code is `src/BootSplash.cpp`. Stages are marked by `splash::step` in `src/Hardware.cpp` and `src/main.cpp`. To check without a board, run `sh tests/m9splash_host/run.sh`. With a folder argument it also saves frames and a GIF of a made-up start-up. On the device, the `SPLASH` line in the USB log gives frame times.
+The code is `src/BootSplash.cpp`. Run `python3 tests/m9splash_host/bake.py` on the host to build the background and 24 pixel deltas. The device decompresses them once and frees the temporary buffer before entering the UI. Stages are marked by `splash::step` in `src/Hardware.cpp` and `src/main.cpp`. To check without a board, run `sh tests/m9splash_host/run.sh`. With a folder argument it also saves frames and a GIF of a made-up start-up. On the device, the `SPLASH` line in the USB log gives frame times.
 
 ## Lock and power
 

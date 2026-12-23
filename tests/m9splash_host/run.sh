@@ -14,7 +14,7 @@ for file in "$gfx/Adafruit_GFX.cpp" "$lib/U8g2_for_Adafruit_GFX/src/U8g2_for_Ada
 done
 c++ -std=gnu++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Wno-unused-parameter -Wno-unknown-pragmas \
   $flags -Itools/ui_preview/shim -Iinclude "-I$gfx" "-I$lib/U8g2_for_Adafruit_GFX/src" \
-  src/BootSplash.cpp tests/m9splash_host/main.cpp "$tmp"/*.o -o "$tmp/check"
+  src/BootSplash.cpp tests/m9splash_host/main.cpp "$tmp"/*.o -lz -o "$tmp/check"
 if [ $# -eq 0 ];then exec "$tmp/check";fi
 mkdir -p "$1" "$tmp/shots"
 "$tmp/check" "$tmp/shots"

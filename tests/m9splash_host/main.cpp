@@ -7,6 +7,12 @@
 #include <vector>
 #undef NDEBUG
 #include <assert.h>
+#include <math.h>
+namespace splash {
+namespace {
+constexpr int Width=320;
+#include "art.inc"
+}
 SPIClass SPI;TwoWire Wire;
 Hardware hardware;
 static uint32_t clockUs=1000000,sentPixels=0,windows=0;

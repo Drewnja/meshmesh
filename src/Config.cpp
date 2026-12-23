@@ -50,10 +50,14 @@ void Config::load() {
 #if defined(MM_BOARD_M9)
   // Older web clients saved the expanded factory menu on reset. Only migrate that exact order once,
   // so showing both shortcuts again in the editor survives subsequent restarts.
-  if(!p.isKey("apps4")){
+  if(!p.isKey("apps5")){
     constexpr char oldMenu[]="chats quick nodes nav map radar spectrum packets wardrive people {games chess checkers sea pet dice solitaire} connect health settings gazette files trace";
-    if(!strcmp(apps,oldMenu)){p.putString("apps","");if(p.getString("apps","?")=="")apps[0]=0;}
-    if(strcmp(apps,oldMenu))p.putBool("apps4",true);
+    bool migrate=apps[0]&&appsText(apps)==oldMenu; // expand IDs omitted by earlier versions
+    if(migrate){
+      p.putString("apps","");
+      if(p.getString("apps","?")=="")apps[0]=0;
+    }
+    if(!migrate||!apps[0])p.putBool("apps5",true);
   }
 #endif
   strlcpy(region,p.getString("region","").c_str(),sizeof region);
