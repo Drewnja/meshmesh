@@ -1428,7 +1428,7 @@
   "where": [
    "src/UiM9Home.inc:169: footer({{\"OK\",t(\"Hide\",\"Скрыть\")},{\"BACK\",t(\"Cancel\",\"Отмена\")}});return;",
    "src/UiM9Home.inc:206: const String hideText=t(\"Hide\",\"Скрыть\"),done=t(\"Save\",\"Сохранить\"),others=t(\"Hidden icons\",\"Скрытые\");",
-   "src/UiM9Shade.inc:435: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:444: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "10f55374": {
@@ -7751,9 +7751,9 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:339: trayButton(left+ButtonW+Gap,y,h,t(\"Forever\",\"Навсегда\"),bad,tray&&choice,useCache?trayLabel(1):nullptr);",
-   "src/UiM9Shade.inc:382: trayButton(0,Top,52,i?t(\"Forever\",\"Навсегда\"):\"8\"+t(\" h\",\" ч\"),i?bad:warn,state==i);",
-   "src/UiM9Shade.inc:432: else if(tray)hints({{\"OK\",choice?t(\"Forever\",\"Навсегда\"):\"8\"+t(\" h\",\" ч\")},{\"<>\",t(\"Select\",\"Выбор\")},{\"BACK\",t(\"Cancel\",\"Отмена\")}});"
+   "src/UiM9Shade.inc:348: trayButton(left+ButtonW+Gap,y,h,t(\"Forever\",\"Навсегда\"),bad,tray&&choice,useCache&&trayLook>=0?trayLabel(1):nullptr);",
+   "src/UiM9Shade.inc:391: trayButton(0,Top,52,i?t(\"Forever\",\"Навсегда\"):\"8\"+t(\" h\",\" ч\"),i?bad:warn,state==i);",
+   "src/UiM9Shade.inc:441: else if(tray)hints({{\"OK\",choice?t(\"Forever\",\"Навсегда\"):\"8\"+t(\" h\",\" ч\")},{\"<>\",t(\"Select\",\"Выбор\")},{\"BACK\",t(\"Cancel\",\"Отмена\")}});"
   ]
  },
  "567720cb": {
@@ -7954,7 +7954,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:435: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:444: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "59702ada": {
@@ -13101,7 +13101,7 @@
   ],
   "where": [
    "src/UiServer.inc:84: else footer({{\"OK\",r==RowForward||r==RowReadOnly?t(\"Switch\",\"Переключить\"):t(\"Open\",\"Открыть\")},{\"^v\",t(\"Select\",\"Выбор\")},{\"ADV\",t(\"Advertise\",\"Объявить\")},{\"P\",t(\"Pet\",\"Питомец\")}});",
-   "src/UiM9Shade.inc:431: else if(!f)hints({{\"OK\",t(\"Switch\",\"Переключить\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:440: else if(!f)hints({{\"OK\",t(\"Switch\",\"Переключить\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "954a4260": {
@@ -13603,7 +13603,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:540: String none=t(\"All caught up\",\"Новых нет\");int w=measure(none)+22,x=(W-w)/2;"
+   "src/UiM9Shade.inc:561: String none=t(\"All caught up\",\"Новых нет\");int w=measure(none)+22,x=(W-w)/2;"
   ]
  },
  "9a8267a9": {
@@ -15379,7 +15379,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:435: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:444: hints({{\"OK\",f->of>1&&!wide?t(\"Expand\",\"Раскрыть\"):t(\"Open\",\"Открыть\")},{\"<\",t(\"Mute\",\"Без звука\")},{\">\",t(\"Hide\",\"Скрыть\")},{\"BACK\",wide?t(\"Collapse\",\"Свернуть\"):t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "ae41ac73": {
@@ -19197,7 +19197,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:364: const int space=right-(x+TextX);String chip=fit(it.direct?t(\"DM\",\"ЛС\"):nameOf(id),min(90,space/2),small);"
+   "src/UiM9Shade.inc:373: const int space=right-(x+TextX);String chip=fit(it.direct?t(\"DM\",\"ЛС\"):nameOf(id),min(90,space/2),small);"
   ]
  },
  "d89a56da": {
@@ -21081,7 +21081,7 @@
   ],
   "where": [
    "src/Ui.cpp:1395: const char* names[]={tr(\"Name\",\"Имя\"),tr(\"Language\",\"Язык\"),tr(\"Brightness\",\"Яркость\"),tr(\"Sounds\",\"Звуки\"),tr(\"Auto lock\",\"Автоблокировка\"),tr(\"Dim screen\",\"Гасить экран\"),tr(\"GPS receiver\",\"Приёмник GPS\"),tr(\"UTC offse",
-   "src/UiM9Shade.inc:430: if(!f&&quickpanel::slider)hints({{\"<>\",t(\"Brightness\",\"Яркость\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:439: if(!f&&quickpanel::slider)hints({{\"<>\",t(\"Brightness\",\"Яркость\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "ee5c952a": {

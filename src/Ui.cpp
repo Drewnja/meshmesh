@@ -1717,7 +1717,7 @@ String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool
 #endif
 void draw(){
 #if defined(MM_BOARD_M9)
- if(shade::slideFrame())return;
+ if(shade::slideFrame()||shade::quickFrame())return;
 #endif
  auto& c=g();
 #if defined(MM_BOARD_M9)

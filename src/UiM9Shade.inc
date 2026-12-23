@@ -287,11 +287,20 @@ void smallBell(int x,int y,uint16_t c,uint16_t base){
  auto& d=g();d.fillRoundRect(x-3,y-4,7,7,3,c);d.drawFastHLine(x-4,y+2,9,c);d.drawFastHLine(x-1,y+4,3,c);
  d.drawLine(x-5,y-4,x+3,y+4,base);d.drawLine(x-4,y-4,x+4,y+4,c);
 }
+// Horizontal runs keep consecutive writes in the same PSRAM cache line.
+// GFX fillRect/fillRoundRect walk the 320-wide canvas a column at a time.
+void surface(int x,int y,int w,int h,uint16_t color){
+ auto* px=g().getBuffer();
+ for(int j=max(0,-y);j<min(h,mo::H-y);++j){
+  int pad=mo::inset(j,h,Round),left=max(0,x+pad),right=min(W,x+w-pad);
+  if(left<right)std::fill(px+(j+y)*W+left,px+(j+y)*W+right,color);
+ }
+}
 constexpr int LabelRows=28;
 int trayLook=-1;
 void trayButton(int x,int y,int h,const String& name,uint16_t hue,bool focus,const uint16_t* label=nullptr){
  if(x>=W)return;
- uint16_t fill=focus?hue:motion::blend(bg,hue,9);panel(x,y,ButtonW,h,fill,Round);
+ uint16_t fill=focus?hue:motion::blend(bg,hue,9);surface(x,y,ButtonW,h,fill);
  int mid=y+h/2;
  if(label){
   for(int row=0;row<LabelRows;row++){
@@ -332,7 +341,7 @@ void card(Item& it,int y,int slide,float presence,bool baking=false){
  const uint32_t seen=mo::alpha(presence);
  uint16_t fill=motion::blend(motion::blend(bg,::card,26+lroundf(6*show)),cardHi,mo::alpha(lit));
  fill=motion::blend(bg,fill,seen);
- panel(x,y,w,h,fill,Round);d.drawRoundRect(x,y,w,h,Round,motion::blend(fill,line,seen*(show<.5f?28:16)/32)); // the edge parts the cards of a stack
+ surface(x,y,w,h,fill);d.drawRoundRect(x,y,w,h,Round,motion::blend(fill,line,seen*(show<.5f?28:16)/32)); // the edge parts the cards of a stack
  if(it.x.v<-1&&!it.leaving){
   int left=CardX+CardW+lroundf(it.x.v)+Gap;
   trayButton(left,y,h,"8"+t(" h"," ч"),warn,tray&&!choice,useCache&&trayLook>=0?trayLabel(0):nullptr);
@@ -471,6 +480,18 @@ const uint16_t* slideRow(int y,uint16_t* out){
  return out;
 }
 bool resumePage=false;
+bool quickFrame(){
+ // Only the focus outline is moving. The cached controls have no outline,
+ // so copying their rows erases the previous position without touching cards.
+ if(!shown||!buttons||closing||moving||!quickpanel::unfinished||quickpanel::refresh||
+    !controlsValid||dirty||meshRadio.dirty||locked||wakeOnly||farewell||powerOffPending()||
+    toast.length()||level()!=mo::Full||scroll.v!=0||open.v!=1||keptPage!=page)return false;
+ memcpy(g().getBuffer()+Top*W,mo::prev,Quick*W*2);
+ quickpanel::unfinished=false;
+ quickpanel::drawRing(Top,true);
+ mo::frame(millis());stale=false;
+ return true;
+}
 bool slideFrame(){
  if(!sliding)return false;
  if(!shown||locked||wakeOnly||powerOffPending()||keptPage!=page||level()!=mo::Full||toast.length()){
@@ -514,7 +535,7 @@ void draw(){
  const int length=under?lroundf(tall.v):View+Corner+2,base=Top+(full?lroundf((part-1)*length):0),edge=base+length;
  const int from=base-lroundf(scroll.v);
  if(useCache)prepareFaces(from);
- if(edge>Top)d.fillRect(0,Top,W,min(edge,Foot)-Top,bg);
+ if(edge>Top)std::fill(px+Top*W,px+min(edge,Foot)*W,bg);
  const bool controls=buttons&&!closing;
  const int style=controls?(quickpanel::slider?5:1+quickpanel::column):0;
  static int previousStyle=-1,previousTotal=-1;
