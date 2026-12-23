@@ -71,7 +71,7 @@ bool paint(uint32_t now){
  uint16_t tint=blend(base,color,5);
  d.fillCircle(cx,cy+1,15,tint);
  float p=full?EaseInOut(constrain((int(age)-95)/220.f,0.f,1.f)):1.f;
- float swing=full&&config.sound&&age<500?.38f*sinf(age*.042f)*expf(-age*.007f):0.f;
+ float swing=full&&config.sound&&age<500?.38f*sinf(age*.042f)*expf(-.007f*float(age)):0.f;
  bell(cx,cy,swing,lerp(0,20,config.sound?1-p:p),color,tint);
  textCenter(x+(w+32)/2,y+25,label,ink,bold);
  if(opacity<1){

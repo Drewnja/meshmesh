@@ -136,7 +136,7 @@ void symbol(int i,int x,int y,float level,uint16_t color,uint16_t base,uint32_t 
  }else if(i==Ble)icon(IcBle,x,y,9,color,base);
  else if(i==Sound){
   uint32_t age=now-turnedAt[Sound];
-  mo::soundHud::bell(x,y-1,full()&&config.sound&&age<500?.3f*sinf(age*.042f)*expf(-age*.007f):0,0,color,base);
+  mo::soundHud::bell(x,y-1,full()&&config.sound&&age<500?.3f*sinf(age*.042f)*expf(-.007f*float(age)):0,0,color,base);
  }else{
   d.drawRoundRect(x-10,y-6,18,12,3,color);d.drawRoundRect(x-9,y-5,16,10,2,color);
   d.fillRect(x+9,y-2,2,4,color);d.fillRect(x-6,y-2,5,4,color);
