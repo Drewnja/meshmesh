@@ -66,7 +66,7 @@
 
 ## M9 display DMA and SPI clock experiment
 
-Both `m9` and `m9_panel_lab` boot with M1, DMA at 80 MHz, LCD 60 Hz, TE 1/1 and XY Right. If DMA initialization fails, the driver falls back to 40 MHz without DMA or TE. With DMA enabled,
+Both `m9` and `m9_panel_lab` boot with M1, DMA at 80 MHz, LCD 60 Hz, TE 1/1 and XY Right. After a panic or watchdog reset, or if DMA initialization fails, the driver falls back to 40 MHz without DMA or TE. With DMA enabled,
 the compositor can send up to four rows from one buffer while preparing the next. Each transfer finishes before
 SPI2 is released for the LR1110 and SD card. All settings reset on reboot. To build and package for `tools/flash.py`:
 

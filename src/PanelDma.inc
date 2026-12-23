@@ -156,10 +156,10 @@ esp_err_t prepareDma(uint32_t hz) {
 
 void finishChunk() {
   if (!inFlight) return;
-  // A full chunk takes about 1 ms at 40 MHz. If DMA stalls, restart at the
-  // default panel settings instead of letting the Arduino stack use a busy SPI2.
+  // A full chunk takes about 1 ms at 40 MHz. Allow for flash stalls.
+  // Never hand a busy SPI2 back to Arduino. A panic boots without DMA.
   auto& device = panelDevice(panelFrequency);
-  if (spi_device_polling_end(device.handle, pdMS_TO_TICKS(20)) != ESP_OK) abort();
+  if (spi_device_polling_end(device.handle, pdMS_TO_TICKS(80)) != ESP_OK) abort();
   inFlight = false;
   if (!device.cached) {
     device.state.save();

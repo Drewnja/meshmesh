@@ -2,6 +2,9 @@
 #include "ChannelPolicy.h"
 #include "App.h"
 #include "Hardware.h"
+#if defined(MM_M9_PANEL_LAB) && !defined(MM_UI_PREVIEW)
+#include <esp_system.h>
+#endif
 #include "UiIcons.h"
 #include "MeshRadio.h"
 #if defined(MM_BOARD_M9)
@@ -1662,7 +1665,15 @@ bool uiMotionBusy(){
 void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
 void uiBegin(){
 #if defined(MM_M9_PANEL_LAB)
+ // A failed DMA transfer can force a restart while SPI2 is still busy.
+ // Use the conservative profile for that boot, without writing NVS.
+ #if defined(MM_UI_PREVIEW)
  lab::preset(true);
+ #else
+ const auto reason=esp_reset_reason();
+ lab::preset(reason!=ESP_RST_PANIC&&reason!=ESP_RST_INT_WDT&&
+             reason!=ESP_RST_TASK_WDT&&reason!=ESP_RST_WDT);
+ #endif
 #endif
  Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
 #if MM_MOTION
