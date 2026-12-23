@@ -1159,1857 +1159,6 @@
   "ru": "Батарея садится",
   "text": "电量低"
  },
- "c7bed36b": {
-  "en": "choose",
-  "ru": "выбор",
-  "text": "选择"
- },
- "f26a580c": {
-  "en": "select",
-  "ru": "выбрать",
-  "text": "选定"
- },
- "2c480101": {
-  "en": "send",
-  "ru": "слать",
-  "text": "发送"
- },
- "997f20d4": {
-  "en": "exit",
-  "ru": "выход",
-  "text": "退出"
- },
- "bf27012a": {
-  "en": "Save changes",
-  "ru": "Сохранить изменения",
-  "text": "保存更改"
- },
- "9817a867": {
-  "en": "No changes",
-  "ru": "Нет изменений",
-  "text": "无更改"
- },
- "8759568a": {
-  "en": "Edit name",
-  "ru": "Изменить имя",
-  "text": "编辑名称"
- },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "取消"
- },
- "9cd3c842": {
-  "en": "Keep",
-  "ru": "Оставить",
-  "text": "保留"
- },
- "4c9c5885": {
-  "en": "Return",
-  "ru": "Вернуть",
-  "text": "恢复"
- },
- "c2d572ce": {
-  "en": "Test",
-  "ru": "Тест",
-  "text": "测试"
- },
- "a7cb76b8": {
-  "en": "Search",
-  "ru": "Искать",
-  "text": "搜索"
- },
- "3f7e1a1c": {
-  "en": "Found",
-  "ru": "Найденные",
-  "text": "已找到"
- },
- "9deec0c8": {
-  "en": "Type",
-  "ru": "Ввести",
-  "text": "输入"
- },
- "9a8267a9": {
-  "en": "Change",
-  "ru": "Изменить",
-  "text": "更改"
- },
- "0b905bda": {
-  "en": "Save",
-  "ru": "Сохранить",
-  "text": "保存"
- },
- "ca4fcb20": {
-  "en": "Next value",
-  "ru": "Дальше",
-  "text": "下一个值"
- },
- "eccc8fe2": {
-  "en": "Wi-Fi access point",
-  "ru": "Точка доступа Wi-Fi",
-  "text": "Wi-Fi 热点"
- },
- "e4fe0cf0": {
-  "en": "Web chat and map upload",
-  "ru": "Веб-чат и загрузка карт",
-  "text": "网页聊天和地图上传"
- },
- "bd132d01": {
-  "en": "Off",
-  "ru": "Выключена",
-  "text": "已关闭"
- },
- "061557aa": {
-  "en": "MeshCore identity",
-  "ru": "Ключ MeshCore",
-  "text": "MeshCore 身份"
- },
- "01f31114": {
-  "en": "Networks",
-  "ru": "Сети",
-  "text": "网络"
- },
- "e6b593c8": {
-  "en": "Toggle",
-  "ru": "Переключить",
-  "text": "切换"
- },
- "80266824": {
-  "en": "Wrong password or refused: ",
-  "ru": "Неверный пароль или отказ: ",
-  "text": "密码错误或被拒绝: "
- },
- "c2aec922": {
-  "en": "No answer from ",
-  "ru": "Нет ответа от ",
-  "text": "未收到应答: "
- },
- "4aea721f": {
-  "en": "No saved network in range",
-  "ru": "Сохранённых сетей рядом нет",
-  "text": "附近没有已存网络"
- },
- "77943e26": {
-  "en": "Connection lost",
-  "ru": "Связь с сетью потеряна",
-  "text": "连接已断开"
- },
- "3517d70a": {
-  "en": "Wi-Fi scan failed",
-  "ru": "Сбой поиска сетей",
-  "text": "Wi-Fi 扫描失败"
- },
- "c0a8f4d6": {
-  "en": "Wi-Fi scan timed out",
-  "ru": "Поиск сетей не завершился",
-  "text": "Wi-Fi 扫描超时"
- },
- "84fb5225": {
-  "en": "Clock not set",
-  "ru": "Часы не установлены",
-  "text": "时钟未设置"
- },
- "d85b75c4": {
-  "en": "SSID 1-32 bytes, password empty or 8-63",
-  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
-  "text": "SSID 1-32 字节,密码为空或 8-63 位"
- },
- "32e3b1d4": {
-  "en": "Tile is not 256 or 512 px",
-  "ru": "Тайл не 256/512 пикселей",
-  "text": "瓦片不是 256 或 512 px"
- },
- "a218bb10": {
-  "en": "Not a PNG image",
-  "ru": "Сервер вернул не PNG",
-  "text": "不是 PNG 图像"
- },
- "9b52bbc9": {
-  "en": "No location",
-  "ru": "Положение по IP не найдено",
-  "text": "无法通过 IP 定位"
- },
- "fe92dca2": {
-  "en": "SD full: web tiles not cached",
-  "ru": "SD заполнена: тайлы не сохраняются",
-  "text": "SD 已满: 网络瓦片未缓存"
- },
- "45646152": {
-  "en": "Wi-Fi client on",
-  "ru": "Wi-Fi-клиент включён",
-  "text": "Wi-Fi 客户端已开启"
- },
- "71a638af": {
-  "en": "Wi-Fi client off",
-  "ru": "Wi-Fi-клиент выключен",
-  "text": "Wi-Fi 客户端已关闭"
- },
- "674356ff": {
-  "en": "Connecting to ",
-  "ru": "Подключение к ",
-  "text": "正在连接 "
- },
- "6fa9102f": {
-  "en": "Forgotten: ",
-  "ru": "Забыта: ",
-  "text": "已忘记: "
- },
- "a2c6b137": {
-  "en": "Searching...",
-  "ru": "Поиск сетей...",
-  "text": "正在搜索..."
- },
- "18631a5c": {
-  "en": "Wi-Fi client",
-  "ru": "Wi-Fi-клиент",
-  "text": "Wi-Fi 客户端"
- },
- "397eff34": {
-  "en": "Turn the client on to find networks",
-  "ru": "Включите клиент, чтобы найти сети",
-  "text": "开启客户端以搜索网络"
- },
- "d54b728f": {
-  "en": "Searching for networks...",
-  "ru": "Поиск сетей...",
-  "text": "正在搜索网络..."
- },
- "292b3500": {
-  "en": "connected",
-  "ru": "подключено",
-  "text": "已连接"
- },
- "7dd55181": {
-  "en": "saved",
-  "ru": "сохранена",
-  "text": "已保存"
- },
- "04f9d959": {
-  "en": "saved, away",
-  "ru": "сохр., не рядом",
-  "text": "已存,不在附近"
- },
- "c1da06cb": {
-  "en": "open",
-  "ru": "открытая",
-  "text": "开放"
- },
- "19405072": {
-  "en": "On/off",
-  "ru": "Вкл/выкл",
-  "text": "开/关"
- },
- "9ac84c77": {
-  "en": "Connect",
-  "ru": "Подключить",
-  "text": "连接"
- },
- "89af1769": {
-  "en": "Forget",
-  "ru": "Забыть",
-  "text": "忘记"
- },
- "08a7df66": {
-  "en": "Rescan",
-  "ru": "Обновить",
-  "text": "重新扫描"
- },
- "f1102a51": {
-  "en": "@ (input language)",
-  "ru": "@ (язык ввода)",
-  "text": "@ (输入语言)"
- },
- "64ca9615": {
-  "en": "hold ADV (GPS)",
-  "ru": "удерж. ADV (GPS)",
-  "text": "长按 ADV (GPS)"
- },
- "2b18cfad": {
-  "en": "Left",
-  "ru": "Влево",
-  "text": "左"
- },
- "734cec5d": {
-  "en": "Up",
-  "ru": "Вверх",
-  "text": "上"
- },
- "2a7c8f4e": {
-  "en": "Down",
-  "ru": "Вниз",
-  "text": "下"
- },
- "6e1282a0": {
-  "en": "Right",
-  "ru": "Вправо",
-  "text": "右"
- },
- "e3077ca9": {
-  "en": "space",
-  "ru": "пробел",
-  "text": "空格"
- },
- "d609b7de": {
-  "en": "Keyboard",
-  "ru": "Клавиатура",
-  "text": "键盘"
- },
- "837d5b49": {
-  "en": "n/a",
-  "ru": "нет",
-  "text": "无"
- },
- "aef230e2": {
-  "en": "Relayed",
-  "ru": "Переслано",
-  "text": "已转发"
- },
- "ebd1789d": {
-  "en": "Rejected",
-  "ru": "Отклонено",
-  "text": "已拒绝"
- },
- "9e543f5c": {
-  "en": "Uptime",
-  "ru": "Работа",
-  "text": "运行时间"
- },
- "a6022a7a": {
-  "en": "Boot ",
-  "ru": "Загрузка ",
-  "text": "启动 "
- },
- "fd249ae3": {
-  "en": " · last key: ",
-  "ru": " · последняя клавиша: ",
-  "text": " · 最后按键: "
- },
- "fe8668ce": {
-  "en": "Crypto test + sound",
-  "ru": "Тест шифрования и звука",
-  "text": "加密与声音测试"
- },
- "f769e02b": {
-  "en": "Create storage...",
-  "ru": "Создать хранилище...",
-  "text": "创建存储..."
- },
- "46b8241c": {
-  "en": "Ball, swipe",
-  "ru": "Шар, свайп",
-  "text": "轨迹球、滑动"
- },
- "39012b21": {
-  "en": "Move: menu, lists, map",
-  "ru": "Перемещение: меню, списки, карта",
-  "text": "移动: 菜单,列表,地图"
- },
- "a9849595": {
-  "en": "Click",
-  "ru": "Нажатие",
-  "text": "按下"
- },
- "ad13b2cf": {
-  "en": "Open / send",
-  "ru": "Открыть / отправить",
-  "text": "打开 / 发送"
- },
- "8082be11": {
-  "en": "Hold ball",
-  "ru": "Удерж. шар",
-  "text": "长按轨迹球"
- },
- "da9299e5": {
-  "en": "Unlock; in chat: Russian layout",
-  "ru": "Вход; в чате: русская раскладка",
-  "text": "解锁; 聊天中: 俄文布局"
- },
- "85013777": {
-  "en": "Tap",
-  "ru": "Касание",
-  "text": "轻触"
- },
- "e96df6ee": {
-  "en": "Open; hints below are keys; title: back",
-  "ru": "Открыть; кнопки внизу; заголовок - назад",
-  "text": "打开；底部提示即按键；标题：返回"
- },
- "dd425d56": {
-  "en": "Delete; with no text: back",
-  "ru": "Удалить; без текста: назад",
-  "text": "删除; 无文字时: 返回"
- },
- "609be88e": {
-  "en": "in text: switch RU/EN",
-  "ru": "в тексте: RU/EN",
-  "text": "输入时: 切换 RU/EN"
- },
- "de82dc1b": {
-  "en": "Map: saved maps",
-  "ru": "Карта: список карт",
-  "text": "地图: 已存地图"
- },
- "1e70c4ca": {
-  "en": "Map zoom",
-  "ru": "Масштаб карты",
-  "text": "地图缩放"
- },
- "75783192": {
-  "en": "Nodes: show on map",
-  "ru": "Узлы: показать на карте",
-  "text": "节点: 在地图上显示"
- },
- "1bd6e4b7": {
-  "en": "Menu: DEL until the tiles",
-  "ru": "Меню: DEL до плиток",
-  "text": "菜单: 连按 DEL 回主屏"
- },
- "33009871": {
-  "en": "Swipe",
-  "ru": "Свайп",
-  "text": "滑动"
- },
- "2074bc0c": {
-  "en": "Hold",
-  "ru": "Удержание",
-  "text": "长按"
- },
- "3cffc912": {
-  "en": "Unlock the screen",
-  "ru": "Вход с экрана блокировки",
-  "text": "解锁屏幕"
- },
- "086c1efc": {
-  "en": "Keyboard key: input language",
-  "ru": "Клавиша клавиатуры: язык ввода",
-  "text": "键盘键：输入语言"
- },
- "216b5bf2": {
-  "en": "Lock the screen",
-  "ru": "Заблокировать экран",
-  "text": "锁定屏幕"
- },
- "ffad6b6e": {
-  "en": "Menu",
-  "ru": "Главное меню",
-  "text": "主菜单"
- },
- "e446fc2f": {
-  "en": "Previous screen",
-  "ru": "Предыдущий экран",
-  "text": "返回上一屏"
- },
- "60ca84b7": {
-  "en": "Announce this node; hold: GPS on/off",
-  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
-  "text": "通告本节点; 长按: GPS 开/关"
- },
- "1d4452cb": {
-  "en": "function key, not Sym+@: RU/EN in chat",
-  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
-  "text": "功能键 (非 Sym+@): 聊天中切换 RU/EN"
- },
- "db1e8e1b": {
-  "en": "Lock screen (there is no microphone)",
-  "ru": "Блокировка (микрофона нет)",
-  "text": "锁屏 (没有麦克风)"
- },
- "a21c0730": {
-  "en": "Open / send; twice or hold: unlock",
-  "ru": "Открыть / отправить; дважды или удерж.: вход",
-  "text": "打开 / 发送; 按两次或长按: 解锁"
- },
- "9fb377cf": {
-  "en": "in text: switch RU/EN; Right: capital",
-  "ru": "в тексте: RU/EN; -> : заглавная",
-  "text": "输入时: 切换 RU/EN; 右: 大写"
- },
- "7311d31b": {
-  "en": "Russian layout",
-  "ru": "Русская раскладка",
-  "text": "俄文布局"
- },
- "08d56a77": {
-  "en": {
-   "one": "new message",
-   "other": "new messages"
-  },
-  "ru": {
-   "one": "новое сообщение",
-   "few": "новых сообщения",
-   "many": "новых сообщений"
-  },
-  "forms": {
-   "other": "{n} 条新消息"
-  }
- },
- "127b4873": {
-  "en": "Unlock to read",
-  "ru": "Разблокируйте, чтобы прочитать",
-  "text": "解锁后阅读"
- },
- "12ff5cad": {
-  "en": "Last from ",
-  "ru": "Последнее от ",
-  "text": "最新来自 "
- },
- "7a531229": {
-  "en": "The repeater keeps relaying",
-  "ru": "Репитер продолжает пересылку",
-  "text": "中继器持续转发中"
- },
- "f3158c93": {
-  "en": "The room keeps serving members",
-  "ru": "Комната продолжает работать",
-  "text": "房间继续为成员服务"
- },
- "2bc700f4": {
-  "en": "Radio and GPS keep working",
-  "ru": "Радио и GPS продолжают работать",
-  "text": "无线电和 GPS 继续工作"
- },
- "b72fb804": {
-  "en": "Radio error",
-  "ru": "Ошибка радио",
-  "text": "无线电错误"
- },
- "863c4afd": {
-  "en": "Twice or hold: the game",
-  "ru": "Дважды или удерж.: партия",
-  "text": "按两次或长按：对局"
- },
- "6179a213": {
-  "en": "Twice or hold: unlock",
-  "ru": "Дважды или удерж.: вход",
-  "text": "按两次或长按解锁"
- },
- "d8b27ae3": {
-  "en": "Name",
-  "ru": "Название",
-  "text": "名称"
- },
- "06e4383f": {
-  "en": "Network key · 64 hex",
-  "ru": "Ключ сети · 64 hex",
-  "text": "网络密钥 · 64 hex"
- },
- "5bb9392e": {
-  "en": "Tournament name",
-  "ru": "Название турнира",
-  "text": "比赛名称"
- },
- "4257ae5d": {
-  "en": "Pet name",
-  "ru": "Имя питомца",
-  "text": "宠物名字"
- },
- "f12916a4": {
-  "en": "Counter name",
-  "ru": "Имя счётчика",
-  "text": "计数器名称"
- },
- "7b04c300": {
-  "en": "Region of the channel",
-  "ru": "Регион канала",
-  "text": "频道区域"
- },
- "4b20829b": {
-  "en": "Wi-Fi password: ",
-  "ru": "Пароль Wi-Fi: ",
-  "text": "Wi-Fi 密码: "
- },
- "1fc05d6f": {
-  "en": "Device name",
-  "ru": "Имя устройства",
-  "text": "设备名称"
- },
- "20676a92": {
-  "en": " bytes",
-  "ru": " байт",
-  "text": " 字节"
- },
- "47f20831": {
-  "en": "Saved after a successful login",
-  "ru": "Сохраняется после удачного входа",
-  "text": "登录成功后保存"
- },
- "ad5eec0a": {
-  "en": "As in the MeshCore app: ver, get name, neighbors...",
-  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
-  "text": "与 MeshCore 应用相同：ver, get name, neighbors..."
- },
- "74df0d68": {
-  "en": "As on repeaters: msk, sao...; empty: none",
-  "ru": "Как на репитерах: msk, sao...; пусто - нет",
-  "text": "与中继器一致: msk, sao...; 空: 无"
- },
- "7b6f9672": {
-  "en": "As on repeaters: msk, sao...; empty: default",
-  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
-  "text": "与中继器一致: msk, sao...; 空: 默认"
- },
- "60fa6a70": {
-  "en": "8-63 characters; -> after a letter: capital",
-  "ru": "8-63 символа; -> после буквы: заглавная",
-  "text": "8-63 个字符; 字母后按 ->: 大写"
- },
- "e96a0252": {
-  "en": "OK: log in   BACK: cancel",
-  "ru": "OK: войти   BACK: отменить",
-  "text": "OK：登录   BACK：取消"
- },
- "a000f97c": {
-  "en": "OK: send   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK：发送   BACK：取消"
- },
- "7a1da0b4": {
-  "en": "OK: post   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK: 发布   BACK: 取消"
- },
- "4bff5478": {
-  "en": "OK: save   BACK: cancel",
-  "ru": "OK: сохранить   BACK: отменить",
-  "text": "OK: 保存   BACK: 取消"
- },
- "70e3f7ea": {
-  "en": "Tournament",
-  "ru": "Турнир",
-  "text": "比赛"
- },
- "5542d75b": {
-  "en": "Chess · ",
-  "ru": "Шахматы · ",
-  "text": "国际象棋 · "
- },
- "99d92ee5": {
-  "en": "Input: Russian (phonetic)",
-  "ru": "Ввод: русский (фонетический)",
-  "text": "输入: 俄文 (音译)"
- },
- "f298c8d3": {
-  "en": "Input: English",
-  "ru": "Ввод: английский",
-  "text": "输入: 英文"
- },
- "c79e0520": {
-  "en": "Russian input: phonetic",
-  "ru": "Русский ввод: фонетический",
-  "text": "俄文输入: 音译"
- },
- "e8ecae43": {
-  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
-  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
-  "text": "2x空格: RU/EN   字母后按 Shift 或右: 大写"
- },
- "cf39d358": {
-  "en": "Not in this mode",
-  "ru": "Недоступно в этом режиме",
-  "text": "此模式下不可用"
- },
- "56bf77d2": {
-  "en": "Radio test: a restart returns the saved one",
-  "ru": "Тест радио: перезапуск вернёт сохранённое",
-  "text": "无线电测试：重启恢复已保存设置"
- },
- "a06fdf5a": {
-  "en": "Radio busy, retry",
-  "ru": "Радио занято, повторите",
-  "text": "无线电忙,请重试"
- },
- "19b6c4b1": {
-  "en": "Radio offline",
-  "ru": "Радио недоступно",
-  "text": "无线电不可用"
- },
- "2ae7cabc": {
-  "en": "Settings saved",
-  "ru": "Настройки сохранены",
-  "text": "设置已保存"
- },
- "bfb7fda0": {
-  "en": "Not sent: radio or route",
-  "ru": "Не отправлено: радио или маршрут",
-  "text": "未发送：无线电或路由"
- },
- "315b16c1": {
-  "en": "Radio busy, try again",
-  "ru": "Радио занято, повторите",
-  "text": "无线电忙,请重试"
- },
- "0691ba75": {
-  "en": "Path reset: next message floods",
-  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
-  "text": "路径已重置: 下条消息将泛洪"
- },
- "7a14a9e8": {
-  "en": "Path reset failed",
-  "ru": "Не удалось сбросить путь",
-  "text": "路径重置失败"
- },
- "08d31104": {
-  "en": "OK again removes the contact",
-  "ru": "Нажмите OK ещё раз для удаления",
-  "text": "再按 OK 删除联系人"
- },
- "17781681": {
-  "en": "Contact removed; its next advert adds it again",
-  "ru": "Контакт удалён; новое объявление вернёт его",
-  "text": "联系人已删除; 收到其新通告后会重新添加"
- },
- "3e33cd0f": {
-  "en": "Cannot remove while sending",
-  "ru": "Нельзя удалить во время отправки",
-  "text": "发送中无法删除"
- },
- "a34dbdc4": {
-  "en": "Name saved",
-  "ru": "Имя сохранено",
-  "text": "名字已保存"
- },
- "a64e97e5": {
-  "en": "Name: 1-15 UTF-8 bytes",
-  "ru": "Имя: 1-15 байт UTF-8",
-  "text": "名字: 1-15 字节 UTF-8"
- },
- "184e57b2": {
-  "en": "Region: letters, digits, '-'",
-  "ru": "Регион: буквы, цифры, '-'",
-  "text": "区域: 字母、数字、'-'"
- },
- "cb8d0572": {
-  "en": "Password: 8-63 characters",
-  "ru": "Пароль: 8-63 символа",
-  "text": "密码: 8-63 个字符"
- },
- "d4544911": {
-  "en": "Name: 1-24 UTF-8 bytes",
-  "ru": "Имя: 1-24 байта UTF-8",
-  "text": "名称: 1-24 字节 UTF-8"
- },
- "0b2e473c": {
-  "en": "Not in this mode: Settings > Device mode",
-  "ru": "Недоступно в этом режиме: Настройки > Режим работы",
-  "text": "此模式下不可用: 设置 > 工作模式"
- },
- "cea9ae4c": {
-  "en": "Node announced",
-  "ru": "Узел объявлен",
-  "text": "节点已通告"
- },
- "5b43376d": {
-  "en": "Announcement failed",
-  "ru": "Не удалось объявить узел",
-  "text": "通告失败"
- },
- "aa9ad8ae": {
-  "en": "Message queued",
-  "ru": "Сообщение в очереди",
-  "text": "消息已排队"
- },
- "5035dc01": {
-  "en": "Cannot send: empty, full queue or radio",
-  "ru": "Не отправлено: текст, очередь или радио",
-  "text": "无法发送: 内容为空,队列已满或无线电故障"
- },
- "7a7a7a09": {
-  "en": "Waiting for GPS fix",
-  "ru": "Ожидание GPS-позиции",
-  "text": "等待 GPS 定位"
- },
- "916ad0e6": {
-  "en": "This node has not shared GPS",
-  "ru": "Узел пока не передал GPS",
-  "text": "该节点未共享 GPS"
- },
- "26314428": {
-  "en": "This board is now the beacon",
-  "ru": "Эта плата — маяк",
-  "text": "本板现为信标"
- },
- "c3f96c6f": {
-  "en": "This board is now the sensor",
-  "ru": "Эта плата — приёмник",
-  "text": "本板现为接收端"
- },
- "a4a4ec2c": {
-  "en": "Peak reset",
-  "ru": "Пик сброшен",
-  "text": "峰值已重置"
- },
- "8b1ba9b1": {
-  "en": "Map unavailable",
-  "ru": "Карта недоступна",
-  "text": "地图不可用"
- },
- "dfaaae87": {
-  "en": "Settings not saved",
-  "ru": "Настройки не сохранены",
-  "text": "设置未保存"
- },
- "9777035b": {
-  "en": "OK again: turn off",
-  "ru": "Ещё раз OK: выключить",
-  "text": "再按 OK：关机"
- },
- "a0b9db2e": {
-  "en": "Nothing to save",
-  "ru": "Изменений нет",
-  "text": "没有需要保存的"
- },
- "fd2cfcf6": {
-  "en": "No previous settings",
-  "ru": "Прежних настроек нет",
-  "text": "无先前设置"
- },
- "20434332": {
-  "en": "Radio settings changed",
-  "ru": "Настройки радио изменены",
-  "text": "无线电设置已更改"
- },
- "0a9fb2e4": {
-  "en": "Internet over Wi-Fi is off in this mode",
-  "ru": "Интернет по Wi-Fi выключен в этом режиме",
-  "text": "此模式下 Wi-Fi 上网已关闭"
- },
- "b477e636": {
-  "en": "Public key: ",
-  "ru": "Открытый ключ: ",
-  "text": "公钥: "
- },
- "1992c148": {
-  "en": "Position shared",
-  "ru": "Позиция передана",
-  "text": "位置已共享"
- },
- "3d7566e2": {
-  "en": "Calibration saved",
-  "ru": "Калибровка сохранена",
-  "text": "校准已保存"
- },
- "338a95a4": {
-  "en": "Rotate wider, at least 20 seconds",
-  "ru": "Вращайте шире, не менее 20 секунд",
-  "text": "旋转幅度再大些,至少 20 秒"
- },
- "f96aca09": {
-  "en": "Rotate in all directions",
-  "ru": "Вращайте устройство во все стороны",
-  "text": "向各个方向旋转设备"
- },
- "c3938153": {
-  "en": "No signal selected",
-  "ru": "Сигнал не выбран",
-  "text": "未选择信号"
- },
- "51fd901e": {
-  "en": "Calibrating: keep the area still for 10 s",
-  "ru": "Калибровка: 10 с без движения в зоне",
-  "text": "校准中: 保持区域静止 10 秒"
- },
- "9b3514a0": {
-  "en": "Needs a heard beacon",
-  "ru": "Нужен услышанный маяк",
-  "text": "需要先收到信标"
- },
- "fa65940f": {
-  "en": "Ping on",
-  "ru": "Звук пеленга включён",
-  "text": "测向提示音已开启"
- },
- "21bdb533": {
-  "en": "Device sound is off in settings",
-  "ru": "Звук устройства выключен в настройках",
-  "text": "设置中已关闭设备声音"
- },
- "d3c484a4": {
-  "en": "Ping off",
-  "ru": "Звук пеленга выключен",
-  "text": "测向提示音已关闭"
- },
- "ff8d187c": {
-  "en": "OK again: erase old data",
-  "ru": "Ещё раз OK: стереть",
-  "text": "再按 OK: 清除旧数据"
- },
- "78ae1f77": {
-  "en": "Storage created, restart",
-  "ru": "Создано, перезапуск",
-  "text": "存储已创建,重启"
- },
- "0eb32dbe": {
-  "en": "Encryption test passed",
-  "ru": "Проверка шифрования пройдена",
-  "text": "加密测试通过"
- },
- "4d624476": {
-  "en": "Encryption test failed",
-  "ru": "Ошибка шифрования",
-  "text": "加密测试失败"
- },
- "48fa6389": {
-  "en": "Latin letters, digits and symbols only",
-  "ru": "Только латиница, цифры и символы",
-  "text": "仅限拉丁字母,数字和符号"
- },
- "47cf8db9": {
-  "en": "New message from ",
-  "ru": "Сообщение от ",
-  "text": "新消息来自 "
- },
- "2d151551": {
-  "en": "Delivered to ",
-  "ru": "Доставлено: ",
-  "text": "已送达 "
- },
- "53c958eb": {
-  "en": "Queued: waiting for delivery",
-  "ru": "Ожидание подтверждения",
-  "text": "已排队: 等待送达确认"
- },
- "25fb6d11": {
-  "en": "Queued: broadcast",
-  "ru": "Сообщение в общем чате отправляется",
-  "text": "已排队: 频道广播"
- },
- "404ceb1a": {
-  "en": "No delivery ACK",
-  "ru": "Получатель не подтвердил доставку",
-  "text": "未收到送达 ACK"
- },
- "35b6fabd": {
-  "en": "Radio TX error",
-  "ru": "Ошибка передачи по радио",
-  "text": "无线电发送错误"
- },
- "ddebda8a": {
-  "en": "No repeat heard",
-  "ru": "Повтор не услышан",
-  "text": "未听到转发"
- },
- "ad42f13e": {
-  "en": "No delivery ACK",
-  "ru": "Нет подтверждения доставки",
-  "text": "未收到送达 ACK"
- },
- "f27689ea": {
-  "en": "Network nearby: ",
-  "ru": "Рядом сеть: ",
-  "text": "附近网络： "
- },
- "ee53d4ee": {
-  "en": " · Settings > Radio",
-  "ru": " · Настройки › Радио",
-  "text": " · 设置 › 无线电"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "开"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "关"
- },
- "c7a51453": {
-  "en": "Reduced",
-  "ru": "Меньше движения",
-  "text": "减弱动态"
- },
- "30b1f47d": {
-  "en": "Channel",
-  "ru": "Канал",
-  "text": "频道"
- },
- "7a35be2d": {
-  "en": "All messages read",
-  "ru": "Все сообщения прочитаны",
-  "text": "所有消息已读"
- },
- "d7961dd2": {
-  "en": "UTF-8 byte limit: ",
-  "ru": "Лимит байт UTF-8: ",
-  "text": "UTF-8 字节上限: "
- },
- "78219be4": {
-  "en": "Clock not set",
-  "ru": "Время не установлено",
-  "text": "时间未设置"
- },
- "5fdc2c68": {
-  "en": "Sunday",
-  "ru": "воскресенье",
-  "text": "星期日"
- },
- "28602bcb": {
-  "en": "Monday",
-  "ru": "понедельник",
-  "text": "星期一"
- },
- "c29ee76a": {
-  "en": "Tuesday",
-  "ru": "вторник",
-  "text": "星期二"
- },
- "bffed2ec": {
-  "en": "Wednesday",
-  "ru": "среда",
-  "text": "星期三"
- },
- "e556b4a9": {
-  "en": "Thursday",
-  "ru": "четверг",
-  "text": "星期四"
- },
- "eabd49b9": {
-  "en": "Friday",
-  "ru": "пятница",
-  "text": "星期五"
- },
- "6391ad44": {
-  "en": "Saturday",
-  "ru": "суббота",
-  "text": "星期六"
- },
- "b6e1a436": {
-  "en": "January",
-  "ru": "января",
-  "text": "1月"
- },
- "90807320": {
-  "en": "February",
-  "ru": "февраля",
-  "text": "2月"
- },
- "490ebdb3": {
-  "en": "March",
-  "ru": "марта",
-  "text": "3月"
- },
- "12affdd6": {
-  "en": "April",
-  "ru": "апреля",
-  "text": "4月"
- },
- "b8b5122f": {
-  "en": "May",
-  "ru": "мая",
-  "text": "5月"
- },
- "ab1a581a": {
-  "en": "June",
-  "ru": "июня",
-  "text": "6月"
- },
- "c39091a2": {
-  "en": "July",
-  "ru": "июля",
-  "text": "7月"
- },
- "0f1156cb": {
-  "en": "August",
-  "ru": "августа",
-  "text": "8月"
- },
- "60f6ab26": {
-  "en": "September",
-  "ru": "сентября",
-  "text": "9月"
- },
- "98cbe749": {
-  "en": "October",
-  "ru": "октября",
-  "text": "10月"
- },
- "9e763213": {
-  "en": "November",
-  "ru": "ноября",
-  "text": "11月"
- },
- "4eeb9034": {
-  "en": "December",
-  "ru": "декабря",
-  "text": "12月"
- },
- "9c80e40e": {
-  "en": "{weekday}, {month} {day}",
-  "ru": "{weekday}, {day} {month}",
-  "text": "{month}{day}日 {weekday}"
- },
- "c6bda571": {
-  "en": " min",
-  "ru": " мин",
-  "text": " 分钟"
- },
- "8b6e1e22": {
-  "en": " h",
-  "ru": " ч",
-  "text": " 小时"
- },
- "1dd263ea": {
-  "en": " d",
-  "ru": " д",
-  "text": " 天"
- },
- "28541715": {
-  "en": " dB",
-  "ru": " дБ",
-  "text": " dB"
- },
- "d0ba0a93": {
-  "en": "path unknown",
-  "ru": "путь неизвестен",
-  "text": "路径未知"
- },
- "4cddae25": {
-  "en": "direct",
-  "ru": "напрямую",
-  "text": "直连"
- },
- "ced70db7": {
-  "en": {
-   "one": "hop",
-   "other": "hops"
-  },
-  "ru": {
-   "one": "хоп",
-   "few": "хопа",
-   "many": "хопов"
-  },
-  "forms": {
-   "other": "{n} 跳"
-  }
- },
- "23f80afc": {
-  "en": "Chat node",
-  "ru": "Чат-узел",
-  "text": "聊天节点"
- },
- "dce9a2fb": {
-  "en": "Repeater",
-  "ru": "Ретранслятор",
-  "text": "中继器"
- },
- "03bb2b95": {
-  "en": "Room server",
-  "ru": "Сервер комнаты",
-  "text": "房间服务器"
- },
- "fbcdc319": {
-  "en": "Sensor",
-  "ru": "Датчик",
-  "text": "传感器"
- },
- "fb0ce938": {
-  "en": "Node",
-  "ru": "Узел",
-  "text": "节点"
- },
- "a6a26add": {
-  "en": "N",
-  "ru": "С",
-  "text": "北"
- },
- "8a7102a8": {
-  "en": "NE",
-  "ru": "СВ",
-  "text": "东北"
- },
- "bc5fcbef": {
-  "en": "E",
-  "ru": "В",
-  "text": "东"
- },
- "7014dc62": {
-  "en": "SE",
-  "ru": "ЮВ",
-  "text": "东南"
- },
- "7dcf5fc1": {
-  "en": "S",
-  "ru": "Ю",
-  "text": "南"
- },
- "fa4eb15b": {
-  "en": "SW",
-  "ru": "ЮЗ",
-  "text": "西南"
- },
- "96d57542": {
-  "en": "W",
-  "ru": "З",
-  "text": "西"
- },
- "99609c59": {
-  "en": "NW",
-  "ru": "СЗ",
-  "text": "西北"
- },
- "c122103d": {
-  "en": " m",
-  "ru": " м",
-  "text": " 米"
- },
- "2f0a99c6": {
-  "en": " km",
-  "ru": " км",
-  "text": " 公里"
- },
- "767dd86f": {
-  "en": "Chats",
-  "ru": "Чаты",
-  "text": "聊天"
- },
- "be41ddda": {
-  "en": "Map",
-  "ru": "Карта",
-  "text": "地图"
- },
- "e0fef172": {
-  "en": "Nodes",
-  "ru": "Узлы",
-  "text": "节点"
- },
- "54eed9b7": {
-  "en": "Navigation",
-  "ru": "Навигация",
-  "text": "导航"
- },
- "95a9f71d": {
-  "en": "Settings",
-  "ru": "Настройки",
-  "text": "设置"
- },
- "a9ef56b3": {
-  "en": "Radio",
-  "ru": "Радио",
-  "text": "无线电"
- },
- "021121c7": {
-  "en": "Screen & device",
-  "ru": "Экран и устройство",
-  "text": "屏幕与设备"
- },
- "6d9242a4": {
-  "en": "Connections",
-  "ru": "Подключения",
-  "text": "连接"
- },
- "08f13ce4": {
-  "en": "Packets",
-  "ru": "Пакеты",
-  "text": "数据包"
- },
- "5dc971de": {
-  "en": "Spectrum",
-  "ru": "Спектр",
-  "text": "频谱"
- },
- "1e1fe6d3": {
-  "en": "Module health",
-  "ru": "Состояние модулей",
-  "text": "模块状态"
- },
- "13db9cb2": {
-  "en": "Keys",
-  "ru": "Клавиши",
-  "text": "按键"
- },
- "7a9fed24": {
-  "en": "Saved maps",
-  "ru": "Сохранённые карты",
-  "text": "已存地图"
- },
- "613fda65": {
-  "en": "Radar: signals",
-  "ru": "Радар: сигналы",
-  "text": "雷达: 信号"
- },
- "20138dbc": {
-  "en": "Homing",
-  "ru": "Пеленг",
-  "text": "测向"
- },
- "77001ca0": {
-  "en": "Radar: motion (CSI)",
-  "ru": "Радар: движение (CSI)",
-  "text": "雷达: 移动检测 (CSI)"
- },
- "abc6508d": {
-  "en": "Internet over Wi-Fi",
-  "ru": "Интернет по Wi-Fi",
-  "text": "Wi-Fi 上网"
- },
- "21ed1545": {
-  "en": "Chess",
-  "ru": "Шахматы",
-  "text": "国际象棋"
- },
- "171b883c": {
-  "en": "New chess game",
-  "ru": "Новая партия",
-  "text": "新对局"
- },
- "74549647": {
-  "en": "New tournament",
-  "ru": "Новый турнир",
-  "text": "新比赛"
- },
- "fa63d9cb": {
-  "en": "Pet",
-  "ru": "Питомец",
-  "text": "宠物"
- },
- "0dd48b86": {
-  "en": "Dice",
-  "ru": "Кости",
-  "text": "骰子"
- },
- "24f56b02": {
-  "en": "Quick counter",
-  "ru": "Быстрый счётчик",
-  "text": "快速计数器"
- },
- "d108e9cf": {
-  "en": "Wardrive",
-  "ru": "Вардрайв",
-  "text": "扫街测绘"
- },
- "cfde1dc9": {
-  "en": "Quick send",
-  "ru": "Быстрая отправка",
-  "text": "快捷发送"
- },
- "c1c1a690": {
-  "en": "Server and route",
-  "ru": "Сервер и маршрут",
-  "text": "服务器与路由"
- },
- "969e0815": {
-  "en": "Device mode",
-  "ru": "Режим работы",
-  "text": "工作模式"
- },
- "9d66fca4": {
-  "en": "Add a channel",
-  "ru": "Добавить канал",
-  "text": "添加频道"
- },
- "4f63d746": {
-  "en": "Room server",
-  "ru": "Комната",
-  "text": "房间服务器"
- },
- "1809e055": {
-  "en": "Repeater",
-  "ru": "Репитер",
-  "text": "中继器"
- },
- "6a4fb7b4": {
-  "en": "Internet",
-  "ru": "Интернет",
-  "text": "互联网"
- },
- "d6404c3c": {
-  "en": "All off",
-  "ru": "Всё выключено",
-  "text": "全部关闭"
- },
- "2aef0bab": {
-  "en": {
-   "one": "new",
-   "other": "new"
-  },
-  "ru": {
-   "one": "новое",
-   "few": "новых",
-   "many": "новых"
-  },
-  "forms": {
-   "other": "{n} 未读"
-  }
- },
- "d04d1711": {
-  "en": {
-   "one": "message",
-   "other": "messages"
-  },
-  "ru": {
-   "one": "сообщение",
-   "few": "сообщения",
-   "many": "сообщений"
-  },
-  "forms": {
-   "other": "{n} 条消息"
-  }
- },
- "6d76d314": {
-  "en": " of ",
-  "ru": " из ",
-  "text": " / "
- },
- "015405e4": {
-  "en": " nearby",
-  "ru": " рядом",
-  "text": " 在附近"
- },
- "2a76df25": {
-  "en": "GPS: searching",
-  "ru": "GPS: поиск",
-  "text": "GPS: 搜索中"
- },
- "68b4f3f9": {
-  "en": "GPS off",
-  "ru": "GPS выключен",
-  "text": "GPS 已关闭"
- },
- "8909ac1f": {
-  "en": {
-   "one": "sat",
-   "other": "sats"
-  },
-  "ru": {
-   "one": "спутник",
-   "few": "спутника",
-   "many": "спутников"
-  },
-  "forms": {
-   "other": "{n} 颗卫星"
-  }
- },
- "81fe7504": {
-  "en": "Online map",
-  "ru": "Онлайн-карта",
-  "text": "在线地图"
- },
- "d3a5328b": {
-  "en": "No SD card",
-  "ru": "Нет SD-карты",
-  "text": "无 SD 卡"
- },
- "69cf6474": {
-  "en": "No maps yet",
-  "ru": "Карт пока нет",
-  "text": "暂无地图"
- },
- "08d8e8c9": {
-  "en": "Radar",
-  "ru": "Радар",
-  "text": "雷达"
- },
- "3efed7d9": {
-  "en": "Off",
-  "ru": "Выключен",
-  "text": "已关闭"
- },
- "15c8d462": {
-  "en": {
-   "one": "point",
-   "other": "points"
-  },
-  "ru": {
-   "one": "точка",
-   "few": "точки",
-   "many": "точек"
-  },
-  "forms": {
-   "other": "{n} 个点"
-  }
- },
- "480bf3f5": {
-  "en": "Checkers",
-  "ru": "Шашки",
-  "text": "西洋跳棋"
- },
- "86e57321": {
-  "en": "Sea battle",
-  "ru": "Морской бой",
-  "text": "海战棋"
- },
- "7226324f": {
-  "en": "Solitaire",
-  "ru": "Косынка",
-  "text": "纸牌接龙"
- },
- "d3cc0c6b": {
-  "en": "Connect",
-  "ru": "Связь",
-  "text": "连接"
- },
- "33c54309": {
-  "en": "Module health",
-  "ru": "Модули",
-  "text": "模块状态"
- },
- "ccae0228": {
-  "en": "All OK",
-  "ru": "Всё в норме",
-  "text": "一切正常"
- },
- "a0b97800": {
-  "en": {
-   "one": "fault",
-   "other": "faults"
-  },
-  "ru": {
-   "one": "ошибка",
-   "few": "ошибки",
-   "many": "ошибок"
-  },
-  "forms": {
-   "other": "{n}个故障"
-  }
- },
- "226808f5": {
-  "en": "Radio, screen",
-  "ru": "Радио, экран",
-  "text": "无线电,屏幕"
- },
- "c583dac8": {
-  "en": "Daily paper",
-  "ru": "Газета дня",
-  "text": "每日动态"
- },
- "9e61ffe9": {
-  "en": " MHz · SF",
-  "ru": " МГц · SF",
-  "text": " MHz · SF"
- },
- "704528a8": {
-  "en": "Radio error ",
-  "ru": "Ошибка радио ",
-  "text": "无线电错误 "
- },
- "b784e416": {
-  "en": "Open",
-  "ru": "Открыть",
-  "text": "打开"
- },
- "64010381": {
-  "en": "Lock",
-  "ru": "Блок",
-  "text": "锁定"
- },
- "8244dadc": {
-  "en": " waiting",
-  "ru": " ждут",
-  "text": " 局待走"
- },
- "2ff2b907": {
-  "en": {
-   "one": "app",
-   "other": "apps"
-  },
-  "ru": {
-   "one": "приложение",
-   "few": "приложения",
-   "many": "приложений"
-  },
-  "forms": {
-   "other": "{n} 个应用"
-  }
- },
- "86f6e8f7": {
-  "en": "Folders and order: web page or app",
-  "ru": "Папки и порядок: веб-страница или приложение",
-  "text": "文件夹和顺序: 网页或应用"
- },
- "8cbf76ce": {
-  "en": "No apps in this folder",
-  "ru": "В папке нет приложений",
-  "text": "此文件夹没有应用"
- },
- "d3ced5d8": {
-  "en": "Menu",
-  "ru": "Меню",
-  "text": "菜单"
- },
- "7c285a3c": {
-  "en": "Select",
-  "ru": "Выбор",
-  "text": "选择"
- },
- "6bb58bc8": {
-  "en": "Hashtag, name and key, new, heard on air",
-  "ru": "Хештег, ключ, новый, услышанный в эфире",
-  "text": "#标签, 名称和密钥, 新建, 空中收到"
- },
- "2b67ee1b": {
-  "en": "You: ",
-  "ru": "Вы: ",
-  "text": "我: "
- },
- "162429ce": {
-  "en": "No messages yet",
-  "ru": "Сообщений ещё нет",
-  "text": "暂无消息"
- },
- "9161fba7": {
-  "en": "Open MeshCore channel",
-  "ru": "Открытый канал MeshCore",
-  "text": "MeshCore 公开频道"
- },
- "8e999555": {
-  "en": "Open channel · no messages yet",
-  "ru": "Открытый канал · сообщений нет",
-  "text": "公开频道 · 暂无消息"
- },
- "0237fb5c": {
-  "en": "Private channel · no messages yet",
-  "ru": "Закрытый канал · сообщений нет",
-  "text": "私密频道 · 暂无消息"
- },
- "20a26a8e": {
-  "en": "Read all",
-  "ru": "Прочитать всё",
-  "text": "全部已读"
- },
- "9172b7d6": {
-  "en": "Private channel · senders unverified · no ACK",
-  "ru": "Закрытый канал · без подтверждений",
-  "text": "私密频道 · 发送者未验证 · 无 ACK"
- },
- "7360652d": {
-  "en": "Open channel · senders unverified · no ACK",
-  "ru": "Открытый канал · без подтверждений",
-  "text": "公开频道 · 发送者未验证 · 无 ACK"
- },
- "5b522704": {
-  "en": "logged in",
-  "ru": "вход выполнен",
-  "text": "已登录"
- },
- "06b58098": {
-  "en": "log in: node card > Server",
-  "ru": "войдите: карточка узла > Сервер",
-  "text": "登录：节点卡片 > 服务器"
- },
- "b86cfa5d": {
-  "en": "Not in contacts",
-  "ru": "Нет в контактах",
-  "text": "不在联系人中"
- },
- "514d3458": {
-  "en": "not confirmed",
-  "ru": "не подтверждено",
-  "text": "未确认"
- },
- "f951850c": {
-  "en": "No messages yet",
-  "ru": "Сообщений пока нет",
-  "text": "暂无消息"
- },
- "dff4c599": {
-  "en": "Type and press OK to send",
-  "ru": "Наберите текст и нажмите OK",
-  "text": "输入文字后按 OK 发送"
- },
- "89d27660": {
-  "en": "Message...",
-  "ru": "Сообщение...",
-  "text": "消息..."
- },
- "f353a373": {
-  "en": "2x space: RU/EN",
-  "ru": "2×пробел: RU/EN",
-  "text": "2x空格: RU/EN"
- },
- "03b2add1": {
-  "en": "Send",
-  "ru": "Отпр.",
-  "text": "发送"
- },
- "0e65cf1d": {
-  "en": "Reply",
-  "ru": "Ответить",
-  "text": "回复"
- },
- "a1d3f60b": {
-  "en": "hold OK",
-  "ru": "удерж. OK",
-  "text": "长按 OK"
- },
- "a23ea557": {
-  "en": "Layout",
-  "ru": "Раскладка",
-  "text": "布局"
- },
- "d345a7e1": {
-  "en": "2x space",
-  "ru": "2×пробел",
-  "text": "2x空格"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "正在通过 IP 定位..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "需要 Wi-Fi 上网或 SD 卡"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "请连接 Wi-Fi 或载入地图"
- },
- "f70b6fa8": {
-  "en": "GPS will take over after a fix",
-  "ru": "После GPS-фиксации карта перейдёт к ней",
-  "text": "GPS 定位后将自动切换"
- },
- "088500dd": {
-  "en": "Connections > Internet over Wi-Fi",
-  "ru": "Связь > Интернет по Wi-Fi",
-  "text": "连接 > Wi-Fi 上网"
- },
- "4dbd6570": {
-  "en": "Downloading map...",
-  "ru": "Загрузка карты из интернета...",
-  "text": "正在下载地图..."
- },
- "43fc9cc9": {
-  "en": "Reading map from SD...",
-  "ru": "Чтение карты с SD...",
-  "text": "正在从 SD 读取地图..."
- },
- "7f780606": {
-  "en": "Tiles unavailable",
-  "ru": "Тайлы недоступны",
-  "text": "瓦片不可用"
- },
- "947716e6": {
-  "en": "This zoom is not downloaded",
-  "ru": "Этот масштаб не загружен",
-  "text": "此缩放级别未下载"
- },
- "5d4af6bf": {
-  "en": "+/- zoom · Wi-Fi internet loads maps",
-  "ru": "+/- масштаб · интернет по Wi-Fi",
-  "text": "+/- 缩放 · Wi-Fi 上网可加载地图"
- },
- "ade18178": {
-  "en": "Offline map",
-  "ru": "Офлайн-карта",
-  "text": "离线地图"
- },
- "85b905aa": {
-  "en": " · loading",
-  "ru": " · загрузка",
-  "text": " · 加载中"
- },
- "abea9faa": {
-  "en": "GPS off",
-  "ru": "GPS выкл",
-  "text": "GPS 关闭"
- },
- "46b2c002": {
-  "en": "GPS: old date",
-  "ru": "GPS: старая дата",
-  "text": "GPS: 日期过旧"
- },
- "3db61861": {
-  "en": "Route",
-  "ru": "Маршрут",
-  "text": "路由"
- },
- "2c425015": {
-  "en": "Pan",
-  "ru": "Сдвиг",
-  "text": "平移"
- },
- "ecc9ef8c": {
-  "en": "Zoom",
-  "ru": "Масштаб",
-  "text": "缩放"
- },
- "c6e21243": {
-  "en": "Following",
-  "ru": "Следую",
-  "text": "跟随中"
- },
- "a1bb0c43": {
-  "en": "To GPS",
-  "ru": "К GPS",
-  "text": "回到 GPS"
- },
- "cbdba42f": {
-  "en": "Maps",
-  "ru": "Карты",
-  "text": "地图"
- },
- "4dff575f": {
-  "en": "No saved maps",
-  "ru": "Сохранённых карт нет",
-  "text": "没有已存地图"
- },
- "d8772b41": {
-  "en": "Upload a map via Wi-Fi or USB",
-  "ru": "Загрузите карту по Wi-Fi или USB",
-  "text": "请通过 Wi-Fi 或 USB 上传地图"
- },
- "0e82977b": {
-  "en": {
-   "one": "tile on SD",
-   "other": "tiles on SD"
-  },
-  "ru": {
-   "one": "тайл на SD",
-   "few": "тайла на SD",
-   "many": "тайлов на SD"
-  },
-  "forms": {
-   "other": "SD 上 {n} 个瓦片"
-  }
- },
- "5bf49151": {
-  "en": "No nodes discovered yet",
-  "ru": "Узлы пока не обнаружены",
-  "text": "尚未发现节点"
- },
- "18721989": {
-  "en": "ADV sends your announcement",
-  "ru": "ADV отправит ваше объявление",
-  "text": "按 ADV 发送通告"
- },
- "5d2fc914": {
-  "en": "saved",
-  "ru": "сохранён",
-  "text": "已保存"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "在地图上"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "通告"
- },
- "8c87b0a8": {
-  "en": "Play with ",
-  "ru": "Играть с ",
-  "text": "对战 "
- },
- "54326f87": {
-  "en": "Rated or friendly",
-  "ru": "На рейтинг или товарищеская",
-  "text": "计分或友谊赛"
- },
- "fc82f8da": {
-  "en": "Russian draughts",
-  "ru": "Русские шашки",
-  "text": "俄式跳棋"
- },
- "e6106db4": {
-  "en": "Ten ships each",
-  "ru": "По десять кораблей",
-  "text": "每方十艘舰船"
- },
  "6cfcb203": {
   "en": "Choose",
   "ru": "Выбрать",
@@ -3064,11 +1213,6 @@
   "en": "Room",
   "ru": "Комната",
   "text": "房间"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "发消息"
  },
  "3f10fa6d": {
   "en": "Reset path",
@@ -3185,6 +1329,11 @@
   "ru": "Компас",
   "text": "指南针"
  },
+ "deefba04": {
+  "en": "Unavailable",
+  "ru": "Недоступен",
+  "text": "不可用"
+ },
  "8425f8b4": {
   "en": "calibrated",
   "ru": "откалиброван",
@@ -3194,6 +1343,41 @@
   "en": "needs calibration",
   "ru": "нужна калибровка",
   "text": "需要校准"
+ },
+ "2933373c": {
+  "en": "Share position",
+  "ru": "Передать позицию",
+  "text": "共享位置"
+ },
+ "99350bbe": {
+  "en": "Save calibration",
+  "ru": "Сохранить",
+  "text": "保存"
+ },
+ "b2101b4f": {
+  "en": "Calibration",
+  "ru": "Калибровка",
+  "text": "校准"
+ },
+ "be03afd4": {
+  "en": "Calibrate compass",
+  "ru": "Калибровать",
+  "text": "校准指南针"
+ },
+ "d9601486": {
+  "en": "Advert with GPS",
+  "ru": "Объявление с GPS",
+  "text": "带 GPS 的通告"
+ },
+ "b895df5f": {
+  "en": "Needs a fresh GPS fix",
+  "ru": "Нужна свежая позиция GPS",
+  "text": "需要最新 GPS 定位"
+ },
+ "6dd71d5b": {
+  "en": "Keep flat as you turn",
+  "ru": "Поворот горизонтально",
+  "text": "保持水平并旋转"
  },
  "ff725bd0": {
   "en": {
@@ -3209,11 +1393,6 @@
    "other": "{n} 个样本"
   }
  },
- "2933373c": {
-  "en": "Share position",
-  "ru": "Передать позицию",
-  "text": "共享位置"
- },
  "b5aff4ec": {
   "en": "Finish calibration",
   "ru": "Завершить калибровку",
@@ -3223,16 +1402,6 @@
   "en": "Calibrate compass",
   "ru": "Калибровать компас",
   "text": "校准指南针"
- },
- "d9601486": {
-  "en": "Advert with GPS",
-  "ru": "Объявление с GPS",
-  "text": "带 GPS 的通告"
- },
- "b895df5f": {
-  "en": "Needs a fresh GPS fix",
-  "ru": "Нужна свежая позиция GPS",
-  "text": "需要最新 GPS 定位"
  },
  "c672f313": {
   "en": "Rotate in all directions",
@@ -3626,6 +1795,11 @@
   "en": "Keyboard orientation",
   "ru": "Ориентация клавиатуры",
   "text": "键盘方向"
+ },
+ "90b005fe": {
+  "en": "Melodies",
+  "ru": "Мелодии",
+  "text": "铃声"
  },
  "30e40a74": {
   "en": "Turn off",
@@ -4212,6 +2386,1952 @@
   "ru": "Выберите получателя",
   "text": "选择收件人"
  },
+ "c7bed36b": {
+  "en": "choose",
+  "ru": "выбор",
+  "text": "选择"
+ },
+ "f26a580c": {
+  "en": "select",
+  "ru": "выбрать",
+  "text": "选定"
+ },
+ "2c480101": {
+  "en": "send",
+  "ru": "слать",
+  "text": "发送"
+ },
+ "997f20d4": {
+  "en": "exit",
+  "ru": "выход",
+  "text": "退出"
+ },
+ "bf27012a": {
+  "en": "Save changes",
+  "ru": "Сохранить изменения",
+  "text": "保存更改"
+ },
+ "9817a867": {
+  "en": "No changes",
+  "ru": "Нет изменений",
+  "text": "无更改"
+ },
+ "8759568a": {
+  "en": "Edit name",
+  "ru": "Изменить имя",
+  "text": "编辑名称"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "取消"
+ },
+ "9cd3c842": {
+  "en": "Keep",
+  "ru": "Оставить",
+  "text": "保留"
+ },
+ "4c9c5885": {
+  "en": "Return",
+  "ru": "Вернуть",
+  "text": "恢复"
+ },
+ "c2d572ce": {
+  "en": "Test",
+  "ru": "Тест",
+  "text": "测试"
+ },
+ "3f7e1a1c": {
+  "en": "Found",
+  "ru": "Найденные",
+  "text": "已找到"
+ },
+ "9deec0c8": {
+  "en": "Type",
+  "ru": "Ввести",
+  "text": "输入"
+ },
+ "9a8267a9": {
+  "en": "Change",
+  "ru": "Изменить",
+  "text": "更改"
+ },
+ "0b905bda": {
+  "en": "Save",
+  "ru": "Сохранить",
+  "text": "保存"
+ },
+ "ca4fcb20": {
+  "en": "Next value",
+  "ru": "Дальше",
+  "text": "下一个值"
+ },
+ "eccc8fe2": {
+  "en": "Wi-Fi access point",
+  "ru": "Точка доступа Wi-Fi",
+  "text": "Wi-Fi 热点"
+ },
+ "e4fe0cf0": {
+  "en": "Web chat and map upload",
+  "ru": "Веб-чат и загрузка карт",
+  "text": "网页聊天和地图上传"
+ },
+ "bd132d01": {
+  "en": "Off",
+  "ru": "Выключена",
+  "text": "已关闭"
+ },
+ "061557aa": {
+  "en": "MeshCore identity",
+  "ru": "Ключ MeshCore",
+  "text": "MeshCore 身份"
+ },
+ "01f31114": {
+  "en": "Networks",
+  "ru": "Сети",
+  "text": "网络"
+ },
+ "e6b593c8": {
+  "en": "Toggle",
+  "ru": "Переключить",
+  "text": "切换"
+ },
+ "80266824": {
+  "en": "Wrong password or refused: ",
+  "ru": "Неверный пароль или отказ: ",
+  "text": "密码错误或被拒绝: "
+ },
+ "c2aec922": {
+  "en": "No answer from ",
+  "ru": "Нет ответа от ",
+  "text": "未收到应答: "
+ },
+ "4aea721f": {
+  "en": "No saved network in range",
+  "ru": "Сохранённых сетей рядом нет",
+  "text": "附近没有已存网络"
+ },
+ "77943e26": {
+  "en": "Connection lost",
+  "ru": "Связь с сетью потеряна",
+  "text": "连接已断开"
+ },
+ "3517d70a": {
+  "en": "Wi-Fi scan failed",
+  "ru": "Сбой поиска сетей",
+  "text": "Wi-Fi 扫描失败"
+ },
+ "c0a8f4d6": {
+  "en": "Wi-Fi scan timed out",
+  "ru": "Поиск сетей не завершился",
+  "text": "Wi-Fi 扫描超时"
+ },
+ "84fb5225": {
+  "en": "Clock not set",
+  "ru": "Часы не установлены",
+  "text": "时钟未设置"
+ },
+ "d85b75c4": {
+  "en": "SSID 1-32 bytes, password empty or 8-63",
+  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
+  "text": "SSID 1-32 字节,密码为空或 8-63 位"
+ },
+ "32e3b1d4": {
+  "en": "Tile is not 256 or 512 px",
+  "ru": "Тайл не 256/512 пикселей",
+  "text": "瓦片不是 256 或 512 px"
+ },
+ "a218bb10": {
+  "en": "Not a PNG image",
+  "ru": "Сервер вернул не PNG",
+  "text": "不是 PNG 图像"
+ },
+ "9b52bbc9": {
+  "en": "No location",
+  "ru": "Положение по IP не найдено",
+  "text": "无法通过 IP 定位"
+ },
+ "fe92dca2": {
+  "en": "SD full: web tiles not cached",
+  "ru": "SD заполнена: тайлы не сохраняются",
+  "text": "SD 已满: 网络瓦片未缓存"
+ },
+ "45646152": {
+  "en": "Wi-Fi client on",
+  "ru": "Wi-Fi-клиент включён",
+  "text": "Wi-Fi 客户端已开启"
+ },
+ "71a638af": {
+  "en": "Wi-Fi client off",
+  "ru": "Wi-Fi-клиент выключен",
+  "text": "Wi-Fi 客户端已关闭"
+ },
+ "674356ff": {
+  "en": "Connecting to ",
+  "ru": "Подключение к ",
+  "text": "正在连接 "
+ },
+ "6fa9102f": {
+  "en": "Forgotten: ",
+  "ru": "Забыта: ",
+  "text": "已忘记: "
+ },
+ "a2c6b137": {
+  "en": "Searching...",
+  "ru": "Поиск сетей...",
+  "text": "正在搜索..."
+ },
+ "18631a5c": {
+  "en": "Wi-Fi client",
+  "ru": "Wi-Fi-клиент",
+  "text": "Wi-Fi 客户端"
+ },
+ "397eff34": {
+  "en": "Turn the client on to find networks",
+  "ru": "Включите клиент, чтобы найти сети",
+  "text": "开启客户端以搜索网络"
+ },
+ "d54b728f": {
+  "en": "Searching for networks...",
+  "ru": "Поиск сетей...",
+  "text": "正在搜索网络..."
+ },
+ "292b3500": {
+  "en": "connected",
+  "ru": "подключено",
+  "text": "已连接"
+ },
+ "7dd55181": {
+  "en": "saved",
+  "ru": "сохранена",
+  "text": "已保存"
+ },
+ "04f9d959": {
+  "en": "saved, away",
+  "ru": "сохр., не рядом",
+  "text": "已存,不在附近"
+ },
+ "c1da06cb": {
+  "en": "open",
+  "ru": "открытая",
+  "text": "开放"
+ },
+ "19405072": {
+  "en": "On/off",
+  "ru": "Вкл/выкл",
+  "text": "开/关"
+ },
+ "9ac84c77": {
+  "en": "Connect",
+  "ru": "Подключить",
+  "text": "连接"
+ },
+ "89af1769": {
+  "en": "Forget",
+  "ru": "Забыть",
+  "text": "忘记"
+ },
+ "08a7df66": {
+  "en": "Rescan",
+  "ru": "Обновить",
+  "text": "重新扫描"
+ },
+ "f1102a51": {
+  "en": "@ (input language)",
+  "ru": "@ (язык ввода)",
+  "text": "@ (输入语言)"
+ },
+ "64ca9615": {
+  "en": "hold ADV (GPS)",
+  "ru": "удерж. ADV (GPS)",
+  "text": "长按 ADV (GPS)"
+ },
+ "2b18cfad": {
+  "en": "Left",
+  "ru": "Влево",
+  "text": "左"
+ },
+ "734cec5d": {
+  "en": "Up",
+  "ru": "Вверх",
+  "text": "上"
+ },
+ "2a7c8f4e": {
+  "en": "Down",
+  "ru": "Вниз",
+  "text": "下"
+ },
+ "6e1282a0": {
+  "en": "Right",
+  "ru": "Вправо",
+  "text": "右"
+ },
+ "e3077ca9": {
+  "en": "space",
+  "ru": "пробел",
+  "text": "空格"
+ },
+ "d609b7de": {
+  "en": "Keyboard",
+  "ru": "Клавиатура",
+  "text": "键盘"
+ },
+ "837d5b49": {
+  "en": "n/a",
+  "ru": "нет",
+  "text": "无"
+ },
+ "aef230e2": {
+  "en": "Relayed",
+  "ru": "Переслано",
+  "text": "已转发"
+ },
+ "ebd1789d": {
+  "en": "Rejected",
+  "ru": "Отклонено",
+  "text": "已拒绝"
+ },
+ "9e543f5c": {
+  "en": "Uptime",
+  "ru": "Работа",
+  "text": "运行时间"
+ },
+ "a6022a7a": {
+  "en": "Boot ",
+  "ru": "Загрузка ",
+  "text": "启动 "
+ },
+ "fd249ae3": {
+  "en": " · last key: ",
+  "ru": " · последняя клавиша: ",
+  "text": " · 最后按键: "
+ },
+ "fe8668ce": {
+  "en": "Crypto test + sound",
+  "ru": "Тест шифрования и звука",
+  "text": "加密与声音测试"
+ },
+ "f769e02b": {
+  "en": "Create storage...",
+  "ru": "Создать хранилище...",
+  "text": "创建存储..."
+ },
+ "46b8241c": {
+  "en": "Ball, swipe",
+  "ru": "Шар, свайп",
+  "text": "轨迹球、滑动"
+ },
+ "39012b21": {
+  "en": "Move: menu, lists, map",
+  "ru": "Перемещение: меню, списки, карта",
+  "text": "移动: 菜单,列表,地图"
+ },
+ "a9849595": {
+  "en": "Click",
+  "ru": "Нажатие",
+  "text": "按下"
+ },
+ "ad13b2cf": {
+  "en": "Open / send",
+  "ru": "Открыть / отправить",
+  "text": "打开 / 发送"
+ },
+ "8082be11": {
+  "en": "Hold ball",
+  "ru": "Удерж. шар",
+  "text": "长按轨迹球"
+ },
+ "da9299e5": {
+  "en": "Unlock; in chat: Russian layout",
+  "ru": "Вход; в чате: русская раскладка",
+  "text": "解锁; 聊天中: 俄文布局"
+ },
+ "85013777": {
+  "en": "Tap",
+  "ru": "Касание",
+  "text": "轻触"
+ },
+ "e96df6ee": {
+  "en": "Open; hints below are keys; title: back",
+  "ru": "Открыть; кнопки внизу; заголовок - назад",
+  "text": "打开；底部提示即按键；标题：返回"
+ },
+ "dd425d56": {
+  "en": "Delete; with no text: back",
+  "ru": "Удалить; без текста: назад",
+  "text": "删除; 无文字时: 返回"
+ },
+ "609be88e": {
+  "en": "in text: switch RU/EN",
+  "ru": "в тексте: RU/EN",
+  "text": "输入时: 切换 RU/EN"
+ },
+ "de82dc1b": {
+  "en": "Map: saved maps",
+  "ru": "Карта: список карт",
+  "text": "地图: 已存地图"
+ },
+ "1e70c4ca": {
+  "en": "Map zoom",
+  "ru": "Масштаб карты",
+  "text": "地图缩放"
+ },
+ "75783192": {
+  "en": "Nodes: show on map",
+  "ru": "Узлы: показать на карте",
+  "text": "节点: 在地图上显示"
+ },
+ "1bd6e4b7": {
+  "en": "Menu: DEL until the tiles",
+  "ru": "Меню: DEL до плиток",
+  "text": "菜单: 连按 DEL 回主屏"
+ },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "滑动"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "长按"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "解锁屏幕"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "键盘键：输入语言"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "锁定屏幕"
+ },
+ "2859bebb": {
+  "en": "Map · P snaps to nodes · M for tools",
+  "ru": "Карта · P выбор узлов · M инструменты",
+  "text": "地图 · P 选择节点 · M 工具"
+ },
+ "ffad6b6e": {
+  "en": "Menu",
+  "ru": "Главное меню",
+  "text": "主菜单"
+ },
+ "e446fc2f": {
+  "en": "Previous screen",
+  "ru": "Предыдущий экран",
+  "text": "返回上一屏"
+ },
+ "60ca84b7": {
+  "en": "Announce this node; hold: GPS on/off",
+  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
+  "text": "通告本节点; 长按: GPS 开/关"
+ },
+ "1d4452cb": {
+  "en": "function key, not Sym+@: RU/EN in chat",
+  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
+  "text": "功能键 (非 Sym+@): 聊天中切换 RU/EN"
+ },
+ "db1e8e1b": {
+  "en": "Lock screen (there is no microphone)",
+  "ru": "Блокировка (микрофона нет)",
+  "text": "锁屏 (没有麦克风)"
+ },
+ "a21c0730": {
+  "en": "Open / send; twice or hold: unlock",
+  "ru": "Открыть / отправить; дважды или удерж.: вход",
+  "text": "打开 / 发送; 按两次或长按: 解锁"
+ },
+ "9fb377cf": {
+  "en": "in text: switch RU/EN; Right: capital",
+  "ru": "в тексте: RU/EN; -> : заглавная",
+  "text": "输入时: 切换 RU/EN; 右: 大写"
+ },
+ "7311d31b": {
+  "en": "Russian layout",
+  "ru": "Русская раскладка",
+  "text": "俄文布局"
+ },
+ "08d56a77": {
+  "en": {
+   "one": "new message",
+   "other": "new messages"
+  },
+  "ru": {
+   "one": "новое сообщение",
+   "few": "новых сообщения",
+   "many": "новых сообщений"
+  },
+  "forms": {
+   "other": "{n} 条新消息"
+  }
+ },
+ "127b4873": {
+  "en": "Unlock to read",
+  "ru": "Разблокируйте, чтобы прочитать",
+  "text": "解锁后阅读"
+ },
+ "12ff5cad": {
+  "en": "Last from ",
+  "ru": "Последнее от ",
+  "text": "最新来自 "
+ },
+ "7a531229": {
+  "en": "The repeater keeps relaying",
+  "ru": "Репитер продолжает пересылку",
+  "text": "中继器持续转发中"
+ },
+ "f3158c93": {
+  "en": "The room keeps serving members",
+  "ru": "Комната продолжает работать",
+  "text": "房间继续为成员服务"
+ },
+ "2bc700f4": {
+  "en": "Radio and GPS keep working",
+  "ru": "Радио и GPS продолжают работать",
+  "text": "无线电和 GPS 继续工作"
+ },
+ "b72fb804": {
+  "en": "Radio error",
+  "ru": "Ошибка радио",
+  "text": "无线电错误"
+ },
+ "863c4afd": {
+  "en": "Twice or hold: the game",
+  "ru": "Дважды или удерж.: партия",
+  "text": "按两次或长按：对局"
+ },
+ "6179a213": {
+  "en": "Twice or hold: unlock",
+  "ru": "Дважды или удерж.: вход",
+  "text": "按两次或长按解锁"
+ },
+ "d8b27ae3": {
+  "en": "Name",
+  "ru": "Название",
+  "text": "名称"
+ },
+ "06e4383f": {
+  "en": "Network key · 64 hex",
+  "ru": "Ключ сети · 64 hex",
+  "text": "网络密钥 · 64 hex"
+ },
+ "5bb9392e": {
+  "en": "Tournament name",
+  "ru": "Название турнира",
+  "text": "比赛名称"
+ },
+ "4257ae5d": {
+  "en": "Pet name",
+  "ru": "Имя питомца",
+  "text": "宠物名字"
+ },
+ "f12916a4": {
+  "en": "Counter name",
+  "ru": "Имя счётчика",
+  "text": "计数器名称"
+ },
+ "7b04c300": {
+  "en": "Region of the channel",
+  "ru": "Регион канала",
+  "text": "频道区域"
+ },
+ "4b20829b": {
+  "en": "Wi-Fi password: ",
+  "ru": "Пароль Wi-Fi: ",
+  "text": "Wi-Fi 密码: "
+ },
+ "1fc05d6f": {
+  "en": "Device name",
+  "ru": "Имя устройства",
+  "text": "设备名称"
+ },
+ "20676a92": {
+  "en": " bytes",
+  "ru": " байт",
+  "text": " 字节"
+ },
+ "47f20831": {
+  "en": "Saved after a successful login",
+  "ru": "Сохраняется после удачного входа",
+  "text": "登录成功后保存"
+ },
+ "ad5eec0a": {
+  "en": "As in the MeshCore app: ver, get name, neighbors...",
+  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
+  "text": "与 MeshCore 应用相同：ver, get name, neighbors..."
+ },
+ "74df0d68": {
+  "en": "As on repeaters: msk, sao...; empty: none",
+  "ru": "Как на репитерах: msk, sao...; пусто - нет",
+  "text": "与中继器一致: msk, sao...; 空: 无"
+ },
+ "7b6f9672": {
+  "en": "As on repeaters: msk, sao...; empty: default",
+  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
+  "text": "与中继器一致: msk, sao...; 空: 默认"
+ },
+ "60fa6a70": {
+  "en": "8-63 characters; -> after a letter: capital",
+  "ru": "8-63 символа; -> после буквы: заглавная",
+  "text": "8-63 个字符; 字母后按 ->: 大写"
+ },
+ "e96a0252": {
+  "en": "OK: log in   BACK: cancel",
+  "ru": "OK: войти   BACK: отменить",
+  "text": "OK：登录   BACK：取消"
+ },
+ "a000f97c": {
+  "en": "OK: send   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK：发送   BACK：取消"
+ },
+ "7a1da0b4": {
+  "en": "OK: post   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK: 发布   BACK: 取消"
+ },
+ "4bff5478": {
+  "en": "OK: save   BACK: cancel",
+  "ru": "OK: сохранить   BACK: отменить",
+  "text": "OK: 保存   BACK: 取消"
+ },
+ "70e3f7ea": {
+  "en": "Tournament",
+  "ru": "Турнир",
+  "text": "比赛"
+ },
+ "5542d75b": {
+  "en": "Chess · ",
+  "ru": "Шахматы · ",
+  "text": "国际象棋 · "
+ },
+ "99d92ee5": {
+  "en": "Input: Russian (phonetic)",
+  "ru": "Ввод: русский (фонетический)",
+  "text": "输入: 俄文 (音译)"
+ },
+ "f298c8d3": {
+  "en": "Input: English",
+  "ru": "Ввод: английский",
+  "text": "输入: 英文"
+ },
+ "c79e0520": {
+  "en": "Russian input: phonetic",
+  "ru": "Русский ввод: фонетический",
+  "text": "俄文输入: 音译"
+ },
+ "e8ecae43": {
+  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
+  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
+  "text": "2x空格: RU/EN   字母后按 Shift 或右: 大写"
+ },
+ "cf39d358": {
+  "en": "Not in this mode",
+  "ru": "Недоступно в этом режиме",
+  "text": "此模式下不可用"
+ },
+ "56bf77d2": {
+  "en": "Radio test: a restart returns the saved one",
+  "ru": "Тест радио: перезапуск вернёт сохранённое",
+  "text": "无线电测试：重启恢复已保存设置"
+ },
+ "a06fdf5a": {
+  "en": "Radio busy, retry",
+  "ru": "Радио занято, повторите",
+  "text": "无线电忙,请重试"
+ },
+ "19b6c4b1": {
+  "en": "Radio offline",
+  "ru": "Радио недоступно",
+  "text": "无线电不可用"
+ },
+ "2ae7cabc": {
+  "en": "Settings saved",
+  "ru": "Настройки сохранены",
+  "text": "设置已保存"
+ },
+ "aca858df": {
+  "en": "Action changed · check and press OK",
+  "ru": "Действие изменилось · проверьте и нажмите OK",
+  "text": "操作已更改 · 请核对后按 OK"
+ },
+ "bfb7fda0": {
+  "en": "Not sent: radio or route",
+  "ru": "Не отправлено: радио или маршрут",
+  "text": "未发送：无线电或路由"
+ },
+ "315b16c1": {
+  "en": "Radio busy, try again",
+  "ru": "Радио занято, повторите",
+  "text": "无线电忙,请重试"
+ },
+ "0691ba75": {
+  "en": "Path reset: next message floods",
+  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
+  "text": "路径已重置: 下条消息将泛洪"
+ },
+ "7a14a9e8": {
+  "en": "Path reset failed",
+  "ru": "Не удалось сбросить путь",
+  "text": "路径重置失败"
+ },
+ "08d31104": {
+  "en": "OK again removes the contact",
+  "ru": "Нажмите OK ещё раз для удаления",
+  "text": "再按 OK 删除联系人"
+ },
+ "17781681": {
+  "en": "Contact removed; its next advert adds it again",
+  "ru": "Контакт удалён; новое объявление вернёт его",
+  "text": "联系人已删除; 收到其新通告后会重新添加"
+ },
+ "3e33cd0f": {
+  "en": "Cannot remove while sending",
+  "ru": "Нельзя удалить во время отправки",
+  "text": "发送中无法删除"
+ },
+ "a34dbdc4": {
+  "en": "Name saved",
+  "ru": "Имя сохранено",
+  "text": "名字已保存"
+ },
+ "a64e97e5": {
+  "en": "Name: 1-15 UTF-8 bytes",
+  "ru": "Имя: 1-15 байт UTF-8",
+  "text": "名字: 1-15 字节 UTF-8"
+ },
+ "184e57b2": {
+  "en": "Region: letters, digits, '-'",
+  "ru": "Регион: буквы, цифры, '-'",
+  "text": "区域: 字母、数字、'-'"
+ },
+ "cb8d0572": {
+  "en": "Password: 8-63 characters",
+  "ru": "Пароль: 8-63 символа",
+  "text": "密码: 8-63 个字符"
+ },
+ "d4544911": {
+  "en": "Name: 1-24 UTF-8 bytes",
+  "ru": "Имя: 1-24 байта UTF-8",
+  "text": "名称: 1-24 字节 UTF-8"
+ },
+ "0b2e473c": {
+  "en": "Not in this mode: Settings > Device mode",
+  "ru": "Недоступно в этом режиме: Настройки > Режим работы",
+  "text": "此模式下不可用: 设置 > 工作模式"
+ },
+ "cea9ae4c": {
+  "en": "Node announced",
+  "ru": "Узел объявлен",
+  "text": "节点已通告"
+ },
+ "5b43376d": {
+  "en": "Announcement failed",
+  "ru": "Не удалось объявить узел",
+  "text": "通告失败"
+ },
+ "aa9ad8ae": {
+  "en": "Message queued",
+  "ru": "Сообщение в очереди",
+  "text": "消息已排队"
+ },
+ "5035dc01": {
+  "en": "Cannot send: empty, full queue or radio",
+  "ru": "Не отправлено: текст, очередь или радио",
+  "text": "无法发送: 内容为空,队列已满或无线电故障"
+ },
+ "7a7a7a09": {
+  "en": "Waiting for GPS fix",
+  "ru": "Ожидание GPS-позиции",
+  "text": "等待 GPS 定位"
+ },
+ "916ad0e6": {
+  "en": "This node has not shared GPS",
+  "ru": "Узел пока не передал GPS",
+  "text": "该节点未共享 GPS"
+ },
+ "26314428": {
+  "en": "This board is now the beacon",
+  "ru": "Эта плата — маяк",
+  "text": "本板现为信标"
+ },
+ "c3f96c6f": {
+  "en": "This board is now the sensor",
+  "ru": "Эта плата — приёмник",
+  "text": "本板现为接收端"
+ },
+ "a4a4ec2c": {
+  "en": "Peak reset",
+  "ru": "Пик сброшен",
+  "text": "峰值已重置"
+ },
+ "8b1ba9b1": {
+  "en": "Map unavailable",
+  "ru": "Карта недоступна",
+  "text": "地图不可用"
+ },
+ "dfaaae87": {
+  "en": "Settings not saved",
+  "ru": "Настройки не сохранены",
+  "text": "设置未保存"
+ },
+ "9777035b": {
+  "en": "OK again: turn off",
+  "ru": "Ещё раз OK: выключить",
+  "text": "再按 OK：关机"
+ },
+ "a0b9db2e": {
+  "en": "Nothing to save",
+  "ru": "Изменений нет",
+  "text": "没有需要保存的"
+ },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "联系人"
+ },
+ "fd2cfcf6": {
+  "en": "No previous settings",
+  "ru": "Прежних настроек нет",
+  "text": "无先前设置"
+ },
+ "20434332": {
+  "en": "Radio settings changed",
+  "ru": "Настройки радио изменены",
+  "text": "无线电设置已更改"
+ },
+ "0a9fb2e4": {
+  "en": "Internet over Wi-Fi is off in this mode",
+  "ru": "Интернет по Wi-Fi выключен в этом режиме",
+  "text": "此模式下 Wi-Fi 上网已关闭"
+ },
+ "b477e636": {
+  "en": "Public key: ",
+  "ru": "Открытый ключ: ",
+  "text": "公钥: "
+ },
+ "1992c148": {
+  "en": "Position shared",
+  "ru": "Позиция передана",
+  "text": "位置已共享"
+ },
+ "3d7566e2": {
+  "en": "Calibration saved",
+  "ru": "Калибровка сохранена",
+  "text": "校准已保存"
+ },
+ "338a95a4": {
+  "en": "Rotate wider, at least 20 seconds",
+  "ru": "Вращайте шире, не менее 20 секунд",
+  "text": "旋转幅度再大些,至少 20 秒"
+ },
+ "f96aca09": {
+  "en": "Rotate in all directions",
+  "ru": "Вращайте устройство во все стороны",
+  "text": "向各个方向旋转设备"
+ },
+ "c3938153": {
+  "en": "No signal selected",
+  "ru": "Сигнал не выбран",
+  "text": "未选择信号"
+ },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "开"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "关"
+ },
+ "51fd901e": {
+  "en": "Calibrating: keep the area still for 10 s",
+  "ru": "Калибровка: 10 с без движения в зоне",
+  "text": "校准中: 保持区域静止 10 秒"
+ },
+ "9b3514a0": {
+  "en": "Needs a heard beacon",
+  "ru": "Нужен услышанный маяк",
+  "text": "需要先收到信标"
+ },
+ "fa65940f": {
+  "en": "Ping on",
+  "ru": "Звук пеленга включён",
+  "text": "测向提示音已开启"
+ },
+ "21bdb533": {
+  "en": "Device sound is off in settings",
+  "ru": "Звук устройства выключен в настройках",
+  "text": "设置中已关闭设备声音"
+ },
+ "d3c484a4": {
+  "en": "Ping off",
+  "ru": "Звук пеленга выключен",
+  "text": "测向提示音已关闭"
+ },
+ "ff8d187c": {
+  "en": "OK again: erase old data",
+  "ru": "Ещё раз OK: стереть",
+  "text": "再按 OK: 清除旧数据"
+ },
+ "78ae1f77": {
+  "en": "Storage created, restart",
+  "ru": "Создано, перезапуск",
+  "text": "存储已创建,重启"
+ },
+ "0eb32dbe": {
+  "en": "Encryption test passed",
+  "ru": "Проверка шифрования пройдена",
+  "text": "加密测试通过"
+ },
+ "4d624476": {
+  "en": "Encryption test failed",
+  "ru": "Ошибка шифрования",
+  "text": "加密测试失败"
+ },
+ "48fa6389": {
+  "en": "Latin letters, digits and symbols only",
+  "ru": "Только латиница, цифры и символы",
+  "text": "仅限拉丁字母,数字和符号"
+ },
+ "47cf8db9": {
+  "en": "New message from ",
+  "ru": "Сообщение от ",
+  "text": "新消息来自 "
+ },
+ "2d151551": {
+  "en": "Delivered to ",
+  "ru": "Доставлено: ",
+  "text": "已送达 "
+ },
+ "53c958eb": {
+  "en": "Queued: waiting for delivery",
+  "ru": "Ожидание подтверждения",
+  "text": "已排队: 等待送达确认"
+ },
+ "25fb6d11": {
+  "en": "Queued: broadcast",
+  "ru": "Сообщение в общем чате отправляется",
+  "text": "已排队: 频道广播"
+ },
+ "404ceb1a": {
+  "en": "No delivery ACK",
+  "ru": "Получатель не подтвердил доставку",
+  "text": "未收到送达 ACK"
+ },
+ "35b6fabd": {
+  "en": "Radio TX error",
+  "ru": "Ошибка передачи по радио",
+  "text": "无线电发送错误"
+ },
+ "ddebda8a": {
+  "en": "No repeat heard",
+  "ru": "Повтор не услышан",
+  "text": "未听到转发"
+ },
+ "ad42f13e": {
+  "en": "No delivery ACK",
+  "ru": "Нет подтверждения доставки",
+  "text": "未收到送达 ACK"
+ },
+ "f27689ea": {
+  "en": "Network nearby: ",
+  "ru": "Рядом сеть: ",
+  "text": "附近网络： "
+ },
+ "ee53d4ee": {
+  "en": " · Settings > Radio",
+  "ru": " · Настройки › Радио",
+  "text": " · 设置 › 无线电"
+ },
+ "c7a51453": {
+  "en": "Reduced",
+  "ru": "Меньше движения",
+  "text": "减弱动态"
+ },
+ "30b1f47d": {
+  "en": "Channel",
+  "ru": "Канал",
+  "text": "频道"
+ },
+ "7a35be2d": {
+  "en": "All messages read",
+  "ru": "Все сообщения прочитаны",
+  "text": "所有消息已读"
+ },
+ "d7961dd2": {
+  "en": "UTF-8 byte limit: ",
+  "ru": "Лимит байт UTF-8: ",
+  "text": "UTF-8 字节上限: "
+ },
+ "78219be4": {
+  "en": "Clock not set",
+  "ru": "Время не установлено",
+  "text": "时间未设置"
+ },
+ "5fdc2c68": {
+  "en": "Sunday",
+  "ru": "воскресенье",
+  "text": "星期日"
+ },
+ "28602bcb": {
+  "en": "Monday",
+  "ru": "понедельник",
+  "text": "星期一"
+ },
+ "c29ee76a": {
+  "en": "Tuesday",
+  "ru": "вторник",
+  "text": "星期二"
+ },
+ "bffed2ec": {
+  "en": "Wednesday",
+  "ru": "среда",
+  "text": "星期三"
+ },
+ "e556b4a9": {
+  "en": "Thursday",
+  "ru": "четверг",
+  "text": "星期四"
+ },
+ "eabd49b9": {
+  "en": "Friday",
+  "ru": "пятница",
+  "text": "星期五"
+ },
+ "6391ad44": {
+  "en": "Saturday",
+  "ru": "суббота",
+  "text": "星期六"
+ },
+ "b6e1a436": {
+  "en": "January",
+  "ru": "января",
+  "text": "1月"
+ },
+ "90807320": {
+  "en": "February",
+  "ru": "февраля",
+  "text": "2月"
+ },
+ "490ebdb3": {
+  "en": "March",
+  "ru": "марта",
+  "text": "3月"
+ },
+ "12affdd6": {
+  "en": "April",
+  "ru": "апреля",
+  "text": "4月"
+ },
+ "b8b5122f": {
+  "en": "May",
+  "ru": "мая",
+  "text": "5月"
+ },
+ "ab1a581a": {
+  "en": "June",
+  "ru": "июня",
+  "text": "6月"
+ },
+ "c39091a2": {
+  "en": "July",
+  "ru": "июля",
+  "text": "7月"
+ },
+ "0f1156cb": {
+  "en": "August",
+  "ru": "августа",
+  "text": "8月"
+ },
+ "60f6ab26": {
+  "en": "September",
+  "ru": "сентября",
+  "text": "9月"
+ },
+ "98cbe749": {
+  "en": "October",
+  "ru": "октября",
+  "text": "10月"
+ },
+ "9e763213": {
+  "en": "November",
+  "ru": "ноября",
+  "text": "11月"
+ },
+ "4eeb9034": {
+  "en": "December",
+  "ru": "декабря",
+  "text": "12月"
+ },
+ "9c80e40e": {
+  "en": "{weekday}, {month} {day}",
+  "ru": "{weekday}, {day} {month}",
+  "text": "{month}{day}日 {weekday}"
+ },
+ "c6bda571": {
+  "en": " min",
+  "ru": " мин",
+  "text": " 分钟"
+ },
+ "8b6e1e22": {
+  "en": " h",
+  "ru": " ч",
+  "text": " 小时"
+ },
+ "1dd263ea": {
+  "en": " d",
+  "ru": " д",
+  "text": " 天"
+ },
+ "28541715": {
+  "en": " dB",
+  "ru": " дБ",
+  "text": " dB"
+ },
+ "d0ba0a93": {
+  "en": "path unknown",
+  "ru": "путь неизвестен",
+  "text": "路径未知"
+ },
+ "4cddae25": {
+  "en": "direct",
+  "ru": "напрямую",
+  "text": "直连"
+ },
+ "ced70db7": {
+  "en": {
+   "one": "hop",
+   "other": "hops"
+  },
+  "ru": {
+   "one": "хоп",
+   "few": "хопа",
+   "many": "хопов"
+  },
+  "forms": {
+   "other": "{n} 跳"
+  }
+ },
+ "23f80afc": {
+  "en": "Chat node",
+  "ru": "Чат-узел",
+  "text": "聊天节点"
+ },
+ "dce9a2fb": {
+  "en": "Repeater",
+  "ru": "Ретранслятор",
+  "text": "中继器"
+ },
+ "03bb2b95": {
+  "en": "Room server",
+  "ru": "Сервер комнаты",
+  "text": "房间服务器"
+ },
+ "fbcdc319": {
+  "en": "Sensor",
+  "ru": "Датчик",
+  "text": "传感器"
+ },
+ "fb0ce938": {
+  "en": "Node",
+  "ru": "Узел",
+  "text": "节点"
+ },
+ "a6a26add": {
+  "en": "N",
+  "ru": "С",
+  "text": "北"
+ },
+ "8a7102a8": {
+  "en": "NE",
+  "ru": "СВ",
+  "text": "东北"
+ },
+ "bc5fcbef": {
+  "en": "E",
+  "ru": "В",
+  "text": "东"
+ },
+ "7014dc62": {
+  "en": "SE",
+  "ru": "ЮВ",
+  "text": "东南"
+ },
+ "7dcf5fc1": {
+  "en": "S",
+  "ru": "Ю",
+  "text": "南"
+ },
+ "fa4eb15b": {
+  "en": "SW",
+  "ru": "ЮЗ",
+  "text": "西南"
+ },
+ "96d57542": {
+  "en": "W",
+  "ru": "З",
+  "text": "西"
+ },
+ "99609c59": {
+  "en": "NW",
+  "ru": "СЗ",
+  "text": "西北"
+ },
+ "c122103d": {
+  "en": " m",
+  "ru": " м",
+  "text": " 米"
+ },
+ "2f0a99c6": {
+  "en": " km",
+  "ru": " км",
+  "text": " 公里"
+ },
+ "b3317890": {
+  "en": "Battery saver",
+  "ru": "Энергосбережение",
+  "text": "省电模式"
+ },
+ "bfdc6e67": {
+  "en": "Files",
+  "ru": "Файлы",
+  "text": "文件"
+ },
+ "dd66c77b": {
+  "en": "Node access",
+  "ru": "Управление узлом",
+  "text": "节点管理"
+ },
+ "777b7aa5": {
+  "en": "Saved route",
+  "ru": "Сохранённый путь",
+  "text": "已保存的路径"
+ },
+ "767dd86f": {
+  "en": "Chats",
+  "ru": "Чаты",
+  "text": "聊天"
+ },
+ "be41ddda": {
+  "en": "Map",
+  "ru": "Карта",
+  "text": "地图"
+ },
+ "e0fef172": {
+  "en": "Nodes",
+  "ru": "Узлы",
+  "text": "节点"
+ },
+ "c1c1a690": {
+  "en": "Server and route",
+  "ru": "Сервер и маршрут",
+  "text": "服务器与路由"
+ },
+ "54eed9b7": {
+  "en": "Navigation",
+  "ru": "Навигация",
+  "text": "导航"
+ },
+ "95a9f71d": {
+  "en": "Settings",
+  "ru": "Настройки",
+  "text": "设置"
+ },
+ "a9ef56b3": {
+  "en": "Radio",
+  "ru": "Радио",
+  "text": "无线电"
+ },
+ "021121c7": {
+  "en": "Screen & device",
+  "ru": "Экран и устройство",
+  "text": "屏幕与设备"
+ },
+ "6d9242a4": {
+  "en": "Connections",
+  "ru": "Подключения",
+  "text": "连接"
+ },
+ "08f13ce4": {
+  "en": "Packets",
+  "ru": "Пакеты",
+  "text": "数据包"
+ },
+ "5dc971de": {
+  "en": "Spectrum",
+  "ru": "Спектр",
+  "text": "频谱"
+ },
+ "1e1fe6d3": {
+  "en": "Module health",
+  "ru": "Состояние модулей",
+  "text": "模块状态"
+ },
+ "13db9cb2": {
+  "en": "Keys",
+  "ru": "Клавиши",
+  "text": "按键"
+ },
+ "7a9fed24": {
+  "en": "Saved maps",
+  "ru": "Сохранённые карты",
+  "text": "已存地图"
+ },
+ "613fda65": {
+  "en": "Radar: signals",
+  "ru": "Радар: сигналы",
+  "text": "雷达: 信号"
+ },
+ "20138dbc": {
+  "en": "Homing",
+  "ru": "Пеленг",
+  "text": "测向"
+ },
+ "77001ca0": {
+  "en": "Radar: motion (CSI)",
+  "ru": "Радар: движение (CSI)",
+  "text": "雷达: 移动检测 (CSI)"
+ },
+ "abc6508d": {
+  "en": "Internet over Wi-Fi",
+  "ru": "Интернет по Wi-Fi",
+  "text": "Wi-Fi 上网"
+ },
+ "21ed1545": {
+  "en": "Chess",
+  "ru": "Шахматы",
+  "text": "国际象棋"
+ },
+ "171b883c": {
+  "en": "New chess game",
+  "ru": "Новая партия",
+  "text": "新对局"
+ },
+ "74549647": {
+  "en": "New tournament",
+  "ru": "Новый турнир",
+  "text": "新比赛"
+ },
+ "fa63d9cb": {
+  "en": "Pet",
+  "ru": "Питомец",
+  "text": "宠物"
+ },
+ "0dd48b86": {
+  "en": "Dice",
+  "ru": "Кости",
+  "text": "骰子"
+ },
+ "24f56b02": {
+  "en": "Quick counter",
+  "ru": "Быстрый счётчик",
+  "text": "快速计数器"
+ },
+ "d108e9cf": {
+  "en": "Wardrive",
+  "ru": "Вардрайв",
+  "text": "扫街测绘"
+ },
+ "cfde1dc9": {
+  "en": "Quick send",
+  "ru": "Быстрая отправка",
+  "text": "快捷发送"
+ },
+ "969e0815": {
+  "en": "Device mode",
+  "ru": "Режим работы",
+  "text": "工作模式"
+ },
+ "9d66fca4": {
+  "en": "Add a channel",
+  "ru": "Добавить канал",
+  "text": "添加频道"
+ },
+ "4f63d746": {
+  "en": "Room server",
+  "ru": "Комната",
+  "text": "房间服务器"
+ },
+ "1809e055": {
+  "en": "Repeater",
+  "ru": "Репитер",
+  "text": "中继器"
+ },
+ "6a4fb7b4": {
+  "en": "Internet",
+  "ru": "Интернет",
+  "text": "互联网"
+ },
+ "d6404c3c": {
+  "en": "All off",
+  "ru": "Всё выключено",
+  "text": "全部关闭"
+ },
+ "2aef0bab": {
+  "en": {
+   "one": "new",
+   "other": "new"
+  },
+  "ru": {
+   "one": "новое",
+   "few": "новых",
+   "many": "новых"
+  },
+  "forms": {
+   "other": "{n} 未读"
+  }
+ },
+ "d04d1711": {
+  "en": {
+   "one": "message",
+   "other": "messages"
+  },
+  "ru": {
+   "one": "сообщение",
+   "few": "сообщения",
+   "many": "сообщений"
+  },
+  "forms": {
+   "other": "{n} 条消息"
+  }
+ },
+ "6d76d314": {
+  "en": " of ",
+  "ru": " из ",
+  "text": " / "
+ },
+ "015405e4": {
+  "en": " nearby",
+  "ru": " рядом",
+  "text": " 在附近"
+ },
+ "2a76df25": {
+  "en": "GPS: searching",
+  "ru": "GPS: поиск",
+  "text": "GPS: 搜索中"
+ },
+ "68b4f3f9": {
+  "en": "GPS off",
+  "ru": "GPS выключен",
+  "text": "GPS 已关闭"
+ },
+ "8909ac1f": {
+  "en": {
+   "one": "sat",
+   "other": "sats"
+  },
+  "ru": {
+   "one": "спутник",
+   "few": "спутника",
+   "many": "спутников"
+  },
+  "forms": {
+   "other": "{n} 颗卫星"
+  }
+ },
+ "81fe7504": {
+  "en": "Online map",
+  "ru": "Онлайн-карта",
+  "text": "在线地图"
+ },
+ "d3a5328b": {
+  "en": "No SD card",
+  "ru": "Нет SD-карты",
+  "text": "无 SD 卡"
+ },
+ "69cf6474": {
+  "en": "No maps yet",
+  "ru": "Карт пока нет",
+  "text": "暂无地图"
+ },
+ "08d8e8c9": {
+  "en": "Radar",
+  "ru": "Радар",
+  "text": "雷达"
+ },
+ "3efed7d9": {
+  "en": "Off",
+  "ru": "Выключен",
+  "text": "已关闭"
+ },
+ "15c8d462": {
+  "en": {
+   "one": "point",
+   "other": "points"
+  },
+  "ru": {
+   "one": "точка",
+   "few": "точки",
+   "many": "точек"
+  },
+  "forms": {
+   "other": "{n} 个点"
+  }
+ },
+ "480bf3f5": {
+  "en": "Checkers",
+  "ru": "Шашки",
+  "text": "西洋跳棋"
+ },
+ "86e57321": {
+  "en": "Sea battle",
+  "ru": "Морской бой",
+  "text": "海战棋"
+ },
+ "7226324f": {
+  "en": "Solitaire",
+  "ru": "Косынка",
+  "text": "纸牌接龙"
+ },
+ "d3cc0c6b": {
+  "en": "Connect",
+  "ru": "Связь",
+  "text": "连接"
+ },
+ "33c54309": {
+  "en": "Module health",
+  "ru": "Модули",
+  "text": "模块状态"
+ },
+ "ccae0228": {
+  "en": "All OK",
+  "ru": "Всё в норме",
+  "text": "一切正常"
+ },
+ "a0b97800": {
+  "en": {
+   "one": "fault",
+   "other": "faults"
+  },
+  "ru": {
+   "one": "ошибка",
+   "few": "ошибки",
+   "many": "ошибок"
+  },
+  "forms": {
+   "other": "{n}个故障"
+  }
+ },
+ "226808f5": {
+  "en": "Radio, screen",
+  "ru": "Радио, экран",
+  "text": "无线电,屏幕"
+ },
+ "c583dac8": {
+  "en": "Daily paper",
+  "ru": "Газета дня",
+  "text": "每日动态"
+ },
+ "343bef22": {
+  "en": "Trace Path",
+  "ru": "Трассировка",
+  "text": "路径追踪"
+ },
+ "e75e8299": {
+  "en": "Repeater route",
+  "ru": "Маршрут через репитеры",
+  "text": "中继路由"
+ },
+ "e9bdded1": {
+  "en": "Games",
+  "ru": "Игры",
+  "text": "游戏"
+ },
+ "9e61ffe9": {
+  "en": " MHz · SF",
+  "ru": " МГц · SF",
+  "text": " MHz · SF"
+ },
+ "704528a8": {
+  "en": "Radio error ",
+  "ru": "Ошибка радио ",
+  "text": "无线电错误 "
+ },
+ "b784e416": {
+  "en": "Open",
+  "ru": "Открыть",
+  "text": "打开"
+ },
+ "64010381": {
+  "en": "Lock",
+  "ru": "Блок",
+  "text": "锁定"
+ },
+ "8244dadc": {
+  "en": " waiting",
+  "ru": " ждут",
+  "text": " 局待走"
+ },
+ "2ff2b907": {
+  "en": {
+   "one": "app",
+   "other": "apps"
+  },
+  "ru": {
+   "one": "приложение",
+   "few": "приложения",
+   "many": "приложений"
+  },
+  "forms": {
+   "other": "{n} 个应用"
+  }
+ },
+ "86f6e8f7": {
+  "en": "Folders and order: web page or app",
+  "ru": "Папки и порядок: веб-страница или приложение",
+  "text": "文件夹和顺序: 网页或应用"
+ },
+ "8cbf76ce": {
+  "en": "No apps in this folder",
+  "ru": "В папке нет приложений",
+  "text": "此文件夹没有应用"
+ },
+ "d3ced5d8": {
+  "en": "Menu",
+  "ru": "Меню",
+  "text": "菜单"
+ },
+ "7c285a3c": {
+  "en": "Select",
+  "ru": "Выбор",
+  "text": "选择"
+ },
+ "6bb58bc8": {
+  "en": "Hashtag, name and key, new, heard on air",
+  "ru": "Хештег, ключ, новый, услышанный в эфире",
+  "text": "#标签, 名称和密钥, 新建, 空中收到"
+ },
+ "2b67ee1b": {
+  "en": "You: ",
+  "ru": "Вы: ",
+  "text": "我: "
+ },
+ "162429ce": {
+  "en": "No messages yet",
+  "ru": "Сообщений ещё нет",
+  "text": "暂无消息"
+ },
+ "9161fba7": {
+  "en": "Open MeshCore channel",
+  "ru": "Открытый канал MeshCore",
+  "text": "MeshCore 公开频道"
+ },
+ "8e999555": {
+  "en": "Open channel · no messages yet",
+  "ru": "Открытый канал · сообщений нет",
+  "text": "公开频道 · 暂无消息"
+ },
+ "0237fb5c": {
+  "en": "Private channel · no messages yet",
+  "ru": "Закрытый канал · сообщений нет",
+  "text": "私密频道 · 暂无消息"
+ },
+ "a7cb76b8": {
+  "en": "Search",
+  "ru": "Искать",
+  "text": "搜索"
+ },
+ "20a26a8e": {
+  "en": "Read all",
+  "ru": "Прочитать всё",
+  "text": "全部已读"
+ },
+ "2ffb6477": {
+  "en": "log in: node card > Node access",
+  "ru": "войдите: карточка узла > Управление",
+  "text": "登录：节点卡片 > 管理"
+ },
+ "06b58098": {
+  "en": "log in: node card > Server",
+  "ru": "войдите: карточка узла > Сервер",
+  "text": "登录：节点卡片 > 服务器"
+ },
+ "9172b7d6": {
+  "en": "Private channel · senders unverified · no ACK",
+  "ru": "Закрытый канал · без подтверждений",
+  "text": "私密频道 · 发送者未验证 · 无 ACK"
+ },
+ "7360652d": {
+  "en": "Open channel · senders unverified · no ACK",
+  "ru": "Открытый канал · без подтверждений",
+  "text": "公开频道 · 发送者未验证 · 无 ACK"
+ },
+ "5b522704": {
+  "en": "logged in",
+  "ru": "вход выполнен",
+  "text": "已登录"
+ },
+ "b86cfa5d": {
+  "en": "Not in contacts",
+  "ru": "Нет в контактах",
+  "text": "不在联系人中"
+ },
+ "7c22a2ed": {
+  "en": "Read error",
+  "ru": "Ошибка чтения",
+  "text": "读取错误"
+ },
+ "38ad31a0": {
+  "en": "Save failed",
+  "ru": "Ошибка сохранения",
+  "text": "保存失败"
+ },
+ "aeae0ff6": {
+  "en": "Loading",
+  "ru": "Загрузка",
+  "text": "加载中"
+ },
+ "514d3458": {
+  "en": "not confirmed",
+  "ru": "не подтверждено",
+  "text": "未确认"
+ },
+ "f951850c": {
+  "en": "No messages yet",
+  "ru": "Сообщений пока нет",
+  "text": "暂无消息"
+ },
+ "dff4c599": {
+  "en": "Type and press OK to send",
+  "ru": "Наберите текст и нажмите OK",
+  "text": "输入文字后按 OK 发送"
+ },
+ "89d27660": {
+  "en": "Message...",
+  "ru": "Сообщение...",
+  "text": "消息..."
+ },
+ "f353a373": {
+  "en": "2x space: RU/EN",
+  "ru": "2×пробел: RU/EN",
+  "text": "2x空格: RU/EN"
+ },
+ "3db61861": {
+  "en": "Route",
+  "ru": "Маршрут",
+  "text": "路由"
+ },
+ "0e65cf1d": {
+  "en": "Reply",
+  "ru": "Ответить",
+  "text": "回复"
+ },
+ "03b2add1": {
+  "en": "Send",
+  "ru": "Отпр.",
+  "text": "发送"
+ },
+ "a1d3f60b": {
+  "en": "hold OK",
+  "ru": "удерж. OK",
+  "text": "长按 OK"
+ },
+ "a23ea557": {
+  "en": "Layout",
+  "ru": "Раскладка",
+  "text": "布局"
+ },
+ "d345a7e1": {
+  "en": "2x space",
+  "ru": "2×пробел",
+  "text": "2x空格"
+ },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "正在通过 IP 定位..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "需要 Wi-Fi 上网或 SD 卡"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "请连接 Wi-Fi 或载入地图"
+ },
+ "f70b6fa8": {
+  "en": "GPS will take over after a fix",
+  "ru": "После GPS-фиксации карта перейдёт к ней",
+  "text": "GPS 定位后将自动切换"
+ },
+ "088500dd": {
+  "en": "Connections > Internet over Wi-Fi",
+  "ru": "Связь > Интернет по Wi-Fi",
+  "text": "连接 > Wi-Fi 上网"
+ },
+ "4dbd6570": {
+  "en": "Downloading map...",
+  "ru": "Загрузка карты из интернета...",
+  "text": "正在下载地图..."
+ },
+ "43fc9cc9": {
+  "en": "Reading map from SD...",
+  "ru": "Чтение карты с SD...",
+  "text": "正在从 SD 读取地图..."
+ },
+ "7f780606": {
+  "en": "Tiles unavailable",
+  "ru": "Тайлы недоступны",
+  "text": "瓦片不可用"
+ },
+ "947716e6": {
+  "en": "This zoom is not downloaded",
+  "ru": "Этот масштаб не загружен",
+  "text": "此缩放级别未下载"
+ },
+ "5d4af6bf": {
+  "en": "+/- zoom · Wi-Fi internet loads maps",
+  "ru": "+/- масштаб · интернет по Wi-Fi",
+  "text": "+/- 缩放 · Wi-Fi 上网可加载地图"
+ },
+ "ade18178": {
+  "en": "Offline map",
+  "ru": "Офлайн-карта",
+  "text": "离线地图"
+ },
+ "85b905aa": {
+  "en": " · loading",
+  "ru": " · загрузка",
+  "text": " · 加载中"
+ },
+ "abea9faa": {
+  "en": "GPS off",
+  "ru": "GPS выкл",
+  "text": "GPS 关闭"
+ },
+ "46b2c002": {
+  "en": "GPS: old date",
+  "ru": "GPS: старая дата",
+  "text": "GPS: 日期过旧"
+ },
+ "2c425015": {
+  "en": "Pan",
+  "ru": "Сдвиг",
+  "text": "平移"
+ },
+ "ecc9ef8c": {
+  "en": "Zoom",
+  "ru": "Масштаб",
+  "text": "缩放"
+ },
+ "c6e21243": {
+  "en": "Following",
+  "ru": "Следую",
+  "text": "跟随中"
+ },
+ "a1bb0c43": {
+  "en": "To GPS",
+  "ru": "К GPS",
+  "text": "回到 GPS"
+ },
+ "cbdba42f": {
+  "en": "Maps",
+  "ru": "Карты",
+  "text": "地图"
+ },
+ "4dff575f": {
+  "en": "No saved maps",
+  "ru": "Сохранённых карт нет",
+  "text": "没有已存地图"
+ },
+ "d8772b41": {
+  "en": "Upload a map via Wi-Fi or USB",
+  "ru": "Загрузите карту по Wi-Fi или USB",
+  "text": "请通过 Wi-Fi 或 USB 上传地图"
+ },
+ "0e82977b": {
+  "en": {
+   "one": "tile on SD",
+   "other": "tiles on SD"
+  },
+  "ru": {
+   "one": "тайл на SD",
+   "few": "тайла на SD",
+   "many": "тайлов на SD"
+  },
+  "forms": {
+   "other": "SD 上 {n} 个瓦片"
+  }
+ },
+ "5bf49151": {
+  "en": "No nodes discovered yet",
+  "ru": "Узлы пока не обнаружены",
+  "text": "尚未发现节点"
+ },
+ "18721989": {
+  "en": "ADV sends your announcement",
+  "ru": "ADV отправит ваше объявление",
+  "text": "按 ADV 发送通告"
+ },
+ "5d2fc914": {
+  "en": "saved",
+  "ru": "сохранён",
+  "text": "已保存"
+ },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "发消息"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "通告"
+ },
+ "5ba2fc9a": {
+  "en": "Saved nodes",
+  "ru": "Сохранённые узлы",
+  "text": "已存节点"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "在地图上"
+ },
+ "8c87b0a8": {
+  "en": "Play with ",
+  "ru": "Играть с ",
+  "text": "对战 "
+ },
+ "54326f87": {
+  "en": "Rated or friendly",
+  "ru": "На рейтинг или товарищеская",
+  "text": "计分或友谊赛"
+ },
+ "fc82f8da": {
+  "en": "Russian draughts",
+  "ru": "Русские шашки",
+  "text": "俄式跳棋"
+ },
+ "e6106db4": {
+  "en": "Ten ships each",
+  "ru": "По десять кораблей",
+  "text": "每方十艘舰船"
+ },
+ "588ee995": {
+  "en": "OK: next   BACK: cancel",
+  "ru": "OK: далее   BACK: отменить",
+  "text": "OK: 下一步   BACK: 取消"
+ },
+ "46f06e78": {
+  "en": "OK: create   BACK: cancel",
+  "ru": "OK: создать   BACK: отменить",
+  "text": "OK: 创建   BACK: 取消"
+ },
+ "f2a7febd": {
+  "en": "OK: join   BACK: cancel",
+  "ru": "OK: вступить   BACK: отменить",
+  "text": "OK: 加入   BACK: 取消"
+ },
  "13c4173d": {
   "en": "None",
   "ru": "Без региона",
@@ -4227,15 +4347,20 @@
   "ru": "По умолчанию: нет",
   "text": "默认: 无"
  },
+ "acc0f007": {
+  "en": "Channel added",
+  "ru": "Канал добавлен",
+  "text": "已添加频道"
+ },
  "8baa6473": {
   "en": "Channel removed",
   "ru": "Канал удалён",
   "text": "频道已删除"
  },
- "acc0f007": {
-  "en": "Channel added",
-  "ru": "Канал добавлен",
-  "text": "已添加频道"
+ "bb68873f": {
+  "en": "Already in this channel",
+  "ru": "Вы уже в этом канале",
+  "text": "已在此频道中"
  },
  "adbe8177": {
   "en": "Hash ",
@@ -4257,10 +4382,10 @@
   "ru": "Сканируйте в MeshMesh или приложении MeshCore",
   "text": "用 MeshMesh 或 MeshCore 应用扫描"
  },
- "bb68873f": {
-  "en": "Already in this channel",
-  "ru": "Вы уже в этом канале",
-  "text": "已在此频道中"
+ "b4ff4ddb": {
+  "en": "8 channels at most",
+  "ru": "Не больше 8 каналов",
+  "text": "最多 8 个频道"
  },
  "5364d9de": {
   "en": "Region · OK: save",
@@ -4292,11 +4417,6 @@
   "ru": "Контакт",
   "text": "联系人"
  },
- "b4ff4ddb": {
-  "en": "8 channels at most",
-  "ru": "Не больше 8 каналов",
-  "text": "最多 8 个频道"
- },
  "34bbbe05": {
   "en": "Region saved",
   "ru": "Регион сохранён",
@@ -4306,6 +4426,11 @@
   "en": "Name: 1-31 bytes",
   "ru": "Имя: 1-31 байт",
   "text": "名称: 1-31 字节"
+ },
+ "efa35629": {
+  "en": "Key: 32 hex or base64",
+  "ru": "Ключ: 32 hex или base64",
+  "text": "密钥: 32 hex 或 base64"
  },
  "9c1eb940": {
   "en": "Discover a chat contact first: ADV",
@@ -4336,11 +4461,6 @@
   "en": "Cannot leave while sending",
   "ru": "Нельзя во время отправки",
   "text": "发送中无法退出"
- },
- "efa35629": {
-  "en": "Key: 32 hex or base64",
-  "ru": "Ключ: 32 hex или base64",
-  "text": "密钥: 32 hex 或 base64"
  },
  "a6f0f217": {
   "en": "Not a channel link",
@@ -4447,6 +4567,21 @@
   "ru": "Название канала",
   "text": "频道名称"
  },
+ "7a0b46f9": {
+  "en": "Public channel of MeshCore",
+  "ru": "Общий канал MeshCore",
+  "text": "MeshCore 公开频道"
+ },
+ "437ffb06": {
+  "en": "Private channel",
+  "ru": "Закрытый канал",
+  "text": "私密频道"
+ },
+ "71c7250d": {
+  "en": "Hashtag channel",
+  "ru": "Канал-хештег",
+  "text": "#标签频道"
+ },
  "7edbb5d8": {
   "en": "Key of ",
   "ru": "Ключ канала ",
@@ -4472,21 +4607,6 @@
   "ru": "То же #имя — тот же канал, что в приложениях MeshCore",
   "text": "相同 #名称即 MeshCore 应用中的同一频道"
  },
- "7a0b46f9": {
-  "en": "Public channel of MeshCore",
-  "ru": "Общий канал MeshCore",
-  "text": "MeshCore 公开频道"
- },
- "437ffb06": {
-  "en": "Private channel",
-  "ru": "Закрытый канал",
-  "text": "私密频道"
- },
- "71c7250d": {
-  "en": "Hashtag channel",
-  "ru": "Канал-хештег",
-  "text": "#标签频道"
- },
  "a632f05f": {
   "en": "The key is made on this device",
   "ru": "Ключ создаст это устройство",
@@ -4496,21 +4616,6 @@
   "en": "Then the key",
   "ru": "Затем ключ",
   "text": "然后输入密钥"
- },
- "588ee995": {
-  "en": "OK: next   BACK: cancel",
-  "ru": "OK: далее   BACK: отменить",
-  "text": "OK: 下一步   BACK: 取消"
- },
- "46f06e78": {
-  "en": "OK: create   BACK: cancel",
-  "ru": "OK: создать   BACK: отменить",
-  "text": "OK: 创建   BACK: 取消"
- },
- "f2a7febd": {
-  "en": "OK: join   BACK: cancel",
-  "ru": "OK: вступить   BACK: отменить",
-  "text": "OK: 加入   BACK: 取消"
  },
  "7e847eaa": {
   "en": "Games",
@@ -6359,11 +6464,6 @@
   "ru": "Игра удалена",
   "text": "对局已删除"
  },
- "e9bdded1": {
-  "en": "Games",
-  "ru": "Игры",
-  "text": "游戏"
- },
  "e815b877": {
   "en": "Shuffle",
   "ru": "Перемешать",
@@ -6509,11 +6609,6 @@
   "ru": "Сначала завершите игру",
   "text": "请先结束本局"
  },
- "63db1444": {
-  "en": "Resign with X",
-  "ru": "Сдаться - клавиша X",
-  "text": "按 X 认输"
- },
  "f6f12c56": {
   "en": "Waiting for the answer",
   "ru": "Ждём ответа",
@@ -6528,6 +6623,11 @@
   "en": "Their shot",
   "ru": "Стреляет соперник",
   "text": "对方射击"
+ },
+ "63db1444": {
+  "en": "Resign with X",
+  "ru": "Сдаться - клавиша X",
+  "text": "按 X 认输"
  },
  "379c2cde": {
   "en": "Game cancelled",
@@ -6724,6 +6824,61 @@
   "ru": "Флот расставлен заново",
   "text": "舰队已重新布置"
  },
+ "880d342b": {
+  "en": "No more issues",
+  "ru": "Больше выпусков нет",
+  "text": "没有其他期号"
+ },
+ "506d29a2": {
+  "en": "Message no longer in history",
+  "ru": "Сообщения уже нет в истории",
+  "text": "消息已不在历史记录中"
+ },
+ "8d008276": {
+  "en": "Camp",
+  "ru": "Лагерь",
+  "text": "营地"
+ },
+ "c18b8bb5": {
+  "en": "Water",
+  "ru": "Вода",
+  "text": "水源"
+ },
+ "e43aff7f": {
+  "en": "Danger",
+  "ru": "Опасность",
+  "text": "危险"
+ },
+ "2e2145a6": {
+  "en": "Meet",
+  "ru": "Встреча",
+  "text": "集合"
+ },
+ "72b54478": {
+  "en": "Car",
+  "ru": "Машина",
+  "text": "汽车"
+ },
+ "1989a9ec": {
+  "en": "Flag",
+  "ru": "Флаг",
+  "text": "旗帜"
+ },
+ "1effdc84": {
+  "en": "Zone",
+  "ru": "Зона",
+  "text": "区域"
+ },
+ "c6f6cfe6": {
+  "en": "Queued",
+  "ru": "В очереди",
+  "text": "已排队"
+ },
+ "443a9b3b": {
+  "en": "Not sent",
+  "ru": "Не отправлено",
+  "text": "未发送"
+ },
  "dde5c0b7": {
   "en": "Radio TX error",
   "ru": "Ошибка передачи",
@@ -6903,11 +7058,6 @@
   "en": "Messages",
   "ru": "Сообщения",
   "text": "消息"
- },
- "6f228773": {
-  "en": "Notifications",
-  "ru": "Уведомления",
-  "text": "通知"
  },
  "a1841168": {
   "en": "Modules",
@@ -8128,6 +8278,1029 @@
   "ru": "держ: слать",
   "text": "长按：发送"
  },
+ "6b0d90ab": {
+  "en": "reaction to an unknown message",
+  "ru": "реакция на неизвестное сообщение",
+  "text": "对未知消息的回应"
+ },
+ "83131c54": {
+  "en": "Reaction unavailable",
+  "ru": "Реакция недоступна",
+  "text": "无法回应"
+ },
+ "6f228773": {
+  "en": "Notifications",
+  "ru": "Уведомления",
+  "text": "通知"
+ },
+ "8d1d7643": {
+  "en": "React",
+  "ru": "Реакция",
+  "text": "回应"
+ },
+ "24da1bce": {
+  "en": "Quote",
+  "ru": "Цитата",
+  "text": "引用"
+ },
+ "8ca86ae8": {
+  "en": "OK to save",
+  "ru": "OK — сохранить",
+  "text": "按 OK 保存"
+ },
+ "d51db39b": {
+  "en": "Keep the device flat",
+  "ru": "Держите устройство ровно",
+  "text": "保持设备水平"
+ },
+ "29d7250d": {
+  "en": "Move away from metal",
+  "ru": "Отойдите от металла",
+  "text": "远离金属"
+ },
+ "16a5f3be": {
+  "en": "Waiting for sensors",
+  "ru": "Ожидание датчиков",
+  "text": "等待传感器"
+ },
+ "30e1aecd": {
+  "en": "Turn slowly 360°",
+  "ru": "Медленно на 360°",
+  "text": "缓慢旋转 360°"
+ },
+ "f807a8ec": {
+  "en": "BACK cancels",
+  "ru": "BACK — отмена",
+  "text": "按 BACK 取消"
+ },
+ "c8222873": {
+  "en": "Magnetic interference",
+  "ru": "Магнитные помехи",
+  "text": "磁场干扰"
+ },
+ "034dfff5": {
+  "en": "Compass unavailable",
+  "ru": "Компас недоступен",
+  "text": "指南针不可用"
+ },
+ "2f682623": {
+  "en": "Calibration save failed",
+  "ru": "Не удалось сохранить калибровку",
+  "text": "校准保存失败"
+ },
+ "c51a166b": {
+  "en": "Calibration cancelled",
+  "ru": "Калибровка отменена",
+  "text": "已取消校准"
+ },
+ "786acbf5": {
+  "en": "Dims after 4 s of inactivity",
+  "ru": "Снижает яркость через 4 с покоя",
+  "text": "无操作 4 秒后调暗屏幕"
+ },
+ "0368e0da": {
+  "en": "LoRa, Wi-Fi and BLE stay on",
+  "ru": "LoRa, Wi-Fi и BLE работают как обычно",
+  "text": "LoRa、Wi-Fi 和 BLE 照常工作"
+ },
+ "860b2284": {
+  "en": "Auto",
+  "ru": "Авто",
+  "text": "自动"
+ },
+ "a53e3d7a": {
+  "en": "Downloading terrain",
+  "ru": "Загрузка высот",
+  "text": "正在下载高程数据"
+ },
+ "c34b4fd7": {
+  "en": "Elevation unavailable",
+  "ru": "Нет данных высот",
+  "text": "无高程数据"
+ },
+ "1c9a305f": {
+  "en": "Connect to Wi-Fi",
+  "ru": "Подключитесь к Wi-Fi",
+  "text": "请连接 Wi-Fi"
+ },
+ "bded6840": {
+  "en": "Snap",
+  "ru": "К узлам",
+  "text": "吸附"
+ },
+ "4881986a": {
+  "en": "No nodes with a position",
+  "ru": "Нет узлов с координатами",
+  "text": "没有带坐标的节点"
+ },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "内存不足"
+ },
+ "38037c8f": {
+  "en": "First image",
+  "ru": "Первое изображение",
+  "text": "第一张图片"
+ },
+ "9d2e836b": {
+  "en": "Last image",
+  "ru": "Последнее изображение",
+  "text": "最后一张图片"
+ },
+ "0a101137": {
+  "en": "Image too large",
+  "ru": "Изображение слишком большое",
+  "text": "图像过大"
+ },
+ "48ca3e82": {
+  "en": "Progressive JPEG is not supported",
+  "ru": "Прогрессивный JPEG не поддерживается",
+  "text": "不支持渐进式 JPEG"
+ },
+ "0cae71e1": {
+  "en": "Unknown image format",
+  "ru": "Неизвестный формат изображения",
+  "text": "未知图像格式"
+ },
+ "f92d37c9": {
+  "en": "Damaged image",
+  "ru": "Изображение повреждено",
+  "text": "图像已损坏"
+ },
+ "2b52b626": {
+  "en": "File changed, reopen it",
+  "ru": "Файл изменён, откройте снова",
+  "text": "文件已更改，请重新打开"
+ },
+ "2b9fe674": {
+  "en": "Busy, try again",
+  "ru": "Занято, повторите",
+  "text": "忙，请重试"
+ },
+ "ab1244c8": {
+  "en": "Unsupported: ",
+  "ru": "Не поддерживается: ",
+  "text": "不支持: "
+ },
+ "6448a38e": {
+  "en": "File removed",
+  "ru": "Файл удалён",
+  "text": "文件已删除"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "文件已更改"
+ },
+ "f247a26b": {
+  "en": "File operation failed",
+  "ru": "Ошибка операции с файлом",
+  "text": "文件操作失败"
+ },
+ "cb8cb3f9": {
+  "en": "Retry",
+  "ru": "Повторить",
+  "text": "重试"
+ },
+ "dc9f5d1d": {
+  "en": "Private file",
+  "ru": "Личный файл",
+  "text": "私密文件"
+ },
+ "adb7e0c2": {
+  "en": "Rename",
+  "ru": "Переименовать",
+  "text": "重命名"
+ },
+ "4eec92ab": {
+  "en": "New folder",
+  "ru": "Новая папка",
+  "text": "新建文件夹"
+ },
+ "a2268bbe": {
+  "en": "Read only",
+  "ru": "Только чтение",
+  "text": "只读"
+ },
+ "a30ff2b7": {
+  "en": "Decoding",
+  "ru": "Декодирование",
+  "text": "解码中"
+ },
+ "1b53582d": {
+  "en": "Move",
+  "ru": "Сдвиг",
+  "text": "移动"
+ },
+ "b6878f55": {
+  "en": "Next",
+  "ru": "Следующее",
+  "text": "下一张"
+ },
+ "fc381634": {
+  "en": "formatted",
+  "ru": "отформатировано",
+  "text": "已格式化"
+ },
+ "9f8373b1": {
+  "en": "to the end…",
+  "ru": "к концу…",
+  "text": "到末尾…"
+ },
+ "8691fcf9": {
+  "en": "indexing",
+  "ru": "индексация",
+  "text": "正在建立索引"
+ },
+ "c15b360e": {
+  "en": "shown in part",
+  "ru": "показано частично",
+  "text": "仅显示部分内容"
+ },
+ "5f50f713": {
+  "en": "Empty file",
+  "ru": "Пустой файл",
+  "text": "空文件"
+ },
+ "c35b8e09": {
+  "en": "Scroll",
+  "ru": "Прокрутка",
+  "text": "滚动"
+ },
+ "a207cc22": {
+  "en": "Page",
+  "ru": "Страница",
+  "text": "页"
+ },
+ "bb70e898": {
+  "en": "Start/end",
+  "ru": "Начало/конец",
+  "text": "开头/末尾"
+ },
+ "ca8506f9": {
+  "en": "Text",
+  "ru": "Текст",
+  "text": "文本"
+ },
+ "4b512d95": {
+  "en": "Documents",
+  "ru": "Документы",
+  "text": "文档"
+ },
+ "ed44a1e3": {
+  "en": "Media",
+  "ru": "Медиа",
+  "text": "媒体"
+ },
+ "c78a796a": {
+  "en": "Archives",
+  "ru": "Архивы",
+  "text": "压缩包"
+ },
+ "302ececc": {
+  "en": "System",
+  "ru": "Система",
+  "text": "系统"
+ },
+ "19a581f8": {
+  "en": "Other",
+  "ru": "Прочее",
+  "text": "其他"
+ },
+ "82905085": {
+  "en": "Refresh",
+  "ru": "Обновить",
+  "text": "刷新"
+ },
+ "a5c5e93b": {
+  "en": "Empty folder",
+  "ru": "Папка пуста",
+  "text": "空文件夹"
+ },
+ "613a351f": {
+  "en": "SD unavailable",
+  "ru": "SD недоступна",
+  "text": "SD 卡不可用"
+ },
+ "965ebcf8": {
+  "en": "Storage",
+  "ru": "Память",
+  "text": "存储"
+ },
+ "4e9a4ab7": {
+  "en": "Network access",
+  "ru": "Доступ по сети",
+  "text": "网络访问"
+ },
+ "8ca5f746": {
+  "en": "Auto-off after 15 min idle",
+  "ru": "Без активности отключится через 15 мин",
+  "text": "闲置 15 分钟后自动关闭"
+ },
+ "73729c6c": {
+  "en": "Disable",
+  "ru": "Выключить",
+  "text": "关闭"
+ },
+ "ed461aaf": {
+  "en": "Enable",
+  "ru": "Включить",
+  "text": "开启"
+ },
+ "b3f61b3f": {
+  "en": "Pages",
+  "ru": "Экраны",
+  "text": "页面"
+ },
+ "8e114b37": {
+  "en": "Grid",
+  "ru": "Сетка",
+  "text": "网格"
+ },
+ "e3426aac": {
+  "en": "Fade",
+  "ru": "Затухание",
+  "text": "淡入淡出"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "屏幕测试"
+ },
+ "fdcf4c4a": {
+  "en": "Night",
+  "ru": "Ночь",
+  "text": "夜间"
+ },
+ "975b03c7": {
+  "en": "Monochrome",
+  "ru": "Монохром",
+  "text": "单色"
+ },
+ "583ded91": {
+  "en": "Zoom in to z10",
+  "ru": "Приблизьте до z10",
+  "text": "放大至 z10"
+ },
+ "fe467e7d": {
+  "en": "Reduce the area",
+  "ru": "Уменьшите область",
+  "text": "请缩小区域"
+ },
+ "236d66c7": {
+  "en": "I/O size · Z/X max zoom · arrows move",
+  "ru": "I/O размер · Z/X зум · стрелки сдвиг",
+  "text": "I/O 大小 · Z/X 最大缩放 · 方向键移动"
+ },
+ "baacb869": {
+  "en": "Saving to SD",
+  "ru": "Запись на SD",
+  "text": "正在写入 SD 卡"
+ },
+ "a9c1131a": {
+  "en": "Driving",
+  "ru": "Авто",
+  "text": "驾车"
+ },
+ "7676420b": {
+  "en": "Back keeps downloading",
+  "ru": "Назад — продолжить в фоне",
+  "text": "返回后继续下载"
+ },
+ "2bb07906": {
+  "en": "Transit",
+  "ru": "Транспорт",
+  "text": "公共交通"
+ },
+ "e9774aed": {
+  "en": "API key required",
+  "ru": "Нужен ключ API",
+  "text": "需要 API 密钥"
+ },
+ "7220049e": {
+  "en": "Pan map",
+  "ru": "Двигать карту",
+  "text": "平移地图"
+ },
+ "713798f6": {
+  "en": "Snap to nodes",
+  "ru": "Выбор узлов",
+  "text": "吸附到节点"
+ },
+ "14964c6d": {
+  "en": "Download",
+  "ru": "Скачать",
+  "text": "下载"
+ },
+ "7259da4c": {
+  "en": "Layers",
+  "ru": "Слои",
+  "text": "图层"
+ },
+ "d3e2b714": {
+  "en": "Heard ",
+  "ru": "Приём ",
+  "text": "收到 "
+ },
+ "7008a6c4": {
+  "en": "Not heard since boot",
+  "ru": "После запуска не слышен",
+  "text": "开机后未收到信号"
+ },
+ "df579aaa": {
+  "en": "Flood · no saved route",
+  "ru": "Флуд · путь не сохранён",
+  "text": "泛洪 · 未保存路径"
+ },
+ "0c6285ef": {
+  "en": "Position not shared",
+  "ru": "Позиция не передана",
+  "text": "未共享位置"
+ },
+ "64a36de5": {
+  "en": "To contacts",
+  "ru": "В контакты",
+  "text": "加入联系人"
+ },
+ "12954097": {
+  "en": "Node access",
+  "ru": "Управление",
+  "text": "管理"
+ },
+ "089db3a1": {
+  "en": "Saved route",
+  "ru": "По пути",
+  "text": "按已存路径"
+ },
+ "9f989ff1": {
+  "en": "Discover path",
+  "ru": "Поиск пути",
+  "text": "查找路径"
+ },
+ "efdfb967": {
+  "en": " via repeaters",
+  "ru": " через репитеры",
+  "text": " 经中继器"
+ },
+ "16e37c4c": {
+  "en": "Direct, no repeaters",
+  "ru": "Напрямую, без репитеров",
+  "text": "直连，无中继器"
+ },
+ "7d48cc54": {
+  "en": "Path not recorded",
+  "ru": "Путь не сохранён",
+  "text": "未记录路径"
+ },
+ "3faa8056": {
+  "en": " on the map",
+  "ru": " на карте",
+  "text": " 在地图上"
+ },
+ "9958f0ec": {
+  "en": "no coordinates",
+  "ru": "нет координат",
+  "text": "无坐标"
+ },
+ "92d9b41b": {
+  "en": " unresolved",
+  "ru": " не опознано",
+  "text": " 未识别"
+ },
+ "d37ff167": {
+  "en": {
+   "one": "copy",
+   "other": "copies"
+  },
+  "ru": {
+   "one": "копия",
+   "few": "копии",
+   "many": "копий"
+  },
+  "forms": {
+   "other": "{n}份副本"
+  }
+ },
+ "fbb46820": {
+  "en": "Direct",
+  "ru": "Прямой",
+  "text": "直连"
+ },
+ "343cce3d": {
+  "en": "Flood",
+  "ru": "Флуд",
+  "text": "泛洪"
+ },
+ "81007c71": {
+  "en": "Scheme",
+  "ru": "Схема",
+  "text": "示意图"
+ },
+ "c2eb742f": {
+  "en": "Whole route",
+  "ru": "Весь путь",
+  "text": "完整路径"
+ },
+ "87db8c59": {
+  "en": "No coordinates for the map",
+  "ru": "Нет координат для карты",
+  "text": "无可用于地图的坐标"
+ },
+ "ca12f262": {
+  "en": "Sender",
+  "ru": "Отправитель",
+  "text": "发送方"
+ },
+ "45c59a93": {
+  "en": "Receiver",
+  "ru": "Получатель",
+  "text": "接收方"
+ },
+ "b7899e90": {
+  "en": "Other copy",
+  "ru": "Другая копия",
+  "text": "其他副本"
+ },
+ "d63de8b1": {
+  "en": "Hop",
+  "ru": "Хоп",
+  "text": "跳"
+ },
+ "644fb27f": {
+  "en": "Not recorded: ",
+  "ru": "Не сохранено: ",
+  "text": "未记录： "
+ },
+ "c64f8382": {
+  "en": "Hops unknown",
+  "ru": "Хопы неизвестны",
+  "text": "跳点未知"
+ },
+ "684c6167": {
+  "en": "Their hashes were not kept",
+  "ru": "Хеши этих хопов не сохранены",
+  "text": "未保存这些跳点的哈希值"
+ },
+ "9f076041": {
+  "en": "The path was not recorded",
+  "ru": "Путь пакета не записан",
+  "text": "未记录数据包路径"
+ },
+ "3d485ada": {
+  "en": "GPS position",
+  "ru": "позиция GPS",
+  "text": "GPS 位置"
+ },
+ "bdc061dd": {
+  "en": "no GPS fix",
+  "ru": "нет GPS-фикса",
+  "text": "GPS 未定位"
+ },
+ "c5076a08": {
+  "en": "on the map",
+  "ru": "на карте",
+  "text": "在地图上"
+ },
+ "432d54f6": {
+  "en": "no position",
+  "ru": "нет позиции",
+  "text": "无位置"
+ },
+ "7d4b9bdd": {
+  "en": "matches ",
+  "ru": "совпадений: ",
+  "text": "匹配数： "
+ },
+ "08d1fbd4": {
+  "en": "Unknown node",
+  "ru": "Неизвестный узел",
+  "text": "未知节点"
+ },
+ "9dd0211d": {
+  "en": "not in contacts",
+  "ru": "нет в контактах",
+  "text": "不在联系人中"
+ },
+ "d3af91ef": {
+  "en": "Reading the SD card",
+  "ru": "Чтение SD-карты",
+  "text": "正在读取 SD 卡"
+ },
+ "c26da382": {
+  "en": "No other nodes yet",
+  "ru": "Других узлов пока нет",
+  "text": "暂无其他节点"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "筛选"
+ },
+ "252d1378": {
+  "en": "All places hold chats: forget a contact first",
+  "ru": "Все места заняты чатами: удалите контакт",
+  "text": "位置已被聊天占满: 请先删除联系人"
+ },
+ "452c7df1": {
+  "en": "Node was not restored",
+  "ru": "Узел не восстановлен",
+  "text": "节点未恢复"
+ },
+ "ae304a13": {
+  "en": "Node is in the contacts again",
+  "ru": "Узел снова в контактах",
+  "text": "节点已重新加入联系人"
+ },
+ "1aeb8495": {
+  "en": "People",
+  "ru": "Люди",
+  "text": "人员"
+ },
+ "bbcb3d2c": {
+  "en": "Rooms",
+  "ru": "Комнаты",
+  "text": "房间"
+ },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "未保存: 存储错误"
+ },
+ "c45542c1": {
+  "en": "Melody saved",
+  "ru": "Мелодия сохранена",
+  "text": "铃声已保存"
+ },
+ "6b60a342": {
+  "en": "Saved. OK sets it for messages",
+  "ru": "Сохранено. OK — для сообщений",
+  "text": "已保存。按 OK 用于消息"
+ },
+ "7a74ff9a": {
+  "en": "Melody deleted",
+  "ru": "Мелодия удалена",
+  "text": "铃声已删除"
+ },
+ "dabb139c": {
+  "en": "Built-in melodies stay",
+  "ru": "Встроенные мелодии не удаляются",
+  "text": "内置铃声不能删除"
+ },
+ "c35825c1": {
+  "en": "New melody",
+  "ru": "Новая мелодия",
+  "text": "新铃声"
+ },
+ "d9db4770": {
+  "en": "Type it as RTTTL",
+  "ru": "Набрать в формате RTTTL",
+  "text": "以 RTTTL 格式输入"
+ },
+ "290c947f": {
+  "en": "Drop",
+  "ru": "Капля",
+  "text": "水滴"
+ },
+ "a6565951": {
+  "en": "built-in",
+  "ru": "встроенная",
+  "text": "内置"
+ },
+ "d334a126": {
+  "en": "yours",
+  "ru": "своя",
+  "text": "自定义"
+ },
+ "ebee557e": {
+  "en": "Listen",
+  "ru": "Слушать",
+  "text": "试听"
+ },
+ "11904e04": {
+  "en": "Copy",
+  "ru": "Копия",
+  "text": "复制"
+ },
+ "84092bca": {
+  "en": "Edit",
+  "ru": "Править",
+  "text": "修改"
+ },
+ "f3b3eca9": {
+  "en": "New",
+  "ru": "Новая",
+  "text": "新建"
+ },
+ "d6638aeb": {
+  "en": "Doorbell",
+  "ru": "Дверной звонок",
+  "text": "门铃"
+ },
+ "96eaadf0": {
+  "en": {
+   "one": "note",
+   "other": "notes"
+  },
+  "ru": {
+   "one": "нота",
+   "few": "ноты",
+   "many": "нот"
+  },
+  "forms": {
+   "other": "{n} 个音符"
+  }
+ },
+ "36cd78f4": {
+  "en": "Pulse",
+  "ru": "Пульс",
+  "text": "脉冲"
+ },
+ "cb745d98": {
+  "en": "Ladder",
+  "ru": "Лесенка",
+  "text": "阶梯"
+ },
+ "bd583404": {
+  "en": "+ types =   # sharp   . dotted   p pause",
+  "ru": "+ вводит =   # диез   . с точкой   p пауза",
+  "text": "+ 输入 =   # 升号   . 附点   p 休止符"
+ },
+ "18c5e05e": {
+  "en": "Echo",
+  "ru": "Эхо",
+  "text": "回声"
+ },
+ "d45dd5a7": {
+  "en": "Delete the melody?",
+  "ru": "Удалить мелодию?",
+  "text": "删除此铃声?"
+ },
+ "a99fd18a": {
+  "en": "Chime",
+  "ru": "Перезвон",
+  "text": "钟声"
+ },
+ "79619737": {
+  "en": "Discard changes?",
+  "ru": "Отменить изменения?",
+  "text": "放弃更改?"
+ },
+ "13f53477": {
+  "en": "The melody is not saved",
+  "ru": "Мелодия не сохранена",
+  "text": "铃声尚未保存"
+ },
+ "81e3cb64": {
+  "en": "Keep editing",
+  "ru": "Продолжить",
+  "text": "继续编辑"
+ },
+ "85ed3a9c": {
+  "en": "Discard",
+  "ru": "Не сохранять",
+  "text": "放弃"
+ },
+ "ea285c54": {
+  "en": "Fanfare",
+  "ru": "Фанфары",
+  "text": "号角"
+ },
+ "84357122": {
+  "en": "Waltz",
+  "ru": "Вальс",
+  "text": "圆舞曲"
+ },
+ "7b6842c6": {
+  "en": "Short beep",
+  "ru": "Короткий сигнал",
+  "text": "短促提示音"
+ },
+ "6696a00e": {
+  "en": "Melody editor",
+  "ru": "Редактор мелодии",
+  "text": "铃声编辑器"
+ },
+ "d372ef43": {
+  "en": "sound is off",
+  "ru": "звук выключен",
+  "text": "声音已关闭"
+ },
+ "933bcc02": {
+  "en": "Start with a name and ':'",
+  "ru": "Сначала имя и «:»",
+  "text": "请先输入名称和 ':'"
+ },
+ "9090507c": {
+  "en": "Name: up to 15 characters",
+  "ru": "Имя: до 15 символов",
+  "text": "名称: 最多 15 个字符"
+ },
+ "841b2390": {
+  "en": "Expected d=, o= or b=25-900, then ':'",
+  "ru": "Нужно d=, o= или b=25-900, затем «:»",
+  "text": "应为 d=、o= 或 b=25-900, 然后是 ':'"
+ },
+ "ca3ad0e8": {
+  "en": "Type notes: c, 8e6, g#, p",
+  "ru": "Введите ноты: c, 8e6, g#, p",
+  "text": "输入音符: c, 8e6, g#, p"
+ },
+ "c8a28e3e": {
+  "en": "Expected a note a-g or p, then a comma",
+  "ru": "Нужна нота a-g или p, затем запятая",
+  "text": "应为音符 a-g 或 p, 然后是逗号"
+ },
+ "ef0850d2": {
+  "en": "Length: 1, 2, 4, 8, 16, 32 or 64",
+  "ru": "Длительность: 1, 2, 4, 8, 16, 32 или 64",
+  "text": "时值: 1, 2, 4, 8, 16, 32 或 64"
+ },
+ "d3655e59": {
+  "en": "Octave: 4 to 8",
+  "ru": "Октава: от 4 до 8",
+  "text": "八度: 4 到 8"
+ },
+ "ebbce540": {
+  "en": "Longer than 30 seconds",
+  "ru": "Длиннее 30 секунд",
+  "text": "超过 30 秒"
+ },
+ "addf2e95": {
+  "en": "Text is too long",
+  "ru": "Текст слишком длинный",
+  "text": "文本过长"
+ },
+ "e557281e": {
+  "en": "Unsaved melody",
+  "ru": "Несохранённая мелодия",
+  "text": "铃声未保存"
+ },
+ "31121cea": {
+  "en": "Cannot play the melody",
+  "ru": "Не удалось воспроизвести мелодию",
+  "text": "无法播放铃声"
+ },
+ "e02dbe07": {
+  "en": "All 8 slots are used: delete a melody",
+  "ru": "Все 8 мест заняты: удалите мелодию",
+  "text": "8 个位置已满: 请删除一个铃声"
+ },
+ "2019d8a6": {
+  "en": "Out",
+  "ru": "Туда",
+  "text": "去程"
+ },
+ "3e9fe801": {
+  "en": "Back",
+  "ru": "Обратно",
+  "text": "回程"
+ },
+ "f09d4a02": {
+  "en": "Hops",
+  "ru": "Переходы",
+  "text": "跳数"
+ },
+ "11a07827": {
+  "en": "Return along the same route",
+  "ru": "Возврат тем же путём",
+  "text": "原路返回"
+ },
+ "b14350b2": {
+  "en": "Select repeaters on the map",
+  "ru": "Выберите репитеры на карте",
+  "text": "在地图上选择中继器"
+ },
+ "fd4c5e40": {
+  "en": "Waiting for the trace to return",
+  "ru": "Ждём возврата трассы",
+  "text": "等待追踪响应"
+ },
+ "b9d2124e": {
+  "en": "Trace returned · H for SNR",
+  "ru": "Трасса вернулась · H покажет SNR",
+  "text": "追踪已返回 · 按 H 查看 SNR"
+ },
+ "531e8436": {
+  "en": "No trace reply",
+  "ru": "Трасса не вернулась",
+  "text": "无追踪响应"
+ },
+ "43f0f0f5": {
+  "en": "OK adds the focused repeater",
+  "ru": "OK добавляет выбранный репитер",
+  "text": "按 OK 添加选中的中继器"
+ },
+ "0aed8c98": {
+  "en": "No repeaters with a position",
+  "ru": "Нет репитеров с координатами",
+  "text": "没有带坐标的中继器"
+ },
+ "07a39215": {
+  "en": "Undo",
+  "ru": "Убрать",
+  "text": "撤销"
+ },
+ "ea022ed2": {
+  "en": "Send trace",
+  "ru": "Отправить",
+  "text": "发送追踪"
+ },
+ "e2eb854f": {
+  "en": "Send again",
+  "ru": "Повторить",
+  "text": "重发"
+ },
+ "dc703c29": {
+  "en": "Path received via flood",
+  "ru": "Путь получен флудом",
+  "text": "已通过泛洪收到路径"
+ },
+ "c38ae193": {
+  "en": "No position for this stop",
+  "ru": "Для этой точки нет координат",
+  "text": "此点无坐标"
+ },
+ "525cf250": {
+  "en": "Direction",
+  "ru": "Направление",
+  "text": "方向"
+ },
+ "fba0d681": {
+  "en": "Retry flood",
+  "ru": "Повторить",
+  "text": "重试泛洪"
+ },
+ "3584051a": {
+  "en": "Waiting for a route response",
+  "ru": "Ждём ответ с маршрутом",
+  "text": "等待路由响应"
+ },
+ "d284bdc1": {
+  "en": "The node did not return a path",
+  "ru": "Узел не вернул маршрут",
+  "text": "节点未返回路径"
+ },
+ "02f2d17c": {
+  "en": "Ask the node for both paths via flood",
+  "ru": "Запросить оба пути флудом",
+  "text": "通过泛洪请求往返路径"
+ },
+ "9c95e09e": {
+  "en": "Send flood request",
+  "ru": "Отправить флуд",
+  "text": "发送泛洪请求"
+ },
+ "ebbffd2a": {
+  "en": "Request not sent: radio or contact",
+  "ru": "Запрос не отправлен: радио или контакт",
+  "text": "请求发送失败：检查无线电或联系人"
+ },
+ "557ebf25": {
+  "en": "Add a repeater first",
+  "ru": "Сначала добавьте репитер",
+  "text": "请先添加中继器"
+ },
+ "47ec86dc": {
+  "en": "Trace not sent: radio or route",
+  "ru": "Трасса не отправлена: радио или маршрут",
+  "text": "追踪发送失败：检查无线电或路径"
+ },
+ "7aecb86b": {
+  "en": "Select a repeater first",
+  "ru": "Сначала выберите репитер",
+  "text": "请先选择中继器"
+ },
+ "4195a76a": {
+  "en": "Repeater already in the route",
+  "ru": "Репитер уже в маршруте",
+  "text": "中继器已在路径中"
+ },
+ "905c7c1a": {
+  "en": "Route is full",
+  "ru": "Маршрут заполнен",
+  "text": "路径已满"
+ },
+ "da143944": {
+  "en": "This device",
+  "ru": "Это устройство",
+  "text": "本设备"
+ },
+ "0342773f": {
+  "en": "Contact missing",
+  "ru": "Контакт удалён",
+  "text": "联系人不存在"
+ },
+ "9b77eaf3": {
+  "en": "several matches",
+  "ru": "несколько совпадений",
+  "text": "多项匹配"
+ },
+ "47f6e803": {
+  "en": "unknown",
+  "ru": "неизвестен",
+  "text": "未知"
+ },
  "370e8321": {
   "en": "Back",
   "ru": "Назад",
@@ -9055,26 +10228,6 @@
   "ru": "Не удалось сохранить вид",
   "text": "无法保存视图"
  },
- "51f22cd2": {
-  "en": "Prediction",
-  "ru": "Прогноз",
-  "text": "估算"
- },
- "227b89fb": {
-  "en": "Link",
-  "ru": "Связь",
-  "text": "链路"
- },
- "1172387a": {
-  "en": "Hold point A",
-  "ru": "Удерживайте точку A",
-  "text": "长按 A 点"
- },
- "527b1323": {
-  "en": "Hold B or a node",
-  "ru": "Удерживайте B или узел",
-  "text": "长按 B 或节点"
- },
  "4466dd41": {
   "en": "Measured",
   "ru": "Замеры",
@@ -9115,45 +10268,30 @@
   "ru": "От A",
   "text": "从 A 出发"
  },
+ "51f22cd2": {
+  "en": "Prediction",
+  "ru": "Прогноз",
+  "text": "估算"
+ },
+ "227b89fb": {
+  "en": "Link",
+  "ru": "Связь",
+  "text": "链路"
+ },
+ "1172387a": {
+  "en": "Hold point A",
+  "ru": "Удерживайте точку A",
+  "text": "长按 A 点"
+ },
+ "527b1323": {
+  "en": "Hold B or a node",
+  "ru": "Удерживайте B или узел",
+  "text": "长按 B 或节点"
+ },
  "1d040a8d": {
   "en": "Ten ships each",
   "ru": "Десять кораблей",
   "text": "每人十艘船"
- },
- "880d342b": {
-  "en": "No more issues",
-  "ru": "Больше выпусков нет",
-  "text": "没有其他期号"
- },
- "38ad31a0": {
-  "en": "Save failed",
-  "ru": "Ошибка сохранения",
-  "text": "保存失败"
- },
- "506d29a2": {
-  "en": "Message no longer in history",
-  "ru": "Сообщения уже нет в истории",
-  "text": "消息已不在历史记录中"
- },
- "dadf0704": {
-  "en": "Network",
-  "ru": "Сеть",
-  "text": "网络"
- },
- "f85efdd0": {
-  "en": "Repeaters",
-  "ru": "Репитеры",
-  "text": "中继器"
- },
- "9a9f567b": {
-  "en": "New nodes",
-  "ru": "Новые узлы",
-  "text": "新节点"
- },
- "583c73f6": {
-  "en": "Channels",
-  "ru": "Каналы",
-  "text": "频道"
  },
  "71892d07": {
   "en": "Headlines",
@@ -9180,50 +10318,25 @@
   "ru": "Укажите #встреча и дату (ДД.ММ)",
   "text": "添加 #event 和日期（日.月）"
  },
- "8d008276": {
-  "en": "Camp",
-  "ru": "Лагерь",
-  "text": "营地"
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "网络"
  },
- "c18b8bb5": {
-  "en": "Water",
-  "ru": "Вода",
-  "text": "水源"
+ "f85efdd0": {
+  "en": "Repeaters",
+  "ru": "Репитеры",
+  "text": "中继器"
  },
- "e43aff7f": {
-  "en": "Danger",
-  "ru": "Опасность",
-  "text": "危险"
+ "9a9f567b": {
+  "en": "New nodes",
+  "ru": "Новые узлы",
+  "text": "新节点"
  },
- "2e2145a6": {
-  "en": "Meet",
-  "ru": "Встреча",
-  "text": "集合"
- },
- "72b54478": {
-  "en": "Car",
-  "ru": "Машина",
-  "text": "汽车"
- },
- "1989a9ec": {
-  "en": "Flag",
-  "ru": "Флаг",
-  "text": "旗帜"
- },
- "c6f6cfe6": {
-  "en": "Queued",
-  "ru": "В очереди",
-  "text": "已排队"
- },
- "443a9b3b": {
-  "en": "Not sent",
-  "ru": "Не отправлено",
-  "text": "未发送"
- },
- "1effdc84": {
-  "en": "Zone",
-  "ru": "Зона",
-  "text": "区域"
+ "583c73f6": {
+  "en": "Channels",
+  "ru": "Каналы",
+  "text": "频道"
  },
  "fb43c6aa": {
   "en": "Tap the map",
@@ -9826,819 +10939,5 @@
   "en": "Waiting for the next round's pairing",
   "ru": "Ждём пару следующего тура",
   "text": "等待下一轮配对"
- },
- "6b0d90ab": {
-  "en": "reaction to an unknown message",
-  "ru": "реакция на неизвестное сообщение",
-  "text": "对未知消息的回应"
- },
- "83131c54": {
-  "en": "Reaction unavailable",
-  "ru": "Реакция недоступна",
-  "text": "无法回应"
- },
- "8d1d7643": {
-  "en": "React",
-  "ru": "Реакция",
-  "text": "回应"
- },
- "24da1bce": {
-  "en": "Quote",
-  "ru": "Цитата",
-  "text": "引用"
- },
- "efdfb967": {
-  "en": " via repeaters",
-  "ru": " через репитеры",
-  "text": " 经中继器"
- },
- "16e37c4c": {
-  "en": "Direct, no repeaters",
-  "ru": "Напрямую, без репитеров",
-  "text": "直连，无中继器"
- },
- "7d48cc54": {
-  "en": "Path not recorded",
-  "ru": "Путь не сохранён",
-  "text": "未记录路径"
- },
- "3faa8056": {
-  "en": " on the map",
-  "ru": " на карте",
-  "text": " 在地图上"
- },
- "9958f0ec": {
-  "en": "no coordinates",
-  "ru": "нет координат",
-  "text": "无坐标"
- },
- "92d9b41b": {
-  "en": " unresolved",
-  "ru": " не опознано",
-  "text": " 未识别"
- },
- "d37ff167": {
-  "en": {
-   "one": "copy",
-   "other": "copies"
-  },
-  "ru": {
-   "one": "копия",
-   "few": "копии",
-   "many": "копий"
-  },
-  "forms": {
-   "other": "{n}份副本"
-  }
- },
- "fbb46820": {
-  "en": "Direct",
-  "ru": "Прямой",
-  "text": "直连"
- },
- "343cce3d": {
-  "en": "Flood",
-  "ru": "Флуд",
-  "text": "泛洪"
- },
- "81007c71": {
-  "en": "Scheme",
-  "ru": "Схема",
-  "text": "示意图"
- },
- "c2eb742f": {
-  "en": "Whole route",
-  "ru": "Весь путь",
-  "text": "完整路径"
- },
- "87db8c59": {
-  "en": "No coordinates for the map",
-  "ru": "Нет координат для карты",
-  "text": "无可用于地图的坐标"
- },
- "ca12f262": {
-  "en": "Sender",
-  "ru": "Отправитель",
-  "text": "发送方"
- },
- "45c59a93": {
-  "en": "Receiver",
-  "ru": "Получатель",
-  "text": "接收方"
- },
- "b7899e90": {
-  "en": "Other copy",
-  "ru": "Другая копия",
-  "text": "其他副本"
- },
- "d63de8b1": {
-  "en": "Hop",
-  "ru": "Хоп",
-  "text": "跳"
- },
- "644fb27f": {
-  "en": "Not recorded: ",
-  "ru": "Не сохранено: ",
-  "text": "未记录： "
- },
- "c64f8382": {
-  "en": "Hops unknown",
-  "ru": "Хопы неизвестны",
-  "text": "跳点未知"
- },
- "684c6167": {
-  "en": "Their hashes were not kept",
-  "ru": "Хеши этих хопов не сохранены",
-  "text": "未保存这些跳点的哈希值"
- },
- "9f076041": {
-  "en": "The path was not recorded",
-  "ru": "Путь пакета не записан",
-  "text": "未记录数据包路径"
- },
- "3d485ada": {
-  "en": "GPS position",
-  "ru": "позиция GPS",
-  "text": "GPS 位置"
- },
- "bdc061dd": {
-  "en": "no GPS fix",
-  "ru": "нет GPS-фикса",
-  "text": "GPS 未定位"
- },
- "c5076a08": {
-  "en": "on the map",
-  "ru": "на карте",
-  "text": "在地图上"
- },
- "432d54f6": {
-  "en": "no position",
-  "ru": "нет позиции",
-  "text": "无位置"
- },
- "7d4b9bdd": {
-  "en": "matches ",
-  "ru": "совпадений: ",
-  "text": "匹配数： "
- },
- "08d1fbd4": {
-  "en": "Unknown node",
-  "ru": "Неизвестный узел",
-  "text": "未知节点"
- },
- "9dd0211d": {
-  "en": "not in contacts",
-  "ru": "нет в контактах",
-  "text": "不在联系人中"
- },
- "bfdc6e67": {
-  "en": "Files",
-  "ru": "Файлы",
-  "text": "文件"
- },
- "a5c5e93b": {
-  "en": "Empty folder",
-  "ru": "Папка пуста",
-  "text": "空文件夹"
- },
- "613a351f": {
-  "en": "SD unavailable",
-  "ru": "SD недоступна",
-  "text": "SD 卡不可用"
- },
- "4e9a4ab7": {
-  "en": "Network access",
-  "ru": "Доступ по сети",
-  "text": "网络访问"
- },
- "1c9a305f": {
-  "en": "Connect to Wi-Fi",
-  "ru": "Подключитесь к Wi-Fi",
-  "text": "请连接 Wi-Fi"
- },
- "8ca5f746": {
-  "en": "Auto-off after 15 min idle",
-  "ru": "Без активности отключится через 15 мин",
-  "text": "闲置 15 分钟后自动关闭"
- },
- "73729c6c": {
-  "en": "Disable",
-  "ru": "Выключить",
-  "text": "关闭"
- },
- "ed461aaf": {
-  "en": "Enable",
-  "ru": "Включить",
-  "text": "开启"
- },
- "cb8cb3f9": {
-  "en": "Retry",
-  "ru": "Повторить",
-  "text": "重试"
- },
- "f247a26b": {
-  "en": "File operation failed",
-  "ru": "Ошибка операции с файлом",
-  "text": "文件操作失败"
- },
- "adb7e0c2": {
-  "en": "Rename",
-  "ru": "Переименовать",
-  "text": "重命名"
- },
- "4eec92ab": {
-  "en": "New folder",
-  "ru": "Новая папка",
-  "text": "新建文件夹"
- },
- "4b512d95": {
-  "en": "Documents",
-  "ru": "Документы",
-  "text": "文档"
- },
- "ed44a1e3": {
-  "en": "Media",
-  "ru": "Медиа",
-  "text": "媒体"
- },
- "c78a796a": {
-  "en": "Archives",
-  "ru": "Архивы",
-  "text": "压缩包"
- },
- "302ececc": {
-  "en": "System",
-  "ru": "Система",
-  "text": "系统"
- },
- "19a581f8": {
-  "en": "Other",
-  "ru": "Прочее",
-  "text": "其他"
- },
- "82905085": {
-  "en": "Refresh",
-  "ru": "Обновить",
-  "text": "刷新"
- },
- "965ebcf8": {
-  "en": "Storage",
-  "ru": "Память",
-  "text": "存储"
- },
- "a2268bbe": {
-  "en": "Read only",
-  "ru": "Только чтение",
-  "text": "只读"
- },
- "2859bebb": {
-  "en": "Map · P snaps to nodes · M for tools",
-  "ru": "Карта · P выбор узлов · M инструменты",
-  "text": "地图 · P 选择节点 · M 工具"
- },
- "aca858df": {
-  "en": "Action changed · check and press OK",
-  "ru": "Действие изменилось · проверьте и нажмите OK",
-  "text": "操作已更改 · 请核对后按 OK"
- },
- "dd66c77b": {
-  "en": "Node access",
-  "ru": "Управление узлом",
-  "text": "节点管理"
- },
- "777b7aa5": {
-  "en": "Saved route",
-  "ru": "Сохранённый путь",
-  "text": "已保存的路径"
- },
- "343bef22": {
-  "en": "Trace Path",
-  "ru": "Трассировка",
-  "text": "路径追踪"
- },
- "e75e8299": {
-  "en": "Repeater route",
-  "ru": "Маршрут через репитеры",
-  "text": "中继路由"
- },
- "2ffb6477": {
-  "en": "log in: node card > Node access",
-  "ru": "войдите: карточка узла > Управление",
-  "text": "登录：节点卡片 > 管理"
- },
- "deefba04": {
-  "en": "Unavailable",
-  "ru": "Недоступен",
-  "text": "不可用"
- },
- "99350bbe": {
-  "en": "Save calibration",
-  "ru": "Сохранить",
-  "text": "保存"
- },
- "b2101b4f": {
-  "en": "Calibration",
-  "ru": "Калибровка",
-  "text": "校准"
- },
- "be03afd4": {
-  "en": "Calibrate compass",
-  "ru": "Калибровать",
-  "text": "校准指南针"
- },
- "6dd71d5b": {
-  "en": "Keep flat as you turn",
-  "ru": "Поворот горизонтально",
-  "text": "保持水平并旋转"
- },
- "8ca86ae8": {
-  "en": "OK to save",
-  "ru": "OK — сохранить",
-  "text": "按 OK 保存"
- },
- "d51db39b": {
-  "en": "Keep the device flat",
-  "ru": "Держите устройство ровно",
-  "text": "保持设备水平"
- },
- "29d7250d": {
-  "en": "Move away from metal",
-  "ru": "Отойдите от металла",
-  "text": "远离金属"
- },
- "16a5f3be": {
-  "en": "Waiting for sensors",
-  "ru": "Ожидание датчиков",
-  "text": "等待传感器"
- },
- "30e1aecd": {
-  "en": "Turn slowly 360°",
-  "ru": "Медленно на 360°",
-  "text": "缓慢旋转 360°"
- },
- "f807a8ec": {
-  "en": "BACK cancels",
-  "ru": "BACK — отмена",
-  "text": "按 BACK 取消"
- },
- "c8222873": {
-  "en": "Magnetic interference",
-  "ru": "Магнитные помехи",
-  "text": "磁场干扰"
- },
- "034dfff5": {
-  "en": "Compass unavailable",
-  "ru": "Компас недоступен",
-  "text": "指南针不可用"
- },
- "2f682623": {
-  "en": "Calibration save failed",
-  "ru": "Не удалось сохранить калибровку",
-  "text": "校准保存失败"
- },
- "c51a166b": {
-  "en": "Calibration cancelled",
-  "ru": "Калибровка отменена",
-  "text": "已取消校准"
- },
- "a53e3d7a": {
-  "en": "Downloading terrain",
-  "ru": "Загрузка высот",
-  "text": "正在下载高程数据"
- },
- "c34b4fd7": {
-  "en": "Elevation unavailable",
-  "ru": "Нет данных высот",
-  "text": "无高程数据"
- },
- "bded6840": {
-  "en": "Snap",
-  "ru": "К узлам",
-  "text": "吸附"
- },
- "4881986a": {
-  "en": "No nodes with a position",
-  "ru": "Нет узлов с координатами",
-  "text": "没有带坐标的节点"
- },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "内存不足"
- },
- "38037c8f": {
-  "en": "First image",
-  "ru": "Первое изображение",
-  "text": "第一张图片"
- },
- "9d2e836b": {
-  "en": "Last image",
-  "ru": "Последнее изображение",
-  "text": "最后一张图片"
- },
- "7c22a2ed": {
-  "en": "Read error",
-  "ru": "Ошибка чтения",
-  "text": "读取错误"
- },
- "0a101137": {
-  "en": "Image too large",
-  "ru": "Изображение слишком большое",
-  "text": "图像过大"
- },
- "48ca3e82": {
-  "en": "Progressive JPEG is not supported",
-  "ru": "Прогрессивный JPEG не поддерживается",
-  "text": "不支持渐进式 JPEG"
- },
- "0cae71e1": {
-  "en": "Unknown image format",
-  "ru": "Неизвестный формат изображения",
-  "text": "未知图像格式"
- },
- "f92d37c9": {
-  "en": "Damaged image",
-  "ru": "Изображение повреждено",
-  "text": "图像已损坏"
- },
- "2b52b626": {
-  "en": "File changed, reopen it",
-  "ru": "Файл изменён, откройте снова",
-  "text": "文件已更改，请重新打开"
- },
- "2b9fe674": {
-  "en": "Busy, try again",
-  "ru": "Занято, повторите",
-  "text": "忙，请重试"
- },
- "ab1244c8": {
-  "en": "Unsupported: ",
-  "ru": "Не поддерживается: ",
-  "text": "不支持: "
- },
- "6448a38e": {
-  "en": "File removed",
-  "ru": "Файл удалён",
-  "text": "文件已删除"
- },
- "2c25ba9e": {
-  "en": "File changed",
-  "ru": "Файл изменён",
-  "text": "文件已更改"
- },
- "dc9f5d1d": {
-  "en": "Private file",
-  "ru": "Личный файл",
-  "text": "私密文件"
- },
- "aeae0ff6": {
-  "en": "Loading",
-  "ru": "Загрузка",
-  "text": "加载中"
- },
- "a30ff2b7": {
-  "en": "Decoding",
-  "ru": "Декодирование",
-  "text": "解码中"
- },
- "1b53582d": {
-  "en": "Move",
-  "ru": "Сдвиг",
-  "text": "移动"
- },
- "b6878f55": {
-  "en": "Next",
-  "ru": "Следующее",
-  "text": "下一张"
- },
- "fc381634": {
-  "en": "formatted",
-  "ru": "отформатировано",
-  "text": "已格式化"
- },
- "9f8373b1": {
-  "en": "to the end…",
-  "ru": "к концу…",
-  "text": "到末尾…"
- },
- "8691fcf9": {
-  "en": "indexing",
-  "ru": "индексация",
-  "text": "正在建立索引"
- },
- "c15b360e": {
-  "en": "shown in part",
-  "ru": "показано частично",
-  "text": "仅显示部分内容"
- },
- "5f50f713": {
-  "en": "Empty file",
-  "ru": "Пустой файл",
-  "text": "空文件"
- },
- "c35b8e09": {
-  "en": "Scroll",
-  "ru": "Прокрутка",
-  "text": "滚动"
- },
- "a207cc22": {
-  "en": "Page",
-  "ru": "Страница",
-  "text": "页"
- },
- "bb70e898": {
-  "en": "Start/end",
-  "ru": "Начало/конец",
-  "text": "开头/末尾"
- },
- "ca8506f9": {
-  "en": "Text",
-  "ru": "Текст",
-  "text": "文本"
- },
- "fdcf4c4a": {
-  "en": "Night",
-  "ru": "Ночь",
-  "text": "夜间"
- },
- "975b03c7": {
-  "en": "Monochrome",
-  "ru": "Монохром",
-  "text": "单色"
- },
- "583ded91": {
-  "en": "Zoom in to z10",
-  "ru": "Приблизьте до z10",
-  "text": "放大至 z10"
- },
- "e9774aed": {
-  "en": "API key required",
-  "ru": "Нужен ключ API",
-  "text": "需要 API 密钥"
- },
- "fe467e7d": {
-  "en": "Reduce the area",
-  "ru": "Уменьшите область",
-  "text": "请缩小区域"
- },
- "236d66c7": {
-  "en": "I/O size · Z/X max zoom · arrows move",
-  "ru": "I/O размер · Z/X зум · стрелки сдвиг",
-  "text": "I/O 大小 · Z/X 最大缩放 · 方向键移动"
- },
- "a9c1131a": {
-  "en": "Driving",
-  "ru": "Авто",
-  "text": "驾车"
- },
- "baacb869": {
-  "en": "Saving to SD",
-  "ru": "Запись на SD",
-  "text": "正在写入 SD 卡"
- },
- "7676420b": {
-  "en": "Back keeps downloading",
-  "ru": "Назад — продолжить в фоне",
-  "text": "返回后继续下载"
- },
- "2bb07906": {
-  "en": "Transit",
-  "ru": "Транспорт",
-  "text": "公共交通"
- },
- "7220049e": {
-  "en": "Pan map",
-  "ru": "Двигать карту",
-  "text": "平移地图"
- },
- "713798f6": {
-  "en": "Snap to nodes",
-  "ru": "Выбор узлов",
-  "text": "吸附到节点"
- },
- "14964c6d": {
-  "en": "Download",
-  "ru": "Скачать",
-  "text": "下载"
- },
- "7259da4c": {
-  "en": "Layers",
-  "ru": "Слои",
-  "text": "图层"
- },
- "d3e2b714": {
-  "en": "Heard ",
-  "ru": "Приём ",
-  "text": "收到 "
- },
- "7008a6c4": {
-  "en": "Not heard since boot",
-  "ru": "После запуска не слышен",
-  "text": "开机后未收到信号"
- },
- "df579aaa": {
-  "en": "Flood · no saved route",
-  "ru": "Флуд · путь не сохранён",
-  "text": "泛洪 · 未保存路径"
- },
- "0c6285ef": {
-  "en": "Position not shared",
-  "ru": "Позиция не передана",
-  "text": "未共享位置"
- },
- "12954097": {
-  "en": "Node access",
-  "ru": "Управление",
-  "text": "管理"
- },
- "089db3a1": {
-  "en": "Saved route",
-  "ru": "По пути",
-  "text": "按已存路径"
- },
- "9f989ff1": {
-  "en": "Discover path",
-  "ru": "Поиск пути",
-  "text": "查找路径"
- },
- "2019d8a6": {
-  "en": "Out",
-  "ru": "Туда",
-  "text": "去程"
- },
- "3e9fe801": {
-  "en": "Back",
-  "ru": "Обратно",
-  "text": "回程"
- },
- "f09d4a02": {
-  "en": "Hops",
-  "ru": "Переходы",
-  "text": "跳数"
- },
- "11a07827": {
-  "en": "Return along the same route",
-  "ru": "Возврат тем же путём",
-  "text": "原路返回"
- },
- "b14350b2": {
-  "en": "Select repeaters on the map",
-  "ru": "Выберите репитеры на карте",
-  "text": "在地图上选择中继器"
- },
- "fd4c5e40": {
-  "en": "Waiting for the trace to return",
-  "ru": "Ждём возврата трассы",
-  "text": "等待追踪响应"
- },
- "b9d2124e": {
-  "en": "Trace returned · H for SNR",
-  "ru": "Трасса вернулась · H покажет SNR",
-  "text": "追踪已返回 · 按 H 查看 SNR"
- },
- "531e8436": {
-  "en": "No trace reply",
-  "ru": "Трасса не вернулась",
-  "text": "无追踪响应"
- },
- "43f0f0f5": {
-  "en": "OK adds the focused repeater",
-  "ru": "OK добавляет выбранный репитер",
-  "text": "按 OK 添加选中的中继器"
- },
- "0aed8c98": {
-  "en": "No repeaters with a position",
-  "ru": "Нет репитеров с координатами",
-  "text": "没有带坐标的中继器"
- },
- "07a39215": {
-  "en": "Undo",
-  "ru": "Убрать",
-  "text": "撤销"
- },
- "ea022ed2": {
-  "en": "Send trace",
-  "ru": "Отправить",
-  "text": "发送追踪"
- },
- "e2eb854f": {
-  "en": "Send again",
-  "ru": "Повторить",
-  "text": "重发"
- },
- "dc703c29": {
-  "en": "Path received via flood",
-  "ru": "Путь получен флудом",
-  "text": "已通过泛洪收到路径"
- },
- "c38ae193": {
-  "en": "No position for this stop",
-  "ru": "Для этой точки нет координат",
-  "text": "此点无坐标"
- },
- "525cf250": {
-  "en": "Direction",
-  "ru": "Направление",
-  "text": "方向"
- },
- "fba0d681": {
-  "en": "Retry flood",
-  "ru": "Повторить",
-  "text": "重试泛洪"
- },
- "3584051a": {
-  "en": "Waiting for a route response",
-  "ru": "Ждём ответ с маршрутом",
-  "text": "等待路由响应"
- },
- "d284bdc1": {
-  "en": "The node did not return a path",
-  "ru": "Узел не вернул маршрут",
-  "text": "节点未返回路径"
- },
- "02f2d17c": {
-  "en": "Ask the node for both paths via flood",
-  "ru": "Запросить оба пути флудом",
-  "text": "通过泛洪请求往返路径"
- },
- "9c95e09e": {
-  "en": "Send flood request",
-  "ru": "Отправить флуд",
-  "text": "发送泛洪请求"
- },
- "ebbffd2a": {
-  "en": "Request not sent: radio or contact",
-  "ru": "Запрос не отправлен: радио или контакт",
-  "text": "请求发送失败：检查无线电或联系人"
- },
- "557ebf25": {
-  "en": "Add a repeater first",
-  "ru": "Сначала добавьте репитер",
-  "text": "请先添加中继器"
- },
- "47ec86dc": {
-  "en": "Trace not sent: radio or route",
-  "ru": "Трасса не отправлена: радио или маршрут",
-  "text": "追踪发送失败：检查无线电或路径"
- },
- "7aecb86b": {
-  "en": "Select a repeater first",
-  "ru": "Сначала выберите репитер",
-  "text": "请先选择中继器"
- },
- "4195a76a": {
-  "en": "Repeater already in the route",
-  "ru": "Репитер уже в маршруте",
-  "text": "中继器已在路径中"
- },
- "905c7c1a": {
-  "en": "Route is full",
-  "ru": "Маршрут заполнен",
-  "text": "路径已满"
- },
- "da143944": {
-  "en": "This device",
-  "ru": "Это устройство",
-  "text": "本设备"
- },
- "0342773f": {
-  "en": "Contact missing",
-  "ru": "Контакт удалён",
-  "text": "联系人不存在"
- },
- "9b77eaf3": {
-  "en": "several matches",
-  "ru": "несколько совпадений",
-  "text": "多项匹配"
- },
- "47f6e803": {
-  "en": "unknown",
-  "ru": "неизвестен",
-  "text": "未知"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "联系人"
- },
- "b3f61b3f": {
-  "en": "Pages",
-  "ru": "Экраны",
-  "text": "页面"
- },
- "8e114b37": {
-  "en": "Grid",
-  "ru": "Сетка",
-  "text": "网格"
- },
- "e3426aac": {
-  "en": "Fade",
-  "ru": "Затухание",
-  "text": "淡入淡出"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "屏幕测试"
  }
 }

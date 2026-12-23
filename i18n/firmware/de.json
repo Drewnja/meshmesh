@@ -1159,1866 +1159,6 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
- "c7bed36b": {
-  "en": "choose",
-  "ru": "выбор",
-  "text": "wählen"
- },
- "f26a580c": {
-  "en": "select",
-  "ru": "выбрать",
-  "text": "auswählen"
- },
- "2c480101": {
-  "en": "send",
-  "ru": "слать",
-  "text": "senden"
- },
- "997f20d4": {
-  "en": "exit",
-  "ru": "выход",
-  "text": "beenden"
- },
- "bf27012a": {
-  "en": "Save changes",
-  "ru": "Сохранить изменения",
-  "text": "Änderungen speichern"
- },
- "9817a867": {
-  "en": "No changes",
-  "ru": "Нет изменений",
-  "text": "Keine Änderungen"
- },
- "8759568a": {
-  "en": "Edit name",
-  "ru": "Изменить имя",
-  "text": "Name ändern"
- },
- "a33a94f9": {
-  "en": "Cancel",
-  "ru": "Отмена",
-  "text": "Abbrechen"
- },
- "9cd3c842": {
-  "en": "Keep",
-  "ru": "Оставить",
-  "text": "Behalten"
- },
- "4c9c5885": {
-  "en": "Return",
-  "ru": "Вернуть",
-  "text": "Zurück"
- },
- "c2d572ce": {
-  "en": "Test",
-  "ru": "Тест",
-  "text": "Test"
- },
- "a7cb76b8": {
-  "en": "Search",
-  "ru": "Искать",
-  "text": "Suchen"
- },
- "3f7e1a1c": {
-  "en": "Found",
-  "ru": "Найденные",
-  "text": "Gefunden"
- },
- "9deec0c8": {
-  "en": "Type",
-  "ru": "Ввести",
-  "text": "Eingeben"
- },
- "9a8267a9": {
-  "en": "Change",
-  "ru": "Изменить",
-  "text": "Ändern"
- },
- "0b905bda": {
-  "en": "Save",
-  "ru": "Сохранить",
-  "text": "Speichern"
- },
- "ca4fcb20": {
-  "en": "Next value",
-  "ru": "Дальше",
-  "text": "Weiter"
- },
- "eccc8fe2": {
-  "en": "Wi-Fi access point",
-  "ru": "Точка доступа Wi-Fi",
-  "text": "Wi-Fi-Access-Point"
- },
- "e4fe0cf0": {
-  "en": "Web chat and map upload",
-  "ru": "Веб-чат и загрузка карт",
-  "text": "Web-Chat und Karten-Upload"
- },
- "bd132d01": {
-  "en": "Off",
-  "ru": "Выключена",
-  "text": "Aus"
- },
- "061557aa": {
-  "en": "MeshCore identity",
-  "ru": "Ключ MeshCore",
-  "text": "MeshCore-Identität"
- },
- "01f31114": {
-  "en": "Networks",
-  "ru": "Сети",
-  "text": "Netze"
- },
- "e6b593c8": {
-  "en": "Toggle",
-  "ru": "Переключить",
-  "text": "Umschalten"
- },
- "80266824": {
-  "en": "Wrong password or refused: ",
-  "ru": "Неверный пароль или отказ: ",
-  "text": "Falsches Passwort oder abgelehnt: "
- },
- "c2aec922": {
-  "en": "No answer from ",
-  "ru": "Нет ответа от ",
-  "text": "Keine Antwort von "
- },
- "4aea721f": {
-  "en": "No saved network in range",
-  "ru": "Сохранённых сетей рядом нет",
-  "text": "Kein gespeichertes Netz in Reichweite"
- },
- "77943e26": {
-  "en": "Connection lost",
-  "ru": "Связь с сетью потеряна",
-  "text": "Verbindung verloren"
- },
- "3517d70a": {
-  "en": "Wi-Fi scan failed",
-  "ru": "Сбой поиска сетей",
-  "text": "Wi-Fi-Suche: Fehler"
- },
- "c0a8f4d6": {
-  "en": "Wi-Fi scan timed out",
-  "ru": "Поиск сетей не завершился",
-  "text": "Wi-Fi-Suche: Zeitüberschreitung"
- },
- "84fb5225": {
-  "en": "Clock not set",
-  "ru": "Часы не установлены",
-  "text": "Uhr nicht gestellt"
- },
- "d85b75c4": {
-  "en": "SSID 1-32 bytes, password empty or 8-63",
-  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
-  "text": "SSID 1-32 Byte, Passwort leer oder 8-63"
- },
- "32e3b1d4": {
-  "en": "Tile is not 256 or 512 px",
-  "ru": "Тайл не 256/512 пикселей",
-  "text": "Kachel nicht 256 oder 512 px"
- },
- "a218bb10": {
-  "en": "Not a PNG image",
-  "ru": "Сервер вернул не PNG",
-  "text": "Kein PNG-Bild"
- },
- "9b52bbc9": {
-  "en": "No location",
-  "ru": "Положение по IP не найдено",
-  "text": "Kein Standort per IP"
- },
- "fe92dca2": {
-  "en": "SD full: web tiles not cached",
-  "ru": "SD заполнена: тайлы не сохраняются",
-  "text": "SD voll: Web-Kacheln nicht gespeichert"
- },
- "45646152": {
-  "en": "Wi-Fi client on",
-  "ru": "Wi-Fi-клиент включён",
-  "text": "Wi-Fi-Client an"
- },
- "71a638af": {
-  "en": "Wi-Fi client off",
-  "ru": "Wi-Fi-клиент выключен",
-  "text": "Wi-Fi-Client aus"
- },
- "674356ff": {
-  "en": "Connecting to ",
-  "ru": "Подключение к ",
-  "text": "Verbinde mit "
- },
- "6fa9102f": {
-  "en": "Forgotten: ",
-  "ru": "Забыта: ",
-  "text": "Vergessen: "
- },
- "a2c6b137": {
-  "en": "Searching...",
-  "ru": "Поиск сетей...",
-  "text": "Suche..."
- },
- "18631a5c": {
-  "en": "Wi-Fi client",
-  "ru": "Wi-Fi-клиент",
-  "text": "Wi-Fi-Client"
- },
- "397eff34": {
-  "en": "Turn the client on to find networks",
-  "ru": "Включите клиент, чтобы найти сети",
-  "text": "Client einschalten, um Netze zu finden"
- },
- "d54b728f": {
-  "en": "Searching for networks...",
-  "ru": "Поиск сетей...",
-  "text": "Suche nach Netzen..."
- },
- "292b3500": {
-  "en": "connected",
-  "ru": "подключено",
-  "text": "verbunden"
- },
- "7dd55181": {
-  "en": "saved",
-  "ru": "сохранена",
-  "text": "gespeichert"
- },
- "04f9d959": {
-  "en": "saved, away",
-  "ru": "сохр., не рядом",
-  "text": "gesp., fern"
- },
- "c1da06cb": {
-  "en": "open",
-  "ru": "открытая",
-  "text": "offen"
- },
- "19405072": {
-  "en": "On/off",
-  "ru": "Вкл/выкл",
-  "text": "An/Aus"
- },
- "9ac84c77": {
-  "en": "Connect",
-  "ru": "Подключить",
-  "text": "Verbinden"
- },
- "89af1769": {
-  "en": "Forget",
-  "ru": "Забыть",
-  "text": "Vergessen"
- },
- "08a7df66": {
-  "en": "Rescan",
-  "ru": "Обновить",
-  "text": "Neu suchen"
- },
- "f1102a51": {
-  "en": "@ (input language)",
-  "ru": "@ (язык ввода)",
-  "text": "@ (Eingabesprache)"
- },
- "64ca9615": {
-  "en": "hold ADV (GPS)",
-  "ru": "удерж. ADV (GPS)",
-  "text": "ADV halten (GPS)"
- },
- "2b18cfad": {
-  "en": "Left",
-  "ru": "Влево",
-  "text": "Links"
- },
- "734cec5d": {
-  "en": "Up",
-  "ru": "Вверх",
-  "text": "Hoch"
- },
- "2a7c8f4e": {
-  "en": "Down",
-  "ru": "Вниз",
-  "text": "Runter"
- },
- "6e1282a0": {
-  "en": "Right",
-  "ru": "Вправо",
-  "text": "Rechts"
- },
- "e3077ca9": {
-  "en": "space",
-  "ru": "пробел",
-  "text": "Leer"
- },
- "d609b7de": {
-  "en": "Keyboard",
-  "ru": "Клавиатура",
-  "text": "Tastatur"
- },
- "837d5b49": {
-  "en": "n/a",
-  "ru": "нет",
-  "text": "k.A."
- },
- "aef230e2": {
-  "en": "Relayed",
-  "ru": "Переслано",
-  "text": "Weitergel."
- },
- "ebd1789d": {
-  "en": "Rejected",
-  "ru": "Отклонено",
-  "text": "Abgelehnt"
- },
- "9e543f5c": {
-  "en": "Uptime",
-  "ru": "Работа",
-  "text": "Laufzeit"
- },
- "a6022a7a": {
-  "en": "Boot ",
-  "ru": "Загрузка ",
-  "text": "Start "
- },
- "fd249ae3": {
-  "en": " · last key: ",
-  "ru": " · последняя клавиша: ",
-  "text": " · letzte Taste: "
- },
- "fe8668ce": {
-  "en": "Crypto test + sound",
-  "ru": "Тест шифрования и звука",
-  "text": "Kryptotest + Ton"
- },
- "f769e02b": {
-  "en": "Create storage...",
-  "ru": "Создать хранилище...",
-  "text": "Speicher anlegen..."
- },
- "46b8241c": {
-  "en": "Ball, swipe",
-  "ru": "Шар, свайп",
-  "text": "Kugel, Wischen"
- },
- "39012b21": {
-  "en": "Move: menu, lists, map",
-  "ru": "Перемещение: меню, списки, карта",
-  "text": "Bewegen: Menü, Listen, Karte"
- },
- "a9849595": {
-  "en": "Click",
-  "ru": "Нажатие",
-  "text": "Klick"
- },
- "ad13b2cf": {
-  "en": "Open / send",
-  "ru": "Открыть / отправить",
-  "text": "Öffnen / Senden"
- },
- "8082be11": {
-  "en": "Hold ball",
-  "ru": "Удерж. шар",
-  "text": "Kugel halten"
- },
- "da9299e5": {
-  "en": "Unlock; in chat: Russian layout",
-  "ru": "Вход; в чате: русская раскладка",
-  "text": "Entsperren; im Chat: russ. Belegung"
- },
- "85013777": {
-  "en": "Tap",
-  "ru": "Касание",
-  "text": "Tippen"
- },
- "e96df6ee": {
-  "en": "Open; hints below are keys; title: back",
-  "ru": "Открыть; кнопки внизу; заголовок - назад",
-  "text": "Öffnen; unten: Tasten; Titel: zurück"
- },
- "dd425d56": {
-  "en": "Delete; with no text: back",
-  "ru": "Удалить; без текста: назад",
-  "text": "Löschen; ohne Text: zurück"
- },
- "609be88e": {
-  "en": "in text: switch RU/EN",
-  "ru": "в тексте: RU/EN",
-  "text": "im Text: RU/EN wechseln"
- },
- "de82dc1b": {
-  "en": "Map: saved maps",
-  "ru": "Карта: список карт",
-  "text": "Karte: gesp. Karten"
- },
- "1e70c4ca": {
-  "en": "Map zoom",
-  "ru": "Масштаб карты",
-  "text": "Karten-Zoom"
- },
- "75783192": {
-  "en": "Nodes: show on map",
-  "ru": "Узлы: показать на карте",
-  "text": "Knoten: auf Karte zeigen"
- },
- "1bd6e4b7": {
-  "en": "Menu: DEL until the tiles",
-  "ru": "Меню: DEL до плиток",
-  "text": "Menü: DEL bis zu den Kacheln"
- },
- "33009871": {
-  "en": "Swipe",
-  "ru": "Свайп",
-  "text": "Wischen"
- },
- "2074bc0c": {
-  "en": "Hold",
-  "ru": "Удержание",
-  "text": "Halten"
- },
- "3cffc912": {
-  "en": "Unlock the screen",
-  "ru": "Вход с экрана блокировки",
-  "text": "Bildschirm entsperren"
- },
- "086c1efc": {
-  "en": "Keyboard key: input language",
-  "ru": "Клавиша клавиатуры: язык ввода",
-  "text": "Tastaturtaste: Eingabesprache"
- },
- "216b5bf2": {
-  "en": "Lock the screen",
-  "ru": "Заблокировать экран",
-  "text": "Bildschirm sperren"
- },
- "ffad6b6e": {
-  "en": "Menu",
-  "ru": "Главное меню",
-  "text": "Hauptmenü"
- },
- "e446fc2f": {
-  "en": "Previous screen",
-  "ru": "Предыдущий экран",
-  "text": "Vorheriger Bildschirm"
- },
- "60ca84b7": {
-  "en": "Announce this node; hold: GPS on/off",
-  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
-  "text": "Knoten ankündigen; halten: GPS an/aus"
- },
- "1d4452cb": {
-  "en": "function key, not Sym+@: RU/EN in chat",
-  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
-  "text": "Funktionstaste, nicht Sym+@: RU/EN im Chat"
- },
- "db1e8e1b": {
-  "en": "Lock screen (there is no microphone)",
-  "ru": "Блокировка (микрофона нет)",
-  "text": "Bildschirm sperren (kein Mikrofon)"
- },
- "a21c0730": {
-  "en": "Open / send; twice or hold: unlock",
-  "ru": "Открыть / отправить; дважды или удерж.: вход",
-  "text": "Öffnen / Senden; 2× oder halten: entsperren"
- },
- "9fb377cf": {
-  "en": "in text: switch RU/EN; Right: capital",
-  "ru": "в тексте: RU/EN; -> : заглавная",
-  "text": "im Text: RU/EN wechseln; Rechts: groß"
- },
- "7311d31b": {
-  "en": "Russian layout",
-  "ru": "Русская раскладка",
-  "text": "Russ. Belegung"
- },
- "08d56a77": {
-  "en": {
-   "one": "new message",
-   "other": "new messages"
-  },
-  "ru": {
-   "one": "новое сообщение",
-   "few": "новых сообщения",
-   "many": "новых сообщений"
-  },
-  "forms": {
-   "one": "{n} neue Nachricht",
-   "other": "{n} neue Nachrichten"
-  }
- },
- "127b4873": {
-  "en": "Unlock to read",
-  "ru": "Разблокируйте, чтобы прочитать",
-  "text": "Zum Lesen entsperren"
- },
- "12ff5cad": {
-  "en": "Last from ",
-  "ru": "Последнее от ",
-  "text": "Zuletzt von "
- },
- "7a531229": {
-  "en": "The repeater keeps relaying",
-  "ru": "Репитер продолжает пересылку",
-  "text": "Der Repeater leitet weiter"
- },
- "f3158c93": {
-  "en": "The room keeps serving members",
-  "ru": "Комната продолжает работать",
-  "text": "Der Raum bedient weiter Mitglieder"
- },
- "2bc700f4": {
-  "en": "Radio and GPS keep working",
-  "ru": "Радио и GPS продолжают работать",
-  "text": "Funk und GPS laufen weiter"
- },
- "b72fb804": {
-  "en": "Radio error",
-  "ru": "Ошибка радио",
-  "text": "Funkfehler"
- },
- "863c4afd": {
-  "en": "Twice or hold: the game",
-  "ru": "Дважды или удерж.: партия",
-  "text": "2× oder halten: Partie"
- },
- "6179a213": {
-  "en": "Twice or hold: unlock",
-  "ru": "Дважды или удерж.: вход",
-  "text": "2× oder halten: entsperren"
- },
- "d8b27ae3": {
-  "en": "Name",
-  "ru": "Название",
-  "text": "Name"
- },
- "06e4383f": {
-  "en": "Network key · 64 hex",
-  "ru": "Ключ сети · 64 hex",
-  "text": "Netzschlüssel · 64 hex"
- },
- "5bb9392e": {
-  "en": "Tournament name",
-  "ru": "Название турнира",
-  "text": "Turniername"
- },
- "4257ae5d": {
-  "en": "Pet name",
-  "ru": "Имя питомца",
-  "text": "Tiername"
- },
- "f12916a4": {
-  "en": "Counter name",
-  "ru": "Имя счётчика",
-  "text": "Zählername"
- },
- "7b04c300": {
-  "en": "Region of the channel",
-  "ru": "Регион канала",
-  "text": "Region des Kanals"
- },
- "4b20829b": {
-  "en": "Wi-Fi password: ",
-  "ru": "Пароль Wi-Fi: ",
-  "text": "Wi-Fi-Passwort: "
- },
- "1fc05d6f": {
-  "en": "Device name",
-  "ru": "Имя устройства",
-  "text": "Gerätename"
- },
- "20676a92": {
-  "en": " bytes",
-  "ru": " байт",
-  "text": " Byte"
- },
- "47f20831": {
-  "en": "Saved after a successful login",
-  "ru": "Сохраняется после удачного входа",
-  "text": "Nach erfolgreicher Anmeldung gespeichert"
- },
- "ad5eec0a": {
-  "en": "As in the MeshCore app: ver, get name, neighbors...",
-  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
-  "text": "Wie in der MeshCore-App: ver, get name, neighbors..."
- },
- "74df0d68": {
-  "en": "As on repeaters: msk, sao...; empty: none",
-  "ru": "Как на репитерах: msk, sao...; пусто - нет",
-  "text": "Wie auf Repeatern: msk, sao...; leer: keine"
- },
- "7b6f9672": {
-  "en": "As on repeaters: msk, sao...; empty: default",
-  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
-  "text": "Wie auf Repeatern: msk, sao...; leer: Standard"
- },
- "60fa6a70": {
-  "en": "8-63 characters; -> after a letter: capital",
-  "ru": "8-63 символа; -> после буквы: заглавная",
-  "text": "8-63 Zeichen; -> nach Buchstabe: groß"
- },
- "e96a0252": {
-  "en": "OK: log in   BACK: cancel",
-  "ru": "OK: войти   BACK: отменить",
-  "text": "OK: anmelden   BACK: abbrechen"
- },
- "a000f97c": {
-  "en": "OK: send   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK: senden   BACK: abbrechen"
- },
- "7a1da0b4": {
-  "en": "OK: post   BACK: cancel",
-  "ru": "OK: отправить   BACK: отменить",
-  "text": "OK: posten   BACK: abbrechen"
- },
- "4bff5478": {
-  "en": "OK: save   BACK: cancel",
-  "ru": "OK: сохранить   BACK: отменить",
-  "text": "OK: speichern   BACK: abbrechen"
- },
- "70e3f7ea": {
-  "en": "Tournament",
-  "ru": "Турнир",
-  "text": "Turnier"
- },
- "5542d75b": {
-  "en": "Chess · ",
-  "ru": "Шахматы · ",
-  "text": "Schach · "
- },
- "99d92ee5": {
-  "en": "Input: Russian (phonetic)",
-  "ru": "Ввод: русский (фонетический)",
-  "text": "Eingabe: Russisch (phonetisch)"
- },
- "f298c8d3": {
-  "en": "Input: English",
-  "ru": "Ввод: английский",
-  "text": "Eingabe: Englisch"
- },
- "c79e0520": {
-  "en": "Russian input: phonetic",
-  "ru": "Русский ввод: фонетический",
-  "text": "Russische Eingabe: phonetisch"
- },
- "e8ecae43": {
-  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
-  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
-  "text": "2×Leertaste: RU/EN   Shift oder Rechts nach Buchstabe: groß"
- },
- "cf39d358": {
-  "en": "Not in this mode",
-  "ru": "Недоступно в этом режиме",
-  "text": "Nicht in diesem Modus"
- },
- "56bf77d2": {
-  "en": "Radio test: a restart returns the saved one",
-  "ru": "Тест радио: перезапуск вернёт сохранённое",
-  "text": "Funktest: Neustart stellt Gespeichertes her"
- },
- "a06fdf5a": {
-  "en": "Radio busy, retry",
-  "ru": "Радио занято, повторите",
-  "text": "Funk belegt, erneut"
- },
- "19b6c4b1": {
-  "en": "Radio offline",
-  "ru": "Радио недоступно",
-  "text": "Funk nicht bereit"
- },
- "2ae7cabc": {
-  "en": "Settings saved",
-  "ru": "Настройки сохранены",
-  "text": "Einstellungen gespeichert"
- },
- "bfb7fda0": {
-  "en": "Not sent: radio or route",
-  "ru": "Не отправлено: радио или маршрут",
-  "text": "Nicht gesendet: Funk oder Route"
- },
- "315b16c1": {
-  "en": "Radio busy, try again",
-  "ru": "Радио занято, повторите",
-  "text": "Funk belegt, erneut versuchen"
- },
- "0691ba75": {
-  "en": "Path reset: next message floods",
-  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
-  "text": "Pfad gelöscht: nächste Nachricht per Flood"
- },
- "7a14a9e8": {
-  "en": "Path reset failed",
-  "ru": "Не удалось сбросить путь",
-  "text": "Pfad nicht gelöscht"
- },
- "08d31104": {
-  "en": "OK again removes the contact",
-  "ru": "Нажмите OK ещё раз для удаления",
-  "text": "Nochmals OK entfernt den Kontakt"
- },
- "17781681": {
-  "en": "Contact removed; its next advert adds it again",
-  "ru": "Контакт удалён; новое объявление вернёт его",
-  "text": "Kontakt entfernt; nächste Ankündigung fügt ihn wieder hinzu"
- },
- "3e33cd0f": {
-  "en": "Cannot remove while sending",
-  "ru": "Нельзя удалить во время отправки",
-  "text": "Während des Sendens nicht möglich"
- },
- "a34dbdc4": {
-  "en": "Name saved",
-  "ru": "Имя сохранено",
-  "text": "Name gespeichert"
- },
- "a64e97e5": {
-  "en": "Name: 1-15 UTF-8 bytes",
-  "ru": "Имя: 1-15 байт UTF-8",
-  "text": "Name: 1-15 Byte UTF-8"
- },
- "184e57b2": {
-  "en": "Region: letters, digits, '-'",
-  "ru": "Регион: буквы, цифры, '-'",
-  "text": "Region: Buchstaben, Ziffern, '-'"
- },
- "cb8d0572": {
-  "en": "Password: 8-63 characters",
-  "ru": "Пароль: 8-63 символа",
-  "text": "Passwort: 8-63 Zeichen"
- },
- "d4544911": {
-  "en": "Name: 1-24 UTF-8 bytes",
-  "ru": "Имя: 1-24 байта UTF-8",
-  "text": "Name: 1-24 Byte UTF-8"
- },
- "0b2e473c": {
-  "en": "Not in this mode: Settings > Device mode",
-  "ru": "Недоступно в этом режиме: Настройки > Режим работы",
-  "text": "Nicht in diesem Modus: Einstellungen > Gerätemodus"
- },
- "cea9ae4c": {
-  "en": "Node announced",
-  "ru": "Узел объявлен",
-  "text": "Angekündigt"
- },
- "5b43376d": {
-  "en": "Announcement failed",
-  "ru": "Не удалось объявить узел",
-  "text": "Ankündigung fehlgeschlagen"
- },
- "aa9ad8ae": {
-  "en": "Message queued",
-  "ru": "Сообщение в очереди",
-  "text": "Nachricht in Warteschlange"
- },
- "5035dc01": {
-  "en": "Cannot send: empty, full queue or radio",
-  "ru": "Не отправлено: текст, очередь или радио",
-  "text": "Nicht gesendet: leer, Warteschlange voll oder Funk"
- },
- "7a7a7a09": {
-  "en": "Waiting for GPS fix",
-  "ru": "Ожидание GPS-позиции",
-  "text": "Warte auf GPS-Fix"
- },
- "916ad0e6": {
-  "en": "This node has not shared GPS",
-  "ru": "Узел пока не передал GPS",
-  "text": "Knoten hat kein GPS geteilt"
- },
- "26314428": {
-  "en": "This board is now the beacon",
-  "ru": "Эта плата — маяк",
-  "text": "Diese Platine ist jetzt Beacon"
- },
- "c3f96c6f": {
-  "en": "This board is now the sensor",
-  "ru": "Эта плата — приёмник",
-  "text": "Diese Platine ist jetzt Empfänger"
- },
- "a4a4ec2c": {
-  "en": "Peak reset",
-  "ru": "Пик сброшен",
-  "text": "Spitze weg"
- },
- "8b1ba9b1": {
-  "en": "Map unavailable",
-  "ru": "Карта недоступна",
-  "text": "Karte nicht verfügbar"
- },
- "dfaaae87": {
-  "en": "Settings not saved",
-  "ru": "Настройки не сохранены",
-  "text": "Einstellungen nicht gespeichert"
- },
- "9777035b": {
-  "en": "OK again: turn off",
-  "ru": "Ещё раз OK: выключить",
-  "text": "Nochmal OK: ausschalten"
- },
- "a0b9db2e": {
-  "en": "Nothing to save",
-  "ru": "Изменений нет",
-  "text": "Nichts zu speichern"
- },
- "fd2cfcf6": {
-  "en": "No previous settings",
-  "ru": "Прежних настроек нет",
-  "text": "Keine vorigen Werte"
- },
- "20434332": {
-  "en": "Radio settings changed",
-  "ru": "Настройки радио изменены",
-  "text": "Funkeinstellungen geändert"
- },
- "0a9fb2e4": {
-  "en": "Internet over Wi-Fi is off in this mode",
-  "ru": "Интернет по Wi-Fi выключен в этом режиме",
-  "text": "Internet über Wi-Fi in diesem Modus aus"
- },
- "b477e636": {
-  "en": "Public key: ",
-  "ru": "Открытый ключ: ",
-  "text": "Öffentl. Schlüssel: "
- },
- "1992c148": {
-  "en": "Position shared",
-  "ru": "Позиция передана",
-  "text": "Position geteilt"
- },
- "3d7566e2": {
-  "en": "Calibration saved",
-  "ru": "Калибровка сохранена",
-  "text": "Kalibrierung gespeichert"
- },
- "338a95a4": {
-  "en": "Rotate wider, at least 20 seconds",
-  "ru": "Вращайте шире, не менее 20 секунд",
-  "text": "Weiter drehen, mindestens 20 Sekunden"
- },
- "f96aca09": {
-  "en": "Rotate in all directions",
-  "ru": "Вращайте устройство во все стороны",
-  "text": "Gerät in alle Richtungen drehen"
- },
- "c3938153": {
-  "en": "No signal selected",
-  "ru": "Сигнал не выбран",
-  "text": "Kein Signal gewählt"
- },
- "51fd901e": {
-  "en": "Calibrating: keep the area still for 10 s",
-  "ru": "Калибровка: 10 с без движения в зоне",
-  "text": "Kalibrierung: 10 s keine Bewegung im Bereich"
- },
- "9b3514a0": {
-  "en": "Needs a heard beacon",
-  "ru": "Нужен услышанный маяк",
-  "text": "Beacon muss empfangen werden"
- },
- "fa65940f": {
-  "en": "Ping on",
-  "ru": "Звук пеленга включён",
-  "text": "Peilton an"
- },
- "21bdb533": {
-  "en": "Device sound is off in settings",
-  "ru": "Звук устройства выключен в настройках",
-  "text": "Gerätetöne in Einstellungen aus"
- },
- "d3c484a4": {
-  "en": "Ping off",
-  "ru": "Звук пеленга выключен",
-  "text": "Peilton aus"
- },
- "ff8d187c": {
-  "en": "OK again: erase old data",
-  "ru": "Ещё раз OK: стереть",
-  "text": "Nochmals OK: alte Daten löschen"
- },
- "78ae1f77": {
-  "en": "Storage created, restart",
-  "ru": "Создано, перезапуск",
-  "text": "Speicher angelegt, Neustart"
- },
- "0eb32dbe": {
-  "en": "Encryption test passed",
-  "ru": "Проверка шифрования пройдена",
-  "text": "Kryptotest bestanden"
- },
- "4d624476": {
-  "en": "Encryption test failed",
-  "ru": "Ошибка шифрования",
-  "text": "Kryptotest fehlgeschlagen"
- },
- "48fa6389": {
-  "en": "Latin letters, digits and symbols only",
-  "ru": "Только латиница, цифры и символы",
-  "text": "Nur lateinische Buchstaben, Ziffern, Symbole"
- },
- "47cf8db9": {
-  "en": "New message from ",
-  "ru": "Сообщение от ",
-  "text": "Nachricht von "
- },
- "2d151551": {
-  "en": "Delivered to ",
-  "ru": "Доставлено: ",
-  "text": "Zugestellt an "
- },
- "53c958eb": {
-  "en": "Queued: waiting for delivery",
-  "ru": "Ожидание подтверждения",
-  "text": "Warteschlange: wartet auf Zustellung"
- },
- "25fb6d11": {
-  "en": "Queued: broadcast",
-  "ru": "Сообщение в общем чате отправляется",
-  "text": "Warteschlange: Rundsendung"
- },
- "404ceb1a": {
-  "en": "No delivery ACK",
-  "ru": "Получатель не подтвердил доставку",
-  "text": "Kein Zustell-ACK"
- },
- "35b6fabd": {
-  "en": "Radio TX error",
-  "ru": "Ошибка передачи по радио",
-  "text": "Funk-Sendefehler"
- },
- "ddebda8a": {
-  "en": "No repeat heard",
-  "ru": "Повтор не услышан",
-  "text": "Keine Wiederhol. gehört"
- },
- "ad42f13e": {
-  "en": "No delivery ACK",
-  "ru": "Нет подтверждения доставки",
-  "text": "Kein Zustell-ACK"
- },
- "f27689ea": {
-  "en": "Network nearby: ",
-  "ru": "Рядом сеть: ",
-  "text": "Netz in der Nähe: "
- },
- "ee53d4ee": {
-  "en": " · Settings > Radio",
-  "ru": " · Настройки › Радио",
-  "text": " · Einstellungen › Funk"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "An"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Aus"
- },
- "c7a51453": {
-  "en": "Reduced",
-  "ru": "Меньше движения",
-  "text": "Reduziert"
- },
- "30b1f47d": {
-  "en": "Channel",
-  "ru": "Канал",
-  "text": "Kanal"
- },
- "7a35be2d": {
-  "en": "All messages read",
-  "ru": "Все сообщения прочитаны",
-  "text": "Alle Nachrichten gelesen"
- },
- "d7961dd2": {
-  "en": "UTF-8 byte limit: ",
-  "ru": "Лимит байт UTF-8: ",
-  "text": "UTF-8-Bytelimit: "
- },
- "78219be4": {
-  "en": "Clock not set",
-  "ru": "Время не установлено",
-  "text": "Uhr nicht gestellt"
- },
- "5fdc2c68": {
-  "en": "Sunday",
-  "ru": "воскресенье",
-  "text": "Sonntag"
- },
- "28602bcb": {
-  "en": "Monday",
-  "ru": "понедельник",
-  "text": "Montag"
- },
- "c29ee76a": {
-  "en": "Tuesday",
-  "ru": "вторник",
-  "text": "Dienstag"
- },
- "bffed2ec": {
-  "en": "Wednesday",
-  "ru": "среда",
-  "text": "Mittwoch"
- },
- "e556b4a9": {
-  "en": "Thursday",
-  "ru": "четверг",
-  "text": "Donnerstag"
- },
- "eabd49b9": {
-  "en": "Friday",
-  "ru": "пятница",
-  "text": "Freitag"
- },
- "6391ad44": {
-  "en": "Saturday",
-  "ru": "суббота",
-  "text": "Samstag"
- },
- "b6e1a436": {
-  "en": "January",
-  "ru": "января",
-  "text": "Januar"
- },
- "90807320": {
-  "en": "February",
-  "ru": "февраля",
-  "text": "Februar"
- },
- "490ebdb3": {
-  "en": "March",
-  "ru": "марта",
-  "text": "März"
- },
- "12affdd6": {
-  "en": "April",
-  "ru": "апреля",
-  "text": "April"
- },
- "b8b5122f": {
-  "en": "May",
-  "ru": "мая",
-  "text": "Mai"
- },
- "ab1a581a": {
-  "en": "June",
-  "ru": "июня",
-  "text": "Juni"
- },
- "c39091a2": {
-  "en": "July",
-  "ru": "июля",
-  "text": "Juli"
- },
- "0f1156cb": {
-  "en": "August",
-  "ru": "августа",
-  "text": "August"
- },
- "60f6ab26": {
-  "en": "September",
-  "ru": "сентября",
-  "text": "September"
- },
- "98cbe749": {
-  "en": "October",
-  "ru": "октября",
-  "text": "Oktober"
- },
- "9e763213": {
-  "en": "November",
-  "ru": "ноября",
-  "text": "November"
- },
- "4eeb9034": {
-  "en": "December",
-  "ru": "декабря",
-  "text": "Dezember"
- },
- "9c80e40e": {
-  "en": "{weekday}, {month} {day}",
-  "ru": "{weekday}, {day} {month}",
-  "text": "{weekday}, {day}. {month}"
- },
- "c6bda571": {
-  "en": " min",
-  "ru": " мин",
-  "text": " Min."
- },
- "8b6e1e22": {
-  "en": " h",
-  "ru": " ч",
-  "text": " h"
- },
- "1dd263ea": {
-  "en": " d",
-  "ru": " д",
-  "text": " Tg."
- },
- "28541715": {
-  "en": " dB",
-  "ru": " дБ",
-  "text": " dB"
- },
- "d0ba0a93": {
-  "en": "path unknown",
-  "ru": "путь неизвестен",
-  "text": "Pfad unbekannt"
- },
- "4cddae25": {
-  "en": "direct",
-  "ru": "напрямую",
-  "text": "direkt"
- },
- "ced70db7": {
-  "en": {
-   "one": "hop",
-   "other": "hops"
-  },
-  "ru": {
-   "one": "хоп",
-   "few": "хопа",
-   "many": "хопов"
-  },
-  "forms": {
-   "one": "{n} Hop",
-   "other": "{n} Hops"
-  }
- },
- "23f80afc": {
-  "en": "Chat node",
-  "ru": "Чат-узел",
-  "text": "Chat-Knoten"
- },
- "dce9a2fb": {
-  "en": "Repeater",
-  "ru": "Ретранслятор",
-  "text": "Repeater"
- },
- "03bb2b95": {
-  "en": "Room server",
-  "ru": "Сервер комнаты",
-  "text": "Raumserver"
- },
- "fbcdc319": {
-  "en": "Sensor",
-  "ru": "Датчик",
-  "text": "Sensor"
- },
- "fb0ce938": {
-  "en": "Node",
-  "ru": "Узел",
-  "text": "Knoten"
- },
- "a6a26add": {
-  "en": "N",
-  "ru": "С",
-  "text": "N"
- },
- "8a7102a8": {
-  "en": "NE",
-  "ru": "СВ",
-  "text": "NO"
- },
- "bc5fcbef": {
-  "en": "E",
-  "ru": "В",
-  "text": "O"
- },
- "7014dc62": {
-  "en": "SE",
-  "ru": "ЮВ",
-  "text": "SO"
- },
- "7dcf5fc1": {
-  "en": "S",
-  "ru": "Ю",
-  "text": "S"
- },
- "fa4eb15b": {
-  "en": "SW",
-  "ru": "ЮЗ",
-  "text": "SW"
- },
- "96d57542": {
-  "en": "W",
-  "ru": "З",
-  "text": "W"
- },
- "99609c59": {
-  "en": "NW",
-  "ru": "СЗ",
-  "text": "NW"
- },
- "c122103d": {
-  "en": " m",
-  "ru": " м",
-  "text": " m"
- },
- "2f0a99c6": {
-  "en": " km",
-  "ru": " км",
-  "text": " km"
- },
- "767dd86f": {
-  "en": "Chats",
-  "ru": "Чаты",
-  "text": "Chats"
- },
- "be41ddda": {
-  "en": "Map",
-  "ru": "Карта",
-  "text": "Karte"
- },
- "e0fef172": {
-  "en": "Nodes",
-  "ru": "Узлы",
-  "text": "Knoten"
- },
- "54eed9b7": {
-  "en": "Navigation",
-  "ru": "Навигация",
-  "text": "Navigation"
- },
- "95a9f71d": {
-  "en": "Settings",
-  "ru": "Настройки",
-  "text": "Einstellungen"
- },
- "a9ef56b3": {
-  "en": "Radio",
-  "ru": "Радио",
-  "text": "Funk"
- },
- "021121c7": {
-  "en": "Screen & device",
-  "ru": "Экран и устройство",
-  "text": "Anzeige & Gerät"
- },
- "6d9242a4": {
-  "en": "Connections",
-  "ru": "Подключения",
-  "text": "Verbindungen"
- },
- "08f13ce4": {
-  "en": "Packets",
-  "ru": "Пакеты",
-  "text": "Pakete"
- },
- "5dc971de": {
-  "en": "Spectrum",
-  "ru": "Спектр",
-  "text": "Spektrum"
- },
- "1e1fe6d3": {
-  "en": "Module health",
-  "ru": "Состояние модулей",
-  "text": "Modulstatus"
- },
- "13db9cb2": {
-  "en": "Keys",
-  "ru": "Клавиши",
-  "text": "Tasten"
- },
- "7a9fed24": {
-  "en": "Saved maps",
-  "ru": "Сохранённые карты",
-  "text": "Gespeicherte Karten"
- },
- "613fda65": {
-  "en": "Radar: signals",
-  "ru": "Радар: сигналы",
-  "text": "Radar: Signale"
- },
- "20138dbc": {
-  "en": "Homing",
-  "ru": "Пеленг",
-  "text": "Peilung"
- },
- "77001ca0": {
-  "en": "Radar: motion (CSI)",
-  "ru": "Радар: движение (CSI)",
-  "text": "Radar: Bewegung (CSI)"
- },
- "abc6508d": {
-  "en": "Internet over Wi-Fi",
-  "ru": "Интернет по Wi-Fi",
-  "text": "Internet über Wi-Fi"
- },
- "21ed1545": {
-  "en": "Chess",
-  "ru": "Шахматы",
-  "text": "Schach"
- },
- "171b883c": {
-  "en": "New chess game",
-  "ru": "Новая партия",
-  "text": "Neue Schachpartie"
- },
- "74549647": {
-  "en": "New tournament",
-  "ru": "Новый турнир",
-  "text": "Neues Turnier"
- },
- "fa63d9cb": {
-  "en": "Pet",
-  "ru": "Питомец",
-  "text": "Haustier"
- },
- "0dd48b86": {
-  "en": "Dice",
-  "ru": "Кости",
-  "text": "Würfel"
- },
- "24f56b02": {
-  "en": "Quick counter",
-  "ru": "Быстрый счётчик",
-  "text": "Schnellzähler"
- },
- "d108e9cf": {
-  "en": "Wardrive",
-  "ru": "Вардрайв",
-  "text": "Wardriving"
- },
- "cfde1dc9": {
-  "en": "Quick send",
-  "ru": "Быстрая отправка",
-  "text": "Schnell senden"
- },
- "c1c1a690": {
-  "en": "Server and route",
-  "ru": "Сервер и маршрут",
-  "text": "Server und Route"
- },
- "969e0815": {
-  "en": "Device mode",
-  "ru": "Режим работы",
-  "text": "Gerätemodus"
- },
- "9d66fca4": {
-  "en": "Add a channel",
-  "ru": "Добавить канал",
-  "text": "Kanal hinzufügen"
- },
- "4f63d746": {
-  "en": "Room server",
-  "ru": "Комната",
-  "text": "Raumserver"
- },
- "1809e055": {
-  "en": "Repeater",
-  "ru": "Репитер",
-  "text": "Repeater"
- },
- "6a4fb7b4": {
-  "en": "Internet",
-  "ru": "Интернет",
-  "text": "Internet"
- },
- "d6404c3c": {
-  "en": "All off",
-  "ru": "Всё выключено",
-  "text": "Alles aus"
- },
- "2aef0bab": {
-  "en": {
-   "one": "new",
-   "other": "new"
-  },
-  "ru": {
-   "one": "новое",
-   "few": "новых",
-   "many": "новых"
-  },
-  "forms": {
-   "one": "{n} neu",
-   "other": "{n} neu"
-  }
- },
- "d04d1711": {
-  "en": {
-   "one": "message",
-   "other": "messages"
-  },
-  "ru": {
-   "one": "сообщение",
-   "few": "сообщения",
-   "many": "сообщений"
-  },
-  "forms": {
-   "one": "{n} Nachricht",
-   "other": "{n} Nachrichten"
-  }
- },
- "6d76d314": {
-  "en": " of ",
-  "ru": " из ",
-  "text": " von "
- },
- "015405e4": {
-  "en": " nearby",
-  "ru": " рядом",
-  "text": " erreichbar"
- },
- "2a76df25": {
-  "en": "GPS: searching",
-  "ru": "GPS: поиск",
-  "text": "GPS: Suche"
- },
- "68b4f3f9": {
-  "en": "GPS off",
-  "ru": "GPS выключен",
-  "text": "GPS aus"
- },
- "8909ac1f": {
-  "en": {
-   "one": "sat",
-   "other": "sats"
-  },
-  "ru": {
-   "one": "спутник",
-   "few": "спутника",
-   "many": "спутников"
-  },
-  "forms": {
-   "one": "{n} Sat.",
-   "other": "{n} Sat."
-  }
- },
- "81fe7504": {
-  "en": "Online map",
-  "ru": "Онлайн-карта",
-  "text": "Online-Karte"
- },
- "d3a5328b": {
-  "en": "No SD card",
-  "ru": "Нет SD-карты",
-  "text": "Keine SD-Karte"
- },
- "69cf6474": {
-  "en": "No maps yet",
-  "ru": "Карт пока нет",
-  "text": "Noch keine Karten"
- },
- "08d8e8c9": {
-  "en": "Radar",
-  "ru": "Радар",
-  "text": "Radar"
- },
- "3efed7d9": {
-  "en": "Off",
-  "ru": "Выключен",
-  "text": "Aus"
- },
- "15c8d462": {
-  "en": {
-   "one": "point",
-   "other": "points"
-  },
-  "ru": {
-   "one": "точка",
-   "few": "точки",
-   "many": "точек"
-  },
-  "forms": {
-   "one": "{n} Punkt",
-   "other": "{n} Punkte"
-  }
- },
- "480bf3f5": {
-  "en": "Checkers",
-  "ru": "Шашки",
-  "text": "Dame"
- },
- "86e57321": {
-  "en": "Sea battle",
-  "ru": "Морской бой",
-  "text": "Seeschlacht"
- },
- "7226324f": {
-  "en": "Solitaire",
-  "ru": "Косынка",
-  "text": "Solitär"
- },
- "d3cc0c6b": {
-  "en": "Connect",
-  "ru": "Связь",
-  "text": "Verbindung"
- },
- "33c54309": {
-  "en": "Module health",
-  "ru": "Модули",
-  "text": "Module"
- },
- "ccae0228": {
-  "en": "All OK",
-  "ru": "Всё в норме",
-  "text": "Alles OK"
- },
- "a0b97800": {
-  "en": {
-   "one": "fault",
-   "other": "faults"
-  },
-  "ru": {
-   "one": "ошибка",
-   "few": "ошибки",
-   "many": "ошибок"
-  },
-  "forms": {
-   "one": "{n} Fehler",
-   "other": "{n} Fehler"
-  }
- },
- "226808f5": {
-  "en": "Radio, screen",
-  "ru": "Радио, экран",
-  "text": "Funk, Anzeige"
- },
- "c583dac8": {
-  "en": "Daily paper",
-  "ru": "Газета дня",
-  "text": "Tageszeitung"
- },
- "9e61ffe9": {
-  "en": " MHz · SF",
-  "ru": " МГц · SF",
-  "text": " MHz · SF"
- },
- "704528a8": {
-  "en": "Radio error ",
-  "ru": "Ошибка радио ",
-  "text": "Funkfehler "
- },
- "b784e416": {
-  "en": "Open",
-  "ru": "Открыть",
-  "text": "Öffnen"
- },
- "64010381": {
-  "en": "Lock",
-  "ru": "Блок",
-  "text": "Sperren"
- },
- "8244dadc": {
-  "en": " waiting",
-  "ru": " ждут",
-  "text": " warten"
- },
- "2ff2b907": {
-  "en": {
-   "one": "app",
-   "other": "apps"
-  },
-  "ru": {
-   "one": "приложение",
-   "few": "приложения",
-   "many": "приложений"
-  },
-  "forms": {
-   "one": "{n} App",
-   "other": "{n} Apps"
-  }
- },
- "86f6e8f7": {
-  "en": "Folders and order: web page or app",
-  "ru": "Папки и порядок: веб-страница или приложение",
-  "text": "Ordner und Reihenfolge: Webseite oder App"
- },
- "8cbf76ce": {
-  "en": "No apps in this folder",
-  "ru": "В папке нет приложений",
-  "text": "Keine Apps im Ordner"
- },
- "d3ced5d8": {
-  "en": "Menu",
-  "ru": "Меню",
-  "text": "Menü"
- },
- "7c285a3c": {
-  "en": "Select",
-  "ru": "Выбор",
-  "text": "Wählen"
- },
- "6bb58bc8": {
-  "en": "Hashtag, name and key, new, heard on air",
-  "ru": "Хештег, ключ, новый, услышанный в эфире",
-  "text": "Hashtag, Name und Schlüssel, neu, gehört"
- },
- "2b67ee1b": {
-  "en": "You: ",
-  "ru": "Вы: ",
-  "text": "Ich: "
- },
- "162429ce": {
-  "en": "No messages yet",
-  "ru": "Сообщений ещё нет",
-  "text": "Noch keine Nachrichten"
- },
- "9161fba7": {
-  "en": "Open MeshCore channel",
-  "ru": "Открытый канал MeshCore",
-  "text": "Offener MeshCore-Kanal"
- },
- "8e999555": {
-  "en": "Open channel · no messages yet",
-  "ru": "Открытый канал · сообщений нет",
-  "text": "Offener Kanal · keine Nachrichten"
- },
- "0237fb5c": {
-  "en": "Private channel · no messages yet",
-  "ru": "Закрытый канал · сообщений нет",
-  "text": "Privater Kanal · keine Nachrichten"
- },
- "20a26a8e": {
-  "en": "Read all",
-  "ru": "Прочитать всё",
-  "text": "Alles lesen"
- },
- "9172b7d6": {
-  "en": "Private channel · senders unverified · no ACK",
-  "ru": "Закрытый канал · без подтверждений",
-  "text": "Privater Kanal · Absender ungeprüft · kein ACK"
- },
- "7360652d": {
-  "en": "Open channel · senders unverified · no ACK",
-  "ru": "Открытый канал · без подтверждений",
-  "text": "Offener Kanal · Absender ungeprüft · kein ACK"
- },
- "5b522704": {
-  "en": "logged in",
-  "ru": "вход выполнен",
-  "text": "angemeldet"
- },
- "06b58098": {
-  "en": "log in: node card > Server",
-  "ru": "войдите: карточка узла > Сервер",
-  "text": "anmelden: Knotenkarte > Server"
- },
- "b86cfa5d": {
-  "en": "Not in contacts",
-  "ru": "Нет в контактах",
-  "text": "Nicht in Kontakten"
- },
- "514d3458": {
-  "en": "not confirmed",
-  "ru": "не подтверждено",
-  "text": "unbestätigt"
- },
- "f951850c": {
-  "en": "No messages yet",
-  "ru": "Сообщений пока нет",
-  "text": "Noch keine Nachrichten"
- },
- "dff4c599": {
-  "en": "Type and press OK to send",
-  "ru": "Наберите текст и нажмите OK",
-  "text": "Text eingeben, OK zum Senden"
- },
- "89d27660": {
-  "en": "Message...",
-  "ru": "Сообщение...",
-  "text": "Nachricht..."
- },
- "f353a373": {
-  "en": "2x space: RU/EN",
-  "ru": "2×пробел: RU/EN",
-  "text": "2×Leertaste: RU/EN"
- },
- "03b2add1": {
-  "en": "Send",
-  "ru": "Отпр.",
-  "text": "Senden"
- },
- "0e65cf1d": {
-  "en": "Reply",
-  "ru": "Ответить",
-  "text": "Antworten"
- },
- "a1d3f60b": {
-  "en": "hold OK",
-  "ru": "удерж. OK",
-  "text": "OK halten"
- },
- "a23ea557": {
-  "en": "Layout",
-  "ru": "Раскладка",
-  "text": "Belegung"
- },
- "d345a7e1": {
-  "en": "2x space",
-  "ru": "2×пробел",
-  "text": "2×Leertaste"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "Ermittle Standort per IP..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "Benötigt Wi-Fi-Internet oder SD-Karte"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "Wi-Fi verbinden oder Karte laden"
- },
- "f70b6fa8": {
-  "en": "GPS will take over after a fix",
-  "ru": "После GPS-фиксации карта перейдёт к ней",
-  "text": "GPS übernimmt nach dem Fix"
- },
- "088500dd": {
-  "en": "Connections > Internet over Wi-Fi",
-  "ru": "Связь > Интернет по Wi-Fi",
-  "text": "Verbindung > Internet über Wi-Fi"
- },
- "4dbd6570": {
-  "en": "Downloading map...",
-  "ru": "Загрузка карты из интернета...",
-  "text": "Karte wird geladen..."
- },
- "43fc9cc9": {
-  "en": "Reading map from SD...",
-  "ru": "Чтение карты с SD...",
-  "text": "Lese Karte von SD..."
- },
- "7f780606": {
-  "en": "Tiles unavailable",
-  "ru": "Тайлы недоступны",
-  "text": "Kacheln nicht verfügbar"
- },
- "947716e6": {
-  "en": "This zoom is not downloaded",
-  "ru": "Этот масштаб не загружен",
-  "text": "Diese Zoomstufe fehlt"
- },
- "5d4af6bf": {
-  "en": "+/- zoom · Wi-Fi internet loads maps",
-  "ru": "+/- масштаб · интернет по Wi-Fi",
-  "text": "+/- Zoom · Karten über Wi-Fi-Internet"
- },
- "ade18178": {
-  "en": "Offline map",
-  "ru": "Офлайн-карта",
-  "text": "Offline-Karte"
- },
- "85b905aa": {
-  "en": " · loading",
-  "ru": " · загрузка",
-  "text": " · lädt"
- },
- "abea9faa": {
-  "en": "GPS off",
-  "ru": "GPS выкл",
-  "text": "GPS aus"
- },
- "46b2c002": {
-  "en": "GPS: old date",
-  "ru": "GPS: старая дата",
-  "text": "GPS: altes Datum"
- },
- "3db61861": {
-  "en": "Route",
-  "ru": "Маршрут",
-  "text": "Route"
- },
- "2c425015": {
-  "en": "Pan",
-  "ru": "Сдвиг",
-  "text": "Schieben"
- },
- "ecc9ef8c": {
-  "en": "Zoom",
-  "ru": "Масштаб",
-  "text": "Zoom"
- },
- "c6e21243": {
-  "en": "Following",
-  "ru": "Следую",
-  "text": "Folgen"
- },
- "a1bb0c43": {
-  "en": "To GPS",
-  "ru": "К GPS",
-  "text": "Zu GPS"
- },
- "cbdba42f": {
-  "en": "Maps",
-  "ru": "Карты",
-  "text": "Karten"
- },
- "4dff575f": {
-  "en": "No saved maps",
-  "ru": "Сохранённых карт нет",
-  "text": "Keine Karten gespeichert"
- },
- "d8772b41": {
-  "en": "Upload a map via Wi-Fi or USB",
-  "ru": "Загрузите карту по Wi-Fi или USB",
-  "text": "Karte per Wi-Fi oder USB laden"
- },
- "0e82977b": {
-  "en": {
-   "one": "tile on SD",
-   "other": "tiles on SD"
-  },
-  "ru": {
-   "one": "тайл на SD",
-   "few": "тайла на SD",
-   "many": "тайлов на SD"
-  },
-  "forms": {
-   "one": "{n} Kachel auf SD",
-   "other": "{n} Kacheln auf SD"
-  }
- },
- "5bf49151": {
-  "en": "No nodes discovered yet",
-  "ru": "Узлы пока не обнаружены",
-  "text": "Noch keine Knoten gefunden"
- },
- "18721989": {
-  "en": "ADV sends your announcement",
-  "ru": "ADV отправит ваше объявление",
-  "text": "ADV: eigene Ankündigung senden"
- },
- "5d2fc914": {
-  "en": "saved",
-  "ru": "сохранён",
-  "text": "gespeichert"
- },
- "10322163": {
-  "en": "On map",
-  "ru": "На карте",
-  "text": "Auf Karte"
- },
- "d8735ad9": {
-  "en": "Announce",
-  "ru": "Объявить",
-  "text": "Ankündigen"
- },
- "8c87b0a8": {
-  "en": "Play with ",
-  "ru": "Играть с ",
-  "text": "Spielen mit "
- },
- "54326f87": {
-  "en": "Rated or friendly",
-  "ru": "На рейтинг или товарищеская",
-  "text": "Gewertet oder freundschaftlich"
- },
- "fc82f8da": {
-  "en": "Russian draughts",
-  "ru": "Русские шашки",
-  "text": "Russische Dame"
- },
- "e6106db4": {
-  "en": "Ten ships each",
-  "ru": "По десять кораблей",
-  "text": "Je zehn Schiffe"
- },
  "6cfcb203": {
   "en": "Choose",
   "ru": "Выбрать",
@@ -3073,11 +1213,6 @@
   "en": "Room",
   "ru": "Комната",
   "text": "Raum"
- },
- "4ac9ad0f": {
-  "en": "Message",
-  "ru": "Написать",
-  "text": "Schreiben"
  },
  "3f10fa6d": {
   "en": "Reset path",
@@ -3194,6 +1329,11 @@
   "ru": "Компас",
   "text": "Kompass"
  },
+ "deefba04": {
+  "en": "Unavailable",
+  "ru": "Недоступен",
+  "text": "Nicht verfügbar"
+ },
  "8425f8b4": {
   "en": "calibrated",
   "ru": "откалиброван",
@@ -3203,6 +1343,41 @@
   "en": "needs calibration",
   "ru": "нужна калибровка",
   "text": "Kalibrierung nötig"
+ },
+ "2933373c": {
+  "en": "Share position",
+  "ru": "Передать позицию",
+  "text": "Position teilen"
+ },
+ "99350bbe": {
+  "en": "Save calibration",
+  "ru": "Сохранить",
+  "text": "Speichern"
+ },
+ "b2101b4f": {
+  "en": "Calibration",
+  "ru": "Калибровка",
+  "text": "Kalibrierung"
+ },
+ "be03afd4": {
+  "en": "Calibrate compass",
+  "ru": "Калибровать",
+  "text": "Kompass kalibrieren"
+ },
+ "d9601486": {
+  "en": "Advert with GPS",
+  "ru": "Объявление с GPS",
+  "text": "Ankündigung mit GPS"
+ },
+ "b895df5f": {
+  "en": "Needs a fresh GPS fix",
+  "ru": "Нужна свежая позиция GPS",
+  "text": "Aktueller GPS-Fix nötig"
+ },
+ "6dd71d5b": {
+  "en": "Keep flat as you turn",
+  "ru": "Поворот горизонтально",
+  "text": "Waagerecht drehen"
  },
  "ff725bd0": {
   "en": {
@@ -3219,11 +1394,6 @@
    "other": "{n} Messwerte"
   }
  },
- "2933373c": {
-  "en": "Share position",
-  "ru": "Передать позицию",
-  "text": "Position teilen"
- },
  "b5aff4ec": {
   "en": "Finish calibration",
   "ru": "Завершить калибровку",
@@ -3233,16 +1403,6 @@
   "en": "Calibrate compass",
   "ru": "Калибровать компас",
   "text": "Kompass kalibrieren"
- },
- "d9601486": {
-  "en": "Advert with GPS",
-  "ru": "Объявление с GPS",
-  "text": "Ankündigung mit GPS"
- },
- "b895df5f": {
-  "en": "Needs a fresh GPS fix",
-  "ru": "Нужна свежая позиция GPS",
-  "text": "Aktueller GPS-Fix nötig"
  },
  "c672f313": {
   "en": "Rotate in all directions",
@@ -3638,6 +1798,11 @@
   "en": "Keyboard orientation",
   "ru": "Ориентация клавиатуры",
   "text": "Tastaturausrichtung"
+ },
+ "90b005fe": {
+  "en": "Melodies",
+  "ru": "Мелодии",
+  "text": "Melodien"
  },
  "30e40a74": {
   "en": "Turn off",
@@ -4229,6 +2394,1961 @@
   "ru": "Выберите получателя",
   "text": "Empfänger wählen"
  },
+ "c7bed36b": {
+  "en": "choose",
+  "ru": "выбор",
+  "text": "wählen"
+ },
+ "f26a580c": {
+  "en": "select",
+  "ru": "выбрать",
+  "text": "auswählen"
+ },
+ "2c480101": {
+  "en": "send",
+  "ru": "слать",
+  "text": "senden"
+ },
+ "997f20d4": {
+  "en": "exit",
+  "ru": "выход",
+  "text": "beenden"
+ },
+ "bf27012a": {
+  "en": "Save changes",
+  "ru": "Сохранить изменения",
+  "text": "Änderungen speichern"
+ },
+ "9817a867": {
+  "en": "No changes",
+  "ru": "Нет изменений",
+  "text": "Keine Änderungen"
+ },
+ "8759568a": {
+  "en": "Edit name",
+  "ru": "Изменить имя",
+  "text": "Name ändern"
+ },
+ "a33a94f9": {
+  "en": "Cancel",
+  "ru": "Отмена",
+  "text": "Abbrechen"
+ },
+ "9cd3c842": {
+  "en": "Keep",
+  "ru": "Оставить",
+  "text": "Behalten"
+ },
+ "4c9c5885": {
+  "en": "Return",
+  "ru": "Вернуть",
+  "text": "Zurück"
+ },
+ "c2d572ce": {
+  "en": "Test",
+  "ru": "Тест",
+  "text": "Test"
+ },
+ "3f7e1a1c": {
+  "en": "Found",
+  "ru": "Найденные",
+  "text": "Gefunden"
+ },
+ "9deec0c8": {
+  "en": "Type",
+  "ru": "Ввести",
+  "text": "Eingeben"
+ },
+ "9a8267a9": {
+  "en": "Change",
+  "ru": "Изменить",
+  "text": "Ändern"
+ },
+ "0b905bda": {
+  "en": "Save",
+  "ru": "Сохранить",
+  "text": "Speichern"
+ },
+ "ca4fcb20": {
+  "en": "Next value",
+  "ru": "Дальше",
+  "text": "Weiter"
+ },
+ "eccc8fe2": {
+  "en": "Wi-Fi access point",
+  "ru": "Точка доступа Wi-Fi",
+  "text": "Wi-Fi-Access-Point"
+ },
+ "e4fe0cf0": {
+  "en": "Web chat and map upload",
+  "ru": "Веб-чат и загрузка карт",
+  "text": "Web-Chat und Karten-Upload"
+ },
+ "bd132d01": {
+  "en": "Off",
+  "ru": "Выключена",
+  "text": "Aus"
+ },
+ "061557aa": {
+  "en": "MeshCore identity",
+  "ru": "Ключ MeshCore",
+  "text": "MeshCore-Identität"
+ },
+ "01f31114": {
+  "en": "Networks",
+  "ru": "Сети",
+  "text": "Netze"
+ },
+ "e6b593c8": {
+  "en": "Toggle",
+  "ru": "Переключить",
+  "text": "Umschalten"
+ },
+ "80266824": {
+  "en": "Wrong password or refused: ",
+  "ru": "Неверный пароль или отказ: ",
+  "text": "Falsches Passwort oder abgelehnt: "
+ },
+ "c2aec922": {
+  "en": "No answer from ",
+  "ru": "Нет ответа от ",
+  "text": "Keine Antwort von "
+ },
+ "4aea721f": {
+  "en": "No saved network in range",
+  "ru": "Сохранённых сетей рядом нет",
+  "text": "Kein gespeichertes Netz in Reichweite"
+ },
+ "77943e26": {
+  "en": "Connection lost",
+  "ru": "Связь с сетью потеряна",
+  "text": "Verbindung verloren"
+ },
+ "3517d70a": {
+  "en": "Wi-Fi scan failed",
+  "ru": "Сбой поиска сетей",
+  "text": "Wi-Fi-Suche: Fehler"
+ },
+ "c0a8f4d6": {
+  "en": "Wi-Fi scan timed out",
+  "ru": "Поиск сетей не завершился",
+  "text": "Wi-Fi-Suche: Zeitüberschreitung"
+ },
+ "84fb5225": {
+  "en": "Clock not set",
+  "ru": "Часы не установлены",
+  "text": "Uhr nicht gestellt"
+ },
+ "d85b75c4": {
+  "en": "SSID 1-32 bytes, password empty or 8-63",
+  "ru": "Имя 1-32 байта, пароль пустой или 8-63",
+  "text": "SSID 1-32 Byte, Passwort leer oder 8-63"
+ },
+ "32e3b1d4": {
+  "en": "Tile is not 256 or 512 px",
+  "ru": "Тайл не 256/512 пикселей",
+  "text": "Kachel nicht 256 oder 512 px"
+ },
+ "a218bb10": {
+  "en": "Not a PNG image",
+  "ru": "Сервер вернул не PNG",
+  "text": "Kein PNG-Bild"
+ },
+ "9b52bbc9": {
+  "en": "No location",
+  "ru": "Положение по IP не найдено",
+  "text": "Kein Standort per IP"
+ },
+ "fe92dca2": {
+  "en": "SD full: web tiles not cached",
+  "ru": "SD заполнена: тайлы не сохраняются",
+  "text": "SD voll: Web-Kacheln nicht gespeichert"
+ },
+ "45646152": {
+  "en": "Wi-Fi client on",
+  "ru": "Wi-Fi-клиент включён",
+  "text": "Wi-Fi-Client an"
+ },
+ "71a638af": {
+  "en": "Wi-Fi client off",
+  "ru": "Wi-Fi-клиент выключен",
+  "text": "Wi-Fi-Client aus"
+ },
+ "674356ff": {
+  "en": "Connecting to ",
+  "ru": "Подключение к ",
+  "text": "Verbinde mit "
+ },
+ "6fa9102f": {
+  "en": "Forgotten: ",
+  "ru": "Забыта: ",
+  "text": "Vergessen: "
+ },
+ "a2c6b137": {
+  "en": "Searching...",
+  "ru": "Поиск сетей...",
+  "text": "Suche..."
+ },
+ "18631a5c": {
+  "en": "Wi-Fi client",
+  "ru": "Wi-Fi-клиент",
+  "text": "Wi-Fi-Client"
+ },
+ "397eff34": {
+  "en": "Turn the client on to find networks",
+  "ru": "Включите клиент, чтобы найти сети",
+  "text": "Client einschalten, um Netze zu finden"
+ },
+ "d54b728f": {
+  "en": "Searching for networks...",
+  "ru": "Поиск сетей...",
+  "text": "Suche nach Netzen..."
+ },
+ "292b3500": {
+  "en": "connected",
+  "ru": "подключено",
+  "text": "verbunden"
+ },
+ "7dd55181": {
+  "en": "saved",
+  "ru": "сохранена",
+  "text": "gespeichert"
+ },
+ "04f9d959": {
+  "en": "saved, away",
+  "ru": "сохр., не рядом",
+  "text": "gesp., fern"
+ },
+ "c1da06cb": {
+  "en": "open",
+  "ru": "открытая",
+  "text": "offen"
+ },
+ "19405072": {
+  "en": "On/off",
+  "ru": "Вкл/выкл",
+  "text": "An/Aus"
+ },
+ "9ac84c77": {
+  "en": "Connect",
+  "ru": "Подключить",
+  "text": "Verbinden"
+ },
+ "89af1769": {
+  "en": "Forget",
+  "ru": "Забыть",
+  "text": "Vergessen"
+ },
+ "08a7df66": {
+  "en": "Rescan",
+  "ru": "Обновить",
+  "text": "Neu suchen"
+ },
+ "f1102a51": {
+  "en": "@ (input language)",
+  "ru": "@ (язык ввода)",
+  "text": "@ (Eingabesprache)"
+ },
+ "64ca9615": {
+  "en": "hold ADV (GPS)",
+  "ru": "удерж. ADV (GPS)",
+  "text": "ADV halten (GPS)"
+ },
+ "2b18cfad": {
+  "en": "Left",
+  "ru": "Влево",
+  "text": "Links"
+ },
+ "734cec5d": {
+  "en": "Up",
+  "ru": "Вверх",
+  "text": "Hoch"
+ },
+ "2a7c8f4e": {
+  "en": "Down",
+  "ru": "Вниз",
+  "text": "Runter"
+ },
+ "6e1282a0": {
+  "en": "Right",
+  "ru": "Вправо",
+  "text": "Rechts"
+ },
+ "e3077ca9": {
+  "en": "space",
+  "ru": "пробел",
+  "text": "Leer"
+ },
+ "d609b7de": {
+  "en": "Keyboard",
+  "ru": "Клавиатура",
+  "text": "Tastatur"
+ },
+ "837d5b49": {
+  "en": "n/a",
+  "ru": "нет",
+  "text": "k.A."
+ },
+ "aef230e2": {
+  "en": "Relayed",
+  "ru": "Переслано",
+  "text": "Weitergel."
+ },
+ "ebd1789d": {
+  "en": "Rejected",
+  "ru": "Отклонено",
+  "text": "Abgelehnt"
+ },
+ "9e543f5c": {
+  "en": "Uptime",
+  "ru": "Работа",
+  "text": "Laufzeit"
+ },
+ "a6022a7a": {
+  "en": "Boot ",
+  "ru": "Загрузка ",
+  "text": "Start "
+ },
+ "fd249ae3": {
+  "en": " · last key: ",
+  "ru": " · последняя клавиша: ",
+  "text": " · letzte Taste: "
+ },
+ "fe8668ce": {
+  "en": "Crypto test + sound",
+  "ru": "Тест шифрования и звука",
+  "text": "Kryptotest + Ton"
+ },
+ "f769e02b": {
+  "en": "Create storage...",
+  "ru": "Создать хранилище...",
+  "text": "Speicher anlegen..."
+ },
+ "46b8241c": {
+  "en": "Ball, swipe",
+  "ru": "Шар, свайп",
+  "text": "Kugel, Wischen"
+ },
+ "39012b21": {
+  "en": "Move: menu, lists, map",
+  "ru": "Перемещение: меню, списки, карта",
+  "text": "Bewegen: Menü, Listen, Karte"
+ },
+ "a9849595": {
+  "en": "Click",
+  "ru": "Нажатие",
+  "text": "Klick"
+ },
+ "ad13b2cf": {
+  "en": "Open / send",
+  "ru": "Открыть / отправить",
+  "text": "Öffnen / Senden"
+ },
+ "8082be11": {
+  "en": "Hold ball",
+  "ru": "Удерж. шар",
+  "text": "Kugel halten"
+ },
+ "da9299e5": {
+  "en": "Unlock; in chat: Russian layout",
+  "ru": "Вход; в чате: русская раскладка",
+  "text": "Entsperren; im Chat: russ. Belegung"
+ },
+ "85013777": {
+  "en": "Tap",
+  "ru": "Касание",
+  "text": "Tippen"
+ },
+ "e96df6ee": {
+  "en": "Open; hints below are keys; title: back",
+  "ru": "Открыть; кнопки внизу; заголовок - назад",
+  "text": "Öffnen; unten: Tasten; Titel: zurück"
+ },
+ "dd425d56": {
+  "en": "Delete; with no text: back",
+  "ru": "Удалить; без текста: назад",
+  "text": "Löschen; ohne Text: zurück"
+ },
+ "609be88e": {
+  "en": "in text: switch RU/EN",
+  "ru": "в тексте: RU/EN",
+  "text": "im Text: RU/EN wechseln"
+ },
+ "de82dc1b": {
+  "en": "Map: saved maps",
+  "ru": "Карта: список карт",
+  "text": "Karte: gesp. Karten"
+ },
+ "1e70c4ca": {
+  "en": "Map zoom",
+  "ru": "Масштаб карты",
+  "text": "Karten-Zoom"
+ },
+ "75783192": {
+  "en": "Nodes: show on map",
+  "ru": "Узлы: показать на карте",
+  "text": "Knoten: auf Karte zeigen"
+ },
+ "1bd6e4b7": {
+  "en": "Menu: DEL until the tiles",
+  "ru": "Меню: DEL до плиток",
+  "text": "Menü: DEL bis zu den Kacheln"
+ },
+ "33009871": {
+  "en": "Swipe",
+  "ru": "Свайп",
+  "text": "Wischen"
+ },
+ "2074bc0c": {
+  "en": "Hold",
+  "ru": "Удержание",
+  "text": "Halten"
+ },
+ "3cffc912": {
+  "en": "Unlock the screen",
+  "ru": "Вход с экрана блокировки",
+  "text": "Bildschirm entsperren"
+ },
+ "086c1efc": {
+  "en": "Keyboard key: input language",
+  "ru": "Клавиша клавиатуры: язык ввода",
+  "text": "Tastaturtaste: Eingabesprache"
+ },
+ "216b5bf2": {
+  "en": "Lock the screen",
+  "ru": "Заблокировать экран",
+  "text": "Bildschirm sperren"
+ },
+ "2859bebb": {
+  "en": "Map · P snaps to nodes · M for tools",
+  "ru": "Карта · P выбор узлов · M инструменты",
+  "text": "Karte · P Knoten · M Werkzeuge"
+ },
+ "ffad6b6e": {
+  "en": "Menu",
+  "ru": "Главное меню",
+  "text": "Hauptmenü"
+ },
+ "e446fc2f": {
+  "en": "Previous screen",
+  "ru": "Предыдущий экран",
+  "text": "Vorheriger Bildschirm"
+ },
+ "60ca84b7": {
+  "en": "Announce this node; hold: GPS on/off",
+  "ru": "Объявить узел; удерж.: GPS вкл/выкл",
+  "text": "Knoten ankündigen; halten: GPS an/aus"
+ },
+ "1d4452cb": {
+  "en": "function key, not Sym+@: RU/EN in chat",
+  "ru": "функц. клавиша (не Sym+@): RU/EN в чате",
+  "text": "Funktionstaste, nicht Sym+@: RU/EN im Chat"
+ },
+ "db1e8e1b": {
+  "en": "Lock screen (there is no microphone)",
+  "ru": "Блокировка (микрофона нет)",
+  "text": "Bildschirm sperren (kein Mikrofon)"
+ },
+ "a21c0730": {
+  "en": "Open / send; twice or hold: unlock",
+  "ru": "Открыть / отправить; дважды или удерж.: вход",
+  "text": "Öffnen / Senden; 2× oder halten: entsperren"
+ },
+ "9fb377cf": {
+  "en": "in text: switch RU/EN; Right: capital",
+  "ru": "в тексте: RU/EN; -> : заглавная",
+  "text": "im Text: RU/EN wechseln; Rechts: groß"
+ },
+ "7311d31b": {
+  "en": "Russian layout",
+  "ru": "Русская раскладка",
+  "text": "Russ. Belegung"
+ },
+ "08d56a77": {
+  "en": {
+   "one": "new message",
+   "other": "new messages"
+  },
+  "ru": {
+   "one": "новое сообщение",
+   "few": "новых сообщения",
+   "many": "новых сообщений"
+  },
+  "forms": {
+   "one": "{n} neue Nachricht",
+   "other": "{n} neue Nachrichten"
+  }
+ },
+ "127b4873": {
+  "en": "Unlock to read",
+  "ru": "Разблокируйте, чтобы прочитать",
+  "text": "Zum Lesen entsperren"
+ },
+ "12ff5cad": {
+  "en": "Last from ",
+  "ru": "Последнее от ",
+  "text": "Zuletzt von "
+ },
+ "7a531229": {
+  "en": "The repeater keeps relaying",
+  "ru": "Репитер продолжает пересылку",
+  "text": "Der Repeater leitet weiter"
+ },
+ "f3158c93": {
+  "en": "The room keeps serving members",
+  "ru": "Комната продолжает работать",
+  "text": "Der Raum bedient weiter Mitglieder"
+ },
+ "2bc700f4": {
+  "en": "Radio and GPS keep working",
+  "ru": "Радио и GPS продолжают работать",
+  "text": "Funk und GPS laufen weiter"
+ },
+ "b72fb804": {
+  "en": "Radio error",
+  "ru": "Ошибка радио",
+  "text": "Funkfehler"
+ },
+ "863c4afd": {
+  "en": "Twice or hold: the game",
+  "ru": "Дважды или удерж.: партия",
+  "text": "2× oder halten: Partie"
+ },
+ "6179a213": {
+  "en": "Twice or hold: unlock",
+  "ru": "Дважды или удерж.: вход",
+  "text": "2× oder halten: entsperren"
+ },
+ "d8b27ae3": {
+  "en": "Name",
+  "ru": "Название",
+  "text": "Name"
+ },
+ "06e4383f": {
+  "en": "Network key · 64 hex",
+  "ru": "Ключ сети · 64 hex",
+  "text": "Netzschlüssel · 64 hex"
+ },
+ "5bb9392e": {
+  "en": "Tournament name",
+  "ru": "Название турнира",
+  "text": "Turniername"
+ },
+ "4257ae5d": {
+  "en": "Pet name",
+  "ru": "Имя питомца",
+  "text": "Tiername"
+ },
+ "f12916a4": {
+  "en": "Counter name",
+  "ru": "Имя счётчика",
+  "text": "Zählername"
+ },
+ "7b04c300": {
+  "en": "Region of the channel",
+  "ru": "Регион канала",
+  "text": "Region des Kanals"
+ },
+ "4b20829b": {
+  "en": "Wi-Fi password: ",
+  "ru": "Пароль Wi-Fi: ",
+  "text": "Wi-Fi-Passwort: "
+ },
+ "1fc05d6f": {
+  "en": "Device name",
+  "ru": "Имя устройства",
+  "text": "Gerätename"
+ },
+ "20676a92": {
+  "en": " bytes",
+  "ru": " байт",
+  "text": " Byte"
+ },
+ "47f20831": {
+  "en": "Saved after a successful login",
+  "ru": "Сохраняется после удачного входа",
+  "text": "Nach erfolgreicher Anmeldung gespeichert"
+ },
+ "ad5eec0a": {
+  "en": "As in the MeshCore app: ver, get name, neighbors...",
+  "ru": "Как в приложении MeshCore: ver, get name, neighbors...",
+  "text": "Wie in der MeshCore-App: ver, get name, neighbors..."
+ },
+ "74df0d68": {
+  "en": "As on repeaters: msk, sao...; empty: none",
+  "ru": "Как на репитерах: msk, sao...; пусто - нет",
+  "text": "Wie auf Repeatern: msk, sao...; leer: keine"
+ },
+ "7b6f9672": {
+  "en": "As on repeaters: msk, sao...; empty: default",
+  "ru": "Как на репитерах: msk, sao...; пусто - по умолчанию",
+  "text": "Wie auf Repeatern: msk, sao...; leer: Standard"
+ },
+ "60fa6a70": {
+  "en": "8-63 characters; -> after a letter: capital",
+  "ru": "8-63 символа; -> после буквы: заглавная",
+  "text": "8-63 Zeichen; -> nach Buchstabe: groß"
+ },
+ "e96a0252": {
+  "en": "OK: log in   BACK: cancel",
+  "ru": "OK: войти   BACK: отменить",
+  "text": "OK: anmelden   BACK: abbrechen"
+ },
+ "a000f97c": {
+  "en": "OK: send   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK: senden   BACK: abbrechen"
+ },
+ "7a1da0b4": {
+  "en": "OK: post   BACK: cancel",
+  "ru": "OK: отправить   BACK: отменить",
+  "text": "OK: posten   BACK: abbrechen"
+ },
+ "4bff5478": {
+  "en": "OK: save   BACK: cancel",
+  "ru": "OK: сохранить   BACK: отменить",
+  "text": "OK: speichern   BACK: abbrechen"
+ },
+ "70e3f7ea": {
+  "en": "Tournament",
+  "ru": "Турнир",
+  "text": "Turnier"
+ },
+ "5542d75b": {
+  "en": "Chess · ",
+  "ru": "Шахматы · ",
+  "text": "Schach · "
+ },
+ "99d92ee5": {
+  "en": "Input: Russian (phonetic)",
+  "ru": "Ввод: русский (фонетический)",
+  "text": "Eingabe: Russisch (phonetisch)"
+ },
+ "f298c8d3": {
+  "en": "Input: English",
+  "ru": "Ввод: английский",
+  "text": "Eingabe: Englisch"
+ },
+ "c79e0520": {
+  "en": "Russian input: phonetic",
+  "ru": "Русский ввод: фонетический",
+  "text": "Russische Eingabe: phonetisch"
+ },
+ "e8ecae43": {
+  "en": "2x space: RU/EN   Shift or Right after a letter: capital",
+  "ru": "2×пробел: RU/EN   Shift или -> после буквы: заглавная",
+  "text": "2×Leertaste: RU/EN   Shift oder Rechts nach Buchstabe: groß"
+ },
+ "cf39d358": {
+  "en": "Not in this mode",
+  "ru": "Недоступно в этом режиме",
+  "text": "Nicht in diesem Modus"
+ },
+ "56bf77d2": {
+  "en": "Radio test: a restart returns the saved one",
+  "ru": "Тест радио: перезапуск вернёт сохранённое",
+  "text": "Funktest: Neustart stellt Gespeichertes her"
+ },
+ "a06fdf5a": {
+  "en": "Radio busy, retry",
+  "ru": "Радио занято, повторите",
+  "text": "Funk belegt, erneut"
+ },
+ "19b6c4b1": {
+  "en": "Radio offline",
+  "ru": "Радио недоступно",
+  "text": "Funk nicht bereit"
+ },
+ "2ae7cabc": {
+  "en": "Settings saved",
+  "ru": "Настройки сохранены",
+  "text": "Einstellungen gespeichert"
+ },
+ "aca858df": {
+  "en": "Action changed · check and press OK",
+  "ru": "Действие изменилось · проверьте и нажмите OK",
+  "text": "Aktion geändert · prüfen, OK"
+ },
+ "bfb7fda0": {
+  "en": "Not sent: radio or route",
+  "ru": "Не отправлено: радио или маршрут",
+  "text": "Nicht gesendet: Funk oder Route"
+ },
+ "315b16c1": {
+  "en": "Radio busy, try again",
+  "ru": "Радио занято, повторите",
+  "text": "Funk belegt, erneut versuchen"
+ },
+ "0691ba75": {
+  "en": "Path reset: next message floods",
+  "ru": "Путь сброшен: следующее сообщение пойдёт flood",
+  "text": "Pfad gelöscht: nächste Nachricht per Flood"
+ },
+ "7a14a9e8": {
+  "en": "Path reset failed",
+  "ru": "Не удалось сбросить путь",
+  "text": "Pfad nicht gelöscht"
+ },
+ "08d31104": {
+  "en": "OK again removes the contact",
+  "ru": "Нажмите OK ещё раз для удаления",
+  "text": "Nochmals OK entfernt den Kontakt"
+ },
+ "17781681": {
+  "en": "Contact removed; its next advert adds it again",
+  "ru": "Контакт удалён; новое объявление вернёт его",
+  "text": "Kontakt entfernt; nächste Ankündigung fügt ihn wieder hinzu"
+ },
+ "3e33cd0f": {
+  "en": "Cannot remove while sending",
+  "ru": "Нельзя удалить во время отправки",
+  "text": "Während des Sendens nicht möglich"
+ },
+ "a34dbdc4": {
+  "en": "Name saved",
+  "ru": "Имя сохранено",
+  "text": "Name gespeichert"
+ },
+ "a64e97e5": {
+  "en": "Name: 1-15 UTF-8 bytes",
+  "ru": "Имя: 1-15 байт UTF-8",
+  "text": "Name: 1-15 Byte UTF-8"
+ },
+ "184e57b2": {
+  "en": "Region: letters, digits, '-'",
+  "ru": "Регион: буквы, цифры, '-'",
+  "text": "Region: Buchstaben, Ziffern, '-'"
+ },
+ "cb8d0572": {
+  "en": "Password: 8-63 characters",
+  "ru": "Пароль: 8-63 символа",
+  "text": "Passwort: 8-63 Zeichen"
+ },
+ "d4544911": {
+  "en": "Name: 1-24 UTF-8 bytes",
+  "ru": "Имя: 1-24 байта UTF-8",
+  "text": "Name: 1-24 Byte UTF-8"
+ },
+ "0b2e473c": {
+  "en": "Not in this mode: Settings > Device mode",
+  "ru": "Недоступно в этом режиме: Настройки > Режим работы",
+  "text": "Nicht in diesem Modus: Einstellungen > Gerätemodus"
+ },
+ "cea9ae4c": {
+  "en": "Node announced",
+  "ru": "Узел объявлен",
+  "text": "Angekündigt"
+ },
+ "5b43376d": {
+  "en": "Announcement failed",
+  "ru": "Не удалось объявить узел",
+  "text": "Ankündigung fehlgeschlagen"
+ },
+ "aa9ad8ae": {
+  "en": "Message queued",
+  "ru": "Сообщение в очереди",
+  "text": "Nachricht in Warteschlange"
+ },
+ "5035dc01": {
+  "en": "Cannot send: empty, full queue or radio",
+  "ru": "Не отправлено: текст, очередь или радио",
+  "text": "Nicht gesendet: leer, Warteschlange voll oder Funk"
+ },
+ "7a7a7a09": {
+  "en": "Waiting for GPS fix",
+  "ru": "Ожидание GPS-позиции",
+  "text": "Warte auf GPS-Fix"
+ },
+ "916ad0e6": {
+  "en": "This node has not shared GPS",
+  "ru": "Узел пока не передал GPS",
+  "text": "Knoten hat kein GPS geteilt"
+ },
+ "26314428": {
+  "en": "This board is now the beacon",
+  "ru": "Эта плата — маяк",
+  "text": "Diese Platine ist jetzt Beacon"
+ },
+ "c3f96c6f": {
+  "en": "This board is now the sensor",
+  "ru": "Эта плата — приёмник",
+  "text": "Diese Platine ist jetzt Empfänger"
+ },
+ "a4a4ec2c": {
+  "en": "Peak reset",
+  "ru": "Пик сброшен",
+  "text": "Spitze weg"
+ },
+ "8b1ba9b1": {
+  "en": "Map unavailable",
+  "ru": "Карта недоступна",
+  "text": "Karte nicht verfügbar"
+ },
+ "dfaaae87": {
+  "en": "Settings not saved",
+  "ru": "Настройки не сохранены",
+  "text": "Einstellungen nicht gespeichert"
+ },
+ "9777035b": {
+  "en": "OK again: turn off",
+  "ru": "Ещё раз OK: выключить",
+  "text": "Nochmal OK: ausschalten"
+ },
+ "a0b9db2e": {
+  "en": "Nothing to save",
+  "ru": "Изменений нет",
+  "text": "Nichts zu speichern"
+ },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Kontakte"
+ },
+ "fd2cfcf6": {
+  "en": "No previous settings",
+  "ru": "Прежних настроек нет",
+  "text": "Keine vorigen Werte"
+ },
+ "20434332": {
+  "en": "Radio settings changed",
+  "ru": "Настройки радио изменены",
+  "text": "Funkeinstellungen geändert"
+ },
+ "0a9fb2e4": {
+  "en": "Internet over Wi-Fi is off in this mode",
+  "ru": "Интернет по Wi-Fi выключен в этом режиме",
+  "text": "Internet über Wi-Fi in diesem Modus aus"
+ },
+ "b477e636": {
+  "en": "Public key: ",
+  "ru": "Открытый ключ: ",
+  "text": "Öffentl. Schlüssel: "
+ },
+ "1992c148": {
+  "en": "Position shared",
+  "ru": "Позиция передана",
+  "text": "Position geteilt"
+ },
+ "3d7566e2": {
+  "en": "Calibration saved",
+  "ru": "Калибровка сохранена",
+  "text": "Kalibrierung gespeichert"
+ },
+ "338a95a4": {
+  "en": "Rotate wider, at least 20 seconds",
+  "ru": "Вращайте шире, не менее 20 секунд",
+  "text": "Weiter drehen, mindestens 20 Sekunden"
+ },
+ "f96aca09": {
+  "en": "Rotate in all directions",
+  "ru": "Вращайте устройство во все стороны",
+  "text": "Gerät in alle Richtungen drehen"
+ },
+ "c3938153": {
+  "en": "No signal selected",
+  "ru": "Сигнал не выбран",
+  "text": "Kein Signal gewählt"
+ },
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "An"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Aus"
+ },
+ "51fd901e": {
+  "en": "Calibrating: keep the area still for 10 s",
+  "ru": "Калибровка: 10 с без движения в зоне",
+  "text": "Kalibrierung: 10 s keine Bewegung im Bereich"
+ },
+ "9b3514a0": {
+  "en": "Needs a heard beacon",
+  "ru": "Нужен услышанный маяк",
+  "text": "Beacon muss empfangen werden"
+ },
+ "fa65940f": {
+  "en": "Ping on",
+  "ru": "Звук пеленга включён",
+  "text": "Peilton an"
+ },
+ "21bdb533": {
+  "en": "Device sound is off in settings",
+  "ru": "Звук устройства выключен в настройках",
+  "text": "Gerätetöne in Einstellungen aus"
+ },
+ "d3c484a4": {
+  "en": "Ping off",
+  "ru": "Звук пеленга выключен",
+  "text": "Peilton aus"
+ },
+ "ff8d187c": {
+  "en": "OK again: erase old data",
+  "ru": "Ещё раз OK: стереть",
+  "text": "Nochmals OK: alte Daten löschen"
+ },
+ "78ae1f77": {
+  "en": "Storage created, restart",
+  "ru": "Создано, перезапуск",
+  "text": "Speicher angelegt, Neustart"
+ },
+ "0eb32dbe": {
+  "en": "Encryption test passed",
+  "ru": "Проверка шифрования пройдена",
+  "text": "Kryptotest bestanden"
+ },
+ "4d624476": {
+  "en": "Encryption test failed",
+  "ru": "Ошибка шифрования",
+  "text": "Kryptotest fehlgeschlagen"
+ },
+ "48fa6389": {
+  "en": "Latin letters, digits and symbols only",
+  "ru": "Только латиница, цифры и символы",
+  "text": "Nur lateinische Buchstaben, Ziffern, Symbole"
+ },
+ "47cf8db9": {
+  "en": "New message from ",
+  "ru": "Сообщение от ",
+  "text": "Nachricht von "
+ },
+ "2d151551": {
+  "en": "Delivered to ",
+  "ru": "Доставлено: ",
+  "text": "Zugestellt an "
+ },
+ "53c958eb": {
+  "en": "Queued: waiting for delivery",
+  "ru": "Ожидание подтверждения",
+  "text": "Warteschlange: wartet auf Zustellung"
+ },
+ "25fb6d11": {
+  "en": "Queued: broadcast",
+  "ru": "Сообщение в общем чате отправляется",
+  "text": "Warteschlange: Rundsendung"
+ },
+ "404ceb1a": {
+  "en": "No delivery ACK",
+  "ru": "Получатель не подтвердил доставку",
+  "text": "Kein Zustell-ACK"
+ },
+ "35b6fabd": {
+  "en": "Radio TX error",
+  "ru": "Ошибка передачи по радио",
+  "text": "Funk-Sendefehler"
+ },
+ "ddebda8a": {
+  "en": "No repeat heard",
+  "ru": "Повтор не услышан",
+  "text": "Keine Wiederhol. gehört"
+ },
+ "ad42f13e": {
+  "en": "No delivery ACK",
+  "ru": "Нет подтверждения доставки",
+  "text": "Kein Zustell-ACK"
+ },
+ "f27689ea": {
+  "en": "Network nearby: ",
+  "ru": "Рядом сеть: ",
+  "text": "Netz in der Nähe: "
+ },
+ "ee53d4ee": {
+  "en": " · Settings > Radio",
+  "ru": " · Настройки › Радио",
+  "text": " · Einstellungen › Funk"
+ },
+ "c7a51453": {
+  "en": "Reduced",
+  "ru": "Меньше движения",
+  "text": "Reduziert"
+ },
+ "30b1f47d": {
+  "en": "Channel",
+  "ru": "Канал",
+  "text": "Kanal"
+ },
+ "7a35be2d": {
+  "en": "All messages read",
+  "ru": "Все сообщения прочитаны",
+  "text": "Alle Nachrichten gelesen"
+ },
+ "d7961dd2": {
+  "en": "UTF-8 byte limit: ",
+  "ru": "Лимит байт UTF-8: ",
+  "text": "UTF-8-Bytelimit: "
+ },
+ "78219be4": {
+  "en": "Clock not set",
+  "ru": "Время не установлено",
+  "text": "Uhr nicht gestellt"
+ },
+ "5fdc2c68": {
+  "en": "Sunday",
+  "ru": "воскресенье",
+  "text": "Sonntag"
+ },
+ "28602bcb": {
+  "en": "Monday",
+  "ru": "понедельник",
+  "text": "Montag"
+ },
+ "c29ee76a": {
+  "en": "Tuesday",
+  "ru": "вторник",
+  "text": "Dienstag"
+ },
+ "bffed2ec": {
+  "en": "Wednesday",
+  "ru": "среда",
+  "text": "Mittwoch"
+ },
+ "e556b4a9": {
+  "en": "Thursday",
+  "ru": "четверг",
+  "text": "Donnerstag"
+ },
+ "eabd49b9": {
+  "en": "Friday",
+  "ru": "пятница",
+  "text": "Freitag"
+ },
+ "6391ad44": {
+  "en": "Saturday",
+  "ru": "суббота",
+  "text": "Samstag"
+ },
+ "b6e1a436": {
+  "en": "January",
+  "ru": "января",
+  "text": "Januar"
+ },
+ "90807320": {
+  "en": "February",
+  "ru": "февраля",
+  "text": "Februar"
+ },
+ "490ebdb3": {
+  "en": "March",
+  "ru": "марта",
+  "text": "März"
+ },
+ "12affdd6": {
+  "en": "April",
+  "ru": "апреля",
+  "text": "April"
+ },
+ "b8b5122f": {
+  "en": "May",
+  "ru": "мая",
+  "text": "Mai"
+ },
+ "ab1a581a": {
+  "en": "June",
+  "ru": "июня",
+  "text": "Juni"
+ },
+ "c39091a2": {
+  "en": "July",
+  "ru": "июля",
+  "text": "Juli"
+ },
+ "0f1156cb": {
+  "en": "August",
+  "ru": "августа",
+  "text": "August"
+ },
+ "60f6ab26": {
+  "en": "September",
+  "ru": "сентября",
+  "text": "September"
+ },
+ "98cbe749": {
+  "en": "October",
+  "ru": "октября",
+  "text": "Oktober"
+ },
+ "9e763213": {
+  "en": "November",
+  "ru": "ноября",
+  "text": "November"
+ },
+ "4eeb9034": {
+  "en": "December",
+  "ru": "декабря",
+  "text": "Dezember"
+ },
+ "9c80e40e": {
+  "en": "{weekday}, {month} {day}",
+  "ru": "{weekday}, {day} {month}",
+  "text": "{weekday}, {day}. {month}"
+ },
+ "c6bda571": {
+  "en": " min",
+  "ru": " мин",
+  "text": " Min."
+ },
+ "8b6e1e22": {
+  "en": " h",
+  "ru": " ч",
+  "text": " h"
+ },
+ "1dd263ea": {
+  "en": " d",
+  "ru": " д",
+  "text": " Tg."
+ },
+ "28541715": {
+  "en": " dB",
+  "ru": " дБ",
+  "text": " dB"
+ },
+ "d0ba0a93": {
+  "en": "path unknown",
+  "ru": "путь неизвестен",
+  "text": "Pfad unbekannt"
+ },
+ "4cddae25": {
+  "en": "direct",
+  "ru": "напрямую",
+  "text": "direkt"
+ },
+ "ced70db7": {
+  "en": {
+   "one": "hop",
+   "other": "hops"
+  },
+  "ru": {
+   "one": "хоп",
+   "few": "хопа",
+   "many": "хопов"
+  },
+  "forms": {
+   "one": "{n} Hop",
+   "other": "{n} Hops"
+  }
+ },
+ "23f80afc": {
+  "en": "Chat node",
+  "ru": "Чат-узел",
+  "text": "Chat-Knoten"
+ },
+ "dce9a2fb": {
+  "en": "Repeater",
+  "ru": "Ретранслятор",
+  "text": "Repeater"
+ },
+ "03bb2b95": {
+  "en": "Room server",
+  "ru": "Сервер комнаты",
+  "text": "Raumserver"
+ },
+ "fbcdc319": {
+  "en": "Sensor",
+  "ru": "Датчик",
+  "text": "Sensor"
+ },
+ "fb0ce938": {
+  "en": "Node",
+  "ru": "Узел",
+  "text": "Knoten"
+ },
+ "a6a26add": {
+  "en": "N",
+  "ru": "С",
+  "text": "N"
+ },
+ "8a7102a8": {
+  "en": "NE",
+  "ru": "СВ",
+  "text": "NO"
+ },
+ "bc5fcbef": {
+  "en": "E",
+  "ru": "В",
+  "text": "O"
+ },
+ "7014dc62": {
+  "en": "SE",
+  "ru": "ЮВ",
+  "text": "SO"
+ },
+ "7dcf5fc1": {
+  "en": "S",
+  "ru": "Ю",
+  "text": "S"
+ },
+ "fa4eb15b": {
+  "en": "SW",
+  "ru": "ЮЗ",
+  "text": "SW"
+ },
+ "96d57542": {
+  "en": "W",
+  "ru": "З",
+  "text": "W"
+ },
+ "99609c59": {
+  "en": "NW",
+  "ru": "СЗ",
+  "text": "NW"
+ },
+ "c122103d": {
+  "en": " m",
+  "ru": " м",
+  "text": " m"
+ },
+ "2f0a99c6": {
+  "en": " km",
+  "ru": " км",
+  "text": " km"
+ },
+ "b3317890": {
+  "en": "Battery saver",
+  "ru": "Энергосбережение",
+  "text": "Energiesparen"
+ },
+ "bfdc6e67": {
+  "en": "Files",
+  "ru": "Файлы",
+  "text": "Dateien"
+ },
+ "dd66c77b": {
+  "en": "Node access",
+  "ru": "Управление узлом",
+  "text": "Knotenzugriff"
+ },
+ "777b7aa5": {
+  "en": "Saved route",
+  "ru": "Сохранённый путь",
+  "text": "Gespeicherte Route"
+ },
+ "767dd86f": {
+  "en": "Chats",
+  "ru": "Чаты",
+  "text": "Chats"
+ },
+ "be41ddda": {
+  "en": "Map",
+  "ru": "Карта",
+  "text": "Karte"
+ },
+ "e0fef172": {
+  "en": "Nodes",
+  "ru": "Узлы",
+  "text": "Knoten"
+ },
+ "c1c1a690": {
+  "en": "Server and route",
+  "ru": "Сервер и маршрут",
+  "text": "Server und Route"
+ },
+ "54eed9b7": {
+  "en": "Navigation",
+  "ru": "Навигация",
+  "text": "Navigation"
+ },
+ "95a9f71d": {
+  "en": "Settings",
+  "ru": "Настройки",
+  "text": "Einstellungen"
+ },
+ "a9ef56b3": {
+  "en": "Radio",
+  "ru": "Радио",
+  "text": "Funk"
+ },
+ "021121c7": {
+  "en": "Screen & device",
+  "ru": "Экран и устройство",
+  "text": "Anzeige & Gerät"
+ },
+ "6d9242a4": {
+  "en": "Connections",
+  "ru": "Подключения",
+  "text": "Verbindungen"
+ },
+ "08f13ce4": {
+  "en": "Packets",
+  "ru": "Пакеты",
+  "text": "Pakete"
+ },
+ "5dc971de": {
+  "en": "Spectrum",
+  "ru": "Спектр",
+  "text": "Spektrum"
+ },
+ "1e1fe6d3": {
+  "en": "Module health",
+  "ru": "Состояние модулей",
+  "text": "Modulstatus"
+ },
+ "13db9cb2": {
+  "en": "Keys",
+  "ru": "Клавиши",
+  "text": "Tasten"
+ },
+ "7a9fed24": {
+  "en": "Saved maps",
+  "ru": "Сохранённые карты",
+  "text": "Gespeicherte Karten"
+ },
+ "613fda65": {
+  "en": "Radar: signals",
+  "ru": "Радар: сигналы",
+  "text": "Radar: Signale"
+ },
+ "20138dbc": {
+  "en": "Homing",
+  "ru": "Пеленг",
+  "text": "Peilung"
+ },
+ "77001ca0": {
+  "en": "Radar: motion (CSI)",
+  "ru": "Радар: движение (CSI)",
+  "text": "Radar: Bewegung (CSI)"
+ },
+ "abc6508d": {
+  "en": "Internet over Wi-Fi",
+  "ru": "Интернет по Wi-Fi",
+  "text": "Internet über Wi-Fi"
+ },
+ "21ed1545": {
+  "en": "Chess",
+  "ru": "Шахматы",
+  "text": "Schach"
+ },
+ "171b883c": {
+  "en": "New chess game",
+  "ru": "Новая партия",
+  "text": "Neue Schachpartie"
+ },
+ "74549647": {
+  "en": "New tournament",
+  "ru": "Новый турнир",
+  "text": "Neues Turnier"
+ },
+ "fa63d9cb": {
+  "en": "Pet",
+  "ru": "Питомец",
+  "text": "Haustier"
+ },
+ "0dd48b86": {
+  "en": "Dice",
+  "ru": "Кости",
+  "text": "Würfel"
+ },
+ "24f56b02": {
+  "en": "Quick counter",
+  "ru": "Быстрый счётчик",
+  "text": "Schnellzähler"
+ },
+ "d108e9cf": {
+  "en": "Wardrive",
+  "ru": "Вардрайв",
+  "text": "Wardriving"
+ },
+ "cfde1dc9": {
+  "en": "Quick send",
+  "ru": "Быстрая отправка",
+  "text": "Schnell senden"
+ },
+ "969e0815": {
+  "en": "Device mode",
+  "ru": "Режим работы",
+  "text": "Gerätemodus"
+ },
+ "9d66fca4": {
+  "en": "Add a channel",
+  "ru": "Добавить канал",
+  "text": "Kanal hinzufügen"
+ },
+ "4f63d746": {
+  "en": "Room server",
+  "ru": "Комната",
+  "text": "Raumserver"
+ },
+ "1809e055": {
+  "en": "Repeater",
+  "ru": "Репитер",
+  "text": "Repeater"
+ },
+ "6a4fb7b4": {
+  "en": "Internet",
+  "ru": "Интернет",
+  "text": "Internet"
+ },
+ "d6404c3c": {
+  "en": "All off",
+  "ru": "Всё выключено",
+  "text": "Alles aus"
+ },
+ "2aef0bab": {
+  "en": {
+   "one": "new",
+   "other": "new"
+  },
+  "ru": {
+   "one": "новое",
+   "few": "новых",
+   "many": "новых"
+  },
+  "forms": {
+   "one": "{n} neu",
+   "other": "{n} neu"
+  }
+ },
+ "d04d1711": {
+  "en": {
+   "one": "message",
+   "other": "messages"
+  },
+  "ru": {
+   "one": "сообщение",
+   "few": "сообщения",
+   "many": "сообщений"
+  },
+  "forms": {
+   "one": "{n} Nachricht",
+   "other": "{n} Nachrichten"
+  }
+ },
+ "6d76d314": {
+  "en": " of ",
+  "ru": " из ",
+  "text": " von "
+ },
+ "015405e4": {
+  "en": " nearby",
+  "ru": " рядом",
+  "text": " erreichbar"
+ },
+ "2a76df25": {
+  "en": "GPS: searching",
+  "ru": "GPS: поиск",
+  "text": "GPS: Suche"
+ },
+ "68b4f3f9": {
+  "en": "GPS off",
+  "ru": "GPS выключен",
+  "text": "GPS aus"
+ },
+ "8909ac1f": {
+  "en": {
+   "one": "sat",
+   "other": "sats"
+  },
+  "ru": {
+   "one": "спутник",
+   "few": "спутника",
+   "many": "спутников"
+  },
+  "forms": {
+   "one": "{n} Sat.",
+   "other": "{n} Sat."
+  }
+ },
+ "81fe7504": {
+  "en": "Online map",
+  "ru": "Онлайн-карта",
+  "text": "Online-Karte"
+ },
+ "d3a5328b": {
+  "en": "No SD card",
+  "ru": "Нет SD-карты",
+  "text": "Keine SD-Karte"
+ },
+ "69cf6474": {
+  "en": "No maps yet",
+  "ru": "Карт пока нет",
+  "text": "Noch keine Karten"
+ },
+ "08d8e8c9": {
+  "en": "Radar",
+  "ru": "Радар",
+  "text": "Radar"
+ },
+ "3efed7d9": {
+  "en": "Off",
+  "ru": "Выключен",
+  "text": "Aus"
+ },
+ "15c8d462": {
+  "en": {
+   "one": "point",
+   "other": "points"
+  },
+  "ru": {
+   "one": "точка",
+   "few": "точки",
+   "many": "точек"
+  },
+  "forms": {
+   "one": "{n} Punkt",
+   "other": "{n} Punkte"
+  }
+ },
+ "480bf3f5": {
+  "en": "Checkers",
+  "ru": "Шашки",
+  "text": "Dame"
+ },
+ "86e57321": {
+  "en": "Sea battle",
+  "ru": "Морской бой",
+  "text": "Seeschlacht"
+ },
+ "7226324f": {
+  "en": "Solitaire",
+  "ru": "Косынка",
+  "text": "Solitär"
+ },
+ "d3cc0c6b": {
+  "en": "Connect",
+  "ru": "Связь",
+  "text": "Verbindung"
+ },
+ "33c54309": {
+  "en": "Module health",
+  "ru": "Модули",
+  "text": "Module"
+ },
+ "ccae0228": {
+  "en": "All OK",
+  "ru": "Всё в норме",
+  "text": "Alles OK"
+ },
+ "a0b97800": {
+  "en": {
+   "one": "fault",
+   "other": "faults"
+  },
+  "ru": {
+   "one": "ошибка",
+   "few": "ошибки",
+   "many": "ошибок"
+  },
+  "forms": {
+   "one": "{n} Fehler",
+   "other": "{n} Fehler"
+  }
+ },
+ "226808f5": {
+  "en": "Radio, screen",
+  "ru": "Радио, экран",
+  "text": "Funk, Anzeige"
+ },
+ "c583dac8": {
+  "en": "Daily paper",
+  "ru": "Газета дня",
+  "text": "Tageszeitung"
+ },
+ "343bef22": {
+  "en": "Trace Path",
+  "ru": "Трассировка",
+  "text": "Pfad verfolgen"
+ },
+ "e75e8299": {
+  "en": "Repeater route",
+  "ru": "Маршрут через репитеры",
+  "text": "Repeater-Route"
+ },
+ "e9bdded1": {
+  "en": "Games",
+  "ru": "Игры",
+  "text": "Spiele"
+ },
+ "9e61ffe9": {
+  "en": " MHz · SF",
+  "ru": " МГц · SF",
+  "text": " MHz · SF"
+ },
+ "704528a8": {
+  "en": "Radio error ",
+  "ru": "Ошибка радио ",
+  "text": "Funkfehler "
+ },
+ "b784e416": {
+  "en": "Open",
+  "ru": "Открыть",
+  "text": "Öffnen"
+ },
+ "64010381": {
+  "en": "Lock",
+  "ru": "Блок",
+  "text": "Sperren"
+ },
+ "8244dadc": {
+  "en": " waiting",
+  "ru": " ждут",
+  "text": " warten"
+ },
+ "2ff2b907": {
+  "en": {
+   "one": "app",
+   "other": "apps"
+  },
+  "ru": {
+   "one": "приложение",
+   "few": "приложения",
+   "many": "приложений"
+  },
+  "forms": {
+   "one": "{n} App",
+   "other": "{n} Apps"
+  }
+ },
+ "86f6e8f7": {
+  "en": "Folders and order: web page or app",
+  "ru": "Папки и порядок: веб-страница или приложение",
+  "text": "Ordner und Reihenfolge: Webseite oder App"
+ },
+ "8cbf76ce": {
+  "en": "No apps in this folder",
+  "ru": "В папке нет приложений",
+  "text": "Keine Apps im Ordner"
+ },
+ "d3ced5d8": {
+  "en": "Menu",
+  "ru": "Меню",
+  "text": "Menü"
+ },
+ "7c285a3c": {
+  "en": "Select",
+  "ru": "Выбор",
+  "text": "Wählen"
+ },
+ "6bb58bc8": {
+  "en": "Hashtag, name and key, new, heard on air",
+  "ru": "Хештег, ключ, новый, услышанный в эфире",
+  "text": "Hashtag, Name und Schlüssel, neu, gehört"
+ },
+ "2b67ee1b": {
+  "en": "You: ",
+  "ru": "Вы: ",
+  "text": "Ich: "
+ },
+ "162429ce": {
+  "en": "No messages yet",
+  "ru": "Сообщений ещё нет",
+  "text": "Noch keine Nachrichten"
+ },
+ "9161fba7": {
+  "en": "Open MeshCore channel",
+  "ru": "Открытый канал MeshCore",
+  "text": "Offener MeshCore-Kanal"
+ },
+ "8e999555": {
+  "en": "Open channel · no messages yet",
+  "ru": "Открытый канал · сообщений нет",
+  "text": "Offener Kanal · keine Nachrichten"
+ },
+ "0237fb5c": {
+  "en": "Private channel · no messages yet",
+  "ru": "Закрытый канал · сообщений нет",
+  "text": "Privater Kanal · keine Nachrichten"
+ },
+ "a7cb76b8": {
+  "en": "Search",
+  "ru": "Искать",
+  "text": "Suchen"
+ },
+ "20a26a8e": {
+  "en": "Read all",
+  "ru": "Прочитать всё",
+  "text": "Alles lesen"
+ },
+ "2ffb6477": {
+  "en": "log in: node card > Node access",
+  "ru": "войдите: карточка узла > Управление",
+  "text": "Anmelden: Knoteninfo > Zugriff"
+ },
+ "06b58098": {
+  "en": "log in: node card > Server",
+  "ru": "войдите: карточка узла > Сервер",
+  "text": "anmelden: Knotenkarte > Server"
+ },
+ "9172b7d6": {
+  "en": "Private channel · senders unverified · no ACK",
+  "ru": "Закрытый канал · без подтверждений",
+  "text": "Privater Kanal · Absender ungeprüft · kein ACK"
+ },
+ "7360652d": {
+  "en": "Open channel · senders unverified · no ACK",
+  "ru": "Открытый канал · без подтверждений",
+  "text": "Offener Kanal · Absender ungeprüft · kein ACK"
+ },
+ "5b522704": {
+  "en": "logged in",
+  "ru": "вход выполнен",
+  "text": "angemeldet"
+ },
+ "b86cfa5d": {
+  "en": "Not in contacts",
+  "ru": "Нет в контактах",
+  "text": "Nicht in Kontakten"
+ },
+ "7c22a2ed": {
+  "en": "Read error",
+  "ru": "Ошибка чтения",
+  "text": "Lesefehler"
+ },
+ "38ad31a0": {
+  "en": "Save failed",
+  "ru": "Ошибка сохранения",
+  "text": "Speichern fehlgeschlagen"
+ },
+ "aeae0ff6": {
+  "en": "Loading",
+  "ru": "Загрузка",
+  "text": "Laden"
+ },
+ "514d3458": {
+  "en": "not confirmed",
+  "ru": "не подтверждено",
+  "text": "unbestätigt"
+ },
+ "f951850c": {
+  "en": "No messages yet",
+  "ru": "Сообщений пока нет",
+  "text": "Noch keine Nachrichten"
+ },
+ "dff4c599": {
+  "en": "Type and press OK to send",
+  "ru": "Наберите текст и нажмите OK",
+  "text": "Text eingeben, OK zum Senden"
+ },
+ "89d27660": {
+  "en": "Message...",
+  "ru": "Сообщение...",
+  "text": "Nachricht..."
+ },
+ "f353a373": {
+  "en": "2x space: RU/EN",
+  "ru": "2×пробел: RU/EN",
+  "text": "2×Leertaste: RU/EN"
+ },
+ "3db61861": {
+  "en": "Route",
+  "ru": "Маршрут",
+  "text": "Route"
+ },
+ "0e65cf1d": {
+  "en": "Reply",
+  "ru": "Ответить",
+  "text": "Antworten"
+ },
+ "03b2add1": {
+  "en": "Send",
+  "ru": "Отпр.",
+  "text": "Senden"
+ },
+ "a1d3f60b": {
+  "en": "hold OK",
+  "ru": "удерж. OK",
+  "text": "OK halten"
+ },
+ "a23ea557": {
+  "en": "Layout",
+  "ru": "Раскладка",
+  "text": "Belegung"
+ },
+ "d345a7e1": {
+  "en": "2x space",
+  "ru": "2×пробел",
+  "text": "2×Leertaste"
+ },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "Ermittle Standort per IP..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "Benötigt Wi-Fi-Internet oder SD-Karte"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "Wi-Fi verbinden oder Karte laden"
+ },
+ "f70b6fa8": {
+  "en": "GPS will take over after a fix",
+  "ru": "После GPS-фиксации карта перейдёт к ней",
+  "text": "GPS übernimmt nach dem Fix"
+ },
+ "088500dd": {
+  "en": "Connections > Internet over Wi-Fi",
+  "ru": "Связь > Интернет по Wi-Fi",
+  "text": "Verbindung > Internet über Wi-Fi"
+ },
+ "4dbd6570": {
+  "en": "Downloading map...",
+  "ru": "Загрузка карты из интернета...",
+  "text": "Karte wird geladen..."
+ },
+ "43fc9cc9": {
+  "en": "Reading map from SD...",
+  "ru": "Чтение карты с SD...",
+  "text": "Lese Karte von SD..."
+ },
+ "7f780606": {
+  "en": "Tiles unavailable",
+  "ru": "Тайлы недоступны",
+  "text": "Kacheln nicht verfügbar"
+ },
+ "947716e6": {
+  "en": "This zoom is not downloaded",
+  "ru": "Этот масштаб не загружен",
+  "text": "Diese Zoomstufe fehlt"
+ },
+ "5d4af6bf": {
+  "en": "+/- zoom · Wi-Fi internet loads maps",
+  "ru": "+/- масштаб · интернет по Wi-Fi",
+  "text": "+/- Zoom · Karten über Wi-Fi-Internet"
+ },
+ "ade18178": {
+  "en": "Offline map",
+  "ru": "Офлайн-карта",
+  "text": "Offline-Karte"
+ },
+ "85b905aa": {
+  "en": " · loading",
+  "ru": " · загрузка",
+  "text": " · lädt"
+ },
+ "abea9faa": {
+  "en": "GPS off",
+  "ru": "GPS выкл",
+  "text": "GPS aus"
+ },
+ "46b2c002": {
+  "en": "GPS: old date",
+  "ru": "GPS: старая дата",
+  "text": "GPS: altes Datum"
+ },
+ "2c425015": {
+  "en": "Pan",
+  "ru": "Сдвиг",
+  "text": "Schieben"
+ },
+ "ecc9ef8c": {
+  "en": "Zoom",
+  "ru": "Масштаб",
+  "text": "Zoom"
+ },
+ "c6e21243": {
+  "en": "Following",
+  "ru": "Следую",
+  "text": "Folgen"
+ },
+ "a1bb0c43": {
+  "en": "To GPS",
+  "ru": "К GPS",
+  "text": "Zu GPS"
+ },
+ "cbdba42f": {
+  "en": "Maps",
+  "ru": "Карты",
+  "text": "Karten"
+ },
+ "4dff575f": {
+  "en": "No saved maps",
+  "ru": "Сохранённых карт нет",
+  "text": "Keine Karten gespeichert"
+ },
+ "d8772b41": {
+  "en": "Upload a map via Wi-Fi or USB",
+  "ru": "Загрузите карту по Wi-Fi или USB",
+  "text": "Karte per Wi-Fi oder USB laden"
+ },
+ "0e82977b": {
+  "en": {
+   "one": "tile on SD",
+   "other": "tiles on SD"
+  },
+  "ru": {
+   "one": "тайл на SD",
+   "few": "тайла на SD",
+   "many": "тайлов на SD"
+  },
+  "forms": {
+   "one": "{n} Kachel auf SD",
+   "other": "{n} Kacheln auf SD"
+  }
+ },
+ "5bf49151": {
+  "en": "No nodes discovered yet",
+  "ru": "Узлы пока не обнаружены",
+  "text": "Noch keine Knoten gefunden"
+ },
+ "18721989": {
+  "en": "ADV sends your announcement",
+  "ru": "ADV отправит ваше объявление",
+  "text": "ADV: eigene Ankündigung senden"
+ },
+ "5d2fc914": {
+  "en": "saved",
+  "ru": "сохранён",
+  "text": "gespeichert"
+ },
+ "4ac9ad0f": {
+  "en": "Message",
+  "ru": "Написать",
+  "text": "Schreiben"
+ },
+ "d8735ad9": {
+  "en": "Announce",
+  "ru": "Объявить",
+  "text": "Ankündigen"
+ },
+ "5ba2fc9a": {
+  "en": "Saved nodes",
+  "ru": "Сохранённые узлы",
+  "text": "Gespeicherte Knoten"
+ },
+ "10322163": {
+  "en": "On map",
+  "ru": "На карте",
+  "text": "Auf Karte"
+ },
+ "8c87b0a8": {
+  "en": "Play with ",
+  "ru": "Играть с ",
+  "text": "Spielen mit "
+ },
+ "54326f87": {
+  "en": "Rated or friendly",
+  "ru": "На рейтинг или товарищеская",
+  "text": "Gewertet oder freundschaftlich"
+ },
+ "fc82f8da": {
+  "en": "Russian draughts",
+  "ru": "Русские шашки",
+  "text": "Russische Dame"
+ },
+ "e6106db4": {
+  "en": "Ten ships each",
+  "ru": "По десять кораблей",
+  "text": "Je zehn Schiffe"
+ },
+ "588ee995": {
+  "en": "OK: next   BACK: cancel",
+  "ru": "OK: далее   BACK: отменить",
+  "text": "OK: weiter   BACK: abbrechen"
+ },
+ "46f06e78": {
+  "en": "OK: create   BACK: cancel",
+  "ru": "OK: создать   BACK: отменить",
+  "text": "OK: erstellen   BACK: abbrechen"
+ },
+ "f2a7febd": {
+  "en": "OK: join   BACK: cancel",
+  "ru": "OK: вступить   BACK: отменить",
+  "text": "OK: beitreten   BACK: abbrechen"
+ },
  "13c4173d": {
   "en": "None",
   "ru": "Без региона",
@@ -4244,15 +4364,20 @@
   "ru": "По умолчанию: нет",
   "text": "Standard: keine"
  },
+ "acc0f007": {
+  "en": "Channel added",
+  "ru": "Канал добавлен",
+  "text": "Kanal hinzugefügt"
+ },
  "8baa6473": {
   "en": "Channel removed",
   "ru": "Канал удалён",
   "text": "Kanal entfernt"
  },
- "acc0f007": {
-  "en": "Channel added",
-  "ru": "Канал добавлен",
-  "text": "Kanal hinzugefügt"
+ "bb68873f": {
+  "en": "Already in this channel",
+  "ru": "Вы уже в этом канале",
+  "text": "Schon in diesem Kanal"
  },
  "adbe8177": {
   "en": "Hash ",
@@ -4274,10 +4399,10 @@
   "ru": "Сканируйте в MeshMesh или приложении MeshCore",
   "text": "Mit MeshMesh oder MeshCore-App scannen"
  },
- "bb68873f": {
-  "en": "Already in this channel",
-  "ru": "Вы уже в этом канале",
-  "text": "Schon in diesem Kanal"
+ "b4ff4ddb": {
+  "en": "8 channels at most",
+  "ru": "Не больше 8 каналов",
+  "text": "Höchstens 8 Kanäle"
  },
  "5364d9de": {
   "en": "Region · OK: save",
@@ -4309,11 +4434,6 @@
   "ru": "Контакт",
   "text": "Kontakt"
  },
- "b4ff4ddb": {
-  "en": "8 channels at most",
-  "ru": "Не больше 8 каналов",
-  "text": "Höchstens 8 Kanäle"
- },
  "34bbbe05": {
   "en": "Region saved",
   "ru": "Регион сохранён",
@@ -4323,6 +4443,11 @@
   "en": "Name: 1-31 bytes",
   "ru": "Имя: 1-31 байт",
   "text": "Name: 1-31 Byte"
+ },
+ "efa35629": {
+  "en": "Key: 32 hex or base64",
+  "ru": "Ключ: 32 hex или base64",
+  "text": "Schlüssel: 32 hex oder base64"
  },
  "9c1eb940": {
   "en": "Discover a chat contact first: ADV",
@@ -4353,11 +4478,6 @@
   "en": "Cannot leave while sending",
   "ru": "Нельзя во время отправки",
   "text": "Während des Sendens nicht möglich"
- },
- "efa35629": {
-  "en": "Key: 32 hex or base64",
-  "ru": "Ключ: 32 hex или base64",
-  "text": "Schlüssel: 32 hex oder base64"
  },
  "a6f0f217": {
   "en": "Not a channel link",
@@ -4464,6 +4584,21 @@
   "ru": "Название канала",
   "text": "Kanalname"
  },
+ "7a0b46f9": {
+  "en": "Public channel of MeshCore",
+  "ru": "Общий канал MeshCore",
+  "text": "Öffentlicher MeshCore-Kanal"
+ },
+ "437ffb06": {
+  "en": "Private channel",
+  "ru": "Закрытый канал",
+  "text": "Privater Kanal"
+ },
+ "71c7250d": {
+  "en": "Hashtag channel",
+  "ru": "Канал-хештег",
+  "text": "Hashtag-Kanal"
+ },
  "7edbb5d8": {
   "en": "Key of ",
   "ru": "Ключ канала ",
@@ -4489,21 +4624,6 @@
   "ru": "То же #имя — тот же канал, что в приложениях MeshCore",
   "text": "Gleicher #Name, gleicher Kanal wie in MeshCore-Apps"
  },
- "7a0b46f9": {
-  "en": "Public channel of MeshCore",
-  "ru": "Общий канал MeshCore",
-  "text": "Öffentlicher MeshCore-Kanal"
- },
- "437ffb06": {
-  "en": "Private channel",
-  "ru": "Закрытый канал",
-  "text": "Privater Kanal"
- },
- "71c7250d": {
-  "en": "Hashtag channel",
-  "ru": "Канал-хештег",
-  "text": "Hashtag-Kanal"
- },
  "a632f05f": {
   "en": "The key is made on this device",
   "ru": "Ключ создаст это устройство",
@@ -4513,21 +4633,6 @@
   "en": "Then the key",
   "ru": "Затем ключ",
   "text": "Dann Schlüssel"
- },
- "588ee995": {
-  "en": "OK: next   BACK: cancel",
-  "ru": "OK: далее   BACK: отменить",
-  "text": "OK: weiter   BACK: abbrechen"
- },
- "46f06e78": {
-  "en": "OK: create   BACK: cancel",
-  "ru": "OK: создать   BACK: отменить",
-  "text": "OK: erstellen   BACK: abbrechen"
- },
- "f2a7febd": {
-  "en": "OK: join   BACK: cancel",
-  "ru": "OK: вступить   BACK: отменить",
-  "text": "OK: beitreten   BACK: abbrechen"
  },
  "7e847eaa": {
   "en": "Games",
@@ -6384,11 +6489,6 @@
   "ru": "Игра удалена",
   "text": "Spiel wurde entfernt"
  },
- "e9bdded1": {
-  "en": "Games",
-  "ru": "Игры",
-  "text": "Spiele"
- },
  "e815b877": {
   "en": "Shuffle",
   "ru": "Перемешать",
@@ -6534,11 +6634,6 @@
   "ru": "Сначала завершите игру",
   "text": "Erst dieses Spiel beenden"
  },
- "63db1444": {
-  "en": "Resign with X",
-  "ru": "Сдаться - клавиша X",
-  "text": "Aufgeben mit X"
- },
  "f6f12c56": {
   "en": "Waiting for the answer",
   "ru": "Ждём ответа",
@@ -6553,6 +6648,11 @@
   "en": "Their shot",
   "ru": "Стреляет соперник",
   "text": "Gegner schießt"
+ },
+ "63db1444": {
+  "en": "Resign with X",
+  "ru": "Сдаться - клавиша X",
+  "text": "Aufgeben mit X"
  },
  "379c2cde": {
   "en": "Game cancelled",
@@ -6749,6 +6849,61 @@
   "ru": "Флот расставлен заново",
   "text": "Flotte neu platziert"
  },
+ "880d342b": {
+  "en": "No more issues",
+  "ru": "Больше выпусков нет",
+  "text": "Keine weiteren Ausgaben"
+ },
+ "506d29a2": {
+  "en": "Message no longer in history",
+  "ru": "Сообщения уже нет в истории",
+  "text": "Nachricht nicht mehr im Verlauf"
+ },
+ "8d008276": {
+  "en": "Camp",
+  "ru": "Лагерь",
+  "text": "Lager"
+ },
+ "c18b8bb5": {
+  "en": "Water",
+  "ru": "Вода",
+  "text": "Wasser"
+ },
+ "e43aff7f": {
+  "en": "Danger",
+  "ru": "Опасность",
+  "text": "Gefahr"
+ },
+ "2e2145a6": {
+  "en": "Meet",
+  "ru": "Встреча",
+  "text": "Treffpunkt"
+ },
+ "72b54478": {
+  "en": "Car",
+  "ru": "Машина",
+  "text": "Auto"
+ },
+ "1989a9ec": {
+  "en": "Flag",
+  "ru": "Флаг",
+  "text": "Flagge"
+ },
+ "1effdc84": {
+  "en": "Zone",
+  "ru": "Зона",
+  "text": "Zone"
+ },
+ "c6f6cfe6": {
+  "en": "Queued",
+  "ru": "В очереди",
+  "text": "In Warteschlange"
+ },
+ "443a9b3b": {
+  "en": "Not sent",
+  "ru": "Не отправлено",
+  "text": "Nicht gesendet"
+ },
  "dde5c0b7": {
   "en": "Radio TX error",
   "ru": "Ошибка передачи",
@@ -6928,11 +7083,6 @@
   "en": "Messages",
   "ru": "Сообщения",
   "text": "Nachrichten"
- },
- "6f228773": {
-  "en": "Notifications",
-  "ru": "Уведомления",
-  "text": "Benachrichtigungen"
  },
  "a1841168": {
   "en": "Modules",
@@ -8154,6 +8304,1031 @@
   "ru": "держ: слать",
   "text": "halten: senden"
  },
+ "6b0d90ab": {
+  "en": "reaction to an unknown message",
+  "ru": "реакция на неизвестное сообщение",
+  "text": "Reaktion auf unbekannte Nachricht"
+ },
+ "83131c54": {
+  "en": "Reaction unavailable",
+  "ru": "Реакция недоступна",
+  "text": "Reaktion unmöglich"
+ },
+ "6f228773": {
+  "en": "Notifications",
+  "ru": "Уведомления",
+  "text": "Benachrichtigungen"
+ },
+ "8d1d7643": {
+  "en": "React",
+  "ru": "Реакция",
+  "text": "Reaktion"
+ },
+ "24da1bce": {
+  "en": "Quote",
+  "ru": "Цитата",
+  "text": "Zitat"
+ },
+ "8ca86ae8": {
+  "en": "OK to save",
+  "ru": "OK — сохранить",
+  "text": "OK zum Speichern"
+ },
+ "d51db39b": {
+  "en": "Keep the device flat",
+  "ru": "Держите устройство ровно",
+  "text": "Gerät waagerecht halten"
+ },
+ "29d7250d": {
+  "en": "Move away from metal",
+  "ru": "Отойдите от металла",
+  "text": "Abstand zu Metall halten"
+ },
+ "16a5f3be": {
+  "en": "Waiting for sensors",
+  "ru": "Ожидание датчиков",
+  "text": "Warte auf Sensoren"
+ },
+ "30e1aecd": {
+  "en": "Turn slowly 360°",
+  "ru": "Медленно на 360°",
+  "text": "Langsam 360° drehen"
+ },
+ "f807a8ec": {
+  "en": "BACK cancels",
+  "ru": "BACK — отмена",
+  "text": "BACK bricht ab"
+ },
+ "c8222873": {
+  "en": "Magnetic interference",
+  "ru": "Магнитные помехи",
+  "text": "Magnetische Störung"
+ },
+ "034dfff5": {
+  "en": "Compass unavailable",
+  "ru": "Компас недоступен",
+  "text": "Kompass nicht verfügbar"
+ },
+ "2f682623": {
+  "en": "Calibration save failed",
+  "ru": "Не удалось сохранить калибровку",
+  "text": "Kalibrierung nicht gespeichert"
+ },
+ "c51a166b": {
+  "en": "Calibration cancelled",
+  "ru": "Калибровка отменена",
+  "text": "Kalibrierung abgebrochen"
+ },
+ "786acbf5": {
+  "en": "Dims after 4 s of inactivity",
+  "ru": "Снижает яркость через 4 с покоя",
+  "text": "Dimmt nach 4 s Inaktivität"
+ },
+ "0368e0da": {
+  "en": "LoRa, Wi-Fi and BLE stay on",
+  "ru": "LoRa, Wi-Fi и BLE работают как обычно",
+  "text": "LoRa, Wi-Fi und BLE laufen wie gewohnt"
+ },
+ "860b2284": {
+  "en": "Auto",
+  "ru": "Авто",
+  "text": "Auto"
+ },
+ "a53e3d7a": {
+  "en": "Downloading terrain",
+  "ru": "Загрузка высот",
+  "text": "Lade Höhendaten"
+ },
+ "c34b4fd7": {
+  "en": "Elevation unavailable",
+  "ru": "Нет данных высот",
+  "text": "Keine Höhendaten"
+ },
+ "1c9a305f": {
+  "en": "Connect to Wi-Fi",
+  "ru": "Подключитесь к Wi-Fi",
+  "text": "Mit WLAN verbinden"
+ },
+ "bded6840": {
+  "en": "Snap",
+  "ru": "К узлам",
+  "text": "Knoten"
+ },
+ "4881986a": {
+  "en": "No nodes with a position",
+  "ru": "Нет узлов с координатами",
+  "text": "Keine Knoten mit Position"
+ },
+ "55db4b31": {
+  "en": "Not enough memory",
+  "ru": "Недостаточно памяти",
+  "text": "Zu wenig Speicher"
+ },
+ "38037c8f": {
+  "en": "First image",
+  "ru": "Первое изображение",
+  "text": "Erstes Bild"
+ },
+ "9d2e836b": {
+  "en": "Last image",
+  "ru": "Последнее изображение",
+  "text": "Letztes Bild"
+ },
+ "0a101137": {
+  "en": "Image too large",
+  "ru": "Изображение слишком большое",
+  "text": "Bild zu groß"
+ },
+ "48ca3e82": {
+  "en": "Progressive JPEG is not supported",
+  "ru": "Прогрессивный JPEG не поддерживается",
+  "text": "Progressives JPEG nicht unterstützt"
+ },
+ "0cae71e1": {
+  "en": "Unknown image format",
+  "ru": "Неизвестный формат изображения",
+  "text": "Unbekanntes Bildformat"
+ },
+ "f92d37c9": {
+  "en": "Damaged image",
+  "ru": "Изображение повреждено",
+  "text": "Bild beschädigt"
+ },
+ "2b52b626": {
+  "en": "File changed, reopen it",
+  "ru": "Файл изменён, откройте снова",
+  "text": "Datei geändert, neu öffnen"
+ },
+ "2b9fe674": {
+  "en": "Busy, try again",
+  "ru": "Занято, повторите",
+  "text": "Belegt, erneut versuchen"
+ },
+ "ab1244c8": {
+  "en": "Unsupported: ",
+  "ru": "Не поддерживается: ",
+  "text": "Nicht unterstützt: "
+ },
+ "6448a38e": {
+  "en": "File removed",
+  "ru": "Файл удалён",
+  "text": "Datei gelöscht"
+ },
+ "2c25ba9e": {
+  "en": "File changed",
+  "ru": "Файл изменён",
+  "text": "Datei geändert"
+ },
+ "f247a26b": {
+  "en": "File operation failed",
+  "ru": "Ошибка операции с файлом",
+  "text": "Dateivorgang fehlgeschlagen"
+ },
+ "cb8cb3f9": {
+  "en": "Retry",
+  "ru": "Повторить",
+  "text": "Wiederholen"
+ },
+ "dc9f5d1d": {
+  "en": "Private file",
+  "ru": "Личный файл",
+  "text": "Private Datei"
+ },
+ "adb7e0c2": {
+  "en": "Rename",
+  "ru": "Переименовать",
+  "text": "Umbenennen"
+ },
+ "4eec92ab": {
+  "en": "New folder",
+  "ru": "Новая папка",
+  "text": "Neuer Ordner"
+ },
+ "a2268bbe": {
+  "en": "Read only",
+  "ru": "Только чтение",
+  "text": "Schreibgeschützt"
+ },
+ "a30ff2b7": {
+  "en": "Decoding",
+  "ru": "Декодирование",
+  "text": "Dekodieren"
+ },
+ "1b53582d": {
+  "en": "Move",
+  "ru": "Сдвиг",
+  "text": "Verschieben"
+ },
+ "b6878f55": {
+  "en": "Next",
+  "ru": "Следующее",
+  "text": "Weiter"
+ },
+ "fc381634": {
+  "en": "formatted",
+  "ru": "отформатировано",
+  "text": "formatiert"
+ },
+ "9f8373b1": {
+  "en": "to the end…",
+  "ru": "к концу…",
+  "text": "zum Ende…"
+ },
+ "8691fcf9": {
+  "en": "indexing",
+  "ru": "индексация",
+  "text": "Indizierung"
+ },
+ "c15b360e": {
+  "en": "shown in part",
+  "ru": "показано частично",
+  "text": "teilweise angezeigt"
+ },
+ "5f50f713": {
+  "en": "Empty file",
+  "ru": "Пустой файл",
+  "text": "Leere Datei"
+ },
+ "c35b8e09": {
+  "en": "Scroll",
+  "ru": "Прокрутка",
+  "text": "Scrollen"
+ },
+ "a207cc22": {
+  "en": "Page",
+  "ru": "Страница",
+  "text": "Seite"
+ },
+ "bb70e898": {
+  "en": "Start/end",
+  "ru": "Начало/конец",
+  "text": "Anfang/Ende"
+ },
+ "ca8506f9": {
+  "en": "Text",
+  "ru": "Текст",
+  "text": "Text"
+ },
+ "4b512d95": {
+  "en": "Documents",
+  "ru": "Документы",
+  "text": "Dokumente"
+ },
+ "ed44a1e3": {
+  "en": "Media",
+  "ru": "Медиа",
+  "text": "Medien"
+ },
+ "c78a796a": {
+  "en": "Archives",
+  "ru": "Архивы",
+  "text": "Archive"
+ },
+ "302ececc": {
+  "en": "System",
+  "ru": "Система",
+  "text": "System"
+ },
+ "19a581f8": {
+  "en": "Other",
+  "ru": "Прочее",
+  "text": "Sonstiges"
+ },
+ "82905085": {
+  "en": "Refresh",
+  "ru": "Обновить",
+  "text": "Aktualisieren"
+ },
+ "a5c5e93b": {
+  "en": "Empty folder",
+  "ru": "Папка пуста",
+  "text": "Leerer Ordner"
+ },
+ "613a351f": {
+  "en": "SD unavailable",
+  "ru": "SD недоступна",
+  "text": "SD nicht verfügbar"
+ },
+ "965ebcf8": {
+  "en": "Storage",
+  "ru": "Память",
+  "text": "Speicher"
+ },
+ "4e9a4ab7": {
+  "en": "Network access",
+  "ru": "Доступ по сети",
+  "text": "Netzwerkzugriff"
+ },
+ "8ca5f746": {
+  "en": "Auto-off after 15 min idle",
+  "ru": "Без активности отключится через 15 мин",
+  "text": "Aus nach 15 Min. Inaktivität"
+ },
+ "73729c6c": {
+  "en": "Disable",
+  "ru": "Выключить",
+  "text": "Ausschalten"
+ },
+ "ed461aaf": {
+  "en": "Enable",
+  "ru": "Включить",
+  "text": "Einschalten"
+ },
+ "b3f61b3f": {
+  "en": "Pages",
+  "ru": "Экраны",
+  "text": "Seiten"
+ },
+ "8e114b37": {
+  "en": "Grid",
+  "ru": "Сетка",
+  "text": "Raster"
+ },
+ "e3426aac": {
+  "en": "Fade",
+  "ru": "Затухание",
+  "text": "Überblenden"
+ },
+ "0f282653": {
+  "en": "Display lab",
+  "ru": "Тест экрана",
+  "text": "Displaytest"
+ },
+ "fdcf4c4a": {
+  "en": "Night",
+  "ru": "Ночь",
+  "text": "Nacht"
+ },
+ "975b03c7": {
+  "en": "Monochrome",
+  "ru": "Монохром",
+  "text": "Monochrom"
+ },
+ "583ded91": {
+  "en": "Zoom in to z10",
+  "ru": "Приблизьте до z10",
+  "text": "Auf z10 zoomen"
+ },
+ "fe467e7d": {
+  "en": "Reduce the area",
+  "ru": "Уменьшите область",
+  "text": "Bereich verkleinern"
+ },
+ "236d66c7": {
+  "en": "I/O size · Z/X max zoom · arrows move",
+  "ru": "I/O размер · Z/X зум · стрелки сдвиг",
+  "text": "I/O Größe · Z/X Maxzoom · Pfeile bewegen"
+ },
+ "baacb869": {
+  "en": "Saving to SD",
+  "ru": "Запись на SD",
+  "text": "Speichere auf SD"
+ },
+ "a9c1131a": {
+  "en": "Driving",
+  "ru": "Авто",
+  "text": "Auto"
+ },
+ "7676420b": {
+  "en": "Back keeps downloading",
+  "ru": "Назад — продолжить в фоне",
+  "text": "Zurück · Download läuft weiter"
+ },
+ "2bb07906": {
+  "en": "Transit",
+  "ru": "Транспорт",
+  "text": "ÖPNV"
+ },
+ "e9774aed": {
+  "en": "API key required",
+  "ru": "Нужен ключ API",
+  "text": "API-Schlüssel nötig"
+ },
+ "7220049e": {
+  "en": "Pan map",
+  "ru": "Двигать карту",
+  "text": "Karte verschieben"
+ },
+ "713798f6": {
+  "en": "Snap to nodes",
+  "ru": "Выбор узлов",
+  "text": "Knoten auswählen"
+ },
+ "14964c6d": {
+  "en": "Download",
+  "ru": "Скачать",
+  "text": "Herunterladen"
+ },
+ "7259da4c": {
+  "en": "Layers",
+  "ru": "Слои",
+  "text": "Ebenen"
+ },
+ "d3e2b714": {
+  "en": "Heard ",
+  "ru": "Приём ",
+  "text": "Empfangen "
+ },
+ "7008a6c4": {
+  "en": "Not heard since boot",
+  "ru": "После запуска не слышен",
+  "text": "Seit Start kein Empfang"
+ },
+ "df579aaa": {
+  "en": "Flood · no saved route",
+  "ru": "Флуд · путь не сохранён",
+  "text": "Flood · keine Route gespeichert"
+ },
+ "0c6285ef": {
+  "en": "Position not shared",
+  "ru": "Позиция не передана",
+  "text": "Position nicht geteilt"
+ },
+ "64a36de5": {
+  "en": "To contacts",
+  "ru": "В контакты",
+  "text": "Zu Kontakten"
+ },
+ "12954097": {
+  "en": "Node access",
+  "ru": "Управление",
+  "text": "Zugriff"
+ },
+ "089db3a1": {
+  "en": "Saved route",
+  "ru": "По пути",
+  "text": "Über Route"
+ },
+ "9f989ff1": {
+  "en": "Discover path",
+  "ru": "Поиск пути",
+  "text": "Pfad suchen"
+ },
+ "efdfb967": {
+  "en": " via repeaters",
+  "ru": " через репитеры",
+  "text": " über Repeater"
+ },
+ "16e37c4c": {
+  "en": "Direct, no repeaters",
+  "ru": "Напрямую, без репитеров",
+  "text": "Direkt, ohne Repeater"
+ },
+ "7d48cc54": {
+  "en": "Path not recorded",
+  "ru": "Путь не сохранён",
+  "text": "Pfad nicht erfasst"
+ },
+ "3faa8056": {
+  "en": " on the map",
+  "ru": " на карте",
+  "text": " auf Karte"
+ },
+ "9958f0ec": {
+  "en": "no coordinates",
+  "ru": "нет координат",
+  "text": "keine Koordinaten"
+ },
+ "92d9b41b": {
+  "en": " unresolved",
+  "ru": " не опознано",
+  "text": " unbekannt"
+ },
+ "d37ff167": {
+  "en": {
+   "one": "copy",
+   "other": "copies"
+  },
+  "ru": {
+   "one": "копия",
+   "few": "копии",
+   "many": "копий"
+  },
+  "forms": {
+   "one": "{n} Kopie",
+   "other": "{n} Kopien"
+  }
+ },
+ "fbb46820": {
+  "en": "Direct",
+  "ru": "Прямой",
+  "text": "Direkt"
+ },
+ "343cce3d": {
+  "en": "Flood",
+  "ru": "Флуд",
+  "text": "Flood"
+ },
+ "81007c71": {
+  "en": "Scheme",
+  "ru": "Схема",
+  "text": "Schema"
+ },
+ "c2eb742f": {
+  "en": "Whole route",
+  "ru": "Весь путь",
+  "text": "Gesamter Weg"
+ },
+ "87db8c59": {
+  "en": "No coordinates for the map",
+  "ru": "Нет координат для карты",
+  "text": "Keine Koordinaten für Karte"
+ },
+ "ca12f262": {
+  "en": "Sender",
+  "ru": "Отправитель",
+  "text": "Absender"
+ },
+ "45c59a93": {
+  "en": "Receiver",
+  "ru": "Получатель",
+  "text": "Empfänger"
+ },
+ "b7899e90": {
+  "en": "Other copy",
+  "ru": "Другая копия",
+  "text": "Andere Kopie"
+ },
+ "d63de8b1": {
+  "en": "Hop",
+  "ru": "Хоп",
+  "text": "Hop"
+ },
+ "644fb27f": {
+  "en": "Not recorded: ",
+  "ru": "Не сохранено: ",
+  "text": "Nicht erfasst: "
+ },
+ "c64f8382": {
+  "en": "Hops unknown",
+  "ru": "Хопы неизвестны",
+  "text": "Hops unbekannt"
+ },
+ "684c6167": {
+  "en": "Their hashes were not kept",
+  "ru": "Хеши этих хопов не сохранены",
+  "text": "Hop-Hashes nicht gespeichert"
+ },
+ "9f076041": {
+  "en": "The path was not recorded",
+  "ru": "Путь пакета не записан",
+  "text": "Paketweg nicht erfasst"
+ },
+ "3d485ada": {
+  "en": "GPS position",
+  "ru": "позиция GPS",
+  "text": "GPS-Position"
+ },
+ "bdc061dd": {
+  "en": "no GPS fix",
+  "ru": "нет GPS-фикса",
+  "text": "kein GPS-Fix"
+ },
+ "c5076a08": {
+  "en": "on the map",
+  "ru": "на карте",
+  "text": "auf Karte"
+ },
+ "432d54f6": {
+  "en": "no position",
+  "ru": "нет позиции",
+  "text": "keine Position"
+ },
+ "7d4b9bdd": {
+  "en": "matches ",
+  "ru": "совпадений: ",
+  "text": "Treffer: "
+ },
+ "08d1fbd4": {
+  "en": "Unknown node",
+  "ru": "Неизвестный узел",
+  "text": "Unbekannter Knoten"
+ },
+ "9dd0211d": {
+  "en": "not in contacts",
+  "ru": "нет в контактах",
+  "text": "kein Kontakt"
+ },
+ "d3af91ef": {
+  "en": "Reading the SD card",
+  "ru": "Чтение SD-карты",
+  "text": "SD-Karte wird gelesen"
+ },
+ "c26da382": {
+  "en": "No other nodes yet",
+  "ru": "Других узлов пока нет",
+  "text": "Noch keine weiteren Knoten"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "Filter"
+ },
+ "252d1378": {
+  "en": "All places hold chats: forget a contact first",
+  "ru": "Все места заняты чатами: удалите контакт",
+  "text": "Alles voll mit Chats: Kontakt entfernen"
+ },
+ "452c7df1": {
+  "en": "Node was not restored",
+  "ru": "Узел не восстановлен",
+  "text": "Knoten nicht wiederhergestellt"
+ },
+ "ae304a13": {
+  "en": "Node is in the contacts again",
+  "ru": "Узел снова в контактах",
+  "text": "Knoten ist wieder in den Kontakten"
+ },
+ "1aeb8495": {
+  "en": "People",
+  "ru": "Люди",
+  "text": "Personen"
+ },
+ "bbcb3d2c": {
+  "en": "Rooms",
+  "ru": "Комнаты",
+  "text": "Räume"
+ },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "Nicht gespeichert: Speicherfehler"
+ },
+ "c45542c1": {
+  "en": "Melody saved",
+  "ru": "Мелодия сохранена",
+  "text": "Melodie gespeichert"
+ },
+ "6b60a342": {
+  "en": "Saved. OK sets it for messages",
+  "ru": "Сохранено. OK — для сообщений",
+  "text": "Gespeichert. OK: für Nachrichten"
+ },
+ "7a74ff9a": {
+  "en": "Melody deleted",
+  "ru": "Мелодия удалена",
+  "text": "Melodie gelöscht"
+ },
+ "dabb139c": {
+  "en": "Built-in melodies stay",
+  "ru": "Встроенные мелодии не удаляются",
+  "text": "Eingebaute Melodien nicht löschbar"
+ },
+ "c35825c1": {
+  "en": "New melody",
+  "ru": "Новая мелодия",
+  "text": "Neue Melodie"
+ },
+ "d9db4770": {
+  "en": "Type it as RTTTL",
+  "ru": "Набрать в формате RTTTL",
+  "text": "Als RTTTL eingeben"
+ },
+ "290c947f": {
+  "en": "Drop",
+  "ru": "Капля",
+  "text": "Tropfen"
+ },
+ "a6565951": {
+  "en": "built-in",
+  "ru": "встроенная",
+  "text": "eingebaut"
+ },
+ "d334a126": {
+  "en": "yours",
+  "ru": "своя",
+  "text": "eigene"
+ },
+ "ebee557e": {
+  "en": "Listen",
+  "ru": "Слушать",
+  "text": "Anhören"
+ },
+ "11904e04": {
+  "en": "Copy",
+  "ru": "Копия",
+  "text": "Kopie"
+ },
+ "84092bca": {
+  "en": "Edit",
+  "ru": "Править",
+  "text": "Ändern"
+ },
+ "f3b3eca9": {
+  "en": "New",
+  "ru": "Новая",
+  "text": "Neu"
+ },
+ "d6638aeb": {
+  "en": "Doorbell",
+  "ru": "Дверной звонок",
+  "text": "Türklingel"
+ },
+ "96eaadf0": {
+  "en": {
+   "one": "note",
+   "other": "notes"
+  },
+  "ru": {
+   "one": "нота",
+   "few": "ноты",
+   "many": "нот"
+  },
+  "forms": {
+   "one": "{n} Note",
+   "other": "{n} Noten"
+  }
+ },
+ "36cd78f4": {
+  "en": "Pulse",
+  "ru": "Пульс",
+  "text": "Puls"
+ },
+ "cb745d98": {
+  "en": "Ladder",
+  "ru": "Лесенка",
+  "text": "Leiter"
+ },
+ "bd583404": {
+  "en": "+ types =   # sharp   . dotted   p pause",
+  "ru": "+ вводит =   # диез   . с точкой   p пауза",
+  "text": "+ ergibt =   # Kreuz   . punktiert   p Pause"
+ },
+ "18c5e05e": {
+  "en": "Echo",
+  "ru": "Эхо",
+  "text": "Echo"
+ },
+ "d45dd5a7": {
+  "en": "Delete the melody?",
+  "ru": "Удалить мелодию?",
+  "text": "Melodie löschen?"
+ },
+ "a99fd18a": {
+  "en": "Chime",
+  "ru": "Перезвон",
+  "text": "Glocken"
+ },
+ "79619737": {
+  "en": "Discard changes?",
+  "ru": "Отменить изменения?",
+  "text": "Änderungen verwerfen?"
+ },
+ "13f53477": {
+  "en": "The melody is not saved",
+  "ru": "Мелодия не сохранена",
+  "text": "Melodie ist nicht gespeichert"
+ },
+ "81e3cb64": {
+  "en": "Keep editing",
+  "ru": "Продолжить",
+  "text": "Weiter"
+ },
+ "85ed3a9c": {
+  "en": "Discard",
+  "ru": "Не сохранять",
+  "text": "Verwerfen"
+ },
+ "ea285c54": {
+  "en": "Fanfare",
+  "ru": "Фанфары",
+  "text": "Fanfare"
+ },
+ "84357122": {
+  "en": "Waltz",
+  "ru": "Вальс",
+  "text": "Walzer"
+ },
+ "7b6842c6": {
+  "en": "Short beep",
+  "ru": "Короткий сигнал",
+  "text": "Kurzer Ton"
+ },
+ "6696a00e": {
+  "en": "Melody editor",
+  "ru": "Редактор мелодии",
+  "text": "Melodie-Editor"
+ },
+ "d372ef43": {
+  "en": "sound is off",
+  "ru": "звук выключен",
+  "text": "Ton ist aus"
+ },
+ "933bcc02": {
+  "en": "Start with a name and ':'",
+  "ru": "Сначала имя и «:»",
+  "text": "Mit Name und ':' beginnen"
+ },
+ "9090507c": {
+  "en": "Name: up to 15 characters",
+  "ru": "Имя: до 15 символов",
+  "text": "Name: max. 15 Zeichen"
+ },
+ "841b2390": {
+  "en": "Expected d=, o= or b=25-900, then ':'",
+  "ru": "Нужно d=, o= или b=25-900, затем «:»",
+  "text": "Erwartet: d=, o= oder b=25-900, dann ':'"
+ },
+ "ca3ad0e8": {
+  "en": "Type notes: c, 8e6, g#, p",
+  "ru": "Введите ноты: c, 8e6, g#, p",
+  "text": "Noten eingeben: c, 8e6, g#, p"
+ },
+ "c8a28e3e": {
+  "en": "Expected a note a-g or p, then a comma",
+  "ru": "Нужна нота a-g или p, затем запятая",
+  "text": "Erwartet: Note a-g oder p, dann Komma"
+ },
+ "ef0850d2": {
+  "en": "Length: 1, 2, 4, 8, 16, 32 or 64",
+  "ru": "Длительность: 1, 2, 4, 8, 16, 32 или 64",
+  "text": "Notenwert: 1, 2, 4, 8, 16, 32 oder 64"
+ },
+ "d3655e59": {
+  "en": "Octave: 4 to 8",
+  "ru": "Октава: от 4 до 8",
+  "text": "Oktave: 4 bis 8"
+ },
+ "ebbce540": {
+  "en": "Longer than 30 seconds",
+  "ru": "Длиннее 30 секунд",
+  "text": "Länger als 30 Sekunden"
+ },
+ "addf2e95": {
+  "en": "Text is too long",
+  "ru": "Текст слишком длинный",
+  "text": "Text ist zu lang"
+ },
+ "e557281e": {
+  "en": "Unsaved melody",
+  "ru": "Несохранённая мелодия",
+  "text": "Melodie nicht gespeichert"
+ },
+ "31121cea": {
+  "en": "Cannot play the melody",
+  "ru": "Не удалось воспроизвести мелодию",
+  "text": "Melodie nicht abspielbar"
+ },
+ "e02dbe07": {
+  "en": "All 8 slots are used: delete a melody",
+  "ru": "Все 8 мест заняты: удалите мелодию",
+  "text": "Alle 8 Plätze belegt: Melodie löschen"
+ },
+ "2019d8a6": {
+  "en": "Out",
+  "ru": "Туда",
+  "text": "Hin"
+ },
+ "3e9fe801": {
+  "en": "Back",
+  "ru": "Обратно",
+  "text": "Zurück"
+ },
+ "f09d4a02": {
+  "en": "Hops",
+  "ru": "Переходы",
+  "text": "Hops"
+ },
+ "11a07827": {
+  "en": "Return along the same route",
+  "ru": "Возврат тем же путём",
+  "text": "Auf gleichem Weg zurück"
+ },
+ "b14350b2": {
+  "en": "Select repeaters on the map",
+  "ru": "Выберите репитеры на карте",
+  "text": "Repeater auf Karte wählen"
+ },
+ "fd4c5e40": {
+  "en": "Waiting for the trace to return",
+  "ru": "Ждём возврата трассы",
+  "text": "Warte auf Trace-Antwort"
+ },
+ "b9d2124e": {
+  "en": "Trace returned · H for SNR",
+  "ru": "Трасса вернулась · H покажет SNR",
+  "text": "Trace zurück · H für SNR"
+ },
+ "531e8436": {
+  "en": "No trace reply",
+  "ru": "Трасса не вернулась",
+  "text": "Keine Trace-Antwort"
+ },
+ "43f0f0f5": {
+  "en": "OK adds the focused repeater",
+  "ru": "OK добавляет выбранный репитер",
+  "text": "OK fügt gewählten Repeater hinzu"
+ },
+ "0aed8c98": {
+  "en": "No repeaters with a position",
+  "ru": "Нет репитеров с координатами",
+  "text": "Keine Repeater mit Position"
+ },
+ "07a39215": {
+  "en": "Undo",
+  "ru": "Убрать",
+  "text": "Rückgängig"
+ },
+ "ea022ed2": {
+  "en": "Send trace",
+  "ru": "Отправить",
+  "text": "Trace senden"
+ },
+ "e2eb854f": {
+  "en": "Send again",
+  "ru": "Повторить",
+  "text": "Erneut senden"
+ },
+ "dc703c29": {
+  "en": "Path received via flood",
+  "ru": "Путь получен флудом",
+  "text": "Pfad über Flood erhalten"
+ },
+ "c38ae193": {
+  "en": "No position for this stop",
+  "ru": "Для этой точки нет координат",
+  "text": "Punkt ohne Position"
+ },
+ "525cf250": {
+  "en": "Direction",
+  "ru": "Направление",
+  "text": "Richtung"
+ },
+ "fba0d681": {
+  "en": "Retry flood",
+  "ru": "Повторить",
+  "text": "Flood wiederholen"
+ },
+ "3584051a": {
+  "en": "Waiting for a route response",
+  "ru": "Ждём ответ с маршрутом",
+  "text": "Warte auf Route"
+ },
+ "d284bdc1": {
+  "en": "The node did not return a path",
+  "ru": "Узел не вернул маршрут",
+  "text": "Knoten meldet keinen Pfad"
+ },
+ "02f2d17c": {
+  "en": "Ask the node for both paths via flood",
+  "ru": "Запросить оба пути флудом",
+  "text": "Beide Pfade per Flood abfragen"
+ },
+ "9c95e09e": {
+  "en": "Send flood request",
+  "ru": "Отправить флуд",
+  "text": "Flood senden"
+ },
+ "ebbffd2a": {
+  "en": "Request not sent: radio or contact",
+  "ru": "Запрос не отправлен: радио или контакт",
+  "text": "Anfrage fehlgeschlagen: Funk/Kontakt"
+ },
+ "557ebf25": {
+  "en": "Add a repeater first",
+  "ru": "Сначала добавьте репитер",
+  "text": "Erst Repeater hinzufügen"
+ },
+ "47ec86dc": {
+  "en": "Trace not sent: radio or route",
+  "ru": "Трасса не отправлена: радио или маршрут",
+  "text": "Trace fehlgeschlagen: Funk/Route"
+ },
+ "7aecb86b": {
+  "en": "Select a repeater first",
+  "ru": "Сначала выберите репитер",
+  "text": "Erst Repeater wählen"
+ },
+ "4195a76a": {
+  "en": "Repeater already in the route",
+  "ru": "Репитер уже в маршруте",
+  "text": "Repeater bereits in Route"
+ },
+ "905c7c1a": {
+  "en": "Route is full",
+  "ru": "Маршрут заполнен",
+  "text": "Route voll"
+ },
+ "da143944": {
+  "en": "This device",
+  "ru": "Это устройство",
+  "text": "Dieses Gerät"
+ },
+ "0342773f": {
+  "en": "Contact missing",
+  "ru": "Контакт удалён",
+  "text": "Kontakt fehlt"
+ },
+ "9b77eaf3": {
+  "en": "several matches",
+  "ru": "несколько совпадений",
+  "text": "mehrere Treffer"
+ },
+ "47f6e803": {
+  "en": "unknown",
+  "ru": "неизвестен",
+  "text": "unbekannt"
+ },
  "370e8321": {
   "en": "Back",
   "ru": "Назад",
@@ -9084,26 +10259,6 @@
   "ru": "Не удалось сохранить вид",
   "text": "Ansicht konnte nicht gespeichert werden"
  },
- "51f22cd2": {
-  "en": "Prediction",
-  "ru": "Прогноз",
-  "text": "Prognose"
- },
- "227b89fb": {
-  "en": "Link",
-  "ru": "Связь",
-  "text": "Funkstrecke"
- },
- "1172387a": {
-  "en": "Hold point A",
-  "ru": "Удерживайте точку A",
-  "text": "Punkt A halten"
- },
- "527b1323": {
-  "en": "Hold B or a node",
-  "ru": "Удерживайте B или узел",
-  "text": "B oder Knoten halten"
- },
  "4466dd41": {
   "en": "Measured",
   "ru": "Замеры",
@@ -9144,45 +10299,30 @@
   "ru": "От A",
   "text": "Ab A"
  },
+ "51f22cd2": {
+  "en": "Prediction",
+  "ru": "Прогноз",
+  "text": "Prognose"
+ },
+ "227b89fb": {
+  "en": "Link",
+  "ru": "Связь",
+  "text": "Funkstrecke"
+ },
+ "1172387a": {
+  "en": "Hold point A",
+  "ru": "Удерживайте точку A",
+  "text": "Punkt A halten"
+ },
+ "527b1323": {
+  "en": "Hold B or a node",
+  "ru": "Удерживайте B или узел",
+  "text": "B oder Knoten halten"
+ },
  "1d040a8d": {
   "en": "Ten ships each",
   "ru": "Десять кораблей",
   "text": "Je zehn Schiffe"
- },
- "880d342b": {
-  "en": "No more issues",
-  "ru": "Больше выпусков нет",
-  "text": "Keine weiteren Ausgaben"
- },
- "38ad31a0": {
-  "en": "Save failed",
-  "ru": "Ошибка сохранения",
-  "text": "Speichern fehlgeschlagen"
- },
- "506d29a2": {
-  "en": "Message no longer in history",
-  "ru": "Сообщения уже нет в истории",
-  "text": "Nachricht nicht mehr im Verlauf"
- },
- "dadf0704": {
-  "en": "Network",
-  "ru": "Сеть",
-  "text": "Netz"
- },
- "f85efdd0": {
-  "en": "Repeaters",
-  "ru": "Репитеры",
-  "text": "Repeater"
- },
- "9a9f567b": {
-  "en": "New nodes",
-  "ru": "Новые узлы",
-  "text": "Neue Knoten"
- },
- "583c73f6": {
-  "en": "Channels",
-  "ru": "Каналы",
-  "text": "Kanäle"
  },
  "71892d07": {
   "en": "Headlines",
@@ -9209,50 +10349,25 @@
   "ru": "Укажите #встреча и дату (ДД.ММ)",
   "text": "#event und Datum (TT.MM) angeben"
  },
- "8d008276": {
-  "en": "Camp",
-  "ru": "Лагерь",
-  "text": "Lager"
+ "dadf0704": {
+  "en": "Network",
+  "ru": "Сеть",
+  "text": "Netz"
  },
- "c18b8bb5": {
-  "en": "Water",
-  "ru": "Вода",
-  "text": "Wasser"
+ "f85efdd0": {
+  "en": "Repeaters",
+  "ru": "Репитеры",
+  "text": "Repeater"
  },
- "e43aff7f": {
-  "en": "Danger",
-  "ru": "Опасность",
-  "text": "Gefahr"
+ "9a9f567b": {
+  "en": "New nodes",
+  "ru": "Новые узлы",
+  "text": "Neue Knoten"
  },
- "2e2145a6": {
-  "en": "Meet",
-  "ru": "Встреча",
-  "text": "Treffpunkt"
- },
- "72b54478": {
-  "en": "Car",
-  "ru": "Машина",
-  "text": "Auto"
- },
- "1989a9ec": {
-  "en": "Flag",
-  "ru": "Флаг",
-  "text": "Flagge"
- },
- "c6f6cfe6": {
-  "en": "Queued",
-  "ru": "В очереди",
-  "text": "In Warteschlange"
- },
- "443a9b3b": {
-  "en": "Not sent",
-  "ru": "Не отправлено",
-  "text": "Nicht gesendet"
- },
- "1effdc84": {
-  "en": "Zone",
-  "ru": "Зона",
-  "text": "Zone"
+ "583c73f6": {
+  "en": "Channels",
+  "ru": "Каналы",
+  "text": "Kanäle"
  },
  "fb43c6aa": {
   "en": "Tap the map",
@@ -9858,820 +10973,5 @@
   "en": "Waiting for the next round's pairing",
   "ru": "Ждём пару следующего тура",
   "text": "Warten auf Paarung der nächsten Runde"
- },
- "6b0d90ab": {
-  "en": "reaction to an unknown message",
-  "ru": "реакция на неизвестное сообщение",
-  "text": "Reaktion auf unbekannte Nachricht"
- },
- "83131c54": {
-  "en": "Reaction unavailable",
-  "ru": "Реакция недоступна",
-  "text": "Reaktion unmöglich"
- },
- "8d1d7643": {
-  "en": "React",
-  "ru": "Реакция",
-  "text": "Reaktion"
- },
- "24da1bce": {
-  "en": "Quote",
-  "ru": "Цитата",
-  "text": "Zitat"
- },
- "efdfb967": {
-  "en": " via repeaters",
-  "ru": " через репитеры",
-  "text": " über Repeater"
- },
- "16e37c4c": {
-  "en": "Direct, no repeaters",
-  "ru": "Напрямую, без репитеров",
-  "text": "Direkt, ohne Repeater"
- },
- "7d48cc54": {
-  "en": "Path not recorded",
-  "ru": "Путь не сохранён",
-  "text": "Pfad nicht erfasst"
- },
- "3faa8056": {
-  "en": " on the map",
-  "ru": " на карте",
-  "text": " auf Karte"
- },
- "9958f0ec": {
-  "en": "no coordinates",
-  "ru": "нет координат",
-  "text": "keine Koordinaten"
- },
- "92d9b41b": {
-  "en": " unresolved",
-  "ru": " не опознано",
-  "text": " unbekannt"
- },
- "d37ff167": {
-  "en": {
-   "one": "copy",
-   "other": "copies"
-  },
-  "ru": {
-   "one": "копия",
-   "few": "копии",
-   "many": "копий"
-  },
-  "forms": {
-   "one": "{n} Kopie",
-   "other": "{n} Kopien"
-  }
- },
- "fbb46820": {
-  "en": "Direct",
-  "ru": "Прямой",
-  "text": "Direkt"
- },
- "343cce3d": {
-  "en": "Flood",
-  "ru": "Флуд",
-  "text": "Flood"
- },
- "81007c71": {
-  "en": "Scheme",
-  "ru": "Схема",
-  "text": "Schema"
- },
- "c2eb742f": {
-  "en": "Whole route",
-  "ru": "Весь путь",
-  "text": "Gesamter Weg"
- },
- "87db8c59": {
-  "en": "No coordinates for the map",
-  "ru": "Нет координат для карты",
-  "text": "Keine Koordinaten für Karte"
- },
- "ca12f262": {
-  "en": "Sender",
-  "ru": "Отправитель",
-  "text": "Absender"
- },
- "45c59a93": {
-  "en": "Receiver",
-  "ru": "Получатель",
-  "text": "Empfänger"
- },
- "b7899e90": {
-  "en": "Other copy",
-  "ru": "Другая копия",
-  "text": "Andere Kopie"
- },
- "d63de8b1": {
-  "en": "Hop",
-  "ru": "Хоп",
-  "text": "Hop"
- },
- "644fb27f": {
-  "en": "Not recorded: ",
-  "ru": "Не сохранено: ",
-  "text": "Nicht erfasst: "
- },
- "c64f8382": {
-  "en": "Hops unknown",
-  "ru": "Хопы неизвестны",
-  "text": "Hops unbekannt"
- },
- "684c6167": {
-  "en": "Their hashes were not kept",
-  "ru": "Хеши этих хопов не сохранены",
-  "text": "Hop-Hashes nicht gespeichert"
- },
- "9f076041": {
-  "en": "The path was not recorded",
-  "ru": "Путь пакета не записан",
-  "text": "Paketweg nicht erfasst"
- },
- "3d485ada": {
-  "en": "GPS position",
-  "ru": "позиция GPS",
-  "text": "GPS-Position"
- },
- "bdc061dd": {
-  "en": "no GPS fix",
-  "ru": "нет GPS-фикса",
-  "text": "kein GPS-Fix"
- },
- "c5076a08": {
-  "en": "on the map",
-  "ru": "на карте",
-  "text": "auf Karte"
- },
- "432d54f6": {
-  "en": "no position",
-  "ru": "нет позиции",
-  "text": "keine Position"
- },
- "7d4b9bdd": {
-  "en": "matches ",
-  "ru": "совпадений: ",
-  "text": "Treffer: "
- },
- "08d1fbd4": {
-  "en": "Unknown node",
-  "ru": "Неизвестный узел",
-  "text": "Unbekannter Knoten"
- },
- "9dd0211d": {
-  "en": "not in contacts",
-  "ru": "нет в контактах",
-  "text": "kein Kontakt"
- },
- "bfdc6e67": {
-  "en": "Files",
-  "ru": "Файлы",
-  "text": "Dateien"
- },
- "a5c5e93b": {
-  "en": "Empty folder",
-  "ru": "Папка пуста",
-  "text": "Leerer Ordner"
- },
- "613a351f": {
-  "en": "SD unavailable",
-  "ru": "SD недоступна",
-  "text": "SD nicht verfügbar"
- },
- "4e9a4ab7": {
-  "en": "Network access",
-  "ru": "Доступ по сети",
-  "text": "Netzwerkzugriff"
- },
- "1c9a305f": {
-  "en": "Connect to Wi-Fi",
-  "ru": "Подключитесь к Wi-Fi",
-  "text": "Mit WLAN verbinden"
- },
- "8ca5f746": {
-  "en": "Auto-off after 15 min idle",
-  "ru": "Без активности отключится через 15 мин",
-  "text": "Aus nach 15 Min. Inaktivität"
- },
- "73729c6c": {
-  "en": "Disable",
-  "ru": "Выключить",
-  "text": "Ausschalten"
- },
- "ed461aaf": {
-  "en": "Enable",
-  "ru": "Включить",
-  "text": "Einschalten"
- },
- "cb8cb3f9": {
-  "en": "Retry",
-  "ru": "Повторить",
-  "text": "Wiederholen"
- },
- "f247a26b": {
-  "en": "File operation failed",
-  "ru": "Ошибка операции с файлом",
-  "text": "Dateivorgang fehlgeschlagen"
- },
- "adb7e0c2": {
-  "en": "Rename",
-  "ru": "Переименовать",
-  "text": "Umbenennen"
- },
- "4eec92ab": {
-  "en": "New folder",
-  "ru": "Новая папка",
-  "text": "Neuer Ordner"
- },
- "4b512d95": {
-  "en": "Documents",
-  "ru": "Документы",
-  "text": "Dokumente"
- },
- "ed44a1e3": {
-  "en": "Media",
-  "ru": "Медиа",
-  "text": "Medien"
- },
- "c78a796a": {
-  "en": "Archives",
-  "ru": "Архивы",
-  "text": "Archive"
- },
- "302ececc": {
-  "en": "System",
-  "ru": "Система",
-  "text": "System"
- },
- "19a581f8": {
-  "en": "Other",
-  "ru": "Прочее",
-  "text": "Sonstiges"
- },
- "82905085": {
-  "en": "Refresh",
-  "ru": "Обновить",
-  "text": "Aktualisieren"
- },
- "965ebcf8": {
-  "en": "Storage",
-  "ru": "Память",
-  "text": "Speicher"
- },
- "a2268bbe": {
-  "en": "Read only",
-  "ru": "Только чтение",
-  "text": "Schreibgeschützt"
- },
- "2859bebb": {
-  "en": "Map · P snaps to nodes · M for tools",
-  "ru": "Карта · P выбор узлов · M инструменты",
-  "text": "Karte · P Knoten · M Werkzeuge"
- },
- "aca858df": {
-  "en": "Action changed · check and press OK",
-  "ru": "Действие изменилось · проверьте и нажмите OK",
-  "text": "Aktion geändert · prüfen, OK"
- },
- "dd66c77b": {
-  "en": "Node access",
-  "ru": "Управление узлом",
-  "text": "Knotenzugriff"
- },
- "777b7aa5": {
-  "en": "Saved route",
-  "ru": "Сохранённый путь",
-  "text": "Gespeicherte Route"
- },
- "343bef22": {
-  "en": "Trace Path",
-  "ru": "Трассировка",
-  "text": "Pfad verfolgen"
- },
- "e75e8299": {
-  "en": "Repeater route",
-  "ru": "Маршрут через репитеры",
-  "text": "Repeater-Route"
- },
- "2ffb6477": {
-  "en": "log in: node card > Node access",
-  "ru": "войдите: карточка узла > Управление",
-  "text": "Anmelden: Knoteninfo > Zugriff"
- },
- "deefba04": {
-  "en": "Unavailable",
-  "ru": "Недоступен",
-  "text": "Nicht verfügbar"
- },
- "99350bbe": {
-  "en": "Save calibration",
-  "ru": "Сохранить",
-  "text": "Speichern"
- },
- "b2101b4f": {
-  "en": "Calibration",
-  "ru": "Калибровка",
-  "text": "Kalibrierung"
- },
- "be03afd4": {
-  "en": "Calibrate compass",
-  "ru": "Калибровать",
-  "text": "Kompass kalibrieren"
- },
- "6dd71d5b": {
-  "en": "Keep flat as you turn",
-  "ru": "Поворот горизонтально",
-  "text": "Waagerecht drehen"
- },
- "8ca86ae8": {
-  "en": "OK to save",
-  "ru": "OK — сохранить",
-  "text": "OK zum Speichern"
- },
- "d51db39b": {
-  "en": "Keep the device flat",
-  "ru": "Держите устройство ровно",
-  "text": "Gerät waagerecht halten"
- },
- "29d7250d": {
-  "en": "Move away from metal",
-  "ru": "Отойдите от металла",
-  "text": "Abstand zu Metall halten"
- },
- "16a5f3be": {
-  "en": "Waiting for sensors",
-  "ru": "Ожидание датчиков",
-  "text": "Warte auf Sensoren"
- },
- "30e1aecd": {
-  "en": "Turn slowly 360°",
-  "ru": "Медленно на 360°",
-  "text": "Langsam 360° drehen"
- },
- "f807a8ec": {
-  "en": "BACK cancels",
-  "ru": "BACK — отмена",
-  "text": "BACK bricht ab"
- },
- "c8222873": {
-  "en": "Magnetic interference",
-  "ru": "Магнитные помехи",
-  "text": "Magnetische Störung"
- },
- "034dfff5": {
-  "en": "Compass unavailable",
-  "ru": "Компас недоступен",
-  "text": "Kompass nicht verfügbar"
- },
- "2f682623": {
-  "en": "Calibration save failed",
-  "ru": "Не удалось сохранить калибровку",
-  "text": "Kalibrierung nicht gespeichert"
- },
- "c51a166b": {
-  "en": "Calibration cancelled",
-  "ru": "Калибровка отменена",
-  "text": "Kalibrierung abgebrochen"
- },
- "a53e3d7a": {
-  "en": "Downloading terrain",
-  "ru": "Загрузка высот",
-  "text": "Lade Höhendaten"
- },
- "c34b4fd7": {
-  "en": "Elevation unavailable",
-  "ru": "Нет данных высот",
-  "text": "Keine Höhendaten"
- },
- "bded6840": {
-  "en": "Snap",
-  "ru": "К узлам",
-  "text": "Knoten"
- },
- "4881986a": {
-  "en": "No nodes with a position",
-  "ru": "Нет узлов с координатами",
-  "text": "Keine Knoten mit Position"
- },
- "55db4b31": {
-  "en": "Not enough memory",
-  "ru": "Недостаточно памяти",
-  "text": "Zu wenig Speicher"
- },
- "38037c8f": {
-  "en": "First image",
-  "ru": "Первое изображение",
-  "text": "Erstes Bild"
- },
- "9d2e836b": {
-  "en": "Last image",
-  "ru": "Последнее изображение",
-  "text": "Letztes Bild"
- },
- "7c22a2ed": {
-  "en": "Read error",
-  "ru": "Ошибка чтения",
-  "text": "Lesefehler"
- },
- "0a101137": {
-  "en": "Image too large",
-  "ru": "Изображение слишком большое",
-  "text": "Bild zu groß"
- },
- "48ca3e82": {
-  "en": "Progressive JPEG is not supported",
-  "ru": "Прогрессивный JPEG не поддерживается",
-  "text": "Progressives JPEG nicht unterstützt"
- },
- "0cae71e1": {
-  "en": "Unknown image format",
-  "ru": "Неизвестный формат изображения",
-  "text": "Unbekanntes Bildformat"
- },
- "f92d37c9": {
-  "en": "Damaged image",
-  "ru": "Изображение повреждено",
-  "text": "Bild beschädigt"
- },
- "2b52b626": {
-  "en": "File changed, reopen it",
-  "ru": "Файл изменён, откройте снова",
-  "text": "Datei geändert, neu öffnen"
- },
- "2b9fe674": {
-  "en": "Busy, try again",
-  "ru": "Занято, повторите",
-  "text": "Belegt, erneut versuchen"
- },
- "ab1244c8": {
-  "en": "Unsupported: ",
-  "ru": "Не поддерживается: ",
-  "text": "Nicht unterstützt: "
- },
- "6448a38e": {
-  "en": "File removed",
-  "ru": "Файл удалён",
-  "text": "Datei gelöscht"
- },
- "2c25ba9e": {
-  "en": "File changed",
-  "ru": "Файл изменён",
-  "text": "Datei geändert"
- },
- "dc9f5d1d": {
-  "en": "Private file",
-  "ru": "Личный файл",
-  "text": "Private Datei"
- },
- "aeae0ff6": {
-  "en": "Loading",
-  "ru": "Загрузка",
-  "text": "Laden"
- },
- "a30ff2b7": {
-  "en": "Decoding",
-  "ru": "Декодирование",
-  "text": "Dekodieren"
- },
- "1b53582d": {
-  "en": "Move",
-  "ru": "Сдвиг",
-  "text": "Verschieben"
- },
- "b6878f55": {
-  "en": "Next",
-  "ru": "Следующее",
-  "text": "Weiter"
- },
- "fc381634": {
-  "en": "formatted",
-  "ru": "отформатировано",
-  "text": "formatiert"
- },
- "9f8373b1": {
-  "en": "to the end…",
-  "ru": "к концу…",
-  "text": "zum Ende…"
- },
- "8691fcf9": {
-  "en": "indexing",
-  "ru": "индексация",
-  "text": "Indizierung"
- },
- "c15b360e": {
-  "en": "shown in part",
-  "ru": "показано частично",
-  "text": "teilweise angezeigt"
- },
- "5f50f713": {
-  "en": "Empty file",
-  "ru": "Пустой файл",
-  "text": "Leere Datei"
- },
- "c35b8e09": {
-  "en": "Scroll",
-  "ru": "Прокрутка",
-  "text": "Scrollen"
- },
- "a207cc22": {
-  "en": "Page",
-  "ru": "Страница",
-  "text": "Seite"
- },
- "bb70e898": {
-  "en": "Start/end",
-  "ru": "Начало/конец",
-  "text": "Anfang/Ende"
- },
- "ca8506f9": {
-  "en": "Text",
-  "ru": "Текст",
-  "text": "Text"
- },
- "fdcf4c4a": {
-  "en": "Night",
-  "ru": "Ночь",
-  "text": "Nacht"
- },
- "975b03c7": {
-  "en": "Monochrome",
-  "ru": "Монохром",
-  "text": "Monochrom"
- },
- "583ded91": {
-  "en": "Zoom in to z10",
-  "ru": "Приблизьте до z10",
-  "text": "Auf z10 zoomen"
- },
- "e9774aed": {
-  "en": "API key required",
-  "ru": "Нужен ключ API",
-  "text": "API-Schlüssel nötig"
- },
- "fe467e7d": {
-  "en": "Reduce the area",
-  "ru": "Уменьшите область",
-  "text": "Bereich verkleinern"
- },
- "236d66c7": {
-  "en": "I/O size · Z/X max zoom · arrows move",
-  "ru": "I/O размер · Z/X зум · стрелки сдвиг",
-  "text": "I/O Größe · Z/X Maxzoom · Pfeile bewegen"
- },
- "a9c1131a": {
-  "en": "Driving",
-  "ru": "Авто",
-  "text": "Auto"
- },
- "baacb869": {
-  "en": "Saving to SD",
-  "ru": "Запись на SD",
-  "text": "Speichere auf SD"
- },
- "7676420b": {
-  "en": "Back keeps downloading",
-  "ru": "Назад — продолжить в фоне",
-  "text": "Zurück · Download läuft weiter"
- },
- "2bb07906": {
-  "en": "Transit",
-  "ru": "Транспорт",
-  "text": "ÖPNV"
- },
- "7220049e": {
-  "en": "Pan map",
-  "ru": "Двигать карту",
-  "text": "Karte verschieben"
- },
- "713798f6": {
-  "en": "Snap to nodes",
-  "ru": "Выбор узлов",
-  "text": "Knoten auswählen"
- },
- "14964c6d": {
-  "en": "Download",
-  "ru": "Скачать",
-  "text": "Herunterladen"
- },
- "7259da4c": {
-  "en": "Layers",
-  "ru": "Слои",
-  "text": "Ebenen"
- },
- "d3e2b714": {
-  "en": "Heard ",
-  "ru": "Приём ",
-  "text": "Empfangen "
- },
- "7008a6c4": {
-  "en": "Not heard since boot",
-  "ru": "После запуска не слышен",
-  "text": "Seit Start kein Empfang"
- },
- "df579aaa": {
-  "en": "Flood · no saved route",
-  "ru": "Флуд · путь не сохранён",
-  "text": "Flood · keine Route gespeichert"
- },
- "0c6285ef": {
-  "en": "Position not shared",
-  "ru": "Позиция не передана",
-  "text": "Position nicht geteilt"
- },
- "12954097": {
-  "en": "Node access",
-  "ru": "Управление",
-  "text": "Zugriff"
- },
- "089db3a1": {
-  "en": "Saved route",
-  "ru": "По пути",
-  "text": "Über Route"
- },
- "9f989ff1": {
-  "en": "Discover path",
-  "ru": "Поиск пути",
-  "text": "Pfad suchen"
- },
- "2019d8a6": {
-  "en": "Out",
-  "ru": "Туда",
-  "text": "Hin"
- },
- "3e9fe801": {
-  "en": "Back",
-  "ru": "Обратно",
-  "text": "Zurück"
- },
- "f09d4a02": {
-  "en": "Hops",
-  "ru": "Переходы",
-  "text": "Hops"
- },
- "11a07827": {
-  "en": "Return along the same route",
-  "ru": "Возврат тем же путём",
-  "text": "Auf gleichem Weg zurück"
- },
- "b14350b2": {
-  "en": "Select repeaters on the map",
-  "ru": "Выберите репитеры на карте",
-  "text": "Repeater auf Karte wählen"
- },
- "fd4c5e40": {
-  "en": "Waiting for the trace to return",
-  "ru": "Ждём возврата трассы",
-  "text": "Warte auf Trace-Antwort"
- },
- "b9d2124e": {
-  "en": "Trace returned · H for SNR",
-  "ru": "Трасса вернулась · H покажет SNR",
-  "text": "Trace zurück · H für SNR"
- },
- "531e8436": {
-  "en": "No trace reply",
-  "ru": "Трасса не вернулась",
-  "text": "Keine Trace-Antwort"
- },
- "43f0f0f5": {
-  "en": "OK adds the focused repeater",
-  "ru": "OK добавляет выбранный репитер",
-  "text": "OK fügt gewählten Repeater hinzu"
- },
- "0aed8c98": {
-  "en": "No repeaters with a position",
-  "ru": "Нет репитеров с координатами",
-  "text": "Keine Repeater mit Position"
- },
- "07a39215": {
-  "en": "Undo",
-  "ru": "Убрать",
-  "text": "Rückgängig"
- },
- "ea022ed2": {
-  "en": "Send trace",
-  "ru": "Отправить",
-  "text": "Trace senden"
- },
- "e2eb854f": {
-  "en": "Send again",
-  "ru": "Повторить",
-  "text": "Erneut senden"
- },
- "dc703c29": {
-  "en": "Path received via flood",
-  "ru": "Путь получен флудом",
-  "text": "Pfad über Flood erhalten"
- },
- "c38ae193": {
-  "en": "No position for this stop",
-  "ru": "Для этой точки нет координат",
-  "text": "Punkt ohne Position"
- },
- "525cf250": {
-  "en": "Direction",
-  "ru": "Направление",
-  "text": "Richtung"
- },
- "fba0d681": {
-  "en": "Retry flood",
-  "ru": "Повторить",
-  "text": "Flood wiederholen"
- },
- "3584051a": {
-  "en": "Waiting for a route response",
-  "ru": "Ждём ответ с маршрутом",
-  "text": "Warte auf Route"
- },
- "d284bdc1": {
-  "en": "The node did not return a path",
-  "ru": "Узел не вернул маршрут",
-  "text": "Knoten meldet keinen Pfad"
- },
- "02f2d17c": {
-  "en": "Ask the node for both paths via flood",
-  "ru": "Запросить оба пути флудом",
-  "text": "Beide Pfade per Flood abfragen"
- },
- "9c95e09e": {
-  "en": "Send flood request",
-  "ru": "Отправить флуд",
-  "text": "Flood senden"
- },
- "ebbffd2a": {
-  "en": "Request not sent: radio or contact",
-  "ru": "Запрос не отправлен: радио или контакт",
-  "text": "Anfrage fehlgeschlagen: Funk/Kontakt"
- },
- "557ebf25": {
-  "en": "Add a repeater first",
-  "ru": "Сначала добавьте репитер",
-  "text": "Erst Repeater hinzufügen"
- },
- "47ec86dc": {
-  "en": "Trace not sent: radio or route",
-  "ru": "Трасса не отправлена: радио или маршрут",
-  "text": "Trace fehlgeschlagen: Funk/Route"
- },
- "7aecb86b": {
-  "en": "Select a repeater first",
-  "ru": "Сначала выберите репитер",
-  "text": "Erst Repeater wählen"
- },
- "4195a76a": {
-  "en": "Repeater already in the route",
-  "ru": "Репитер уже в маршруте",
-  "text": "Repeater bereits in Route"
- },
- "905c7c1a": {
-  "en": "Route is full",
-  "ru": "Маршрут заполнен",
-  "text": "Route voll"
- },
- "da143944": {
-  "en": "This device",
-  "ru": "Это устройство",
-  "text": "Dieses Gerät"
- },
- "0342773f": {
-  "en": "Contact missing",
-  "ru": "Контакт удалён",
-  "text": "Kontakt fehlt"
- },
- "9b77eaf3": {
-  "en": "several matches",
-  "ru": "несколько совпадений",
-  "text": "mehrere Treffer"
- },
- "47f6e803": {
-  "en": "unknown",
-  "ru": "неизвестен",
-  "text": "unbekannt"
- },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Kontakte"
- },
- "b3f61b3f": {
-  "en": "Pages",
-  "ru": "Экраны",
-  "text": "Seiten"
- },
- "8e114b37": {
-  "en": "Grid",
-  "ru": "Сетка",
-  "text": "Raster"
- },
- "e3426aac": {
-  "en": "Fade",
-  "ru": "Затухание",
-  "text": "Überblenden"
- },
- "0f282653": {
-  "en": "Display lab",
-  "ru": "Тест экрана",
-  "text": "Displaytest"
  }
 }

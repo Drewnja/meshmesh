@@ -31,11 +31,16 @@
 #include "Regions.h"
 #include "NetFind.h"
 #include "Wardrive.h"
+#include "NodeBook.h"
+#include "HistoryStorage.h"
 #include <CayenneLPP.h>
 #include <helpers/SensorManager.h>
 MeshRadio meshRadio;
 // Companion app events (src/Companion.inc): frames for a connected MeshCore app.
 namespace appLink {
+#if defined(MM_BOARD_M9)
+void ownMessage(const ChatMessage& m,uint32_t stamp);
+#endif
 void storeAdvertPath(const ContactInfo& c,uint8_t pathLen,const uint8_t* path);
 void logRxRaw(float snr,float rssi,const uint8_t* raw,int len);
 void contactMessage(const ContactInfo& from,const mesh::Packet* packet,uint32_t stamp,const char* text);
@@ -191,7 +196,10 @@ class MeshCoreBackend:public BaseChatMesh {
  static bool recentMessage(const ChatMessage& m){uint32_t now=uint32_t(time(nullptr));return m.timestamp?now-m.timestamp<600:m.uptime&&millis()/1000-m.uptime<600;}
  // True for a chat message kept in the history (not a copy, a chess command or a malformed text).
  bool receiveMessage(uint64_t source,uint64_t dest,uint32_t stamp,const char* name,const char* text,const mesh::Packet* packet,uint8_t hops){size_t n=strnlen(text,MAX_TEXT_LEN+1);if(!n||n>MAX_TEXT_LEN||!meshmesh::validUtf8((const uint8_t*)text,n)){owner.rejected++;return false;}if(duplicate(source,dest,stamp,text))return false;for(unsigned i=0;i<owner.historyCount;i++){auto& old=owner.history[i];if(old.protocol!=2||old.outgoing||old.source!=source||strcmp(old.text,text))continue;if(old.session==stamp&&old.destination==dest)return false;
-   if(old.destination==dest&&recentMessage(old)){if(old.heard<255)old.heard++;old.echoSaved=false;owner.echoDue=millis()+2000;owner.dirty=true;return false;}}
+#if !defined(MM_BOARD_M9)
+   if(old.destination==dest&&recentMessage(old)){if(old.heard<255)old.heard++;old.echoSaved=false;owner.echoDue=millis()+2000;owner.dirty=true;return false;}
+#endif
+  }
   // Chess commands come only from direct messages of keyed contacts, never from the channel.
   if(!channels::isChannel(dest)&&(chessNet.receive(source,name,text)||duels.receive(source,name,text)||tour::net.receive(source,name,text)||ledger::exchange.receive(source,name,text)||dicer.receive(source,name,text)))return false;
  ChatMessage m;m.source=source;m.destination=dest;m.timestamp=uint32_t(time(nullptr));m.session=stamp;m.route=packet->isRouteFlood()?ChatMessage::RouteFlood:ChatMessage::RouteDirect;m.hops=hops;
@@ -200,6 +208,11 @@ class MeshCoreBackend:public BaseChatMesh {
  mesh::Utils::sha256((uint8_t*)&m.id,4,(const uint8_t*)text,n);copyUtf8(m.name,name,sizeof(m.name));copyUtf8(m.text,text,sizeof(m.text));owner.addMessage(m);notifications::incoming(m);owner.event="New message from "+String(m.name);return true;}
  void updateContact(const ContactInfo& c,bool heard,uint8_t hops=255){ // hops 255: not known, kept
   if(!meshmesh::validUtf8((const uint8_t*)c.name,strnlen(c.name,sizeof(c.name)))){owner.rejected++;return;}
+#if MM_NODEBOOK
+  // Kept on the SD card also when the active list has no room for it or drops it later.
+  {nodebook::Heard h;h.now=heard;h.rssi=owner.lastRssi;h.snr=owner.lastSnr;h.hops=hops;
+   nodebook::note(c.id.pub_key,c.name,c.type,c.last_advert_timestamp,c.gps_lat,c.gps_lon,c.out_path_len,c.out_path,h);}
+#endif
   uint64_t id=aliasOf(c.id.pub_key);Peer* p=owner.contact(id);if(!p){if(owner.peerCount>=MAX_CONTACTS)return;p=&owner.peers[owner.peerCount++];*p={};p->id=id;}
   // Short UI IDs are aliases only. Full keys are always used for cryptography.
   if(p->type&&memcmp(p->publicKey,c.id.pub_key,32)){owner.rejected++;owner.event="Contact ID collision";return;}
@@ -227,8 +240,34 @@ class MeshCoreBackend:public BaseChatMesh {
  // A contact known only by its key (no advert heard yet): messages to it go by flood until a path is found.
  // A backup (docs/backup.md) also gives the type and the position.
  bool learn(const uint8_t key[32],const char* name,uint8_t type=ADV_TYPE_CHAT,int32_t lat=0,int32_t lon=0){
-  uint64_t id=aliasOf(key);if(owner.contact(id)||!memcmp(key,self_id.pub_key,32))return true;ContactInfo c={};c.id=mesh::Identity(key);copyUtf8(c.name,name,sizeof(c.name));c.type=type;c.out_path_len=OUT_PATH_UNKNOWN;c.lastmod=uint32_t(time(nullptr));c.gps_lat=lat;c.gps_lon=lon;
-  if(!addContact(c))return false;updateContact(c,false);contactsDue=millis()+2000;return true;}
+  uint64_t id=aliasOf(key);if(owner.contact(id)||!memcmp(key,self_id.pub_key,32))return true;ContactInfo c={};c.id=mesh::Identity(key);copyUtf8(c.name,name,sizeof(c.name));c.type=type;c.out_path_len=OUT_PATH_UNKNOWN;
+#if MM_NODEBOOK
+  c.lastmod=coreRtc.getCurrentTime();
+#else
+  c.lastmod=uint32_t(time(nullptr));
+#endif
+  c.gps_lat=lat;c.gps_lon=lon;
+  if(!addContact(c))return false;updateContact(c,false);contactsDue=millis()+2000;
+#if MM_NODEBOOK
+  appLink::advert(c,false);
+#endif
+  return true;}
+#if MM_NODEBOOK
+ // A node of the catalogue becomes an active contact again; a full table gives up its longest unheard one.
+ MeshRadio::ContactResult activate(uint64_t id){
+  if(owner.contact(id))return MeshRadio::ContactReady;
+  const nodebook::Node* found=nodebook::find(id);if(!found)return MeshRadio::ContactUnknown;
+  const nodebook::Node n=*found;if(!memcmp(n.key,self_id.pub_key,32))return MeshRadio::ContactUnknown;
+  ContactInfo c={};c.id=mesh::Identity(n.key);copyUtf8(c.name,n.name,sizeof(c.name));c.type=n.type;c.out_path_len=OUT_PATH_UNKNOWN;
+  if(n.pathLength!=nodebook::NoPath&&mesh::Packet::isValidPathLen(n.pathLength)){c.out_path_len=n.pathLength;memcpy(c.out_path,n.path,sizeof(n.path));}
+  c.last_advert_timestamp=n.advert;c.lastmod=coreRtc.getCurrentTime();c.gps_lat=n.lat;c.gps_lon=n.lon;
+  protectContacts();if(!addContact(c))return MeshRadio::ContactFull;
+  updateContact(c,false);contactsDue=millis()+2000;appLink::advert(c,false);
+  // Heard earlier in this session: its signal and time are still valid.
+  uint32_t age=uint32_t(time(nullptr))-n.seen;Peer* p=owner.contact(id);
+  if(p&&n.seen&&age<millis()/1000&&n.flags&nodebook::FlagSignal){p->heard=true;p->seen=millis()-age*1000;p->rssi=n.rssi;p->snr=n.snr/4.0f;if(n.hops!=255)p->hops=n.hops;}
+  return MeshRadio::ContactReady;}
+#endif
  protected:
  void onDiscoveredContact(ContactInfo& c,bool added,uint8_t pathLen,const uint8_t* path) override{updateContact(c,true,pathLen&63);contactsDue=millis()+2000;appLink::advert(c,added);if(path&&mesh::Packet::isValidPathLen(pathLen))appLink::storeAdvertPath(c,pathLen,path);}
  void logRxRaw(float snr,float rssi,const uint8_t raw[],int len) override{appLink::logRxRaw(snr,rssi,raw,len);}
@@ -239,7 +278,11 @@ class MeshCoreBackend:public BaseChatMesh {
    // The ACK packet itself is not at hand: its signal and hops may be a repeater's. Only a zero-hop direct
    // delivery proves the node still hears us directly.
    wait.active=false;updateContact(*c,false);if(wait.route[i]==ChatMessage::RouteDirect&&!wait.hops[i]){p->heard=true;p->seen=millis();p->hops=0;}
-   owner.track(wait,i,true,c->out_path_len,c->out_path);owner.status(wait.message.id,ChatMessage::Delivered);if(!wait.message.game){owner.delivered++;owner.event="Delivered to "+String(c->name);hardware.beep();}return c;
+   owner.track(wait,i,true,c->out_path_len,c->out_path);owner.status(wait.message.id,ChatMessage::Delivered);
+#if defined(MM_BOARD_M9)
+   if(!wait.message.game&&!wait.app&&c->type==ADV_TYPE_ROOM)appLink::ownMessage(wait.message,wait.wireTimestamp);
+#endif
+   if(!wait.message.game){owner.delivered++;owner.event="Delivered to "+String(c->name);hardware.beep();}return c;
   }
   // An app's message after its one attempt timed out: the app still counts it as delivered.
   if(appId){Peer* p=owner.contact(appTo);ContactInfo* c=p?lookupContactByPubKey(p->publicKey,32):nullptr;if(!c)return nullptr;owner.status(appId,ChatMessage::Delivered);owner.delivered++;owner.event="Delivered to "+String(c->name);return c;}
@@ -313,7 +356,12 @@ class MeshCoreBackend:public BaseChatMesh {
   packetlog::add(packet,len,true,0,0);
 #endif
   owner.txCount++;uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);
-  bool own=false;for(auto& p:owner.pending)if(p.active&&p.started&&p.hash==id){if(p.probe)wardrive::probeSent(p.message.id,id);owner.status(p.message.id,ChatMessage::Sent);own=true;if(::channels::isChannel(p.message.destination))p.active=false;}
+  bool own=false;for(auto& p:owner.pending)if(p.active&&p.started&&p.hash==id){if(p.probe)wardrive::probeSent(p.message.id,id);owner.status(p.message.id,ChatMessage::Sent);own=true;if(::channels::isChannel(p.message.destination)){
+#if defined(MM_BOARD_M9)
+   if(!p.message.game&&!p.probe&&!p.message.app)appLink::ownMessage(p.message,p.wireTimestamp);
+#endif
+   p.active=false;
+  }}
   if(!own)for(auto& f:forwarded)if(f.at&&millis()-f.at<60000&&!memcmp(f.hash,hash,8)){owner.relayed++;f.at=0;break;}owner.dirty=true;
  }
  void logTxFail(mesh::Packet* packet,int) override{uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);for(auto& p:owner.pending)if(p.active&&p.hash==id){p.active=false;owner.status(p.message.id,ChatMessage::Failed,true);}owner.radioError=owner.radioError?owner.radioError:RADIOLIB_ERR_TX_TIMEOUT;owner.event="Radio TX error "+String(owner.radioError);owner.dirty=true;}
@@ -341,6 +389,9 @@ class MeshCoreBackend:public BaseChatMesh {
   // from the repeater role has not been announced yet; otherwise adverts are manual (ADV, position, "hello").
   if(p.getString("adv_name","")!=config.name||p.getUChar("adv_type",ADV_TYPE_CHAT)!=ADV_TYPE_CHAT)announce=true;
   restoreClockFloor(p);
+#if MM_NODEBOOK
+  nodebook::begin(); // before the contacts: they are added to the catalogue
+#endif
   // Contacts live in MeshMesh storage; an older firmware kept them in NVS, which is moved once and freed.
   {ContactBlob* blob=new ContactBlob;bool found=readStored(ContactsFile,ContactsTemp,blob,sizeof(*blob))&&validBlob(*blob),fromNvs=false;
    if(!found&&p.getBytesLength("contacts")==sizeof(ContactBlob)){p.getBytes("contacts",blob,sizeof(*blob));found=fromNvs=validBlob(*blob);}
@@ -395,10 +446,22 @@ class MeshCoreBackend:public BaseChatMesh {
    owner.track(wait,attempt,false,c?c->out_path_len:255,c?c->out_path:nullptr);}wait.started=true;wait.attempts++;return true;
  }
  // Path reset and removal are stock MeshCore contact operations; the next advert re-adds a removed node.
- bool resetPath(const uint8_t* key){ContactInfo* c=lookupContactByPubKey(key,32);if(!c)return false;resetPathTo(*c);saveContacts();return true;}
+ bool resetPath(const uint8_t* key){ContactInfo* c=lookupContactByPubKey(key,32);if(!c)return false;resetPathTo(*c);
+#if MM_NODEBOOK
+  nodebook::resetPath(key);
+#endif
+  saveContacts();return true;}
  bool forget(const uint8_t* key){ContactInfo* c=lookupContactByPubKey(key,32);if(!c||!removeContact(*c))return false;saveContacts();return true;}
- void flush(){if(contactsDue)saveContacts();}
- void tick(){if(!protectedAt||millis()-protectedAt>=5000)protectContacts();loop();if(contactsDue&&int32_t(millis()-contactsDue)>=0)saveContacts();}
+ void flush(){
+#if MM_NODEBOOK
+  nodebook::flush();
+#endif
+  if(contactsDue)saveContacts();}
+ void tick(){if(!protectedAt||millis()-protectedAt>=5000)protectContacts();loop();if(contactsDue&&int32_t(millis()-contactsDue)>=0)saveContacts();
+#if MM_NODEBOOK
+  nodebook::tick(!owner.busy()&&!radioIrq);
+#endif
+ }
 };
 #if defined(MM_RADIO_SX1276)
 // SX127x routes interrupts to fixed DIO pins: only RX done (DIO0) is used, CRC is checked by readData.
@@ -424,9 +487,26 @@ int MeshRadio::restoreKey(const String& hex){
 String MeshRadio::publicKeyText() const{auto* self=selfIdentity(core);if(!self)return "";char out[65];mesh::Utils::toHex(out,self->pub_key,32);return out;}
 unsigned MeshRadio::messageLimit(uint64_t destination) const{return channels::isChannel(destination)?min(151U,unsigned(MAX_TEXT_LEN-strlen(config.name)-2)):151;}
 bool MeshRadio::resetPath(uint64_t id){Peer* p=contact(id);if(!p||!core||!core->resetPath(p->publicKey))return false;p->pathLength=255;dirty=true;return true;}
-bool MeshRadio::removeContact(uint64_t id){
- Peer* p=contact(id);if(!p||!core)return false;for(auto& wait:pending)if(wait.active&&wait.message.destination==id)return false;
- if(!core->forget(p->publicKey))return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;peers[peerCount]={};dirty=true;return true;
+MeshRadio::ContactResult MeshRadio::activateContact(uint64_t id){
+#if MM_NODEBOOK
+ return core?core->activate(id):ContactUnavailable;
+#else
+ return contact(id)?ContactReady:ContactUnknown;
+#endif
+}
+bool MeshRadio::removeContact(uint64_t id,bool forget){
+ Peer* p=contact(id);
+#if MM_NODEBOOK
+ if(!p&&forget){dirty=true;return nodebook::forget(id);}
+#endif
+ if(!p||!core)return false;for(auto& wait:pending)if(wait.active&&wait.message.destination==id)return false;
+ if(!core->forget(p->publicKey))return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;peers[peerCount]={};dirty=true;
+#if MM_NODEBOOK
+ if(forget)nodebook::forget(id);
+#else
+ (void)forget;
+#endif
+ return true;
 }
 Peer* MeshRadio::contact(uint64_t id){for(unsigned i=0;i<peerCount;i++)if(peers[i].id==id)return &peers[i];return nullptr;}
 void MeshRadio::begin(){
@@ -443,7 +523,15 @@ void MeshRadio::begin(){
  restoreHistory();if(ready&&core&&core->announce)autoHelloDue=millis()+3000+esp_random()%2000;
 }
 bool MeshRadio::busy() const{return transmitting||corePool.getOutboundTotal()>0;}
-void MeshRadio::flush(){if(core)core->flush();meshServer.flush();if(echoDue){echoDue=millis();tickEchoes();}}
+void MeshRadio::flush(){
+#if defined(MM_BOARD_M9)
+ companion::flush();
+#endif
+ if(core)core->flush();meshServer.flush();if(echoDue){echoDue=millis();tickEchoes();}
+#if defined(MM_BOARD_M9)
+ archive::flush();
+#endif
+}
 void MeshRadio::sleep(){
 #if !defined(MM_QEMU)
  if(ready)radio.sleep();

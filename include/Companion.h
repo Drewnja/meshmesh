@@ -12,4 +12,7 @@ void command(const uint8_t* frame,size_t length,Link from); // one frame from th
 size_t next(uint8_t out[MaxFrame],Link to);                   // the next frame for that link; 0: none
 void disconnected(Link link);
 bool connected();                                            // an app spoke to the node and is still linked
+#if defined(MM_BOARD_M9)
+void flush();                                                // waiting messages to storage: before a restart
+#endif
 }

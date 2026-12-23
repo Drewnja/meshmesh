@@ -172,33 +172,33 @@ struct Link {int8_t target=-1;uint8_t count=0;};
 Link links[64];
 uint32_t reactionRevision=0;
 void resolve(){
- static uint32_t revision=~0u;
+ static uint32_t revision=~0u,window=~0u;
  static unsigned size=0;
- if(revision==meshRadio.historyRevision()&&size==meshRadio.historyCount)return;
+ if(revision==meshRadio.historyRevision()&&window==archive::view.revision()&&size==chatRows())return;
  static bool hadLinks=false;
  if(hadLinks)++reactionRevision;
  hadLinks=false;
- revision=meshRadio.historyRevision();size=meshRadio.historyCount;
+ revision=meshRadio.historyRevision();window=archive::view.revision();size=chatRows();
  static char hashes[64][reactions::HashLen+1];
  for(unsigned i=0;i<size;i++){links[i]={};hashes[i][0]=0;}
  for(unsigned i=0;i<size;i++){
-  const auto& reaction=meshRadio.history[i];reactions::Parsed p;
+  const auto& reaction=chatRow(i);reactions::Parsed p;
   if(!reactionOf(reaction,p))continue;
   for(int j=int(size)-1;j>=0;j--){
-   const auto& m=meshRadio.history[j];
+   const auto& m=chatRow(j);
    if(chatOf(m)!=chatOf(reaction)||!reactable(m)||isReaction(m))continue;
    if(!hashes[j][0])reactions::hash(m.text,m.senderTime(),hashes[j]);
    if(!hits(m,hashes[j],p))continue;
    if(!hadLinks){hadLinks=true;++reactionRevision;}
    links[i].target=j;links[i].count=1;
    for(unsigned k=0;k<i;k++)if(links[k].target==j&&links[k].count){
-    const auto& other=meshRadio.history[k];reactions::Parsed q;
+    const auto& other=chatRow(k);reactions::Parsed q;
     if(!reactionOf(other,q)||strcmp(p.emoji,q.emoji))continue;
     links[i].count=0;
     bool duplicate=false;
-    for(unsigned r=k;r<i;r++)if(links[r].target==j&&meshRadio.history[r].source==reaction.source){
+    for(unsigned r=k;r<i;r++)if(links[r].target==j&&chatRow(r).source==reaction.source){
      reactions::Parsed prev;
-     if(reactionOf(meshRadio.history[r],prev)&&!strcmp(prev.emoji,p.emoji)){duplicate=true;break;}
+     if(reactionOf(chatRow(r),prev)&&!strcmp(prev.emoji,p.emoji)){duplicate=true;break;}
     }
     if(!duplicate)links[k].count++;
     break;
@@ -209,20 +209,35 @@ void resolve(){
 }
 bool attached(const ChatMessage& m){
  if(!isReaction(m))return false;
+ // Notifications and read marks use the live log even when an older SD window is visible.
+ if(archive::view.active()&&archive::view.size()){
+  bool archived=false;
+  for(unsigned i=0;i<archive::view.size();i++)if(&archive::view.at(i)==&m){archived=true;break;}
+  if(!archived){
+   reactions::Parsed p;if(!reactionOf(m,p))return false;
+   for(unsigned i=0;i<meshRadio.historyCount;i++){
+    const auto& original=meshRadio.history[i];
+    if(chatOf(original)!=chatOf(m)||!reactable(original)||isReaction(original))continue;
+    char hash[reactions::HashLen+1];reactions::hash(original.text,original.senderTime(),hash);
+    if(hits(original,hash,p))return true;
+   }
+   return false;
+  }
+ }
  resolve();
- for(unsigned i=0;i<meshRadio.historyCount;i++){
-  const auto& row=meshRadio.history[i];
+ for(unsigned i=0;i<chatRows();i++){
+  const auto& row=chatRow(i);
   if(links[i].target>=0&&row.source==m.source&&row.destination==m.destination&&row.session==m.session&&row.id==m.id)return true;
  }
  return false;
 }
 String reactionSummary(const ChatMessage& target){
  resolve();String out;int drawn=0;
- for(unsigned i=0;i<meshRadio.historyCount;i++){
+ for(unsigned i=0;i<chatRows();i++){
   auto link=links[i];if(link.target<0||!link.count)continue;
-  const auto& row=meshRadio.history[link.target];
+  const auto& row=chatRow(link.target);
   if(row.source!=target.source||row.destination!=target.destination||row.session!=target.session||row.id!=target.id)continue;
-  reactions::Parsed p;if(!reactionOf(meshRadio.history[i],p))continue;
+  reactions::Parsed p;if(!reactionOf(chatRow(i),p))continue;
   if(drawn++==6){out+=" …";break;}
   if(out.length())out+="  ";
   out+=p.emoji;if(link.count>1)out+=" "+String(link.count);
@@ -317,8 +332,8 @@ void profile(){
 }
 void details(){
  int offset=chatOffset;
- for(int i=int(meshRadio.historyCount)-1;i>=0;--i){
-  auto& m=meshRadio.history[i];
+ for(int i=int(chatRows())-1;i>=0;--i){
+  const auto& m=chatRow(i);
   if(belongs(m,recipient)&&!offset--){snapshot=m;sheet=MessageInfo;detailLine=reaction=0;toast="";return;}
  }
 }

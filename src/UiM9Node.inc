@@ -1,3 +1,4 @@
+#include "UiM9Saved.inc"
 // M9 contact details. Signal gauges show the latest observed packet.
 void nodeSignal(int x,const char* label,const String& value,float level,uint16_t hue,bool heard){
  panel(x,70,148,45,card,9);
@@ -22,20 +23,23 @@ void moveNodeAction(int key,int count){
 }
 
 void drawNode(){
- Peer* peer=focusedPeer();
+ const Peer* peer=anyPeer(focusNode);
+ const nodebook::Node* saved=savedNode(focusNode);
  if(!peer){
   visibleNodeAction={};
   textCenter(160,110,t("Node was removed","Узел удалён"),dim);
   footer({{"BACK",t("Back","Назад")}});
   return;
  }
- auto& p=*peer;
+ const Peer& p=*peer;
+ bool signal=p.heard||(saved&&saved->flags&nodebook::FlagSignal);
  avatar(29,43,16,p.id,p.name,p.type);
  text(53,42,fit(p.name,251,bold),ink,bold);
  String seen=p.heard?t("Heard ","Приём ")+ago(millis()-p.seen):t("Not heard since boot","После запуска не слышен");
+ if(saved){seen=savedAge(*saved);seen=t("saved","сохранён")+(seen.length()?" · "+seen:String());}
  text(53,57,fit(typeText(p.type)+" · "+seen,250,small),typeColor(p.type),small);
- nodeSignal(8,"RSSI",p.heard?String(int(p.rssi))+" dBm":"–",constrain((p.rssi+130)/70,0.f,1.f),info,p.heard);
- nodeSignal(164,"SNR",p.heard?String(p.snr,1)+" dB":"–",constrain((p.snr+20)/32,0.f,1.f),snrColor(int8_t(constrain(p.snr*4,-127.f,127.f))),p.heard);
+ nodeSignal(8,"RSSI",signal?String(int(p.rssi))+" dBm":"–",constrain((p.rssi+130)/70,0.f,1.f),saved?dim:info,signal);
+ nodeSignal(164,"SNR",signal?String(p.snr,1)+" dB":"–",constrain((p.snr+20)/32,0.f,1.f),saved?dim:snrColor(int8_t(constrain(p.snr*4,-127.f,127.f))),signal);
 
  panel(8,121,304,37,card,9);
  if(deleteArmed){
@@ -54,24 +58,35 @@ void drawNode(){
   text(35,152,fit(place,263,small),dim,small);
  }
 
- const String names[]={p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),
+ String names[NodeActionsMax];Icon icons[NodeActionsMax];bool dangers[NodeActionsMax]={};unsigned n;
+ if(saved){
+  const String labels[]={t("To contacts","В контакты"),p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить")};
+  const Icon images[]={IcPerson,IcChat,IcPin,IcPerson};
+  savedui::Action acts[4];n=savedui::actions(*saved,acts);
+  action=constrain(action,0,int(n)-1);
+  visibleNodeAction={Node,p.id,action,100+acts[action]};
+  for(unsigned i=0;i<n;i++){names[i]=labels[acts[i]];icons[i]=images[acts[i]];dangers[i]=acts[i]==savedui::Forget;}
+ }else{
+ const String labels[]={p.type==3?t("Room","Комната"):t("Message","Написать"),t("On map","На карте"),
   t("Reset path","Сброс пути"),deleteArmed?t("Sure?","Удалить?"):t("Forget","Удалить"),
   t("Node access","Управление"),t("Saved route","По пути"),t("Play","Играть"),t("Discover path","Поиск пути")};
- const Icon icons[]={IcChat,IcPin,IcMesh,IcPerson,IcKey,IcRadio,IcGamepad,IcRadar};
- NodeAction acts[NodeActionsMax];unsigned n=nodeActions(p,acts);
+ const Icon images[]={IcChat,IcPin,IcMesh,IcPerson,IcKey,IcRadio,IcGamepad,IcRadar};
+ NodeAction acts[NodeActionsMax];n=nodeActions(p,acts);
  action=constrain(action,0,int(n)-1);
  visibleNodeAction={Node,p.id,action,acts[action]};
+ for(unsigned i=0;i<n;i++){names[i]=labels[acts[i]];icons[i]=images[acts[i]];dangers[i]=acts[i]==ActForget;}
+ }
  for(unsigned i=0;i<n;i++){
   int per=nodeColumns(n),row=i/per,col=i%per;
   int width=(304-(per-1)*4)/per,x=8+col*(width+4),y=162+row*27;
-  bool active=action==int(i),danger=acts[i]==ActForget;
+  bool active=action==int(i),danger=dangers[i];
   uint16_t fill=active?(danger&&deleteArmed?bad:cardHi):card;
   panel(x,y,width,24,fill,6);
   // Keep the moving ring in the compositor's accent colour on every action.
   if(active){ring(x,y,width,24,6);focusCard(x,y,width,24,6);}
-  icon(icons[acts[i]],x+9,y+12,5,danger?(active&&deleteArmed?ink:bad):active?accent:dim,fill);
-  text(x+17,y+16,fit(names[acts[i]],width-19,small),danger&&!deleteArmed?bad:ink,small);
+  icon(icons[i],x+9,y+12,5,danger?(active&&deleteArmed?ink:bad):active?accent:dim,fill);
+  text(x+17,y+16,fit(names[i],width-19,small),danger&&!deleteArmed?bad:ink,small);
  }
  footer({{"<>",t("Action","Действие")},{"OK",deleteArmed?t("Forget","Удалить"):t("Open","Открыть")},{"BACK",t("Back","Назад")}});
- if(playMenu)drawPlayMenu(p);
+ if(playMenu&&!saved)drawPlayMenu(p);
 }

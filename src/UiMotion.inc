@@ -71,7 +71,7 @@ struct Frame{
 };
 Frame cur,last;
 int chatStep=0;
-enum Kind:uint8_t{Idle,Push,Pop,Fade,Unlock,Glide,Scroll,DialogIn,DialogOut,Camera};
+enum Kind:uint8_t{Idle,Push,Pop,Fade,LockWave,Unlock,Glide,Scroll,DialogIn,DialogOut,Camera};
 struct Anim{
  Kind kind=Idle;Tween tw;
  Rect from,to,left;Style style=NoFocus;uint8_t radius=7; // glide: where it starts and ends; left: the card it leaves
@@ -254,6 +254,41 @@ void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
  }else if(soft>left)memcpy(out+left,under+left+shift,(soft-left)*2);
  for(int x=soft;x<min(edge,right);x++)out[x]=darken(under[x+shift],min<uint32_t>(32,dim+(edge<W?uint32_t(9-(edge-x)):0))); // a soft shadow along the edge
 }
+#if defined(MM_BOARD_M9)
+// The lock icon is the centre of a circular wipe. Compute the chord once per
+// scanline. Only a narrow annulus needs colour interpolation, even at full size.
+void composeLock(int y,float e,uint16_t* out){
+ constexpr int cx=W/2,cy=200;
+ const int dy=y-cy,dy2=dy*dy;
+ const float r=9+266*e;
+ const int lift=lerp(11,0,min(1.f,e*1.65f));
+ const uint16_t *old=rowA(y),*next=rowB(max(0,y-lift));
+ auto chord=[&](float radius){
+  return radius>0&&radius*radius>dy2?int(sqrtf(radius*radius-dy2)+.5f):0;
+ };
+ int half=min(cx,chord(r)),left=cx-half,right=cx+half;
+ if(left)memcpy(out,old,left*2);
+ if(half)memcpy(out+left,next+left,half*4);
+ if(right<W)memcpy(out+right,old+right,(W-right)*2);
+ // A fine glint leads the front. Behind it a softer violet echo falls away.
+ auto band=[&](float radius,int width,uint16_t color,unsigned opacity){
+  if(!opacity||radius<=0)return;
+  int outer=min(cx,chord(radius+width)),inner=min(cx,chord(radius-width));
+  if(inner>=outer)return;
+  float k=1.f/(2*radius*width);
+  for(int dx=inner;dx<outer;dx++){
+   float dist=fabsf((dx+.5f)*(dx+.5f)+dy2-radius*radius)*k;
+   unsigned v=unsigned(opacity*max(0.f,1.f-dist)+.5f);
+   int x=cx+dx,l=cx-1-dx;
+   out[x]=blend(out[x],color,v);out[l]=blend(out[l],color,v);
+  }
+ };
+ float glow=min(1.f,(1-e)*3.f);
+ band(r-10-17*e,9,violet,alpha(.32f*glow));
+ band(r,6,accent,alpha(.62f*glow));
+ band(r,1,ink,alpha(.94f*glow));
+}
+#endif
 void composeUnlock(int y,float e,uint16_t* out){
  const uint16_t *B=rowB(y);
  if(y<Bar){const uint16_t* A=rowA(y);uint32_t k=alpha(e);for(int x=0;x<W;x++)out[x]=blend(A[x],B[x],k);return;}
@@ -393,6 +428,7 @@ void frame(uint32_t now){
 #endif
   }
 #if defined(MM_BOARD_M9)
+  else if(a.kind==LockWave)composeLock(y,e,rowBuf);
   else if(a.kind==Camera)camera::compose(y,rowBuf);
 #endif
   else if(a.kind==Unlock)composeUnlock(y,e,rowBuf);
@@ -507,6 +543,10 @@ void decideMotion(uint32_t now){
  if(last.page<0)return;
  if(cur.locked!=last.locked){
   if(!input)return;
+#if defined(MM_BOARD_M9)
+  if(cur.locked&&full)start(LockWave,now,410);
+  else
+#endif
   if(cur.locked)start(Fade,now,200);else if(full)start(Unlock,now,380);else start(Fade,now,220);
   return;
  }

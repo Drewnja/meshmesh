@@ -1,5 +1,7 @@
 # MeshMesh verification
 
+**M9 · 23 December 2026 · overnight build after `dfba767`.** Host checks passed for locking, minimum backlight before sleep, wake, battery threshold, a catalogue of 1505 synthetic nodes, archive access without recent messages, RTTTL editing and the companion queue. T5 QEMU checks covered the display and a three-node virtual mesh. Row transfer performance, current draw, wake, sound, SD restart and MeshCore One interoperability still need a physical M9. The measurements below refer to earlier builds.
+
 > **M9 V1.1 · 23 December 2026 · `dfba767` · standard m9 build · boot 55.** Application hash and settings matched.
 > Boot selected M1, 80 MHz DMA, SIMD, XY Right, LCD 60 Hz and TE 1/1 (17.094 ms) without configuration commands.
 > Six USB-triggered Home/Chats transitions yielded a median of 41.35 FPS with zero DMA errors.
@@ -72,7 +74,7 @@
 
 ## M9 display DMA and SPI clock experiment
 
-Both `m9` and `m9_panel_lab` boot with M1, DMA at 80 MHz, LCD 60 Hz, TE 1/1 and XY Right. After a panic or watchdog reset, or if DMA initialization fails, the driver falls back to 40 MHz without DMA or TE. With DMA enabled,
+Both `m9` and `m9_panel_lab` boot with M1, DMA at 80 MHz, LCD 60 Hz, TE 1/1 and row transfers. After a panic or watchdog reset, or if DMA initialization fails, the driver falls back to 40 MHz without DMA or TE. With DMA enabled,
 the compositor can send up to four rows from one buffer while preparing the next. Each transfer finishes before
 SPI2 is released for the LR1110 and SD card. All settings reset on reboot. To build and package for `tools/flash.py`:
 
@@ -94,7 +96,7 @@ M9 V1.1, lab build `490e241`, boot 24. GPIO19 measured about 17.09 ms per TE pul
 
 On `c17014d`, boot 25, 80 MHz DMA, six transitions per mode. Waiting for two pulses gave 29.1 fps for leftward bands, 29.2 rightward and 30.1 for rows. Rows with one pulse gave 42.8 fps with a maximum gap of 31 ms. The panel period was 17.08 ms. Frame start can lag the edge, so gating does not guarantee writing during blanking. Three SD tiles were read with no DMA errors or restarts. The largest internal free block after testing was 7668 bytes. No LoRa packets arrived during this interval. BLE exchange and the full hardware suite remain untested.
 
-Open Settings → Diagnostics → E. F restores the startup preset. Use `panel scan rows` to compare row transfers with Right.
+Open Settings → Diagnostics → E. F restores the startup preset. Use `panel scan right` to compare Right with row transfers.
 
 > **M9 / T-Deck interface motion** (20 December 2026, branch `m9-animations`). Compositor `src/UiMotion.inc` and curves
 > `include/Motion.h`: page push/pop with parallax, focus glide (spring), one-row list scroll, dialog and toast

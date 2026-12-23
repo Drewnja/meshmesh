@@ -283,8 +283,8 @@ void mapStatus(JsonDocument& d) {
 }
 
 bool openMessagePath(int offset) {
-  for(int i=int(meshRadio.historyCount)-1;i>=0;i--){
-    const auto& m=meshRadio.history[i];
+  for(int i=int(chatRows())-1;i>=0;i--){
+    const auto& m=chatRow(i);
     if(!belongs(m,recipient)||offset-->0) continue;
     int located=mapPathBuild(m,recipient);
 #if !defined(MM_BOARD_M9)

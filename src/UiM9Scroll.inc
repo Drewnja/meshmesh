@@ -63,13 +63,13 @@ void arrange(int boxY){
  room=boxY-BottomPad-Top-2*Ring;
  bool named=channels::isChannel(recipient)||isRoom(recipient);
  int indices[64],n=0;
- for(int j=int(meshRadio.historyCount)-1;j>=0;j--)if(belongs(meshRadio.history[j],recipient))indices[n++]=j;
+ for(int j=int(chatRows())-1;j>=0;j--)if(belongs(chatRow(j),recipient))indices[n++]=j;
  static uint32_t layoutRevision=0;
  inbox::resolve();
  bool reuse=layoutRevision==inbox::reactionRevision&&ready&&named==namedChat&&lang==config.lang&&channelCount==meshRadio.channelCount;
  layoutRevision=inbox::reactionRevision;
  bool same=reuse&&n==count;
- for(int i=0;i<n&&same;i++)same=items[i].key==key(meshRadio.history[indices[i]]);
+ for(int i=0;i<n&&same;i++)same=items[i].key==key(chatRow(indices[i]));
  if(same){
   for(int i=0;i<n;i++)items[i].index=indices[i];
   if(room!=previousRoom)scrollTo(inbox::browsing&&n?reveal(chatOffset,to,false):to,false);
@@ -83,7 +83,7 @@ void arrange(int boxY){
  Item* updated=items==layouts[0]?layouts[1]:layouts[0];
  int depth=0;
  for(int i=0;i<n;i++){
-  const auto& m=meshRadio.history[indices[i]];
+  const auto& m=chatRow(indices[i]);
   auto& item=updated[i];Key id=key(m);
   int old=reuse?find(id):-1;
   if(old>=0)item=items[old];
@@ -100,7 +100,8 @@ void arrange(int boxY){
  items=updated;count=n;namedChat=named;lang=config.lang;channelCount=meshRadio.channelCount;
  chatOffset=constrain(chatOffset,0,max(0,count-1));
  if(!count){
-  inbox::browsing=false;chatOffset=0;scrollTo(0,false);
+  if(!archive::view.loading())inbox::browsing=false;
+  chatOffset=0;scrollTo(0,false);
  }else if(anchored){
   int found=find(anchor);
   if(found>=0){
@@ -124,6 +125,7 @@ void arrange(int boxY){
 int boxTop(unsigned rows){return 216-(min(rows,3u)*Row+11);}
 unsigned composerRows(String (&lines)[12]){return max(1u,wrap(composer,lines,12,240));}
 void newest(){
+ if(archive::view.active()||archive::view.loading()){archive::view.close();reset();if(!liveChatRows()&&archive::ready())archive::view.open(recipient);}
  inbox::browsing=false;chatOffset=0;mo::chatStep=1;scrollTo(0,animated());
 }
 void arrangeForInput(){
@@ -131,8 +133,13 @@ void arrangeForInput(){
  arrange(boxTop(composerRows(draftRows)));
 }
 void keyScroll(bool older){
+ auto& v=archive::view;
+ if(v.loading())return;
  arrangeForInput();
- if(!count)return;
+ if(!count){
+  if(older&&archive::ready()&&v.open(recipient,nullptr))inbox::browsing=true;
+  return;
+ }
  bool glide=animated();
  if(!inbox::browsing){
   if(!older){if(chatOffset)newest();return;}
@@ -148,9 +155,16 @@ void keyScroll(bool older){
    scrollTo(older?min(edge,to+Step):max(edge,to-Step),glide);return;
   }
  }
- if(!older&&!chatOffset){newest();return;}
+ if(!older&&!chatOffset){
+  if(v.active()&&v.hasNewer()){v.newer();return;}
+  newest();return;
+ }
  int next=chatOffset+(older?1:-1);
- if(next>=count)return;
+ if(next>=count){
+  if(v.active()){if(v.hasOlder())v.older();}
+  else if(archive::ready())v.open(recipient,&chatRow(item.index));
+  return;
+ }
  chatOffset=next;mo::chatStep=older?-1:1;
  scrollTo(reveal(chatOffset,to,!older),glide);
 }
@@ -175,7 +189,7 @@ void draw(int boxY){
  float fade=outlineFade.raw(now);
  int clipEnd=boxY-BottomPad,viewBottom=clipEnd-Ring+position(now);
  for(int i=0;i<count;i++){
-  const auto& item=items[i];const auto& m=meshRadio.history[item.index];
+  const auto& item=items[i];const auto& m=chatRow(item.index);
   int bottom=viewBottom-item.depth,y=bottom-item.height;
   if(bottom+Ring<=Top)break;
   if(y-Ring>=clipEnd)continue;

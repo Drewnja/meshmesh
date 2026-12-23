@@ -55,7 +55,7 @@ void preset(bool fast){
   hardware.panelClock(40000000);mo::renderer=0;fast=false;
  }
  refresh(60);pace(0);hardware.panelTe(fast?1:0);
- mo::stripeDirection=fast?1:0;mo::panelOk=false;
+ mo::stripeDirection=0;mo::panelOk=false;
 }
 void adjust(int dir){
  switch(row){

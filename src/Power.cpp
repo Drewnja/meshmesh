@@ -2,7 +2,14 @@
 #pragma GCC optimize("Os") // 1 MB flash: the Chinese T114 image (AGENTS.md, "Языки")
 #endif
 #include "Power.h"
+#include "Board.h"
+#if defined(MM_BOARD_M9)
+#include "M9Tones.h"
+#endif
 #include "App.h"
+#if defined(MM_M9_PANEL_LAB)
+#include "Companion.h"
+#endif
 #include "People.h"
 #include "Wardrive.h"
 #include "BoardPins.h"
@@ -52,7 +59,13 @@ void IRAM_ATTR powerRadioIrq(){
 namespace {
 void waitForRadio(bool usbIdle){
   if(!idleTask)idleTask=xTaskGetCurrentTaskHandle();
-  if(!usbIdle||!uiScreenOff()||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
+  bool lit=!uiScreenOff();
+#if defined(MM_M9_PANEL_LAB)
+  // Limit keyboard polling jitter to one half of its 15 ms poll period.
+  // Never slow the animation, transfer or active radio paths.
+  if(lit&&usbIdle&&!portalActive()&&!companion::connected()&&uiPanelIdle())lit=false;
+#endif
+  if(!usbIdle||lit||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
      millis()-inputAt<1000||digitalRead(pins::radioIrq)==HIGH){
     ulTaskNotifyTake(pdTRUE,0);
 #if defined(MM_M9_PANEL_LAB)
@@ -75,7 +88,11 @@ void waitForRadio(bool usbIdle){
   // Block the task, rather than putting the CPU to sleep from application context.
   // BLE and USB tasks remain runnable; RX/TX IRQs release this wait immediately.
   uint32_t start=millis();
-  if(ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(IdlePollMs)))radioEvents++;
+  uint32_t wait=IdlePollMs;
+#if defined(MM_M9_PANEL_LAB)
+  if(!uiScreenOff())wait=7;
+#endif
+  if(ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(wait)))radioEvents++;
   idleWaits++;idleMs+=millis()-start;
 }
 }
@@ -246,6 +263,9 @@ void clock(uint32_t mhz){
 // the access point ended in a panic on the M9 three times out of three; with it the same run passes.
 bool radiosUp(){return WiFi.getMode()!=WIFI_OFF||esp_bt_controller_get_status()!=ESP_BT_CONTROLLER_STATUS_IDLE;}
 bool inUse(){
+#if defined(MM_BOARD_M9)
+  if(tones::playing())return true;
+#endif
   return !uiScreenOff()||radiosUp()||portalActive()||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()
 #if !defined(MM_COMPACT)
     ||internet.state!=Internet::Off

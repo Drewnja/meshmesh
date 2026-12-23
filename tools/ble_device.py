@@ -3,6 +3,9 @@
 import argparse
 import asyncio
 import json
+import os
+import re
+import tempfile
 from pathlib import Path
 from bleak import BleakClient, BleakScanner
 from bleak.exc import BleakError
@@ -11,6 +14,44 @@ NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
 SERVICE = '7a9e0001-98bd-4d56-89a8-c4eab4179010'
 RX = '7a9e0002-98bd-4d56-89a8-c4eab4179010'
 TX = '7a9e0003-98bd-4d56-89a8-c4eab4179010'
+
+async def export_archive(request, target):
+    """Stream a fixed range from each conversation. Never publish a partial export."""
+    async def read(command):
+        try:
+            return json.loads(await request(command))
+        except (json.JSONDecodeError, UnicodeError):
+            raise RuntimeError('Invalid archive reply. Check SD availability and BLE link.') from None
+
+    chats = await read('archive chats')
+    if not isinstance(chats, list):
+        raise RuntimeError('Invalid archive catalogue')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    total = 0
+    seen = set()
+    with tempfile.NamedTemporaryFile(dir=target.parent, mode='w', encoding='utf-8', delete=False) as out:
+        try:
+            for entry in chats:
+                chat, count = entry['chat'], entry['count']
+                if not re.fullmatch(r'ALL|[0-9A-F]{12,16}', chat) or chat in seen or not isinstance(count, int) or count < 0:
+                    raise RuntimeError('Invalid archive entry')
+                seen.add(chat)
+                for first in range(0, count, 16):
+                    end = min(first + 16, count)
+                    page = await read(f'archive {chat} {end} {end-first}')
+                    if (page['chat'] != chat or page['first'] != first or page['total'] < count or
+                            [row['index'] for row in page['messages']] != list(range(first, end))):
+                        raise RuntimeError('Missing or changed archive records. Previous export preserved.')
+                    for row in page['messages']:
+                        out.write(json.dumps({'chat': chat, 'message': row}, ensure_ascii=False) + '\n')
+                    total += end - first
+            out.flush()
+            os.fsync(out.fileno())
+            out.close()
+            os.replace(out.name, target)
+        finally:
+            Path(out.name).unlink(missing_ok=True)
+    return total
 
 async def run(args):
     # macOS may cache the name of the previous firmware; match advertisement data.
@@ -48,11 +89,23 @@ async def run(args):
                     raise TimeoutError('Pairing did not finish; enter the device PIN and retry') from error
                 await asyncio.sleep(1)
         await client.start_notify(TX, received)
-        encoded = args.command.encode('utf-8')
-        if len(encoded) > 255:
-            raise ValueError('BLE command exceeds 255 UTF-8 bytes')
-        await asyncio.wait_for(client.write_gatt_char(RX, encoded, response=True), 100)
-        value = await asyncio.wait_for(response, 45)
+        async def request(command):
+            nonlocal response
+            data.clear()
+            response = asyncio.get_running_loop().create_future()
+            encoded = command.encode('utf-8')
+            if len(encoded) > 255:
+                raise ValueError('BLE command exceeds 255 UTF-8 bytes')
+            await asyncio.wait_for(client.write_gatt_char(RX, encoded, response=True), 100)
+            return await asyncio.wait_for(response, 120 if command.startswith('archive ') else 45)
+
+        if args.command == 'archive-export':
+            if not args.output:
+                raise RuntimeError('archive-export requires --output FILE')
+            count = await export_archive(request, args.output)
+            print(f'Saved {count} messages')
+            return
+        value = await request(args.command)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.touch(mode=0o600, exist_ok=True)

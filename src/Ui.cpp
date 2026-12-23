@@ -10,6 +10,11 @@
 #if defined(MM_BOARD_M9)
 #include <SHA256.h>
 #include "UiM9Reactions.inc"
+#include "HistoryStorage.h"
+#include "NodeBook.h"
+#include "M9Tones.h"
+#include <memory>
+#include <new>
 #endif
 #include "GroupMap.h"
 #include "Remote.h"
@@ -81,7 +86,7 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView,TraceView
+ ,FilesView,TraceView,EnergyView,TonesView
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
@@ -89,7 +94,7 @@ const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settin
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files","trace"
+ ,"files","trace","energy","tones"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -293,6 +298,20 @@ void footer(std::initializer_list<Hint> hints){
   text(x+kw+4,235,h.action,dim);x+=kw+4+aw+10;
  }
 }
+// Only the visible conversation may use the paged SD window. Keep unread,
+// notification and recent-chat scans on the live radio history.
+unsigned chatRows(){
+#if defined(MM_BOARD_M9)
+ if(archive::view.chat()==recipient&&archive::view.active()&&archive::view.size())return archive::view.size();
+#endif
+ return meshRadio.historyCount;
+}
+const ChatMessage& chatRow(unsigned i){
+#if defined(MM_BOARD_M9)
+ if(archive::view.chat()==recipient&&archive::view.active()&&archive::view.size())return archive::view.at(i);
+#endif
+ return meshRadio.history[i];
+}
 // Conversations, read marks and drafts.
 #if defined(MM_BOARD_M9)
 namespace inbox {bool attached(const ChatMessage& m);}
@@ -367,8 +386,8 @@ void markAllRead(){threads();bool changed=false;for(unsigned i=0;i<conversationC
  if(changed&&!saveMarks()){Preferences p;if(p.begin("meshmesh-ui",false)){for(unsigned i=0;i<markCount;i++)p.putUInt(readKey(marks[i].id).c_str(),marks[i].at);p.end();}}
  notice(t("All messages read","Все сообщения прочитаны"),ok);dirty=true;}
 bool channelReply(int offset){
- for(int i=int(meshRadio.historyCount)-1;i>=0;i--){
-  const auto& m=meshRadio.history[i];
+ for(int i=int(chatRows())-1;i>=0;i--){
+  const auto& m=chatRow(i);
   if(!belongs(m,recipient)||offset-->0)continue;
   if(m.outgoing||!m.name[0])return false;
   String tag="@["+String(m.name)+"] ";
@@ -403,6 +422,8 @@ void sortNodes(){
 }
 Peer* focusedPeer(){return peerOf(focusNode);}
 #if defined(MM_BOARD_M9)
+namespace savedui {extern bool listed;void draw();}
+const Peer* anyPeer(uint64_t id); // UiM9Saved.inc
 namespace field::traceui {void open(uint64_t id);String title();}
 namespace field {extern bool snap;extern uint64_t picked;bool mapPosition(const Peer*);void centerOnPeer(const Peer&);}
 #endif
@@ -434,9 +455,17 @@ namespace returns {
  }
 }
 #endif
+#if defined(MM_BOARD_M9)
+bool liveChatRows(){
+ for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))return true;
+ return false;
+}
+#endif
 void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
- if(next==Nodes&&!back)contactsOnly=page==Threads;
+ // Preserve the SD window across route details, including a return via Back.
+ if(next!=Map&&next!=Diagnostics&&!(back&&next==Chat))archive::view.close();
+ if(next==Nodes&&!back){contactsOnly=page==Threads;savedui::listed=false;}
  if(next!=page)visibleNodeAction={};
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
  if(!back&&next!=page){
@@ -479,6 +508,10 @@ void change(Page next,bool back=false){
 #if !defined(MM_TOUCH_UI)
  if(next==Home||next==Folder||next==Settings||(!back&&(next==Threads||next==Chat)))inbox::returnSearch=false;
  inbox::reset();chatScroll::reset();
+#if defined(MM_BOARD_M9)
+ // An inactive conversation may have fallen out of the global 64-message log.
+ if(next==Chat&&!archive::view.active()&&archive::ready()&&!liveChatRows())archive::view.open(recipient);
+#endif
 #endif
  if(next==Threads)threads();if(next==Chat){composer=restoredComposer();}if(next==Library)deserializeJson(library,maps.areas());if(next==Nodes)sortNodes();if(next==NetList)internet.rescan();}
 
@@ -507,6 +540,9 @@ bool distanceTo(const Peer& p,float& metres,float& bearing){
 }
 String distanceText(float m,float bearing){const char* dirs[]={tr("N","С"),tr("NE","СВ"),tr("E","В"),tr("SE","ЮВ"),tr("S","Ю"),tr("SW","ЮЗ"),tr("W","З"),tr("NW","СЗ")};int k=int((bearing+22.5f)/45)%8;return (m<1000?String(int(m/10)*10)+t(" m"," м"):String(m/1000,m<10000?1:0)+t(" km"," км"))+" "+dirs[k];}
 
+#if defined(MM_BOARD_M9)
+namespace tonesui {String title();}
+#endif
 // Status bar (HUD): title on the left; radio, GPS, links, clock and battery on the right.
 String title(){
  if(locked)return config.name;
@@ -514,6 +550,8 @@ String title(){
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
  case Gazette:return "MeshGazette";
 #if defined(MM_BOARD_M9)
+ case TonesView:return tonesui::title();
+ case EnergyView:return t("Battery saver","Энергосбережение");
  case FilesView:return t("Files","Файлы");
  case TraceView:return field::traceui::title();
  case Remote:{auto* p=focusedPeer();return p&&(p->type==2||p->type==3)?t("Node access","Управление узлом"):t("Saved route","Сохранённый путь");}
@@ -755,6 +793,14 @@ void drawChat(){
 
 #if !defined(MM_TOUCH_UI)
  chatScroll::draw(boxY);int total=chatScroll::count;
+ auto health=archive::stats();
+ if(health.spoolFull||health.setAside||health.dropped||health.importFailed||archive::view.failed())
+  sub="SD · "+(archive::view.failed()?t("Read error","Ошибка чтения"):t("Save failed","Ошибка сохранения"))+(health.dropped?" · "+String(health.dropped):String(""));
+ else if(archive::view.loading())sub="SD · "+t("Loading","Загрузка");
+ else if(archive::view.active()&&archive::view.size()&&total){
+  unsigned i=chatScroll::items[chatOffset].index;
+  sub="SD · "+String(archive::view.indexAt(i)+1)+" / "+String(archive::view.total());
+ }
 #else
  int indices[64],total=0;for(unsigned i=0;i<meshRadio.historyCount;i++)if(belongs(meshRadio.history[i],recipient))indices[total++]=i;
  chatOffset=min(chatOffset,max(0,total-1));
@@ -889,6 +935,9 @@ void drawLibrary(){
  scrollbar(first,4,total,24,190);footer({{"OK",t("Open","Открыть")},{"^v",t("Select","Выбор")},{"BACK",t("Map","Карта")}});
 }
 void drawNodes(){
+#if defined(MM_BOARD_M9)
+ if(savedui::listed){savedui::draw();return;}
+#endif
  sortNodes();
  if(!nodeTotal){icon(IcMesh,160,86,16,faint);textCenter(160,126,t("No nodes discovered yet","Узлы пока не обнаружены"),ink);textCenter(160,144,t("ADV sends your announcement","ADV отправит ваше объявление"),dim,small);}
  int first=max(0,selected-3);uint32_t now=millis();
@@ -909,7 +958,11 @@ void drawNodes(){
   return;
  }
 #endif
+#if defined(MM_BOARD_M9)
+ footer({{"OK",t("Details","Карточка")},{"S",t("Saved nodes","Сохранённые узлы")},{"P",t("On map","На карте")}});
+#else
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
+#endif
 }
 enum NodeAction {ActWrite,ActMap,ActResetPath,ActForget,ActServer,ActTrace,ActPlay,ActDiscover};
 constexpr unsigned NodeActionsMax=7;
@@ -1119,6 +1172,10 @@ void drawMotion(){
 const int settingsCount=12;
 String orientationName(bool vertical){return vertical?t("Portrait","Портретная"):t("Landscape","Альбомная");}
 String alternativeName(){return t("Alternative UI","Альтернативный интерфейс");}
+#elif defined(MM_BOARD_M9)
+#include "UiM9Energy.inc"
+#include "UiM9Tones.inc"
+const int settingsCount=11;
 #else
 const int settingsCount=9;
 #endif
@@ -1132,11 +1189,15 @@ struct SettingsMenu {
  Icon icons[settingsCount]={IcRadio,IcScreen,IcCompass,IcWifi,IcPulse,IcHelp,IcPin,IcTower,
 #if defined(MM_BOARD_T5)
  IcLayout,IcOrientation,IcKeyboard,
+#elif defined(MM_BOARD_M9)
+ IcSensor,IcNote,
 #endif
  IcPower};
  String names[settingsCount]={t("Radio","Радио"),t("Screen & device","Экран и устройство"),t("GPS & compass","GPS и компас"),t("Connections","Подключения"),t("Module health","Состояние модулей"),t("Keys & help","Клавиши и подсказки"),t("Saved maps","Сохранённые карты"),t("Device mode","Режим работы"),
 #if defined(MM_BOARD_T5)
  alternativeName(),t("UI orientation","Ориентация интерфейса"),t("Keyboard orientation","Ориентация клавиатуры"),
+#elif defined(MM_BOARD_M9)
+ energy::title(),t("Melodies","Мелодии"),
 #endif
  t("Turn off","Выключить")};
  String details[settingsCount]={String(config.frequency,3)+t(" MHz · SF"," МГц · SF")+String(config.sf)+" · "+String(config.power)+" dBm",
@@ -1146,6 +1207,8 @@ struct SettingsMenu {
   t("What every key does","Что делает каждая клавиша"),maps.title.length()?maps.title+" · "+count(maps.tileCount,"tile","tiles","тайл","тайла","тайлов"):t("No maps","Карт нет"),config.role==RoleRepeater?t("MeshCore repeater","Репитер MeshCore"):config.role==RoleRoom?t("MeshCore room server","Комната MeshCore"):t("Normal: chats, maps, radar","Обычный: чаты, карты, радар"),
 #if defined(MM_BOARD_T5)
  flag(alternative),orientationName(uiPortrait),orientationName(kbPortrait),
+#elif defined(MM_BOARD_M9)
+ energy::label(energy::policy)+" · "+flag(energy::active),tonesui::nameOfTone(tones::selected()),
 #endif
  powerOnHint()};
 };
@@ -1154,6 +1217,8 @@ void drawSettings(){
  uint16_t hues[]={accent,info,warn,info,ok,dim,ok,violet,
 #if defined(MM_BOARD_T5)
  info,info,info,
+#elif defined(MM_BOARD_M9)
+ ok,violet,
 #endif
  bad};
  int first=max(0,selected-5);for(int i=first;i<settingsCount&&i<first+6;i++){int y=24+(i-first)*32;bool focus=selected==i;listRow(y,30,focus);target(8,y,304,30,i);
@@ -1512,6 +1577,8 @@ void draw(){
  case Gazette:break; // rendered natively above, including from the alternative launcher
 #elif defined(MM_BOARD_M9)
  case Gazette:field::paperDraw();break;
+ case TonesView:tonesui::draw();break;
+ case EnergyView:energy::draw();break;
  case FilesView:filesui::draw();break;
  case TraceView:field::traceui::draw();break;
 #endif
@@ -1606,6 +1673,9 @@ notice(saved?t("Settings saved","Настройки сохранены"):reply,s
 void gpsToggle(){config.gps=!config.gps;config.save();hardware.setGps(config.gps);draft.gps=config.gps;notice("GPS: "+flag(config.gps),config.gps?ok:dim);}
 void playChoose(){Peer* p=focusedPeer();playMenu=false;if(!p)return;if(playSel==0){openPick(ChessPick,p->id);return;}duelKind=playSel==2?Duel::Sea:Duel::Checkers;openPick(DuelPick,p->id);}
 void runNodeAction(){
+#if defined(MM_BOARD_M9)
+ if(savedui::shown()){savedui::run();return;}
+#endif
  Peer* p=focusedPeer();if(!p)return;NodeAction acts[NodeActionsMax];unsigned n=nodeActions(*p,acts);NodeAction a=acts[constrain(action,0,int(n)-1)];
 #if defined(MM_BOARD_M9)
  if(!visibleNodeAction.matches(Node,p->id,action,a)){
@@ -1662,7 +1732,14 @@ bool uiMotionBusy(){
  return motionBusy(millis());
 }
 #endif
-void uiFarewell(){farewell=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}
+static void wakeDisplay(){
+#if defined(MM_BOARD_M9)
+ energy::wake();
+#else
+ hardware.brightness(config.brightness);
+#endif
+}
+void uiFarewell(){farewell=true;wakeOnly=locked=false;wakeDisplay();draw();}
 void uiBegin(){
 #if defined(MM_M9_PANEL_LAB)
  // A failed DMA transfer can force a restart while SPI2 is still busy.
@@ -1678,6 +1755,9 @@ void uiBegin(){
  Preferences p;keyboardRussian=config.lang==LangRu||config.lang==LangUk;if(p.begin("meshmesh-ui",true)){keyboardRussian=p.getBool("kb_ru",keyboardRussian);
 #if MM_MOTION
  mo::mode=min<uint8_t>(p.getUChar("motion",mo::Full),mo::Full);
+#if defined(MM_BOARD_M9)
+ energy::load(p);
+#endif
 #endif
 #if defined(MM_BOARD_T5)
  alternative=p.getBool("alt_ui",false);
@@ -1701,10 +1781,12 @@ String uiStatus(){
   else{d["trace_chain"]=field::traceui::count;d["trace_state"]=int(field::traceui::sentTrace?remote::manualTrace.state:remote::Idle);}
  }
  if(page==Threads)d["searching"]=inbox::searching;
- if(page==Nodes){d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
+ if(page==Nodes){d["saved_nodes"]=savedui::listed;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
+ if(page==TonesView)tonesui::status(d);
+ d["saver"]=energy::active;d["saver_policy"]=energy::policy;d["backlight"]=energy::level;
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
- if(page==Chat){d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
+ if(page==Chat){d["archive"]=archive::view.active();d["archive_loading"]=archive::view.loading();d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
 #endif
 #endif
 
@@ -1722,6 +1804,14 @@ String uiStatus(){
 if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==Folder){d["folder"]=folderOpen;d["folder_name"]=appsFolderName(folderOpen);}if(appFolder>=0)d["from_folder"]=appFolder;if(page==Node)d["play_menu"]=playMenu;if((page==Nodes||page==Node)&&focusNode)d["selected_node"]=meshRadio.idText(focusNode);if(page==Node){d["action"]=action;if(playMenu)d["play_selected"]=playSel;}if(page==ChannelInfo)d["channel"]=meshRadio.idText(focusChannel);if(page==ChannelAdd)d["add_step"]=int(addStep);d["channels"]=meshRadio.channelCount;if(page==Scope||page==Homing||page==Motion){d["csi_role"]=radar.csi;d["radar_targets"]=radar.count;d["radar_selected"]=scopeSelected();d["radar_sound"]=radarSound;}if(page==DiceView){const char* sheets[]={"main","saved","characters","templates","send","offer","block"};d["dice_sheet"]=sheets[diceSheet];d["dice_selected"]=diceSel;d["sheet_block"]=sheetSel;d["sheet_note"]=sheetNote;d["block_field"]=blockField;}String s;serializeJson(d,s);return s;}
 #if defined(MM_M9_PANEL_LAB)
 uint8_t uiPanelRenderer(){return mo::renderer;}
+// Short IRQ-interruptible waits are safe only for settled, passive pages.
+bool uiPanelIdle(){
+ if(wakeOnly||dirty||mo::inputFrame||uiMotionBusy()||spinnerShown||lab::active||
+    maps.sdReading||maps.fetching||navigation.foreground||archive::view.loading()||
+    m9share::session().enabled()||millis()-lastInput<1200)return false;
+ return locked||page==Home||page==Folder||page==Settings||page==Threads||
+        page==Nodes||page==Chat||page==EnergyView;
+}
 bool uiPanelAnimating(){return mo::renderer&&!wakeOnly&&(mo::a.kind!=mo::Idle||(page==Chat&&!locked&&chatScroll::moving()));}
 String uiPanelCommand(const String& command) {
  if(lab::steps&&command!="panel")return "ERR panel busy";
@@ -1801,7 +1891,7 @@ void uiKey(int key){if(powerOffPending())return;bool asleep=wakeOnly;
 #if MM_MOTION
  if(!asleep)mo::inputFrame=true; // the next frame answers a key: it may move
 #endif
-lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
+lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
   static uint32_t firstOk=0;bool twice=key==Enter&&firstOk&&millis()-firstOk<1000;firstOk=key==Enter&&!twice?millis():0;
   if(key==KeyHold||twice){locked=false;
 #if defined(MM_BOARD_M9)
@@ -1822,9 +1912,21 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  }
 #endif
 #if !defined(MM_TOUCH_UI)
+#if defined(MM_BOARD_M9)
+ if(page==TonesView&&tonesui::key(key))return;
+ if(page==EnergyView){
+  if(key==KeyLeft||key==KeyUp){energy::adjust(-1);return;}
+  if(key==KeyRight||key==KeyDown){energy::adjust(1);return;}
+  if(key==KeyBack||key==Enter){energy::finish(key==Enter);return;}
+ }
+#endif
  if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
  if(page==Threads&&(key=='c'||key=='C')){focusNode=0;change(Nodes);return;}
+ if(page==Nodes&&savedui::key(key))return;
+ if(page==Node&&savedui::shown()&&(key==KeyLeft||key==KeyRight||key==KeyUp||key==KeyDown)){
+  deleteArmed=false;moveNodeAction(key,savedui::actionCount());return;
+ }
  if(page==Nodes&&contactsOnly&&(key==KeyRight||key==Enter)){
   auto* peer=focusedPeer();
   if(nodeTotal&&peer&&peer->type==1){
@@ -1912,7 +2014,7 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
    change(entry.from,true);
    if(page!=Nodes)selected=entry.row;
    if(page==Node||page==Nodes)focusNode=entry.focus;
-   if(page==Map&&field::snap)if(auto* p=peerOf(field::picked);field::mapPosition(p))field::centerOnPeer(*p);
+   if(page==Map&&field::snap)if(auto* p=anyPeer(field::picked);field::mapPosition(p))field::centerOnPeer(*p);
    action=entry.button;
    if(page==Chat){chatOffset=entry.offset;inbox::window=entry.window;inbox::browsing=entry.browsing;}
    return;
@@ -1927,8 +2029,8 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
 #if defined(MM_BOARD_M9)
   // Incoming messages can move the selected row while the route is open.
   int offset=0;
-  for(int j=int(meshRadio.historyCount)-1;j>=0;--j){
-   const auto& m=meshRadio.history[j];
+  for(int j=int(chatRows())-1;j>=0;--j){
+   const auto& m=chatRow(j);
    if(!belongs(m,recipient))continue;
    if(m.source==mapPath.source&&m.id==mapPath.id&&m.session==mapPath.session&&m.outgoing==mapPath.outgoing){
     chatOffset=offset;inbox::browsing=mapPath.wasBrowsing||offset>0;break;
@@ -1956,7 +2058,11 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
  if(page==NetList&&key==Erase){netListErase();return;}
  if(page==Map){if(key=='l'||key=='L'){change(Library);return;}if(key==KeyLeft)maps.pan(-70,0);if(key==KeyRight)maps.pan(70,0);if(key==KeyUp)maps.pan(0,-70);if(key==KeyDown)maps.pan(0,70);if(key=='+'||key=='=')maps.changeZoom(1);if(key=='-'||key=='_')maps.changeZoom(-1);if(key==Enter){mapPathShown=false;maps.follow=true;if(hardware.gpsFix())maps.center(hardware.gps.location.lat(),hardware.gps.location.lng());else notice(t("Waiting for GPS fix","Ожидание GPS-позиции"),warn);}return;}
  if((page==Nodes||page==Node)&&(key=='p'||key=='P')){
+#if defined(MM_BOARD_M9)
+  if(const Peer* p=anyPeer(focusNode)){
+#else
   if(Peer* p=focusedPeer()){
+#endif
 #if defined(MM_BOARD_M9)
    if(field::mapPosition(p)){field::picked=p->id;field::snap=true;field::centerOnPeer(*p);change(Map);}
 #else
@@ -2012,6 +2118,10 @@ lastInput=millis();hardware.brightness(config.brightness);wakeOnly=false;dirty=t
    prefs.end();
   }else notice(t("Settings not saved","Настройки не сохранены"),bad);
  }
+#endif
+#if defined(MM_BOARD_M9)
+ else if(page==Settings&&selected==9){tonesui::open();change(TonesView);}
+ else if(page==Settings&&selected==8){energy::draftPolicy=energy::policy;change(EnergyView);}
 #endif
  else if(page==Settings&&selected==settingsCount-1){if(!powerArmed||millis()-powerArmed>5000){powerArmed=millis();notice(t("OK again: turn off","Ещё раз OK: выключить"),warn);return;}powerArmed=0;powerOff();}
  else if(page==Settings){Page pages[]={Radio,Display,Sensors,Network,Diagnostics,Help,Library,RolePick};if(pages[selected]==RolePick)openRolePick(false);else change(pages[selected]);}
@@ -2146,7 +2256,24 @@ void uiTick(){uint32_t now=millis();
  else if(paperui::scan.mode!=paperui::LinkScan::Off)paperui::scan.close();
  paperui::gazette::tick(now);
 #elif defined(MM_BOARD_M9)
+ tonesui::tick(page==TonesView&&!locked&&!wakeOnly&&!powerOffPending());
  field::tick(now);
+ if(page==Chat&&!locked&&!wakeOnly){
+  auto& v=archive::view;
+  if(!inbox::browsing&&inbox::sheet==inbox::Closed&&v.active()&&liveChatRows()){
+   v.close();chatScroll::reset();chatOffset=0;dirty=true;
+  }
+  if(v.loading()){
+   v.tick();
+   if(!v.loading()){
+    dirty=true;
+    if(v.failed()||!v.size()){
+     if(v.failed())notice(t("Read error","Ошибка чтения"),warn);
+     v.close();chatScroll::reset();chatOffset=0;inbox::browsing=false;
+    }
+   }
+  }
+ }
  if(page==FilesView&&!locked&&!wakeOnly)filesui::tick();
  else filesui::service();
 #endif
@@ -2168,10 +2295,17 @@ void uiTick(){uint32_t now=millis();
 #else
   bool force=false;
 #endif
-  if(force||!notifications::muted(notification.message))hardware.beep();if(force||notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}
+  if(force||!notifications::muted(notification.message)){
+#if defined(MM_BOARD_M9)
+   tones::notify();
+#else
+   hardware.beep();
+#endif
+  }
+  if(force||notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;wakeDisplay();lastInput=now;}
   if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
 
- if(powerOffPending()){static bool shown=false;if(!shown){shown=true;wakeOnly=locked=false;hardware.brightness(config.brightness);draw();}return;} // drawn once: the board turns off
+ if(powerOffPending()){static bool shown=false;if(!shown){shown=true;wakeOnly=locked=false;wakeDisplay();draw();}return;} // drawn once: the board turns off
  if(bootPick&&page==RolePick&&now-bootPickAt>=bootPickMs){bootPick=false;change(homePage());}
  if(page==Game)gameTick(now);
  // Rolls from the web page or the app tumble on the screen too.
@@ -2181,14 +2315,20 @@ void uiTick(){uint32_t now=millis();
  // A network found by the automatic search (NetFind.h): told once, the screen wakes.
  {static uint16_t netSeen=0;auto& s=netfind::state;if(s.found!=netSeen){netSeen=s.found;if(s.best!=255){auto& r=s.results[s.best];
   notice(t("Network nearby: ","Рядом сеть: ")+(r.place!=255?netfind::placeName(r.place)+" ":String())+"SF"+String(r.radio.sf)+t(" · Settings > Radio"," · Настройки › Радио"),info);
-  hardware.beep();wakeOnly=false;hardware.brightness(config.brightness);lastInput=now;}}}
+  hardware.beep();wakeOnly=false;wakeDisplay();lastInput=now;}}}
  chessTick();duelTick();tourTick();
  // Homing is used while walking without pressing keys: the screen stays on and unlocked.
  if((page==Homing||page==Motion)&&!locked)lastInput=now;
  // Motion start beeps once (at most every 5 s).
  if(page==Motion&&radar.moving&&!wasMoving&&now-motionBeepAt>5000){motionBeepAt=now;hardware.ping(1800,120);}
  wasMoving=page==Motion&&radar.moving;
- if(config.autoLock&&now-lastInput>=config.autoLock*1000UL&&!locked){locked=true;dirty=true;}if(config.dimAfter&&now-lastInput>=config.dimAfter*1000UL){hardware.brightness(0);wakeOnly=true;}
+ now=millis();
+ if(config.autoLock&&now-lastInput>=config.autoLock*1000UL&&!locked){locked=true;dirty=true;}
+#if defined(MM_BOARD_M9)
+ if(!energy::tick(now))return;
+#else
+ if(config.dimAfter&&now-lastInput>=config.dimAfter*1000UL){hardware.brightness(0);wakeOnly=true;}
+#endif
 #if defined(MM_BOARD_M9)
  compassUi::tick();
 #endif
@@ -2221,7 +2361,17 @@ void uiTick(){uint32_t now=millis();
  {static long minute=-1;long m=long(time(nullptr)/60);if(m!=minute){minute=m;dirty=true;}static bool turned=false;if(turned!=config.rotate180){turned=config.rotate180;dirty=true;}}
  bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=30000||(page==SpectrumView&&spectrum::fresh())||(page==PacketsView&&!packetFrozen&&!packetInfo&&packetDrawn!=packetlog::total());
 #else
- bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=1000||(page==SpectrumView&&spectrum::fresh())||(page==PacketsView&&!packetFrozen&&!packetInfo&&packetDrawn!=packetlog::total());
+ uint32_t hudPeriod=1000;
+#if defined(MM_BOARD_M9)
+ // Lock screen shows minutes. Keep notifications and the minute roll-over immediate.
+ if(locked&&energy::active){
+  static time_t minute=-1;
+  time_t current=time(nullptr)/60;
+  if(current!=minute){dirty=true;minute=current;}
+  hudPeriod=5000;
+ }
+#endif
+ bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=hudPeriod||(page==SpectrumView&&spectrum::fresh())||(page==PacketsView&&!packetFrozen&&!packetInfo&&packetDrawn!=packetlog::total());
 #endif
 #if defined(MM_BOARD_T5)
  // E-paper: compose only when the panel can take the frame (a refresh is running or one is queued: the newest frame
@@ -2243,10 +2393,18 @@ void uiTick(){uint32_t now=millis();
  uint32_t gap=150;
 #endif
 #if defined(MM_BOARD_M9)
+ if(page==TonesView&&tones::previewing())gap=50;
  if(field::flying()&&!motionBusy(now)){update=true;gap=45;}
  if(navigation.foreground&&(dirty||!motionBusy(now))&&compassUi::frame()!=compassUi::drawn){update=true;gap=compassUi::frameGap;}
 #endif
-if(update&&!wakeOnly&&now-lastDraw>=gap){draw();lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
+#if defined(MM_BOARD_M9)
+ if(energy::refresh){update=true;gap=0;}
+#endif
+if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
+#if defined(MM_BOARD_M9)
+ energy::painted();
+#endif
+ lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
 #if MM_MOTION
  else if(!wakeOnly)motionTick(now); // the next frame of a motion under way: one frame per tick, the radio is served between them
 #endif

@@ -84,6 +84,12 @@ void drawIcon(Adafruit_GFX& d,Icon id,int cx,int cy,int s,uint16_t c,uint16_t ho
   d.fillRect(cx-h,cy-q,s*3/4,q+q/2+1,c);d.fillRect(cx+q/2,cy-s*3/4,max(2,s/4),s*3/4,c);if(s>6)d.fillCircle(cx-q,cy,max(1,s/8),hole);break;}
 #endif
 #if defined(MM_BOARD_M9)
+ case IcNote:{
+  int r=max(2,s/3);
+  d.fillCircle(cx-h,cy+h,r,c);d.fillCircle(cx+h,cy+q,r,c);
+  thick(d,cx-h+r-1,cy+h,cx-h+r-1,cy-h,c);
+  thick(d,cx+h+r-1,cy+q,cx+h+r-1,cy-s,c);
+  thick(d,cx-h+r-1,cy-h,cx+h+r-1,cy-s,c);break;}
  case IcGamepad:
   d.fillRoundRect(cx-s,cy-h,2*s+1,s+1,h,c);
   for(int side:{-1,1})d.fillCircle(cx+side*(s-q),cy+h-w,q,c);

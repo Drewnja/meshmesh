@@ -20,6 +20,7 @@
 #include "ChessTour.h"
 #include "Companion.h"
 #include "HistoryReply.h"
+#include "HistoryStorage.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <NimBLEDevice.h>
@@ -43,6 +44,29 @@ unsigned bleOffset=0;
 // history as one string (and its copy) did not fit the heap of boards without PSRAM (Heltec V3, BLE + radar).
 std::unique_ptr<HistoryReply> bleHistory;
 uint32_t nextNotification=0;
+#if defined(MM_BOARD_M9)
+std::unique_ptr<archive::ArchiveReply> bleArchive; // "archive ...": here and over USB only, never /api/command
+#endif
+bool bleStreaming(){
+#if defined(MM_BOARD_M9)
+  if(bleArchive)return true;
+#endif
+  return bool(bleHistory);
+}
+void bleStreamStop(){
+  bleHistory.reset();
+#if defined(MM_BOARD_M9)
+  bleArchive.reset();
+#endif
+}
+// One notification of a streamed reply. false: the end; a reply that broke off is followed by an error line.
+template<class Reply> bool bleStream(Reply& reply,unsigned room){
+  size_t size=0;const uint8_t* bytes=reply.peek(size);
+  if(size){size=min(size_t(room),size);bleTx->notify(bytes,size);reply.advance(size);nextNotification=millis()+(size>20?8:15);}
+  if(!reply.finished())return true;
+  if(!reply.okay()){bleResponse="\nERR history stream\n";bleOffset=0;}
+  return false;
+}
 struct BleCommand {char text[256];};
 // MeshCore companion apps: the Nordic UART service of stock MeshCore, one frame per write and notification.
 const char* const NusService="6E400001-B5A3-F393-E0A9-E50E24DCCA9E";
@@ -215,7 +239,7 @@ void bleToggle() {
   NimBLEServer* b=NimBLEDevice::getInitialized()?NimBLEDevice::getServer():nullptr;
   if(bluetoothOn) {
     if(b){b->advertiseOnDisconnect(false);NimBLEDevice::getAdvertising()->stop();for(uint16_t id:b->getPeerDevices())b->disconnect(id);}
-    bluetoothOn=false;bleResponse="";bleHistory.reset();bleOffset=0;if(commands){vQueueDelete(commands);commands=nullptr;}
+    bluetoothOn=false;bleResponse="";bleStreamStop();bleOffset=0;if(commands){vQueueDelete(commands);commands=nullptr;}
     if(appFrames){vQueueDelete(appFrames);appFrames=nullptr;}companion::disconnected(companion::LinkBle);meshRadio.event="BLE off";
   }
   else {
@@ -254,11 +278,17 @@ void portalTick() {
   }
   if(wifiOffPending){wifiOffPending=false;if(wifiOn)portalToggle();}
   if(webRadar&&millis()-webRadarAt>10000)webRadarRelease(); // the page was closed or the phone left
-  if(commands && !bleResponse.length() && !bleHistory) {
+  if(commands && !bleResponse.length() && !bleStreaming()) {
     BleCommand cmd;
     if(xQueueReceive(commands,&cmd,0)==pdTRUE) {
       powerWake();String line=cmd.text;line.trim();
       if(line=="messages"&&bleTx){bleHistory.reset(new(std::nothrow) HistoryReply);if(!bleHistory||!bleHistory->begin()){bleHistory.reset();bleResponse="ERR history snapshot memory\n";}}
+#if defined(MM_BOARD_M9)
+      else if(line.startsWith("archive ")&&bleTx){
+        bleArchive.reset(new(std::nothrow) archive::ArchiveReply);
+        if(!bleArchive)bleResponse="ERR memory\n";
+        else if(!bleArchive->begin(line.substring(8))){bleResponse=String("ERR ")+bleArchive->error()+"\n";bleArchive.reset();}}
+#endif
       else{String response=executeCommand(cmd.text);if(bleTx){response+='\n';bleResponse=std::move(response);}} // no second copy of a large answer
       bleOffset=0;nextNotification=millis();
     }
@@ -270,17 +300,17 @@ void portalTick() {
     uint8_t frame[companion::MaxFrame];size_t length=companion::next(frame,companion::LinkBle);
     if(length){appTx->notify(frame,length);nextAppNotification=millis()+(length>20?8:15);}
   }
-  if(bleTx && (bleResponse.length()||bleHistory) && int32_t(millis()-nextNotification)>=0) {
-    if(!bleTx->getSubscribedCount()) {bleResponse="";bleHistory.reset();bleOffset=0;return;}
+  if(bleTx && (bleResponse.length()||bleStreaming()) && int32_t(millis()-nextNotification)>=0) {
+    if(!bleTx->getSubscribedCount()) {bleResponse="";bleStreamStop();bleOffset=0;return;}
     // Notifications as large as the smallest negotiated MTU allows (20 bytes without an exchange),
     // sent only while the host has spare buffers: a dropped notification would corrupt the reply.
     if(os_msys_num_free()<6){nextNotification=millis()+4;return;}
     unsigned room=244;NimBLEServer* s=NimBLEDevice::getServer();
     for(uint16_t id:s->getPeerDevices()){unsigned mtu=s->getPeerMTU(id);if(mtu>=23&&mtu-3<room)room=mtu-3;}
-    if(bleHistory){size_t size=0;const uint8_t* bytes=bleHistory->peek(size);
-      if(size){size=min(size_t(room),size);bleTx->notify(bytes,size);bleHistory->advance(size);nextNotification=millis()+(size>20?8:15);}
-      if(bleHistory->finished()){bool okay=bleHistory->okay();bleHistory.reset();if(!okay){bleResponse="\nERR history stream memory\n";bleOffset=0;}}
-      return;}
+    if(bleHistory){if(!bleStream(*bleHistory,room))bleHistory.reset();return;}
+#if defined(MM_BOARD_M9)
+    if(bleArchive){if(!bleStream(*bleArchive,room))bleArchive.reset();return;}
+#endif
     unsigned length=min(room,bleResponse.length()-bleOffset);
     bleTx->notify((const uint8_t*)bleResponse.c_str()+bleOffset,length);bleOffset+=length;nextNotification=millis()+(length>20?8:15);
     if(bleOffset==bleResponse.length()) {bleResponse="";bleOffset=0;}

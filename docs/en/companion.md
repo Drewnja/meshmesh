@@ -36,7 +36,8 @@ Protocol version 10 (`examples/companion_radio` of MeshCore companion-v1.17.1), 
   as on the stock firmware, also after its timeout has passed.
 - Channels: the list by number, joining by key or hashtag, leaving. Public stays first.
 - Receiving: direct and channel messages wait for the app in a queue (12 frames, in RAM). When it
-  overflows, old channel messages go first. Messages appear on the screen as usual.
+  overflows, old channel messages go first. Messages appear on the screen as usual. On the M9 the queue is
+  larger and survives a restart, see below.
 - Node advert (flooded or zero-hop), time (read and set), name, radio parameters, power, relaying,
   path hash size (since 0.11.0, `CMD_SET_PATH_HASH_MODE`: mode 0–2 = 1–3 bytes; the same setting as
   “Path hash size” on the board), battery and storage, core, radio and packet statistics, restart.
@@ -63,6 +64,30 @@ room may send past posts again.
 
 Input limits are those of the screen: radio parameters within MeshMesh settings (863–870 MHz,
 BW 62.5/125/250/500 kHz), the name up to 24 bytes of UTF-8, a channel name by the rules of `docs/channels.md`.
+
+## M9: history and contacts on connect
+
+Compared with the sources of MeshCore One (commit `afbd9d9a`) and stock MeshCore (`0ec90837`); the code is in
+`src/Companion.inc` and `include/CompanionQueue.h`. After connecting, the app reads contacts and channels, then takes the
+message queue.
+
+- The queue holds up to 256 frames in `/meshmesh/app.queue` (LittleFS, written about 2 s after a change). Messages
+  received without the phone arrive even after a restart. CLI replies are not written to storage: they may hold passwords.
+- MeshCore One also gets what was written on the M9: channel messages once they are on air, room posts once the room
+  confirmed them. Nothing is transmitted again, and what the app wrote is not returned to it.
+- Direct messages written on the M9 do not appear in MeshCore One. A direct message frame carries only the sender's key,
+  and the app stores it as incoming from that contact. Neither protocol version 10 nor 14 has a "sent from the device"
+  frame, and our message must not pass for one from the other person. This needs support in the app.
+- The app shows an own channel message as incoming under the node's name: it counts as unread and may notify. An own room
+  post is shown as outgoing.
+- A frame counts as received when the app asks for the next one. If the link drops before that, MeshCore One gets it again
+  and discards the repeat. Other clients do not recognise repeats, so they get each frame once, as from the stock firmware,
+  and do not get what was written on the M9. The app is recognised by the name `MeshC` in `CMD_APP_START`.
+- On its first connection MeshCore One gets, once, the messages received earlier that the board has in memory (up to the
+  last 64 rows). A message deleted in the app may come back then. The archive on the SD card is not sent to MeshCore One.
+- The first contact list after a restart is complete, later ones hold only the changes. Removing a contact in the app keeps
+  the node in the M9 catalogue and on its map.
+- A channel message from the app goes on air with the app's time, so that the app recognises repeats by repeaters.
 
 ## What is missing
 
@@ -97,6 +122,8 @@ In the repeater and room modes only the device information request answers: thos
   (6 of 6 in a row), path discovery to the repeater. A wrong password: the repeater does not answer and
   the app waits for its timeout (as with stock firmware).
 - Not checked from a phone over Bluetooth.
+- The M9 queue and sync: `tests/companion_host/run.sh`, the frames of `src/Companion.inc` against a model of MeshCore One
+  with synthetic data. Not checked with a board and the real app.
 
 Advert paths (command 42 / response 22) and RX log (`0x88`) are ported from tzaugg/meshmesh
 `0bf8509cb3fcf3823a4335e8e3bc4c67a8a16941` (MIT). Paths use a 16-entry RAM cache; frame

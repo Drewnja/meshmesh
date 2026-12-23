@@ -67,3 +67,23 @@ The top of the M9 map shows progress for tiles at the requested zoom. For exampl
 The bottom shows where visible tiles came from. **RAM** indicates tiles already in memory, **SD** indicates local reads and **Wi-Fi** indicates network downloads. A downloaded tile keeps its Wi-Fi label after being cached on SD until the view changes. Press **M** for the most recent SD and network timings. The separate SD fraction counts tiles already saved on the card. NTP indicates that HTTPS is waiting for the clock.
 
 Use `map perf` over USB. The `sd_ms` and `net_ms` values measure the last successful tile read or download until ready in memory. The `http_ms` and `png_ms` values refer to the latest tile request, including failures. The `first_ms` and `full_ms` values appear when the first exact tile and the full set are drawn on the canvas. They include queue and redraw delays up to LCD transfer. Timing restarts when the tile set changes. This command skips SD space queries and omits coordinates, URLs and keys.
+
+## Lock and power
+
+Press ▼ to lock. In full motion mode a wave of light spreads from the lock. The backlight fades to minimum over 1.7 seconds and holds there for 0.2 seconds before sleep. On wake the M9 replaces the frame before raising brightness over 120 ms.
+
+In **Settings → Battery saver**, use the arrows to choose on, off or a threshold between 10% and 50%, then press **OK**. The default is 20%. Five consecutive low readings enable the saver. Recovery takes 60 readings at least ten percentage points above the threshold. The battery estimate depends on voltage under load.
+
+After four idle seconds the saver dims to 40% of the selected brightness. It caps the screen timeout at 15 seconds and respects a disabled timeout. Press a key to restore brightness. LoRa, Wi-Fi, BLE, GPS and active animation frame rates keep their settings. See [Melodies](m9-tones.md) for sounds.
+
+## Saved nodes and archive
+
+Press **S** in **Nodes**. The catalogue holds up to 4096 nodes on SD or 512 in internal storage without a card. Hollow map markers indicate nodes outside the 100 active MeshCore contacts. Open a node card to reactivate it.
+
+Scroll up past recent messages to load older ones. **SD** indicates the archive position. **Back** returns to the latest messages. Chat list search covers recent history. RAM holds 64 recent records and a window of up to 64 archived records while open. The background import can recover only records still in the old logs.
+
+The SD card holds the catalogue in `/meshmesh/nodes.bin` and chats in `/meshmesh/history/*.mha` at 512 bytes per message. These are plaintext private data. The web file manager blocks access. Without SD, internal storage buffers messages until full. Check `archive_sd`, `archive_spooled`, `archive_full`, `archive_dropped` and `archive_set_aside` in `status`. The last counter tracks damaged files retained separately for recovery.
+
+Over MeshMesh USB or BLE, `archive chats` lists conversations. `archive ALL - 64` gives up to 64 recent Public messages. Substitute a chat ID for ALL and the previous response's `first` for the dash until it reaches zero. See [MeshCore One support](companion.md) for client protocol limits.
+
+To export the whole archive to a computer over one BLE connection, run `.venv/bin/python tools/ble_device.py --node NAME --output backups/m9-history.jsonl archive-export` with part of your M9 name. Each JSON line contains the chat ID and a message with its direction. A missing record leaves the previous export intact. Conversations follow catalogue order and messages run oldest to newest within each chat. Messages arriving after the catalogue read are included next time. MeshCore One does not automatically import this file.

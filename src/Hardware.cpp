@@ -3,6 +3,7 @@
 #include "BoardPins.h"
 #include "Config.h"
 #include "App.h"
+#include "M9Tones.h"
 #include "Navigation.h"
 #include "Wardrive.h"
 #include <time.h>
@@ -31,11 +32,32 @@ bool Hardware::write(uint8_t addr,uint8_t reg,uint8_t value) {
 // Dark: the panel sleeps too (DISPOFF, SLPIN). With only the backlight off it kept driving the last frame
 // for hours, and the static lock-screen clock stayed on as a faint ghost over the next pages.
 // ST7789: 120 ms between SLPIN and SLPOUT, 5 ms after SLPOUT; the frame memory is kept.
+namespace {
+enum class PanelPower { On, Sleeping, Waking };
+PanelPower panelPower=PanelPower::On;
+uint32_t panelChanged=0;
+}
+// Wait for the controller between commands without stalling the radio loop.
+// The UI lights the backlight only after replacing the pre-sleep frame.
+bool Hardware::prepareDisplay(){
+  if(panelPower==PanelPower::Sleeping){
+    if(millis()-panelChanged<120)return false;
+    display.enableSleep(false);panelChanged=millis();panelPower=PanelPower::Waking;
+  }
+  if(panelPower==PanelPower::Waking){
+    if(millis()-panelChanged<5)return false;
+    display.enableDisplay(true);panelPower=PanelPower::On;
+  }
+  return true;
+}
 void Hardware::brightness(uint8_t level) {
-  static bool asleep=false;static uint32_t sleptAt=0;
-  if(!level){ledcWrite(7,255);if(!asleep&&canvas){display.enableDisplay(false);display.enableSleep(true);asleep=true;sleptAt=millis();}return;}
-  if(asleep){uint32_t slept=millis()-sleptAt;if(slept<120)delay(120-slept);display.enableSleep(false);delay(5);display.enableDisplay(true);asleep=false;}
-  ledcWrite(7,255-level);
+  if(!level){
+    ledcWrite(7,255);
+    if(panelPower==PanelPower::On&&canvas){
+      display.enableDisplay(false);display.enableSleep(true);
+      panelPower=PanelPower::Sleeping;panelChanged=millis();
+    }
+  }else if(panelPower==PanelPower::On)ledcWrite(7,255-level);
 }
 void Hardware::gpsPower(bool enabled) {
   // M9 V1.1 uses an AG3335. Its enable is active high and the receiver
@@ -85,6 +107,7 @@ void Hardware::begin() {
   }
   // Never auto-format an existing filesystem. Create ours only on an erased partition.
   fsOk=LittleFS.begin(false,"/littlefs",10,"littlefs");
+  tones::begin();
   sdOk=SD.begin(pins::sdCs,SPI,4000000);
   // Some M9 V1.1 cards miss the first mount after flashing. Retry at
   // a conservative bus speed before starting the LoRa loop. Never format.
@@ -175,18 +198,20 @@ void Hardware::probeKeyboard() {
 int Hardware::readKey() {
   static uint32_t poll=0;if(millis()-poll<15 || !keyboardOk) return 0;poll=millis();
   uint8_t key=0;if(!read(Wire1,keyboardAt,1,&key,1,true)) return 0;
-  if(key==0 || key==255) return 0;lastKey=key;keyCount++;brightness(config.brightness);return key;
+  if(key==0 || key==255) return 0;lastKey=key;keyCount++;return key;
 }
 // Off: the backlight and the screen, GPS and sensor supply off (both active LOW), the LR1110 deselected.
 // The M9 has no button on a GPIO: RESET or the power slider turns it on.
 void Hardware::powerDown(bool started) {
+  tones::stop();
   if(started){ledcDetachPin(pins::backlight);setGps(false);}
   const int levels[][2]={{pins::backlight,HIGH},{pins::peripheralPower,HIGH},{pins::radioCs,HIGH}};
   for(auto& l:levels){gpio_hold_dis(gpio_num_t(l[0]));pinMode(l[0],OUTPUT);digitalWrite(l[0],l[1]);gpio_hold_en(gpio_num_t(l[0]));}
 }
 int Hardware::wakePin() const {return -1;}
-void Hardware::beep() {if(config.sound) {tone(pins::buzzer,2200,60);}}
-void Hardware::ping(uint16_t hz,uint16_t ms) {if(config.sound) {tone(pins::buzzer,hz,ms);}}
+// M9Tones.cpp owns the buzzer pin: Arduino tone() here would fight with its melodies.
+void Hardware::beep() {tones::ping(2200,60);}
+void Hardware::ping(uint16_t hz,uint16_t ms) {tones::ping(hz,ms);}
 void Hardware::flush() {display.drawRGBBitmap(0,0,canvas->getBuffer(),320,240);}
 #if defined(MM_M9_PANEL_LAB)
 #include "PanelDma.inc"

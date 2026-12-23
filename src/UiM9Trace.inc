@@ -12,11 +12,11 @@ void open(uint64_t id=0){
  destination=id;resultRow=0;review=false;fromBuilder=false;
  if(id){
   fitPending=remote::discovery.id==id&&remote::discovery.state==remote::Done;
-  if(auto* peer=meshRadio.findContact(id);mapPosition(peer))centerOnPeer(*peer);
+  if(auto* peer=anyPeer(id);mapPosition(peer))centerOnPeer(*peer);
  }else{
   editingRoute=true;
-  if(!mapPosition(meshRadio.findContact(focus)))snapPeer(0,true,focus);
-  else centerOnPeer(*meshRadio.findContact(focus));
+  if(!mapPosition(anyPeer(focus)))snapPeer(0,true,focus);
+  else centerOnPeer(*anyPeer(focus));
  }
 }
 
@@ -89,17 +89,22 @@ void statusPanel(const String& label,const String& value,uint16_t color){
 }
 
 // Trace supports 1-, 2- and 4-byte hashes. Use the smallest width that identifies
-// each selected repeater among the known repeaters and rooms.
+// each selected repeater among all known repeaters and rooms, or among the active
+// contacts when a long route has no room for that.
 void fitManual();
 bool sendTrace(){
  const Peer* route[ChainMax];
  for(unsigned i=0;i<count;i++){
-  route[i]=meshRadio.findContact(chain[i]);
+  route[i]=anyPeer(chain[i]);
   if(!route[i]||route[i]->type!=2)return false;
  }
  if(!count)return false;
- for(uint8_t size:{1,2,4}){
+ for(bool all:{true,false})for(uint8_t size:{1,2,4}){
   bool unique=true;
+  for(unsigned i=0;i<count&&unique&&all;i++){
+   unsigned same=nodebook::match(route[i]->publicKey,size);
+   unique=same<=(nodebook::find(route[i]->id)?1u:0u);
+  }
   for(unsigned i=0;i<count&&unique;i++)for(unsigned j=0;j<meshRadio.peerCount;j++){
    const auto& candidate=meshRadio.peers[j];
    if(candidate.id!=chain[i]&&(candidate.type==2||candidate.type==3)&&!memcmp(route[i]->publicKey,candidate.publicKey,size)){unique=false;break;}
@@ -107,7 +112,7 @@ bool sendTrace(){
   if(!unique)continue;
   uint8_t hashes[(2*ChainMax-1)*4],hops=2*count-1;
   for(unsigned i=0;i<hops;i++)memcpy(hashes+i*size,route[i<count?i:hops-1-i]->publicKey,size);
-  if(!remote::traceRoute(hashes,hops,size))return false;
+  if(!remote::traceRoute(hashes,hops,size))continue;
   sentTrace=true;editingRoute=false;review=false;resultRow=0;
   fitManual();
   return true;
@@ -122,7 +127,7 @@ void centerStop(const Stop& stop){
 void fitManual(){
  Bounds bounds;
  bounds.add(own());
- for(unsigned i=0;i<count;i++)bounds.add(node(meshRadio.findContact(chain[i])));
+ for(unsigned i=0;i<count;i++)bounds.add(node(anyPeer(chain[i])));
  bounds.show();
 }
 // The last SNR sample belongs to this receiver, after the mirrored return leg.
@@ -131,7 +136,7 @@ Stop manualStop(){
  if(!count||trace.hops!=2*count-1||resultRow>trace.hops)return {};
  if(resultRow==trace.hops)return own();
  unsigned index=resultRow<count?resultRow:trace.hops-1-resultRow;
- return node(meshRadio.findContact(chain[index]));
+ return node(anyPeer(chain[index]));
 }
 void drawManual(){
  const auto& trace=remote::manualTrace;
@@ -142,11 +147,11 @@ void drawManual(){
  baseMap();mapNodes(editingRoute?focus:0,true);
  Stop previous=own();
  for(unsigned i=0;i<count;i++){
-  Stop next=node(meshRadio.findContact(chain[i]));
+  Stop next=node(anyPeer(chain[i]));
   drawLeg(previous,next,state!=remote::Done,mapRoute);
   previous=next;
  }
- for(unsigned i=0;i<count;i++)marker(node(meshRadio.findContact(chain[i])),i+1,mapRoute,editingRoute&&chain[i]==focus);
+ for(unsigned i=0;i<count;i++)marker(node(anyPeer(chain[i])),i+1,mapRoute,editingRoute&&chain[i]==focus);
  if(inspecting)marker(stop,stop.own?0:resultRow<count?resultRow+1:trace.hops-resultRow,mapRoute,true);
  mapHud(true);
  if(inspecting){
@@ -156,7 +161,7 @@ void drawManual(){
   footer({{"<>",t("Hops","Переходы")},{"H",t("Map","Карта")},{"BACK",t("Back","Назад")}});
   return;
  }
- if(editingRoute)mapTooltip(meshRadio.findContact(focus),true);
+ if(editingRoute)mapTooltip(anyPeer(focus),true);
  String summary=count?String(count)+"/"+String(ChainMax)+" · "+t("Return along the same route","Возврат тем же путём"):t("Select repeaters on the map","Выберите репитеры на карте");
  String result=state==remote::Waiting?t("Waiting for the trace to return","Ждём возврата трассы"):
                state==remote::Done?t("Trace returned · H for SNR","Трасса вернулась · H покажет SNR"):
@@ -168,14 +173,32 @@ void drawManual(){
  else footer({{"E",t("Edit","Изменить")},{"T",t("Send again","Повторить")},{"H","SNR"},{"BACK",t("Back","Назад")}});
 }
 
+// The same among the saved nodes. The answer is kept: a route is drawn many times.
+unsigned savedMatches(const uint8_t* hash,uint8_t size,const Peer** peer){
+ struct Answer {uint8_t hash[3]={},size=0;uint8_t matches=0;uint64_t id=0;};
+ static Answer answers[16];static unsigned next=0,nodes=0;
+ if(!size||size>3)return 0;
+ if(nodes!=nodebook::count()){nodes=nodebook::count();for(auto& a:answers)a.size=0;}
+ Answer* found=nullptr;
+ for(auto& a:answers)if(a.size==size&&!memcmp(a.hash,hash,size))found=&a;
+ if(!found){
+  const nodebook::Node* first=nullptr;
+  found=&answers[next++%16];*found=Answer();
+  found->matches=min(nodebook::match(hash,size,&first),255u);found->size=size;memcpy(found->hash,hash,size);
+  if(first)found->id=first->id();
+ }
+ if(found->matches)*peer=anyPeer(found->id);
+ return found->matches;
+}
 unsigned hops(const remote::DiscoveryPath& path){return path.length&63;}
 Stop routeStop(const remote::DiscoveryPath& path,unsigned at,bool inbound){
- if(at==0)return inbound?node(meshRadio.findContact(destination)):own();
- if(at>hops(path))return inbound?own():node(meshRadio.findContact(destination));
+ if(at==0)return inbound?node(anyPeer(destination)):own();
+ if(at>hops(path))return inbound?own():node(anyPeer(destination));
  uint8_t size=(path.length>>6)+1;
  const uint8_t* hash=path.hashes+(at-1)*size;
  const Peer* peer=nullptr;
  unsigned matches=repeaterMatches(hash,size,&peer);
+ if(!matches)matches=savedMatches(hash,size,&peer);
  Stop stop=node(matches==1?peer:nullptr);
  stop.hash=hash;stop.size=size;stop.ambiguous=matches>1;
  return stop;
@@ -203,7 +226,7 @@ void drawObserved(const remote::DiscoveryPath& path,bool inbound,bool active){
 void drawDiscovery(){
  const auto& found=remote::discovery;
  auto state=found.id==destination?found.state:remote::Idle;
- auto* peer=meshRadio.findContact(destination);
+ auto* peer=anyPeer(destination);
  if(state==remote::Done&&fitPending){fitPending=false;fitDiscovery();}
  baseMap();
  if(state==remote::Done){
@@ -236,7 +259,7 @@ bool key(int key){
  if(key==KeyBack){
   if(fromBuilder){
    destination=0;fromBuilder=false;review=false;resultRow=0;
-   if(auto* peer=meshRadio.findContact(focus);mapPosition(peer))centerOnPeer(*peer);
+   if(auto* peer=anyPeer(focus);mapPosition(peer))centerOnPeer(*peer);
    return true;
   }
   if(!destination&&review){review=false;fitManual();return true;}
@@ -250,6 +273,8 @@ bool key(int key){
   auto state=found.id==destination?found.state:remote::Idle;
   if(state==remote::Waiting)return true;
   if(key=='t'||(key==Enter&&state!=remote::Done)){
+   // MeshCore asks only an active contact.
+   if(savedNode(destination)&&!restoreNode(destination))return true;
    if(!remote::discoverPath(destination))notice(t("Request not sent: radio or contact","Запрос не отправлен: радио или контакт"),warn);
    else{review=false;resultRow=0;fitPending=true;}
   }else if(state==remote::Done){
@@ -281,22 +306,22 @@ bool key(int key){
   if(!count)notice(t("Add a repeater first","Сначала добавьте репитер"),warn);
   else if(!sendTrace())notice(t("Trace not sent: radio or route","Трасса не отправлена: радио или маршрут"),warn);
  }else if(key=='f'&&editingRoute){
-  auto* peer=meshRadio.findContact(focus);
+  auto* peer=anyPeer(focus);
   if(peer&&peer->type==2){open(focus);fromBuilder=true;}
   else notice(t("Select a repeater first","Сначала выберите репитер"),warn);
  }else if(key=='e'){
   editingRoute=true;
-  if(auto* peer=meshRadio.findContact(focus);mapPosition(peer))centerOnPeer(*peer);
+  if(auto* peer=anyPeer(focus);mapPosition(peer))centerOnPeer(*peer);
  }
  else if(editingRoute&&arrowKey(key))snapPeer(key,true,focus);
  else if(editingRoute&&key==Enter){
-  if(!mapPosition(meshRadio.findContact(focus)))snapPeer(0,true,focus);
+  if(!mapPosition(anyPeer(focus)))snapPeer(0,true,focus);
   bool used=false;
   for(unsigned i=0;i<count;i++)used|=chain[i]==focus;
   if(focus&&count<ChainMax&&!used){chain[count++]=focus;sentTrace=false;}
   else if(used)notice(t("Repeater already in the route","Репитер уже в маршруте"),warn);
   else if(count==ChainMax)notice(t("Route is full","Маршрут заполнен"),warn);
- }else if(editingRoute&&key=='u'&&count){focus=chain[--count];sentTrace=false;if(auto* peer=meshRadio.findContact(focus);mapPosition(peer))centerOnPeer(*peer);}
+ }else if(editingRoute&&key=='u'&&count){focus=chain[--count];sentTrace=false;if(auto* peer=anyPeer(focus);mapPosition(peer))centerOnPeer(*peer);}
  return true;
 }
 }

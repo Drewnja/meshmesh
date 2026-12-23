@@ -86,6 +86,9 @@ class Hardware {
   char readTouch(int& x,int& y);
 #endif
   void brightness(uint8_t level);
+#if defined(MM_BOARD_M9) && !defined(MM_UI_PREVIEW)
+  bool prepareDisplay();
+#endif
   void setGps(bool enabled);
   void beep();
   void ping(uint16_t hz,uint16_t ms);

@@ -3,6 +3,12 @@
 // (or src/UiHeltec.cpp) against in-memory state and writes PPM frames, so
 // layout can be reviewed without a device. It is not a hardware check.
 #include "App.h"
+#if defined(MM_BOARD_M9)
+#include "M9Tones.h"
+#include "NodeBook.h"
+#include "HistoryStorage.h"
+#endif
+#include <chrono>
 #include "HistoryReply.h"
 #include "Notifications.h"
 #include "QuickSend.h"
@@ -328,7 +334,10 @@ int main(int argc,char** argv){
 #if defined(MM_BOARD_T5)
  if(getenv("MM_GAZETTE")){gazetteScenario();return 0;}
 #endif
+#include "scenario_saved.inc"
 #include "scenario_trace.inc"
+#include "scenario_tones.inc"
+#include "scenario_storage.inc"
  scenario();return 0;
 }
 #include "scenario.inc"

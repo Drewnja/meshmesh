@@ -11,6 +11,10 @@
 #include "Companion.h"
 #include "Remote.h"
 #include "MeshRadio.h"
+#if defined(MM_BOARD_M9)
+#include "NodeBook.h"
+#include "HistoryStorage.h"
+#endif
 #include "GroupMap.h"
 #include "Hardware.h"
 #include "Maps.h"
@@ -55,6 +59,14 @@ String statusJson() {
   char buildHash[65];mesh::Utils::toHex(buildHash,esp_ota_get_app_description()->app_elf_sha256,32);d["build_sha256"]=buildHash;d["protocol"]="MeshCore";d["public_key"]=meshRadio.publicKeyText();d["channel"]="Public";d["channels"]=meshRadio.channelCount;d["public_message_limit"]=meshRadio.messageLimit();d["unix_time"]=int64_t(time(nullptr));d["clock_source"]=hardware.clockSource;d["clock_age_seconds"]=hardware.clockAge()/1000;d["clock_conflict"]=hardware.clockConflict;d["uptime"]=millis()/1000;d["boot"]=config.bootCounter;d["reset_reason"]=int(esp_reset_reason());d["heap"]=ESP.getFreeHeap();d["psram"]=ESP.getFreePsram();d["cpu_mhz"]=powerMhz();d["sleeps"]=powerSleeps();d["sleep_ms"]=powerSleptMs();d["slow_ms"]=powerSlowMs();
 #if !defined(MM_NRF52)
   d["heap_max_block"]=ESP.getMaxAllocHeap(); // the largest internal-RAM allocation: what a board without PSRAM can still answer
+#endif
+#if defined(MM_BOARD_M9)
+  {auto a=archive::stats();auto n=nodebook::status();
+  d["archive_sd"]=a.sd;d["archive_importing"]=a.importing;d["archive_import_failed"]=a.importFailed;
+  d["archive_queued"]=a.queued;d["archive_spooled"]=a.spooled;d["archive_full"]=a.spoolFull;
+  d["archive_dropped"]=a.dropped;d["archive_errors"]=a.errors;d["archive_set_aside"]=a.setAside;
+  d["saved_nodes"]=n.nodes;d["nodes_sd"]=n.card;d["nodes_unsaved"]=n.unsaved;
+  d["nodes_failed"]=n.failed;d["nodes_dropped"]=n.dropped;d["nodes_damaged"]=n.damaged;}
 #endif
   d["history_count"]=meshRadio.historyCount;d["idle_waits"]=powerIdleWaits();d["idle_wait_ms"]=powerIdleMs();d["idle_radio_events"]=powerRadioEvents();
   {int way=powerOnWay();d["power_on"]=way>=0?"button":way==-2?"power_key":"reset";
@@ -252,7 +264,11 @@ String applySettings(JsonObjectConst v) {
   if(radioChanged&&meshRadio.busy()){config=old;return "ERR radio busy; retry";}
   if(radioChanged&&!meshRadio.applyConfig()) {config=old;meshRadio.applyConfig();return "ERR radio rejected settings; restored previous";}
   if(!config.save()){config=old;if(radioChanged)meshRadio.applyConfig();return "ERR settings storage; restored previous";}
-  meshServer.configChanged();if(strcmp(old.name,config.name))bleRename();if(old.brightness!=config.brightness)hardware.brightness(uiScreenOff()?0:config.brightness);if(old.gps!=config.gps)hardware.setGps(config.gps);
+  meshServer.configChanged();if(strcmp(old.name,config.name))bleRename();
+#if !defined(MM_BOARD_M9)
+  if(old.brightness!=config.brightness)hardware.brightness(uiScreenOff()?0:config.brightness);
+#endif
+  if(old.gps!=config.gps)hardware.setGps(config.gps);
   meshRadio.event="Settings saved";meshRadio.dirty=true;return "OK settings saved";
 }
 // Radio profiles of the networks catalogue: "radio try {frequency,bandwidth,sf,cr}" applies one for a test (not saved:

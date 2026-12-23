@@ -216,7 +216,7 @@ void mapDraw(){
  mapHud();
  if(toolsOpen){mapTools();return;}
  liveDraw();
- if(snap)mapTooltip(peerOf(picked));
+ if(snap)mapTooltip(anyPeer(picked));
  footer({{"<>",snap?t("Nodes","Узлы"):t("Pan","Сдвиг")},{"M",t("Menu","Меню")},{"OK",snap?t("Details","Карточка"):t("To GPS","К GPS")},{"P",snap?t("Pan","Сдвиг"):t("Snap","К узлам")}});
 
 }
@@ -322,7 +322,7 @@ bool mapKey(int k){
  if(k==' '){snap=false;picked=0;k=Enter;}
  if(snap&&arrowKey(k)){snapPeer(k,false,picked);return true;}
  if(snap&&k==Enter){
-  if(!mapPosition(peerOf(picked)))snapPeer(0,false,picked);
+  if(!mapPosition(anyPeer(picked)))snapPeer(0,false,picked);
   if(picked){focusNode=picked;change(Node);}
   return true;
  }
@@ -339,6 +339,9 @@ void tick(uint32_t now){
  bool viewing=page==Map||page==TraceView;
  if(wasViewing&&!viewing)maps.leaveView();
  wasViewing=viewing;
+ // Nodes read from the SD card appear on an open map or list.
+ static unsigned known=0;static uint32_t shownAt=0;
+ if(known!=nodebook::count()&&(viewing||page==Nodes)&&now-shownAt>=1000){known=nodebook::count();shownAt=now;dirty=true;}
  gazette::tick(now);
  if(page==Map)scan.tick();
  else{

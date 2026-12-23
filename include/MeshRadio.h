@@ -26,6 +26,7 @@ struct ChatMessage {
   // Incoming session already contains the sender timestamp. Outgoing session
   // is the boot counter used for delivery tracking, so keep its wire time apart.
   uint32_t sentStamp=0;
+  bool app=false; // Originated on a companion client. Do not mirror back.
   uint32_t senderTime()const{return outgoing?sentStamp:session;}
 #endif
   char name[25]={},text[161]={};
@@ -115,7 +116,12 @@ class MeshRadio {
   String diagnosticFrame() const;bool diagnosticIngest(const uint8_t* data,size_t size);
   uint32_t diagnosticRx=0;bool busy() const;void cancelPending();void restoreHistory();void trimHistory();
   static bool clockSet();
-  bool resetPath(uint64_t id);bool removeContact(uint64_t id);
+  bool resetPath(uint64_t id);
+  // forget: also from the M9 node catalogue (NodeBook.h); false: only from the active contacts.
+  bool removeContact(uint64_t id,bool forget=true);
+  // Makes a node of the catalogue an active contact. ContactFull: every place holds a chat contact.
+  enum ContactResult:uint8_t {ContactReady,ContactFull,ContactUnknown,ContactUnavailable};
+  ContactResult activateContact(uint64_t id);
   String idText(uint64_t id) const;String publicKeyText() const;
   // The node key signs rated chess results (ChessRating.h): nullptr / false before the identity is loaded.
   String privateKeyText() const;int restoreKey(const String& hex); // backup: the node key (docs/backup.md)

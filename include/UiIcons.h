@@ -6,7 +6,7 @@
 #include <Adafruit_GFX.h>
 enum Icon {IcChat,IcPin,IcMesh,IcCompass,IcWifi,IcBle,IcGear,IcTower,IcRoom,IcSensor,IcPerson,IcLock,IcMail,IcHash,IcPulse,IcHelp,IcRadio,IcScreen,IcKey,IcRadar,IcCards,IcChess,IcPaw,IcDice,IcPower,IcSend,IcTally,IcCheckers,IcShip,IcFolder
 #if defined(MM_BOARD_M9)
- ,IcGamepad
+ ,IcGamepad,IcNote
 #endif
 #if defined(MM_BOARD_T5)
  ,IcSpectrum,IcPackets,IcKeyboard,IcOrientation,IcLayout

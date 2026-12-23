@@ -10,7 +10,7 @@ static void panelScenario(){
  key(0x82);key('e');
  check(command("").indexOf("\"lab\":false")>=0,"no engineering shortcut on Home");
  check(hardware.panelDmaOn()&&hardware.panelHz()==80000000&&hardware.panelTeMode()==1&&
-       command("").indexOf("\"scan\":1")>=0&&command("").indexOf("\"render\":1")>=0&&
+       command("").indexOf("\"scan\":0")>=0&&command("").indexOf("\"render\":1")>=0&&
        command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
  key(0x83);key('e');key('g');
  check(command("").indexOf("\"period_us\":20000")>=0&&!hardware.panelTeMode(),"50 FPS timer");
@@ -95,5 +95,44 @@ static void panelScenario(){
   motionRun(("lab-pop-"+std::to_string(mode)).c_str(),0x86,4);
  }
  command(" te 0");
+ // Exercise the real key route and the backlight timeout with an artificial clock.
+ auto light=[](){StaticJsonDocument<2048> j;if(deserializeJson(j,uiStatus()))abort();return j["backlight"].as<int>();};
+ uint16_t oldDim=config.dimAfter;
+ config.dimAfter=10;
+ key(0x90);key(0xb5);key(0xb5);key(0xb5); // power off, melodies, battery saver
+ key(13);check(uiStatus().indexOf("\"page\":\"energy\"")>=0,"energy screen");
+ key(0xb7);key(0x86);check(uiStatus().indexOf("\"saver_policy\":20")>=0,"cancel threshold");
+ key(13);key(0xb7);key(13);check(uiStatus().indexOf("\"saver_policy\":25")>=0,"save threshold");
+ key(13);key(0xb4);key(13);
+ key(0x82);
+ int initial=light();
+ fakeMillis+=7900;uiTick();int mid=light();
+ check(mid>1&&mid<initial,"fade to idle");
+ uiKey(0x82);uiTick();check(light()==initial,"key cancels fade");
+ fakeMillis+=9900;uiTick();check(light()==1&&!uiScreenOff(),"minimum before sleep");
+ fakeMillis+=101;uiTick();check(uiScreenOff()&&light()==0,"sleep after fade");
+ key(0x81);check(!light(),"replace stale frame in the dark");fakeMillis+=150;uiTick();check(light()==initial&&uiStatus().indexOf("\"page\":\"home\"")>=0,"wake only");
+ auto mv=hardware.batteryMv;
+ config.dimAfter=60;
+ fakeMillis+=16000;uiTick();
+ hardware.batteryMv=3400;
+ for(int i=0;i<5;i++){fakeMillis+=1001;uiTick();}
+ check(uiStatus().indexOf("\"saver\":true")>=0&&light()==initial,"low battery keeps idle page visible");
+ fakeMillis+=5500;uiTick();check(light()==initial*2/5,"saver dim");
+ hardware.batteryMv=mv;config.dimAfter=0;
+ for(int i=0;i<59;i++){fakeMillis+=1001;uiTick();}
+ check(uiStatus().indexOf("\"saver\":true")>=0&&!uiScreenOff(),"recovery hysteresis and disabled timeout");
+ fakeMillis+=1001;uiTick();check(uiStatus().indexOf("\"saver\":false")>=0,"sustained recovery");
+ auto oldLock=config.autoLock;
+ config.dimAfter=10;config.autoLock=15;key(0x82);
+ fakeMillis+=10100;uiTick();check(uiScreenOff(),"sleep before auto-lock");
+ fakeMillis+=5100;uiTick();check(uiStatus().indexOf("\"locked\":true")>=0,"auto-lock in the dark");
+ uint32_t pixelsBeforeWake=panelPixels;
+ key(0x81);
+ check(!light()&&panelPixels-pixelsBeforeWake>=320*240&&!uiMotionBusy(),"full locked frame before backlight");
+ fakeMillis+=60;uiTick();check(light()>0&&light()<initial,"wake gradient");
+ fakeMillis+=60;uiTick();check(light()==initial,"wake brightness");
+ key(0xa3);key(0x82);config.autoLock=oldLock;
+ config.dimAfter=oldDim;
  puts("panel checks passed (simulated clock)");
 }

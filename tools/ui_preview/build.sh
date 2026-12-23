@@ -67,11 +67,20 @@ fi
 if [ "$BOARD" = m9 ];then eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/M9Files.cpp" -o "$B/files.o";fi
 for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/Crypto/$f.cpp" -o "$B/crypto-$f.o";done
 for f in GroupMap GroupMapRadio;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$ROOT/src/$f.cpp" -o "$B/$f.o";done
+if [ "$BOARD" = m9 ];then
+ for src in HistoryArchive NodeBook M9Tones;do
+  eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/$src.cpp" -o "$B/$src.o"
+ done
+fi
 c++ "$B"/*.o -o "$B/preview"
 # KEEP=PATH: keep the program (tools/ui_preview/preview.cpp "--dice" serves the dice to the web page checks).
 if [ -n "$KEEP" ];then rm -f "$KEEP";cp "$B/preview" "$KEEP";fi # a new file: macOS kills a binary overwritten in place
 # KEEP_ONLY=1: stop after keeping the program (tools/ui_preview/live.py needs the binary, not the scenario run).
 if [ -n "$KEEP_ONLY" ];then rm -rf "$B";exit 0;fi
+if [ "$BOARD" = m9 ] && [ -n "$M9_STORAGE_CHECK" ];then
+ export M9_TEST_STORAGE="$B/synthetic"
+ mkdir -p "$M9_TEST_STORAGE/sd" "$M9_TEST_STORAGE/flash"
+fi
 # Several languages ("ru en de"): one build, a folder per language.
 case "${3:-ru}" in
 *" "*)for L in $3;do mkdir -p "$OUT/$L";"$B/preview" "$OUT/$L" $L >/dev/null;done;;

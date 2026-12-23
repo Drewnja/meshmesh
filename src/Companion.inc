@@ -5,6 +5,11 @@
 // data, signing and the private key; those commands answer "unsupported".
 #include "App.h"
 #include "Version.h"
+#if defined(MM_BOARD_M9)
+#include "CompanionQueue.h"
+#include <esp_heap_caps.h>
+#include <new>
+#endif
 namespace {
 enum:uint8_t {CmdAppStart=1,CmdSendText,CmdSendChannelText,CmdGetContacts,CmdGetTime,CmdSetTime,CmdSendAdvert,CmdSetName,CmdAddContact,
  CmdSyncNext,CmdSetRadio,CmdSetPower,CmdResetPath,CmdSetPosition,CmdRemoveContact,CmdShareContact,CmdExportContact,CmdImportContact,CmdReboot,
@@ -27,11 +32,52 @@ static int sendPathDiscovery(MeshCoreBackend* backend,const ContactInfo& contact
 }
 enum:uint8_t {ErrUnsupported=1,ErrNotFound,ErrTableFull,ErrBadState,ErrFileIo,ErrIllegalArg};
 constexpr uint8_t ProtocolVersion=10; // the frames of version 10; later commands answer "unsupported"
+#if defined(MM_BOARD_M9)
+const char* const QueuePath="/meshmesh/app.queue";const char* const QueueTemp="/meshmesh/app.queue.tmp";
+// The waiting messages in the internal storage: a new file replaces the old one only when it is complete.
+struct QueueFile:companion::QueueStore {
+ File file;size_t at=0;bool appending=false;
+ size_t load(size_t offset,void* out,size_t size) override{
+  if(!hardware.fsOk)return 0;
+  if(!file){if(!LittleFS.exists(QueuePath))return 0;file=LittleFS.open(QueuePath,FILE_READ);at=0;if(!file)return 0;}
+  if(offset>=file.size()||(offset!=at&&!file.seek(offset)))return 0;
+  size_t n=file.read((uint8_t*)out,size);at=offset+n;return n;
+ }
+ void close(){if(file)file.close();file=File();}
+ bool begin(bool append) override{
+  if(!hardware.fsOk)return false;
+  appending=append;if(!LittleFS.exists("/meshmesh"))LittleFS.mkdir("/meshmesh");
+  file=LittleFS.open(append?QueuePath:QueueTemp,append?FILE_APPEND:FILE_WRITE);
+  at=append&&file?file.size():0;return bool(file);
+ }
+ bool write(const void* data,size_t size) override{at+=size;return file.write((const uint8_t*)data,size)==size;}
+ bool end(bool commit) override{
+  close();
+  // File::close() cannot report a buffered short write. Check the persisted
+  // length before replacing the old queue or marking new frames as saved.
+  if(commit){
+   File check=LittleFS.open(appending?QueuePath:QueueTemp,FILE_READ);
+   commit=check&&check.size()==at;if(check)check.close();
+  }
+  if(appending)return commit;
+  if(!commit){LittleFS.remove(QueueTemp);return false;}
+  return LittleFS.rename(QueueTemp,QueuePath);
+ }
+};
+#endif
 }
 struct CompanionCore {
  struct Frame {uint8_t length=0;uint8_t data[companion::MaxFrame];};
  Frame out[6];unsigned outHead=0,outCount=0;  // replies and pushes for the linked app
+#if defined(MM_BOARD_M9)
+ // Received messages until the app takes them, kept over a restart (CompanionQueue.h). mc1: the linked app is
+ // MeshCore One. It recognises a repeated message (sender, sender's time, text), so an unconfirmed frame is sent
+ // to it again after a lost link, and it also gets what this node wrote to channels and rooms.
+ companion::Queue* box=nullptr;bool boxTried=false,mc1=false;uint32_t storeAt=0;
+ uint32_t appName=0,listedApps[4]={};unsigned nextListed=0;bool listAll=false; // contact list, see list()
+#else
  Frame inbox[12];unsigned inHead=0,inCount=0; // received messages until the app takes them (also while away)
+#endif
  companion::Link link=companion::LinkNone;uint8_t appVersion=0;
  bool listing=false;unsigned listNext=0;uint32_t listSince=0,listNewest=0;
  // The app's direct messages: its retries keep one history row; the ACK is announced as the app expects it.
@@ -66,14 +112,91 @@ struct CompanionCore {
  void u16(uint16_t v){put(&v,2);} // both chips are little-endian, as the protocol
  void u32(uint32_t v){put(&v,4);}
  void field(const char* text,size_t size){uint8_t zero[40]={};size_t k=min(strnlen(text,size-1),size-1);put(text,k);put(zero,size-k);}
- void send(){if(outCount>=6)return;auto& o=out[(outHead+outCount++)%6];o.length=n;memcpy(o.data,f,n);}
+ void send(){
+#if defined(MM_BOARD_M9)
+  // A full queue gives up its oldest push: a lost reply would leave the app waiting.
+  if(outCount>=6)for(unsigned i=0;i<outCount;i++)if(out[(outHead+i)%6].data[0]>=0x80){
+   for(;i+1<outCount;i++)out[(outHead+i)%6]=out[(outHead+i+1)%6];outCount--;break;}
+#endif
+  if(outCount>=6)return;auto& o=out[(outHead+outCount++)%6];o.length=n;memcpy(o.data,f,n);}
  void ok(){start(RespOk);send();}
  void err(uint8_t code){start(RespErr);u8(code);send();}
+#if defined(MM_BOARD_M9)
+ void clearLink(){outHead=outCount=0;listing=false;scope=0;if(box)box->release();mc1=false;appName=0;}
+ companion::Queue* queue(){
+  if(!boxTried&&core()){boxTried=true;void* memory=heap_caps_malloc(sizeof(companion::Queue),MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+   if(memory){box=new(memory) companion::Queue;QueueFile file;box->load(file,aliasOf(core()->self_id.pub_key));file.close();}}
+  return box;
+ }
+ // Stored a little later: a message the linked app takes at once causes no write.
+ void store(bool now=false){
+  if(!box||!box->dirty()){storeAt=0;return;}
+  if(!storeAt){storeAt=millis()+2000;if(!storeAt)storeAt=1;}
+  if(!now&&int32_t(millis()-storeAt)<0)return;
+  QueueFile file;bool saved=box->flush(file);storeAt=saved?0:millis()+15000;
+ }
+ void tickle(){if(link){start(PushMsgWaiting);send();}}
+ // The next waiting message. The request itself confirms the previous one.
+ void syncNext(){
+  auto* q=queue();if(q)q->confirm();
+  for(int i;q&&(i=q->first(mc1))>=0;){
+   const auto& e=q->at(i);n=e.length;memcpy(f,e.data,n);
+   if(e.flags&companion::Queue::Channel){ // the channel list may have changed while it waited
+    int index=meshRadio.channelIndex(e.channel);if(index<0){q->remove(i);continue;}
+    f[f[0]==RespChannelMsg?4:1]=uint8_t(index);
+   }
+   send();q->offer(i);if(!mc1)q->confirm();return;
+  }
+  start(RespNoMore);send();
+ }
+ // What this node itself wrote and the mesh has: a channel message on air, a post the room confirmed. The frames
+ // name their author truthfully: "name: text" in a channel, the node's key in a room. A direct message has no such
+ // frame (a contact's frame always comes from the contact), so it is not sent. The older frame codes: no signal.
+ void ownMessage(const ChatMessage& m,uint32_t stamp){
+  auto* q=queue();if(!q||m.game||m.app)return; // an app has its own
+  uint8_t flags=companion::Queue::Mirror;
+  if(channels::isChannel(m.destination)){
+   int index=meshRadio.channelIndex(m.destination);if(index<0)return;flags|=companion::Queue::Channel;
+   start(RespChannelMsgOld);u8(index);u8(0);u8(TextPlain);u32(stamp);put(config.name,strlen(config.name));put(": ",2);
+  }else{
+   const Peer* room=meshRadio.findContact(m.destination);if(!room||room->type!=ADV_TYPE_ROOM)return;
+   start(RespContactMsgOld);put(room->publicKey,6);u8(0);u8(TextSigned);u32(stamp);put(core()->self_id.pub_key,4);
+  }
+  put(m.text,strlen(m.text));q->push(f,n,flags,m.destination);if(mc1)tickle();
+ }
+ // Once per node key: received messages of the history an earlier firmware may not have delivered. Only those that
+ // can be told exactly as they were received; room posts lack their author's key, own ones may be the app's.
+ void backfill(){
+  auto* q=queue();auto& r=meshRadio;if(!q||q->backfilled||q->size()+r.historyCount>companion::Queue::Max)return;
+  for(unsigned i=0;i<r.historyCount;i++){
+   const auto& m=r.history[i];if(m.outgoing||m.protocol!=2||m.game||!m.session||!m.text[0])continue;
+   bool channel=channels::isChannel(m.destination);uint8_t path=m.route==ChatMessage::RouteFlood?(m.pathLen!=255?m.pathLen:m.hops!=255?m.hops:0):0xFF;
+   int index=channel?r.channelIndex(m.destination):0;const Peer* from=channel?nullptr:r.findContact(m.source);
+   if(channel?index<0||strlen(m.name)+1>=sizeof(m.name)||!strcmp(m.name,r.channelList[index].name)||!strcmp(m.name,"?"):!from||from->type!=ADV_TYPE_CHAT)continue;
+   if(m.signal){start(channel?RespChannelMsg:RespContactMsg);u8(uint8_t(m.snr));u8(0);u8(0);}else start(channel?RespChannelMsgOld:RespContactMsgOld);
+   if(channel)u8(index);else put(from->publicKey,6);
+   u8(path);u8(TextPlain);u32(m.session);if(channel){put(m.name,strlen(m.name));put(": ",2);}put(m.text,strlen(m.text));
+   q->push(f,n,companion::Queue::Mirror|(channel?companion::Queue::Channel:0),m.destination);
+  }
+  q->setBackfilled(true);
+ }
+ void appStart(const uint8_t* frame,size_t len){
+  if(box)box->release();
+  // MeshCore One gives the first five letters of "MeshCore-Swift"; MeshCore Open and the libraries differ.
+  mc1=len==13&&!memcmp(frame+8,"MeshC",5);
+  appName=2166136261u;for(size_t i=8;i<len;i++){appName^=frame[i];appName*=16777619u;}
+  if(mc1)backfill();
+ }
+#else
  void clearLink(){outHead=outCount=0;listing=false;scope=0;}
+#endif
  void contactFrame(uint8_t code,const ContactInfo& c){
   start(code);put(c.id.pub_key,32);u8(c.type);u8(c.flags);u8(c.out_path_len);put(c.out_path,MAX_PATH_SIZE);field(c.name,32);
   u32(c.last_advert_timestamp);u32(c.gps_lat);u32(c.gps_lon);u32(c.lastmod);
  }
+#if defined(MM_BOARD_M9)
+ void keep(uint8_t flags=0,uint64_t channel=0){if(auto* q=queue()){q->push(f,n,flags,channel);tickle();}}
+#else
  // A received message waits in the inbox; a full one drops its oldest channel message, else the oldest.
  void keep(){
   if(inCount==12){unsigned drop=0;for(unsigned i=0;i<inCount;i++){uint8_t c=inbox[(inHead+i)%12].data[0];if(c==RespChannelMsg||c==RespChannelMsgOld){drop=i;break;}}
@@ -81,11 +204,18 @@ struct CompanionCore {
   auto& m=inbox[(inHead+inCount++)%12];m.length=n;memcpy(m.data,f,n);
   if(link){start(PushMsgWaiting);send();}
  }
+#endif
  // type: plain, CLI reply of a repeater or room, or a room post (extra: 4 bytes of its author's key).
  void message(bool channel,const uint8_t* who,int index,const mesh::Packet* packet,uint32_t stamp,const char* text,uint8_t type=TextPlain,const uint8_t* extra=nullptr){
   if(appVersion>=3||!link){start(channel?RespChannelMsg:RespContactMsg);u8(uint8_t(int8_t(packet->getSNR()*4)));u8(0);u8(0);}else start(channel?RespChannelMsgOld:RespContactMsgOld);
   if(channel)u8(index);else put(who,6);
-  u8(packet->isRouteFlood()?packet->path_len:0xFF);u8(type);u32(stamp);if(extra)put(extra,4);put(text,strlen(text));keep();
+  u8(packet->isRouteFlood()?packet->path_len:0xFF);u8(type);u32(stamp);if(extra)put(extra,4);put(text,strlen(text));
+#if defined(MM_BOARD_M9)
+  // CLI replies answer a request of this session and may hold passwords: not stored.
+  keep(channel?companion::Queue::Channel:type==TextCli?companion::Queue::Volatile:0,channel?meshRadio.channelList[index].id:0);
+#else
+  keep();
+#endif
  }
  // The answer of a server to a login or a request (onContactResponse of the stock companion).
  void response(const ContactInfo& c,const uint8_t* data,uint8_t len){
@@ -180,7 +310,7 @@ struct CompanionCore {
   auto& m=w.message;m.source=r.nodeId;m.destination=to;m.session=config.bootCounter;m.id=again?again->id:++r.sequence;m.timestamp=time(nullptr);m.outgoing=true;
   m.status=ChatMessage::Queued;strcpy(m.name,config.name);memcpy(m.text,text,size);m.text[size]=0;
 #if defined(MM_BOARD_M9)
-  m.sentStamp=w.wireTimestamp;
+  m.sentStamp=w.wireTimestamp;m.app=true;
 #endif
   if(again)r.status(m.id,ChatMessage::Queued);else r.addMessage(m);
   uint8_t bytes[5+MAX_TEXT_LEN];meshmesh::put32(bytes,stamp);bytes[4]=attempt&3;memcpy(bytes+5,text,size);
@@ -241,24 +371,48 @@ struct CompanionCore {
   if(!core()){err(ErrBadState);return;} // repeater and room roles: no chat contacts
   auto* d=core();
   switch(cmd){
-   case CmdAppStart:if(len<8)break;listing=false;selfInfo();return;
+   case CmdAppStart:if(len<8)break;listing=false;
+#if defined(MM_BOARD_M9)
+    appStart(frame,len);
+#endif
+    selfInfo();return;
    case CmdSendText:if(len<14)break;sendText(frame,len);return;
    case CmdSendChannelText:{if(len<8)break;if(frame[1]){err(ErrUnsupported);return;}if(frame[2]>=r.channelCount){err(ErrNotFound);return;}
-    char raw[companion::MaxFrame+1]={};memcpy(raw,frame+7,len-7);String text(raw);if(r.sendMessage(text,r.channelList[frame[2]].id))ok();else err(r.ready?ErrIllegalArg:ErrBadState);return;}
+    char raw[companion::MaxFrame+1]={};memcpy(raw,frame+7,len-7);String text(raw);if(r.sendMessage(text,r.channelList[frame[2]].id)){
+#if defined(MM_BOARD_M9)
+     // The app's own time goes on air, as from stock MeshCore: the app matches the repeats it hears by it.
+     uint32_t stamp;memcpy(&stamp,frame+3,4);uint32_t id=r.sequence;bool timed=stamp>=1735689600U;
+     for(auto& w:r.pending)if(w.active&&!w.started&&w.message.id==id){w.message.app=true;if(timed)w.wireTimestamp=w.message.sentStamp=stamp;}
+     for(unsigned i=r.historyCount;i--;){auto& m=r.history[i];if(m.outgoing&&m.id==id&&m.session==config.bootCounter){m.app=true;if(timed)m.sentStamp=stamp;break;}}
+#endif
+     ok();}else err(r.ready?ErrIllegalArg:ErrBadState);return;}
    case CmdGetContacts:if(listing){err(ErrBadState);return;}listSince=0;if(len>=5)memcpy(&listSince,frame+1,4);
-    start(RespContactsStart);u32(d->getNumContacts());send();listing=true;listNext=0;listNewest=0;return;
+    start(RespContactsStart);u32(d->getNumContacts());send();listing=true;listNext=0;listNewest=0;
+#if defined(MM_BOARD_M9)
+    listAll=listSince!=0;for(uint32_t a:listedApps)if(a&&a==appName)listAll=false;
+#endif
+    return;
    case CmdGetTime:start(RespTime);u32(coreRtc.getCurrentTime());send();return;
    case CmdSetTime:{if(len<5)break;uint32_t t;memcpy(&t,frame+1,4);if(hardware.setUtc(t,"manual",true))ok();else err(ErrIllegalArg);return;}
    case CmdSendAdvert:if(!r.ready)err(ErrBadState);else if(d->advertise(false,!(len>=2&&frame[1]==1)))ok();else err(ErrTableFull);return;
    case CmdSetName:{if(len<2)break;char name[25];size_t k=min(len-1,size_t(32));char raw[33]={};memcpy(raw,frame+1,k);copyUtf8(name,raw,sizeof(name));
     StaticJsonDocument<96> j;j["name"]=name;settingsReply(apply(j));return;}
    case CmdAddContact:if(len<136)break;updateContact(frame,len);return;
+#if defined(MM_BOARD_M9)
+   case CmdSyncNext:syncNext();return;
+#else
    case CmdSyncNext:if(inCount){auto& m=inbox[inHead];inHead=(inHead+1)%12;inCount--;n=m.length;memcpy(f,m.data,n);send();}else{start(RespNoMore);send();}return;
+#endif
    case CmdSetRadio:{if(len<11)break;uint32_t freq,bw;memcpy(&freq,frame+1,4);memcpy(&bw,frame+5,4);StaticJsonDocument<192> j;
     j["frequency"]=freq/1000.0f;j["bandwidth"]=bw/1000.0f;j["sf"]=frame[9];j["cr"]=frame[10];if(len>11)j["relay"]=frame[11]!=0;settingsReply(apply(j));return;}
    case CmdSetPower:{if(len<2)break;StaticJsonDocument<64> j;j["power"]=int8_t(frame[1]);settingsReply(apply(j));return;}
    case CmdResetPath:if(len<33)break;if(r.resetPath(aliasOf(frame+1)))ok();else err(ErrNotFound);return;
-   case CmdRemoveContact:if(len<33)break;if(r.removeContact(aliasOf(frame+1)))ok();else err(ErrNotFound);return;
+   case CmdRemoveContact:if(len<33)break;
+#if defined(MM_BOARD_M9)
+    if(r.removeContact(aliasOf(frame+1),false))ok();else err(ErrNotFound);return; // the node stays in the catalogue and on the map
+#else
+    if(r.removeContact(aliasOf(frame+1)))ok();else err(ErrNotFound);return;
+#endif
    case CmdShareContact:{if(len<33)break;ContactInfo* c=d->lookupContactByPubKey(frame+1,32);if(!c)err(ErrNotFound);else if(d->shareContactZeroHop(*c))ok();else err(ErrTableFull);return;}
    case CmdContactByKey:{if(len<33)break;ContactInfo* c=d->lookupContactByPubKey(frame+1,32);if(c){contactFrame(RespContact,*c);send();}else err(ErrNotFound);return;}
    case CmdExportContact:{uint8_t size=0;
@@ -311,11 +465,18 @@ struct CompanionCore {
    if(!d->getContactByIdx(listNext++,c))continue;
 #if defined(MM_BOARD_M9)
    // A complete companion sync must include peers learned before clock sync.
-   if(listSince&&c.lastmod<=listSince)continue;
+   // Change times are not stored (a loaded contact has its last advert's), so the first partial list
+   // of each app after a restart is complete: the app would miss what changed before it.
+   if(listSince&&!listAll&&c.lastmod<=listSince)continue;
 #else
    if(c.lastmod<=listSince)continue;
 #endif
    if(c.lastmod>listNewest)listNewest=c.lastmod;contactFrame(RespContact,c);send();return;}
+#if defined(MM_BOARD_M9)
+  bool known=false;for(uint32_t a:listedApps)known|=a==appName;
+  if(appName&&!known){listedApps[nextListed]=appName;nextListed=(nextListed+1)%4;}
+  if(listAll&&listNewest&&listNewest<listSince)listNewest=listSince; // the app's mark does not go back
+#endif
   start(RespContactsEnd);u32(listNewest);send();listing=false;
  }
 };
@@ -343,6 +504,9 @@ void control(const mesh::Packet* p){
 }
 void storeAdvertPath(const ContactInfo& c,uint8_t pathLen,const uint8_t* path){app().storeAdvertPath(c,pathLen,path);}
 void logRxRaw(float snr,float rssi,const uint8_t* raw,int len){app().pushLogRx(snr,rssi,raw,len);}
+#if defined(MM_BOARD_M9)
+void ownMessage(const ChatMessage& m,uint32_t stamp){app().ownMessage(m,stamp);}
+#endif
 }
 namespace companion {
 void command(const uint8_t* frame,size_t length,Link from){
@@ -352,11 +516,18 @@ void command(const uint8_t* frame,size_t length,Link from){
  a.handle(frame,length);
 }
 size_t next(uint8_t out[MaxFrame],Link to){
- auto& a=app();if(a.link!=to||to==LinkNone)return 0;
+ auto& a=app();
+#if defined(MM_BOARD_M9)
+ a.store();
+#endif
+ if(a.link!=to||to==LinkNone)return 0;
  if(!a.outCount&&a.listing)a.list();
  if(!a.outCount)return 0;
  auto& o=a.out[a.outHead];a.outHead=(a.outHead+1)%6;a.outCount--;memcpy(out,o.data,o.length);return o.length;
 }
 void disconnected(Link link){auto& a=app();if(a.link==link){a.clearLink();a.link=LinkNone;}}
 bool connected(){return app().link!=LinkNone;}
+#if defined(MM_BOARD_M9)
+void flush(){if(appCore)appCore->store(true);}
+#endif
 }

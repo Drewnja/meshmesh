@@ -46,13 +46,23 @@
 #include "HistoryReply.h"
 bool mountStorage();
 #endif
+#if defined(MM_BOARD_M9)
+#include "HistoryStorage.h"
+#include "M9Tones.h"
+#endif
 namespace {
+#if defined(MM_BOARD_M9)
+std::unique_ptr<archive::ArchiveReply> usbArchive;
+#endif
 uint8_t* usbBytes=nullptr;
 std::unique_ptr<String> usbText;
 #if defined(MM_NRF52)
 std::unique_ptr<HistoryReply> usbHistory;
 #endif
 bool usbBusy(){return usbBytes||usbText
+#if defined(MM_BOARD_M9)
+ ||usbArchive
+#endif
 #if defined(MM_NRF52)
  ||usbHistory
 #endif
@@ -112,6 +122,17 @@ void usbTick() {
     size_t length=0;const uint8_t* bytes=usbHistory->peek(length);
     if(length)usbHistory->advance(Serial.write(bytes,min(size_t(available),min(length,size_t(256)))));
     if(usbHistory->finished()){bool okay=usbHistory->okay();usbHistory.reset();if(!okay)usbLine("\nERR history stream memory");}return;
+  }
+#endif
+#if defined(MM_BOARD_M9)
+  if(usbArchive){
+    size_t length=0;const uint8_t* bytes=usbArchive->peek(length);
+    if(length)usbArchive->advance(Serial.write(bytes,min(size_t(available),min(length,size_t(256)))));
+    if(usbArchive->finished()){
+      bool okay=usbArchive->okay();usbArchive.reset();
+      if(!okay)usbLine("\nERR archive read");
+    }
+    return;
   }
 #endif
   if(usbText){
@@ -284,6 +305,15 @@ void appLoop() {
 #endif
 #if defined(MM_NRF52)
       else if(command=="messages"){usbHistory.reset(new(std::nothrow) HistoryReply);if(!usbHistory||!usbHistory->begin()){usbHistory.reset();usbLine("ERR history snapshot memory");}}
+#endif
+#if defined(MM_BOARD_M9)
+      else if(command.startsWith("archive ")){
+        usbArchive.reset(new(std::nothrow) archive::ArchiveReply);
+        if(!usbArchive)usbLine("ERR archive memory");
+        else if(!usbArchive->begin(command.substring(8))){
+          String error=usbArchive->error();usbArchive.reset();usbLine("ERR "+error);
+        }
+      }
 #endif
       else usbLine(executeCommand(command));command="";
     }

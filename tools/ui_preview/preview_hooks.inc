@@ -1,6 +1,12 @@
 // Radio actions added by the UI; kept here so the preview links.
 bool MeshRadio::resetPath(uint64_t id){Peer* p=contact(id);if(!p)return false;p->pathLength=255;return true;}
-bool MeshRadio::removeContact(uint64_t id){Peer* p=contact(id);if(!p)return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;return true;}
+bool MeshRadio::removeContact(uint64_t id,bool forget){Peer* p=contact(id);
+#if defined(MM_BOARD_M9)
+ if(forget&&nodebook::forget(id)&&!p)return true;
+#else
+ (void)forget;
+#endif
+ if(!p)return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;return true;}
 void Hardware::ping(uint16_t,uint16_t){}
 // Signal radar: synthetic sweep results; the table and trend logic are the real src/RadarModel.cpp.
 #include "Radar.h"
@@ -142,12 +148,28 @@ String use(uint8_t){return "OK radio test";}
 int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // MeshMesh storage files: none in the preview (read marks fall back to the Preferences shim).
 static std::string alertStore;
+static std::string toneStore;
 bool readStored(const char* path,const char*,void* dst,size_t len){
- if(strcmp(path,"/meshmesh/alerts.bin")||alertStore.size()!=len)return false;
- memcpy(dst,alertStore.data(),len);return true;
+ bool tone=!strcmp(path,"/meshmesh/tones.bin");
+ auto& data=tone?toneStore:alertStore;
+ if((tone?!hardware.fsOk:strcmp(path,"/meshmesh/alerts.bin"))||data.size()!=len)return false;
+ memcpy(dst,data.data(),len);return true;
 }
 bool writeStored(const char* path,const char*,const void* src,size_t len){
- if(strcmp(path,"/meshmesh/alerts.bin"))return false;
- alertStore.assign((const char*)src,len);return true;
+ bool tone=!strcmp(path,"/meshmesh/tones.bin");
+ if(tone?!hardware.fsOk:strcmp(path,"/meshmesh/alerts.bin"))return false;
+ (tone?toneStore:alertStore).assign((const char*)src,len);return true;
 }
 bool MeshRadio::clockSet(){return time(nullptr)>=1735689600;}
+#if defined(MM_BOARD_M9)
+MeshRadio::ContactResult MeshRadio::activateContact(uint64_t id){
+ if(contact(id))return ContactReady;
+ auto* n=nodebook::find(id);
+ if(!n)return ContactUnknown;
+ if(peerCount>=MAX_CONTACTS)return ContactFull;
+ auto& p=peers[peerCount++];p={};p.id=id;p.type=n->type;
+ strlcpy(p.name,n->name,sizeof p.name);memcpy(p.publicKey,n->key,32);
+ p.position=n->positioned();p.latitude=n->lat/1e6;p.longitude=n->lon/1e6;
+ return ContactReady;
+}
+#endif
