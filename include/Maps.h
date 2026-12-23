@@ -52,6 +52,15 @@ class Maps {
   bool sdReading=false,waitingClock=false,networkPaused=false;
   void leaveView(){viewTimed=false;++viewFrame;wantedCount=0;sdReading=false;}
   uint32_t lastSdMs=0,lastNetMs=0;
+  // The next tick() moves the card queue forward by itself. Never true while only
+  // waiting for the network, so the loop may skip its idle delay on it.
+  bool sdPending() const{
+    return loading>=0||bool(cacheOut)||(wantedCount&&!output&&zoom==viewZoom)
+#if defined(ARDUINO_ARCH_ESP32)
+      ||bool(checking)
+#endif
+      ;
+  }
 #endif
   bool heightAt(double lat,double lon,float& height);void resetHeights();
   bool canSavePaperView() const;

@@ -35,9 +35,17 @@ int main(){
   internet.state=Internet::Online;
   auto frame=[&](){m.draw(0,20,320,200);now+=5;m.tick();};
   assert((mapCrc(0xffffffff,(const uint8_t*)"123456789",9)^0xffffffff)==0xcbf43926);
+  assert(!m.sdPending());
+  unsigned made=SD.mkdirs;
   frame();
+  assert(m.sdPending());
   // One draw schedules the whole view. No redraw or spinner is required.
-  for(int i=0;i<100;i++){now+=5;m.tick();}
+  // Every pass that skips the idle delay must have the card to work on:
+  // waiting for the network alone never counts.
+  unsigned busy=0;
+  for(int i=0;i<100;i++){busy+=m.sdPending();now+=5;m.tick();}
+  assert(busy<20&&!m.sdPending()&&!pending);
+  assert(SD.mkdirs==made+1); // only the first file of a zoom creates its folder
   frame();
   assert(m.sdTiles==4&&m.visibleTiles==4&&m.netTiles==4&&!m.fromSdTiles&&!m.ramTiles);
   std::vector<uint16_t> before(panel.getBuffer(),panel.getBuffer()+320*240);
@@ -75,9 +83,10 @@ int main(){
   }
   Maps cold;cold.begin();cold.follow=false;cold.center(0,0);cold.zoom=12;
   cold.draw(0,20,320,200);
-  assert(!cold.visibleTiles&&cold.sdReading);
+  assert(!cold.visibleTiles&&cold.sdReading&&cold.sdPending());
   unsigned loops=0;
-  while(cold.sdReading&&loops<300){now+=5;cold.tick();loops++;}
+  while(cold.sdReading&&loops<300){assert(cold.sdPending());now+=5;cold.tick();loops++;}
+  assert(!cold.sdPending());
   cold.draw(0,20,320,200);
   assert(loops<=260&&cold.fromSdTiles==4&&!cold.ramTiles&&!cold.netTiles&&cold.canSavePaperView());
   StaticJsonDocument<1024> perf;
@@ -101,6 +110,14 @@ int main(){
   seam.draw(0,20,320,200);
   assert(!seam.waiting&&seam.viewTiles==4);
   puts("PASS M9 antimeridian has no permanent pending tiles");
+  internet.state=Internet::Online;
+  SD.loseTail=true;
+  Maps torn;torn.begin();torn.center(0,0);torn.zoom=14;
+  torn.draw(0,20,320,200);
+  for(int i=0;i<100;i++){now+=5;torn.tick();}
+  assert(!SD.loseTail&&files.at(SD.truncated)==std::vector<uint8_t>({1,2,3}));
+  assert(!files.count(SD.truncated+".part"));
+  puts("PASS M9 truncated cache write preserves previous tile");
 }
 #else
 namespace t5screen {uint8_t gray(uint16_t c,bool){return uint8_t(c);}}

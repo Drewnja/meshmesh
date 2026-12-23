@@ -5,6 +5,7 @@
 #include "Power.h"
 #if defined(MM_BOARD_M9)
 #include "M9Tones.h"
+#include "Maps.h"
 #endif
 #include "App.h"
 #if defined(MM_M9_PANEL_LAB)
@@ -81,9 +82,23 @@ void waitForRadio(bool usbIdle){
   if(lit&&usbIdle&&!portalActive()&&!transfer&&uiPanelIdle())lit=false;
   if(transfer)lit=true;
 #endif
-  if(!usbIdle||lit||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
+  bool storage=false;
+#if defined(MM_BOARD_M9)
+  storage=maps.sdPending();
+#endif
+  if(storage||!usbIdle||lit||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
      millis()-inputAt<1000||digitalRead(pins::radioIrq)==HIGH){
     ulTaskNotifyTake(pdTRUE,0);
+#if defined(MM_BOARD_M9)
+    if(storage){
+      // Every pass moves the card by one batch of at most 4 KB, so this is not a spin.
+      // The loop has served LoRa, BLE and USB in between; IDLE gets a tick every 8 ms.
+      static uint32_t rested=0;
+      if(millis()-rested>=8){vTaskDelay(1);rested=millis();}
+      else taskYIELD();
+      return;
+    }
+#endif
 #if defined(MM_M9_PANEL_LAB)
     if(uiPanelAnimating()){
       // Start the next radio/USB pass immediately after a long frame.
@@ -303,6 +318,9 @@ bool inUse(){
 }
 bool maySleep(bool usbIdle){
   if(bleActive()||!usbIdle||meshRadio.busy()||meshRadio.held)return false;
+#if defined(MM_BOARD_M9)
+  if(maps.sdPending())return false; // finish the open tile file first
+#endif
   if(config.role==RoleNormal){
    if(companion::connected()||hardware.gpsOn())return false;
 #if defined(MM_BOARD_T5)

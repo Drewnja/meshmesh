@@ -105,12 +105,12 @@ bool Maps::regionTick(){
    SD.mkdir("/meshmesh/maps/osm");
    if(!internet.queryVector(m9vector::query(M9Area::lat(area.south),M9Area::lon(area.west),
        M9Area::lat(area.north),M9Area::lon(area.east),area.last))){
-    error="Overpass unavailable";endRegion(Failed);return true;
+    error=internet.idle()?String("Overpass unavailable"):internet.error;endRegion(Failed);return true;
    }
    stage=Query;dirty=true;return true;
   }
   if(!internet.fetchTile(areaZ,areaX,areaY)){
-   error=internet.online()?"Tile unavailable":"Wi-Fi";endRegion(Failed);
+   error=internet.idle()?String(internet.online()?"Tile unavailable":"Wi-Fi"):internet.error;endRegion(Failed);
   }
   return true;
  }

@@ -49,6 +49,11 @@ class Internet {
   bool hasYandex=false;
   unsigned style=0;
 #endif
+#if defined(MM_BOARD_M9)
+  // Between result() and release(): take the decoded pixels and leave another
+  // 256x256 RGB565 PSRAM buffer to the worker instead of copying 128 KB.
+  const uint16_t* exchange(uint16_t*& tile);
+#endif
   Result result(int& z,int& x,int& y,const uint16_t*& pixels,double& lat,double& lon);
   void release();
   String tileUrl();bool setTileUrl(const String& value);

@@ -72,6 +72,8 @@ The bottom shows where visible tiles came from. **RAM** indicates tiles already 
 
 Use `map perf` over USB. The `sd_ms` and `net_ms` values measure the last successful tile read or download until ready in memory. The `http_ms` and `png_ms` values refer to the latest tile request, including failures. The `first_ms` and `full_ms` values appear when the first exact tile and the full set are drawn on the canvas. They include queue and redraw delays up to LCD transfer. Timing restarts when the tile set changes. This command skips SD space queries and omits coordinates, URLs and keys.
 
+The `sd_hz` field in `map perf` reports the SPI clock in hertz for the next SD transaction. M9 tries 20 MHz with CRC enabled and reads 48 sectors twice. If the check fails, it tries 4 MHz and then 1 MHz. A CRC error during operation reduces the clock from 20 to 4 MHz until the next boot. The display clock stays unchanged.
+
 ## Lock and power
 
 Press ▼ to lock. In full motion mode a wave of light spreads from the lock. The backlight fades to minimum over 1.7 seconds and holds there for 0.2 seconds before sleep. On wake the M9 replaces the frame before raising brightness over 120 ms.

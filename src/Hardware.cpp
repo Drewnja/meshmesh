@@ -6,6 +6,7 @@
 #include "M9Tones.h"
 #include "Navigation.h"
 #include "Wardrive.h"
+#include "Maps.h"
 #include <time.h>
 #include <Wire.h>
 #include <SD.h>
@@ -14,9 +15,38 @@
 #include <driver/rtc_io.h>
 #include <esp_heap_caps.h>
 #include <sys/time.h>
+unsigned m9CardHz(); // tools/pio_m9_sd.py
 Hardware hardware;
 namespace {
 bool gpsFallback=false;
+
+// A mount reads only a few sectors and the driver repeats bad blocks silently. Compare two raw
+// passes over the start of the FAT (dense data) and sectors spread over the card. Read only.
+// Each lost command costs the driver 100 ms, so a slow pass also means an unreliable clock.
+bool sdSteady(){
+  constexpr uint32_t Reads=48;
+  const uint32_t count=SD.numSectors();
+  uint8_t data[512];
+  if(count<8192||!SD.readRAW(data,0))return false;
+  uint32_t first=data[454]|uint32_t(data[455])<<8|uint32_t(data[456])<<16|uint32_t(data[457])<<24;
+  if(first>=count)first=0; // no partition table
+  if(!SD.readRAW(data,first))return false;
+  const uint32_t fat=first+(data[14]|uint32_t(data[15])<<8);
+  const uint32_t started=millis();
+  uint32_t expected=0;
+  for(int pass=0;pass<2;pass++){
+    uint32_t crc=0xffffffff;
+    for(uint32_t i=0;i<Reads;i++){
+      uint32_t sector=i<Reads/2?fat+i:uint32_t(uint64_t(count)*i/Reads);
+      if(sector>=count)sector=i;
+      if(!SD.readRAW(data,sector)||millis()-started>300)return false;
+      crc=mapCrc(crc,data,sizeof data);
+    }
+    if(pass&&crc!=expected)return false;
+    expected=crc;
+  }
+  return m9CardHz()>4000000;
+}
 constexpr uint8_t magAddress=0x7c, magControl=0x0a;
 // QMC6310 normal mode at 10 Hz / 50 Hz, or suspend with the same filter configuration.
 constexpr uint8_t magSlow=0x41, magFast=0x45, magSuspend=0x40;
@@ -109,10 +139,13 @@ void Hardware::begin() {
   // Never auto-format an existing filesystem. Create ours only on an erased partition.
   fsOk=LittleFS.begin(false,"/littlefs",10,"littlefs");
   tones::begin();
-  sdOk=SD.begin(pins::sdCs,SPI,4000000);
-  // Some M9 V1.1 cards miss the first mount after flashing. Retry at
-  // a conservative bus speed before starting the LoRa loop. Never format.
-  if(!sdOk){SD.end();delay(100);sdOk=SD.begin(pins::sdCs,SPI,1000000);}
+  // Use the fast clock only after a read check. Some M9 V1.1 cards miss the first mount after
+  // flashing: retry at conservative speeds before starting the LoRa loop. Never format.
+  for(uint32_t hz:{20000000u,4000000u,1000000u}){
+    sdOk=SD.begin(pins::sdCs,SPI,hz)&&(hz<=4000000u||sdSteady());
+    if(sdOk)break;
+    SD.end();delay(100);
+  }
   uint8_t id=0;
   if(read(Wire,magAddress,0,&id,1) && id==0x90) {
     compassOk=write(magAddress,0x0b,0x80)&&write(magAddress,0x0b,0);delay(10);
@@ -121,8 +154,9 @@ void Hardware::begin() {
   if(read(Wire,0x6b,0,&id,1) && id==5) {
     imuOk=write(0x6b,0x02,0x40)&&write(0x6b,0x03,0x07)&&write(0x6b,0x04,0)&&write(0x6b,0x06,1)&&write(0x6b,0x08,1);
   }
-  Serial.printf("HW keyboard=%d hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u\n",keyboardOk,keyboardHw,keyboardFw,rtcOk,rtcValid,sdOk,fsOk,compassOk,imuOk,ESP.getPsramSize());
+  Serial.printf("HW keyboard=%d hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u sd_hz=%u\n",keyboardOk,keyboardHw,keyboardFw,rtcOk,rtcValid,sdOk,fsOk,compassOk,imuOk,ESP.getPsramSize(),m9CardHz());
 }
+uint32_t sdClockHz(){return m9CardHz();}
 void Hardware::tick() {
   gpsSave();
   if(gpsPowered) {

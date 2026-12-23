@@ -2470,9 +2470,17 @@ void uiTick(){uint32_t now=millis();
 #if MM_MOTION
  // A key is answered at once (the row diff sends only what changed); background changes wait for a motion to end,
  // so its frames keep their pace. A loading spinner steps eight times a second.
- uint32_t gap=dirty&&mo::inputFrame?40:150;
+ uint32_t gap=dirty&&mo::inputFrame?40:150,spin=125;
+#if defined(MM_BOARD_M9)
+ // The panel takes a frame in about 16 ms: answer a key, or show a tile that has just arrived, at that pace.
+ const bool mapPage=page==Map||page==TraceView;
+ if((dirty&&mo::inputFrame)||(mapPage&&maps.dirty))gap=16;
+ // A spinner step redraws the whole map. Step slower while the card is read, and let a camera move finish first.
+ // At least one redraw a second keeps the tile requests alive (Maps::netTick drops them after 3 s).
+ if(mapPage)spin=motionBusy(now)?1000:maps.sdPending()?250:125;
+#endif
  if(!dirty&&motionBusy(now))update=false;
- if(!update&&spinnerShown&&!locked&&now-lastDraw>=125)update=true,gap=125;
+ if(!update&&spinnerShown&&!locked&&now-lastDraw>=spin)update=true,gap=spin;
 #if !defined(MM_TOUCH_UI)
  if(chatScroll::moving()||(dirty&&page==Chat&&mo::chatStep)){update=true;gap=16;}
 #endif

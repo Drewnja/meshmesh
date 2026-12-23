@@ -62,16 +62,29 @@ static bool decodePng(const uint8_t* png,size_t size,uint16_t* out,String& error
     uint8_t* line=raw+y*(stride+1)+1;const uint8_t* prev=y?line-(stride+1):nullptr;uint8_t filter=line[-1];
     if(filter>4){ok=false;error="Bad PNG filter";break;}
     // Filter 0 is already the complete scanline, common on indexed tiles.
+    // The row above the first one is zero: Up changes nothing, Paeth predicts the left pixel.
+    if(!prev)filter=filter==2?0:filter==4?1:filter;
     if(filter==1){for(unsigned i=step;i<stride;i++)line[i]+=line[i-step];}
-    else if(filter==2){if(prev)for(unsigned i=0;i<stride;i++)line[i]+=prev[i];}
-    else if(filter)for(unsigned i=0;i<stride;i++){
-      unsigned a=i>=step?line[i-step]:0,b=prev?prev[i]:0,c=prev&&i>=step?prev[i-step]:0;
-      line[i]+=filter==3?(a+b)>>1:paeth(a,b,c);
+    else if(filter==2){for(unsigned i=0;i<stride;i++)line[i]+=prev[i];}
+    else if(filter==3){
+      if(prev)for(unsigned i=0;i<step;i++)line[i]+=prev[i]>>1;
+      for(unsigned i=step;i<stride;i++)line[i]+=(line[i-step]+(prev?prev[i]:0))>>1;
+    }else if(filter==4){
+      for(unsigned i=0;i<step;i++)line[i]+=prev[i];
+      for(unsigned i=step;i<stride;i++)line[i]+=paeth(line[i-step],prev[i],prev[i-step]);
     }
     if(y%scale)continue;
     uint16_t* row=out+(y/scale)*256;
     if(type==3&&depth==8){
       for(unsigned ox=0;ox<256;ox++)row[ox]=indexed[line[ox*scale]];
+      continue;
+    }
+    if(!terrain&&depth==8&&(type==2||type==6)){
+      const uint8_t* p=line;const unsigned next=channels*scale;
+      for(unsigned ox=0;ox<256;ox++,p+=next){
+        unsigned a=type==6?p[3]:255;
+        row[ox]=a==255?rgb565(p[0],p[1],p[2]):rgb565(blend(p[0],a,bgR),blend(p[1],a,bgG),blend(p[2],a,bgB));
+      }
       continue;
     }
     for(unsigned ox=0;ox<256;ox++){

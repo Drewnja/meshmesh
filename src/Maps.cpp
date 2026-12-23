@@ -2,6 +2,7 @@
 #if defined(MM_BOARD_M9) && defined(ARDUINO_ARCH_ESP32)
 #define M9_NETWORK_MAP 1
 #include "M9Vector.h"
+uint32_t sdClockHz(); // Hardware.cpp
 #endif
 #if defined(MM_BOARD_T5)
 #include "PaperMap.h"
@@ -14,6 +15,7 @@
 #include <esp_heap_caps.h>
 #include <mbedtls/base64.h>
 #include <math.h>
+#include <algorithm>
 #if CONFIG_IDF_TARGET_ESP32S3
 #include <esp32s3/rom/miniz.h>
 #else
@@ -21,13 +23,21 @@
 #endif
 #include <Mm1Packet.h>
 Maps maps;
+#if defined(MM_BOARD_M9)
+namespace {
+struct CrcTable {
+  uint32_t v[256]={};
+  constexpr CrcTable(){
+    for(uint32_t i=0;i<256;i++){uint32_t c=i;for(int b=0;b<8;b++)c=(c>>1)^((c&1)?0xedb88320:0);v[i]=c;}
+  }
+};
+constexpr CrcTable crcTable; // 1 KB of flash
+}
+#endif
 uint32_t mapCrc(uint32_t crc,const uint8_t* bytes,size_t size) {
 #if defined(MM_BOARD_M9)
-  // Reflected CRC-32, two lookups per byte. Same running value as MMT1.
-  static constexpr uint32_t lut[16]={0,0x1db71064,0x3b6e20c8,0x26d930ac,
-    0x76dc4190,0x6b6b51f4,0x4db26158,0x5005713c,0xedb88320,0xf00f9344,
-    0xd6d6a3e8,0xcb61b38c,0x9b64c2b0,0x86d3d2d4,0xa00ae278,0xbdbdf21c};
-  while(size--){crc^=*bytes++;crc=(crc>>4)^lut[crc&15];crc=(crc>>4)^lut[crc&15];}
+  // Reflected CRC-32, one lookup per byte. Same running value as MMT1.
+  while(size--)crc=(crc>>8)^crcTable.v[(crc^*bytes++)&255];
   return crc;
 #else
   while(size--) {crc^=*bytes++;for(int b=0;b<8;b++)crc=(crc>>1)^((crc&1)?0xedb88320:0);}return crc;
@@ -178,7 +188,8 @@ void Maps::pumpView(){
   Tile* t=request(viewZoom,q.x,q.y);
   if(t)t->seen=viewFrame;
   sdReading=available&&(loading>=0||wantedCount);
-  if(loading<0)dirty=true;
+  // The last request of a view, or the tile it opens, publishes the misses before it.
+  if(loading<0&&!wantedCount)dirty=true;
 }
 #endif
 void Maps::tick() {
@@ -222,7 +233,8 @@ void Maps::tick() {
       memset(tiles[loading].pixels+loadedPixels,t5screen::gray(color,true),n);
       loadedPixels+=n;
 #else
-      for(unsigned j=0;j<n;j++)tiles[loading].pixels[loadedPixels++]=color;
+      std::fill_n(tiles[loading].pixels+loadedPixels,n,color);
+      loadedPixels+=n;
 #endif
     }
   }
@@ -548,6 +560,9 @@ String Maps::command(const String& line) {
     d["sd_ms"]=lastSdMs;d["sd_decode_us"]=sdDecodeUs;d["sd_bytes"]=sdBytes;
     d["net_ms"]=lastNetMs;d["http_ms"]=internet.tileHttpMs;d["png_ms"]=internet.tileDecodeMs;
     d["http_code"]=internet.tileHttpCode;d["bytes"]=internet.tileBytes;d["reuse"]=internet.tileReused;
+#if M9_NETWORK_MAP
+    d["sd_hz"]=sdClockHz();
+#endif
     if(viewTimed&&firstDraw!=UINT32_MAX)d["first_ms"]=firstDraw;
     if(viewTimed&&completeDraw!=UINT32_MAX)d["full_ms"]=completeDraw;
     String result;serializeJson(d,result);return result;
@@ -638,6 +653,9 @@ void Maps::netTick(){
         if(output&&destination==path(z,x,y)){t.z=-1;t.fetch=false;dirty=true;break;}
 #if defined(MM_BOARD_T5)
         for(unsigned i=0;i<Pixels;i++)t.pixels[i]=t5screen::gray(pixels[i],true);
+#elif M9_NETWORK_MAP
+        // Both are 128 KB PSRAM buffers and the loop owns them until release().
+        pixels=internet.exchange(t.pixels);
 #else
         memcpy(t.pixels,pixels,Pixels*2);
 #endif
@@ -689,6 +707,9 @@ void Maps::netTick(){
   if(next){
     if(internet.fetchTile(next->z,next->x,next->y))netStarted=millis();
     else{
+#if M9_NETWORK_MAP
+      if(!internet.idle()){error=internet.error;dirty=true;return;}
+#endif
       failed[failedNext]={next->z,next->x,next->y,millis()};failedNext=(failedNext+1)%(sizeof failed/sizeof *failed);
       next->fetch=false;next->missing=true;dirty=true;error="Tile source unavailable";
     }
@@ -710,16 +731,27 @@ void Maps::cacheBegin(int z,int x,int y,const uint16_t* pixels){
   // Free space is slow to compute on a large FAT volume: refresh it once a minute.
   if(!freeAt||millis()-freeAt>60000){freeAt=millis();freeBytes=SD.totalBytes()-SD.usedBytes();}
   if(freeBytes<n+65536){error="SD full: web tiles not cached";return;}
+  cacheTarget=path(z,x,y);
 #if M9_NETWORK_MAP
-  if(isYandex()&&z!=19){
-    SD.mkdir(yaFolder(style));SD.mkdir(yaFolder(style)+"/"+String(z));cacheTarget=yaPath(style,z,x,y);
-  }else if(vectorWrite){
-    SD.mkdir(vectorRoot(writingId)+"/"+String(z));
-    cacheTarget=vectorPath(writingId,z,x,y);
-  }else
+  const bool yandex=isYandex()&&z!=19;
+  if(yandex)cacheTarget=yaPath(style,z,x,y);
+  else if(vectorWrite)cacheTarget=vectorPath(writingId,z,x,y);
 #endif
-  {SD.mkdir("/meshmesh/maps/"+String(z));cacheTarget=path(z,x,y);}
-  cacheZ=z;cacheX=x;cacheY=y;SD.remove(cacheTarget+".part");cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);if(!cacheOut)return;
+  cacheZ=z;cacheX=x;cacheY=y;
+  // FILE_WRITE truncates an unfinished .part. The folders normally exist: each
+  // mkdir is several directory lookups, so make them only when the open fails.
+  cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);
+  if(!cacheOut){
+#if M9_NETWORK_MAP
+    if(yandex)SD.mkdir(yaFolder(style));
+#endif
+    SD.mkdir(cacheTarget.substring(0,cacheTarget.lastIndexOf('/')));
+    cacheOut=SD.open(cacheTarget+".part",FILE_WRITE);
+  }
+  if(!cacheOut)return;
+#if M9_NETWORK_MAP
+  cacheOut.setBufferSize(4096); // whole sectors: the core leaves a new file's buffer size to chance
+#endif
   uint8_t h[24]={};memcpy(h,"MMT1",4);h[4]=z;put32(h+8,x);put32(h+12,y);put32(h+16,n);put32(h+20,mapCrc(0xffffffff,cacheBuffer,n)^0xffffffff);
   if(cacheOut.write(h,24)!=24){cacheOut.close();SD.remove(cacheTarget+".part");return;}
   cacheSize=n;cacheAt=0;freeBytes-=n+24;
@@ -730,6 +762,13 @@ void Maps::cacheTick(){
   if(n&&cacheOut.write(cacheBuffer+cacheAt,n)!=n){cacheOut.close();SD.remove(cacheTarget+".part");error="SD cache write error";return;}
   cacheAt+=n;if(cacheAt<cacheSize)return;
   cacheOut.flush();cacheOut.close();
+#if defined(MM_BOARD_M9)
+  // Reopen to check the persisted length, not stdio's buffered file position.
+  File check=SD.open(cacheTarget+".part",FILE_READ);
+  bool complete=check&&check.size()==cacheSize+24;
+  check.close();
+  if(!complete){SD.remove(cacheTarget+".part");error="SD cache write error";return;}
+#endif
   // Same replacement order as uploads: the previous complete tile survives a power cut.
   String old=cacheTarget+".old";
   if(!SD.exists(cacheTarget)&&SD.exists(old)&&!SD.rename(old,cacheTarget)){error="SD recovery";return;}

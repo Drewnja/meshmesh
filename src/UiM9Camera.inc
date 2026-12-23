@@ -26,6 +26,14 @@ void prepare(float e){
   tx[x]=160+lroundf((x-160)*scaleB);
  }
 }
+// Rows of the canvas, the layer and rowBuf are 4-byte aligned: compare two pixels at a time.
+using Pair=uint32_t __attribute__((may_alias));
+void overlay(const uint16_t* hud,const uint16_t* base,uint16_t* out){
+ auto* h=reinterpret_cast<const Pair*>(hud);
+ auto* b=reinterpret_cast<const Pair*>(base);
+ for(int i=0;i<W/2;i++)if(h[i]!=b[i])
+  for(int x=2*i;x<2*i+2;x++)if(hud[x]!=base[x])out[x]=hud[x];
+}
 void compose(int y,uint16_t* out){
  const auto* hud=rowB(y);
  const auto* base=layer+(y-Bar)*W;
@@ -35,10 +43,18 @@ void compose(int y,uint16_t* out){
   int from=y+offsetY,to=from-dy;
   const auto* src=from>=Bar&&from<Foot?rowA(from):nullptr;
   const auto* dst=to>=Bar&&to<Foot?layer+(to-Bar)*W:nullptr;
-  for(int x=0;x<W;x++){
-   int u=x+offsetX,v=u-dx;
-   out[x]=hud[x]!=base[x]?hud[x]:src&&unsigned(u)<W?src[u]:dst&&unsigned(v)<W?dst[v]:base[x];
-  }
+  // Copy each span whole, then the fixed HUD over it.
+  auto uncovered=[&](int l,int r){
+   if(l>=r)return;
+   int from=dst?constrain(dx-offsetX,l,r):r,to=dst?constrain(dx-offsetX+W,from,r):r;
+   memcpy(out+l,base+l,(from-l)*2);
+   if(from<to)memcpy(out+from,dst+(from+offsetX-dx),(to-from)*2);
+   memcpy(out+to,base+to,(r-to)*2);
+  };
+  int l=src?constrain(-offsetX,0,W):0,r=src?constrain(W-offsetX,l,W):0;
+  if(l<r)memcpy(out+l,src+(l+offsetX),(r-l)*2);
+  uncovered(0,l);uncovered(max(l,r),W);
+  overlay(hud,base,out);
  }else{
   int from=120+lroundf((y-120)*scaleA),to=120+lroundf((y-120)*scaleB);
   const auto* src=from>=Bar&&from<Foot?rowA(from):nullptr;

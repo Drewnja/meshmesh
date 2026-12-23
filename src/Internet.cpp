@@ -210,6 +210,17 @@ void work(void*){
     job=j;setPhase(Done);
   }
 }
+uint32_t workerFailedAt=0;
+// 12 KB of internal RAM for the stack and 896 KB of PSRAM, kept once created. M9 starts the worker
+// with its first job. After a failed allocation idle() reports busy for a while, then a job retries.
+bool startWorker(String& error){
+  if(worker)return true;
+  pixels=(uint16_t*)heap_caps_malloc(256*256*2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);body=(uint8_t*)heap_caps_malloc(BodyMax,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
+  if(pixels&&body&&xTaskCreatePinnedToCore(work,"internet",12288,nullptr,1,&worker,0)==pdPASS)return true;
+  free(pixels);free(body);pixels=nullptr;body=nullptr;worker=nullptr;
+  workerFailedAt=millis();if(!workerFailedAt)workerFailedAt=UINT32_MAX;error="Internet task RAM";return false;
+}
 #endif
 String urlFor(int z,int x,int y){String u=tileTemplate;u.replace("{z}",String(z));u.replace("{x}",String(x));u.replace("{y}",String(y));return u;}
 esp_err_t scanStart(){WiFi.scanDelete();wifi_scan_config_t c={};c.show_hidden=false;c.scan_type=WIFI_SCAN_TYPE_ACTIVE;c.scan_time.active.min=100;c.scan_time.active.max=300;return esp_wifi_scan_start(&c,false);}
@@ -226,11 +237,11 @@ void Internet::begin(){
   sntp_set_time_sync_notification_cb(ntpReady);ntpDue=millis()+60000;
 #if !defined(MM_COMPACT)
 #if defined(MM_BOARD_M9)
+  // Installed at boot, before any TLS user. Until the map worker exists every caller gets internal RAM.
   if(psramFound())mbedtls_platform_set_calloc_free(tlsCalloc,heap_caps_free);
+#else
+  startWorker(error);
 #endif
-  pixels=(uint16_t*)heap_caps_malloc(256*256*2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);body=(uint8_t*)heap_caps_malloc(BodyMax,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
-  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
-  if(!pixels||!body||xTaskCreatePinnedToCore(work,"internet",12288,nullptr,1,&worker,0)!=pdPASS){free(pixels);free(body);pixels=nullptr;body=nullptr;worker=nullptr;error="Internet task RAM";}
 #endif
 }
 void Internet::load(unsigned i,String& name,String& password){Preferences p;name="";password="";if(p.begin("mm-wifi",true)){name=p.getString(("s"+String(i)).c_str(),"");password=p.getString(("p"+String(i)).c_str(),"");p.end();}}
@@ -320,9 +331,19 @@ void Internet::tick(){
   }
   if(othersUseWifi()){if(owned){owned=false;scanning=false;ssid="";}if(state!=Paused){state=Paused;dirty=true;}return;}
   if(!owned){
-    people::releaseWifi();if(!WiFi.mode(WIFI_STA)){error="Wi-Fi start failed";return;}
+    people::releaseWifi();
+#if defined(MM_BOARD_M9)
+    // Reserve the task stack before Wi-Fi fragments internal RAM. NTP-only wakeups do not need it.
+    if(!temporary&&!worker&&idle())startWorker(error);
+#endif
+    if(!WiFi.mode(WIFI_STA)){error="Wi-Fi start failed";return;}
     WiFi.setSleep(true); // required with BLE on ESP32-S3; see AGENTS.md
-    owned=true;state=Scanning;error="";startScan();return;
+    owned=true;state=Scanning;
+#if defined(MM_BOARD_M9)
+    if(worker||temporary)
+#endif
+      error="";
+    startScan();return;
   }
   if(scanning){
     if(WiFiGenericClass::getStatusBits()&WIFI_SCAN_DONE_BIT)finishScan();
@@ -344,7 +365,13 @@ void Internet::tick(){
   }
 }
 #if !defined(MM_COMPACT)
-bool Internet::idle(){return worker&&current()==Idle;}
+bool Internet::idle(){
+#if defined(MM_BOARD_M9)
+  // Not created yet: ready for a first job.
+  if(!worker)return !workerFailedAt||millis()-workerFailedAt>=30000;
+#endif
+  return worker&&current()==Idle;
+}
 bool Internet::backingOff(){return int32_t(millis()-backoffUntil)<0;}
 bool Internet::fetchTile(int z,int x,int y){
   if(!online()||!idle()||backingOff())return false;
@@ -357,7 +384,7 @@ bool Internet::fetchTile(int z,int x,int y){
        +(style==4?"driving":style==5?"transit":"map")+"&z="+String(z)+"&x="+String(x)+"&y="+String(y)+"&apikey="+yandexKey;
   }
 #endif
-  if(!url.length()||url.length()>=sizeof job.url)return false;
+  if(!url.length()||url.length()>=sizeof job.url||!startWorker(error))return false;
   job.kind=JobTile;job.z=z;job.x=x;job.y=y;strlcpy(job.url,url.c_str(),sizeof job.url);setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
 #if defined(MM_BOARD_M9)
@@ -369,16 +396,20 @@ bool Internet::setYandex(const String& key){
   p.end();if(saved){yandexKey=key;hasYandex=key.length()>0;}return saved;
 }
 bool Internet::queryVector(const String& url){
-  if(!online()||!idle()||backingOff()||!url.length())return false;
+  if(!online()||!idle()||backingOff()||!url.length()||!startWorker(error))return false;
   queryUrl=url;if(queryUrl.length()!=url.length())return false;
   job.kind=JobQuery;setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
 bool Internet::renderVector(int z,int x,int y){
-  if(!idle())return false;
+  if(!idle()||!startWorker(error))return false;
   job.kind=JobRender;job.z=z;job.x=x;job.y=y;setPhase(Busy);xTaskNotifyGive(worker);return true;
 }
+const uint16_t* Internet::exchange(uint16_t*& tile){
+  if(current()==Done)std::swap(pixels,tile);
+  return tile;
+}
 #endif
-bool Internet::locate(){if(!online()||!idle())return false;job.kind=JobLocate;setPhase(Busy);xTaskNotifyGive(worker);return true;}
+bool Internet::locate(){if(!online()||!idle()||!startWorker(error))return false;job.kind=JobLocate;setPhase(Busy);xTaskNotifyGive(worker);return true;}
 Internet::Result Internet::result(int& z,int& x,int& y,const uint16_t*& out,double& lat,double& lon){
   if(!worker||current()!=Done)return None;
   z=job.z;x=job.x;y=job.y;out=pixels;lat=job.lat;lon=job.lon;bytes+=job.bytes;

@@ -21,3 +21,5 @@ c++ -std=gnu++17 -O1 -DARDUINO=10819 -DARDUINOJSON_ENABLE_PROGMEM=0 \
 artifacts/bin/maps-host-terrain
 c++ -std=gnu++17 -O1 -Wall tests/map_host/http.cpp -o artifacts/bin/maps-host-http
 artifacts/bin/maps-host-http
+c++ -std=gnu++17 -O1 -Wall -Iinclude tests/map_host/camera.cpp -o artifacts/bin/maps-host-camera
+artifacts/bin/maps-host-camera
