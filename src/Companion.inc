@@ -588,6 +588,7 @@ size_t next(uint8_t out[MaxFrame],Link to){
 void disconnected(Link link){auto& a=app();if(a.link==link){a.clearLink();a.link=LinkNone;}}
 bool connected(){return app().link!=LinkNone;}
 #if defined(MM_BOARD_M9)
+bool pendingFrames(){return appCore&&appCore->link&&(appCore->outCount||appCore->listing);}
 void flush(){if(appCore)appCore->store(true);}
 #endif
 }

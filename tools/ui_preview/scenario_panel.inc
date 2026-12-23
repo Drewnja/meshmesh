@@ -98,6 +98,26 @@ static void panelScenario(){
  // Exercise the real key route and the backlight timeout with an artificial clock.
  auto light=[](){StaticJsonDocument<2048> j;if(deserializeJson(j,uiStatus()))abort();return j["backlight"].as<int>();};
  uint16_t oldDim=config.dimAfter;
+ // No saver, static launcher. Count real compositions rather than bytes on
+ // SPI: the old framebuffer diff could suppress writes but still redraw.
+ {
+  auto counter=[](const char* field){StaticJsonDocument<2048> j;if(deserializeJson(j,uiStatus()))abort();return j[field].as<unsigned>();};
+  const auto timeout=config.autoLock;config.autoLock=0;config.dimAfter=0;
+  key(0x82);for(int i=0;i<6;i++)tick();
+  check(!counter("saver")&&light()==config.brightness,"normal full brightness");
+  unsigned before=counter("ui_draws"),skips=counter("ui_skipped");
+  for(int i=0;i<30;i++)tick();
+  unsigned saved=counter("ui_skipped")-skips;
+  printf("normal idle: %u redraws, %u skipped over 30 s\n",counter("ui_draws")-before,saved);
+  check(saved>=27&&light()==config.brightness,"normal idle avoids unchanged draws");
+  auto mv=hardware.batteryMv;hardware.batteryMv=mv>3800?3600:4150;
+  before=counter("ui_draws");tick();check(counter("ui_draws")>before,"battery refresh");
+  hardware.batteryMv=mv;tick();tick();before=counter("ui_draws");
+  meshRadio.rxCount++;tick();check(counter("ui_draws")>before,"counter refresh");meshRadio.rxCount--;
+  before=counter("ui_draws");meshRadio.dirty=true;fakeMillis+=160;uiTick();
+  check(counter("ui_draws")>before,"radio event bypasses idle timer");
+  config.autoLock=timeout;
+ }
  config.dimAfter=10;
  key(0x90);key(0xb5);key(0xb5);key(0xb5); // power off, melodies, battery saver
  key(13);check(uiStatus().indexOf("\"page\":\"energy\"")>=0,"energy screen");

@@ -1,14 +1,15 @@
 #if defined(MM_NRF52)
 #pragma GCC optimize("Os") // 1 MB flash: the Chinese T114 image (AGENTS.md, "Языки")
 #endif
-#include "Power.h"
 #include "Board.h"
+#include "Power.h"
 #if defined(MM_BOARD_M9)
 #include "M9Tones.h"
 #endif
 #include "App.h"
 #if defined(MM_M9_PANEL_LAB)
 #include "Companion.h"
+#include "Internet.h"
 #endif
 #include "People.h"
 #include "Wardrive.h"
@@ -37,9 +38,17 @@
 #endif
 namespace {
 TaskHandle_t volatile idleTask=nullptr;
+#if defined(MM_BOARD_M9)
+constexpr uint32_t RadioEvent=1,BleEvent=2;
+uint32_t bleEvents=0;
+#endif
 uint32_t inputAt=0,idleWaits=0,idleMs=0,radioEvents=0;
 constexpr uint32_t IdlePollMs=20; // below the 30 ms button debounce; also drains GPS/USB regularly
 }
+#if defined(MM_BOARD_M9)
+void powerBleNotify(){if(idleTask)xTaskNotify(idleTask,BleEvent,eSetBits);}
+uint32_t powerBleEvents(){return bleEvents;}
+#endif
 #if defined(MM_NRF52)
 void powerRadioIrq(){
 #else
@@ -49,7 +58,12 @@ void IRAM_ATTR powerRadioIrq(){
   // between checking the radio IRQ and blocking the task. The RTOS controls sleep
   // (together with the SoftDevice on nRF52); other tasks can still run during this wait.
   if(!idleTask)return;
-  BaseType_t woken=pdFALSE;vTaskNotifyGiveFromISR(idleTask,&woken);
+  BaseType_t woken=pdFALSE;
+#if defined(MM_BOARD_M9)
+  xTaskNotifyFromISR(idleTask,RadioEvent,eSetBits,&woken);
+#else
+  vTaskNotifyGiveFromISR(idleTask,&woken);
+#endif
 #if defined(MM_NRF52)
   portYIELD_FROM_ISR(woken);
 #else
@@ -61,9 +75,11 @@ void waitForRadio(bool usbIdle){
   if(!idleTask)idleTask=xTaskGetCurrentTaskHandle();
   bool lit=!uiScreenOff();
 #if defined(MM_M9_PANEL_LAB)
-  // Limit keyboard polling jitter to one half of its 15 ms poll period.
-  // Never slow the animation, transfer or active radio paths.
-  if(lit&&usbIdle&&!portalActive()&&!companion::connected()&&uiPanelIdle())lit=false;
+  // Idle links need no busy polling. Pending output still runs at the normal
+  // cadence, and BLE writes and LoRa IRQs interrupt the same timed wait.
+  bool transfer=bleTransferPending()||tones::playing();
+  if(lit&&usbIdle&&!portalActive()&&!transfer&&uiPanelIdle())lit=false;
+  if(transfer)lit=true;
 #endif
   if(!usbIdle||lit||radar.active||radar.csi!=Radar::CsiOff||wifiProbeActive()||bleProbeActive()||!meshRadio.ready||meshRadio.busy()||
      millis()-inputAt<1000||digitalRead(pins::radioIrq)==HIGH){
@@ -90,9 +106,22 @@ void waitForRadio(bool usbIdle){
   uint32_t start=millis();
   uint32_t wait=IdlePollMs;
 #if defined(MM_M9_PANEL_LAB)
-  if(!uiScreenOff())wait=7;
+  if(!uiScreenOff()){
+    // Meet the existing 15 ms I2C deadline instead of rounding it to a
+    // multiple of the idle delay. Preserve the LAN server's poll interval.
+    wait=hardware.keyboardOk?max(1u,hardware.keyPollIn(start)):15;
+    if(internet.online())wait=min(wait,7u);
+  }
 #endif
+#if defined(MM_BOARD_M9)
+  uint32_t events=0;
+  if(xTaskNotifyWait(0,UINT32_MAX,&events,pdMS_TO_TICKS(wait))){
+    if(events&RadioEvent)radioEvents++;
+    if(events&BleEvent)bleEvents++;
+  }
+#else
   if(ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(wait)))radioEvents++;
+#endif
   idleWaits++;idleMs+=millis()-start;
 }
 }

@@ -98,6 +98,7 @@ void Hardware::begin() {
   canvas->fillScreen(0x0862);text(14,38,MESHMM_FIRMWARE,0x07ff);text(14,65,"Starting ThinkNode M9...");flush();
   Wire.begin(pins::sda,pins::scl,100000);Wire.setTimeOut(20);
   Wire1.begin(pins::keyboardSda,pins::keyboardScl,100000);Wire1.setTimeOut(20);
+  analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
   probeKeyboard();
   setGps(config.gps);
   rtcOk=rtc.begin(&Wire);
@@ -139,7 +140,7 @@ void Hardware::tick() {
   if(housekeeping){
     lastSample=now;
     uint32_t sum=0;unsigned count=0;
-    analogReadResolution(12);analogSetPinAttenuation(pins::battery,ADC_11db);
+
     for(int i=0;i<6;i++) {unsigned mv=analogReadMilliVolts(pins::battery);if(mv>=1200 && mv<=2500) {sum+=mv;count++;}}
     if(count) batteryMv=2*sum/count;
   }
@@ -196,7 +197,8 @@ void Hardware::probeKeyboard() {
   }
 }
 int Hardware::readKey() {
-  static uint32_t poll=0;if(millis()-poll<15 || !keyboardOk) return 0;poll=millis();
+  uint32_t now=millis();if(!keyboardOk||keyPollIn(now))return 0;
+  lastKeyPoll=now;
   uint8_t key=0;if(!read(Wire1,keyboardAt,1,&key,1,true)) return 0;
   if(key==0 || key==255) return 0;lastKey=key;keyCount++;return key;
 }

@@ -87,3 +87,11 @@ The SD card holds the catalogue in `/meshmesh/nodes.bin` and chats in `/meshmesh
 Over MeshMesh USB or BLE, `archive chats` lists conversations. `archive ALL - 64` gives up to 64 recent Public messages. Substitute a chat ID for ALL and the previous response's `first` for the dash until it reaches zero. See [MeshCore One support](companion.md) for client protocol limits.
 
 To export the whole archive to a computer over one BLE connection, run `.venv/bin/python tools/ble_device.py --node NAME --output backups/m9-history.jsonl archive-export` with part of your M9 name. Each JSON line contains the chat ID and a message with its direction. A missing record leaves the previous export intact. Conversations follow catalogue order and messages run oldest to newest within each chat. Messages arriving after the catalogue read are included next time. MeshCore One does not automatically import this file.
+
+## Normal operation and battery use
+
+With the screen lit and battery saver off, M9 waits on settled pages until the next keyboard poll (up to 15 ms, or 7 ms when online). This also works with a connected phone. A LoRa interrupt or a BLE command ends the wait. Animations, BLE transfers, ringtone playback and compass calibration retain the fast loop. Brightness and panel refresh settings stay unchanged.
+
+The launcher, folders and static lock screen check visible data once a second and skip unchanged redraws. Input and radio events are handled independently. Low-battery saver has its own settings.
+
+Open the launcher with saver off and a screen timeout longer than the test. Run `python tools/power_check.py --port PORT --normal 15`. The script leaves the board alone between two snapshots and reports changes in wait, wake, packet, redraw and skipped-update counters. The initial USB command briefly speeds up the loop. Counters do not measure current or CPU sleep time.

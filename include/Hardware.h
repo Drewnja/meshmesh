@@ -82,6 +82,12 @@ class Hardware {
   void begin();
   void tick();
   int readKey();
+#if defined(MM_BOARD_M9)
+  uint32_t keyPollIn(uint32_t now) const {
+    const uint32_t elapsed=now-lastKeyPoll;
+    return elapsed>=15?0:15-elapsed;
+  }
+#endif
 #if defined(MM_TOUCH_UI)
   char readTouch(int& x,int& y);
 #endif
@@ -123,6 +129,9 @@ class Hardware {
   void text(int x,int y,const String& value,uint16_t color=0xffff);
   void line(int y,const String& value,uint16_t color=0xffff);
  private:
+#if defined(MM_BOARD_M9)
+  uint32_t lastKeyPoll=0;
+#endif
   uint32_t lastSample=0, lastProbe=0, lastGpsBaud=0;
   bool gpsEnabled=false;
 #if !defined(MM_COMPACT) && !defined(MM_BOARD_TDECK)

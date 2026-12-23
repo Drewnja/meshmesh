@@ -2,7 +2,7 @@
 """Check idle waits on every board and USB/UI recovery; optionally exercise LoRa IRQs with a peer.
 
 The peer sends real adverts. This does not measure CPU sleep/current or prove direct-message ACKs.
-Temporarily sets dim_after=10 and restores it; no radio profile or role changes.
+Default test temporarily sets dim_after=10 and restores it; no radio profile or role changes.
 """
 import argparse
 import json
@@ -27,12 +27,44 @@ def summary(status):
     return {key: status[key] for key in fields if key in status}
 
 
+def normal_sample(device, seconds):
+    """Measure normal-mode work without changing settings or polling during the interval."""
+    def sample():
+        status = read(device, 'status')
+        ui = read(device, 'ui')
+        if ui.get('saver') is not False or not ui['backlight'] or ui['locked'] or ui['page'] != 'home':
+            raise RuntimeError('Keep M9 on the unlocked launcher with saver off and a longer screen timeout')
+        return {**status, **ui}
+
+    start = sample()
+    t = time.monotonic()
+    time.sleep(seconds)
+    end = sample()
+    if any(start[k] != end[k] for k in ('boot', 'revision', 'backlight', 'selected', 'ble', 'radio')):
+        raise RuntimeError('Device or screen state changed during sampling')
+    counters = ('idle_waits', 'idle_wait_ms', 'idle_radio_events', 'idle_ble_events',
+                'ui_draws', 'ui_skipped', 'rx', 'tx')
+    return {'elapsed_s': round(time.monotonic() - t, 3), 'revision': start['revision'],
+            'current_measured': False, 'cpu_sleep_measured': False,
+            'delta': {k: (end[k] - start[k]) % (1 << 32) for k in counters}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', required=True)
     parser.add_argument('--peer', help='another MeshMesh board; used only to send adverts')
     parser.add_argument('--output', type=Path, default=Path('artifacts/power-check.json'))
+    parser.add_argument('--normal', type=int, metavar='SECONDS',
+                        help='M9 only, sample the lit launcher without changing settings or sending keys')
     args = parser.parse_args()
+    if args.normal is not None:
+        if args.normal < 5 or args.peer:
+            parser.error('--normal requires at least 5 seconds and no peer')
+        with connect(args.port) as device:
+            result = normal_sample(device, args.normal)
+        private_json(args.output, result)
+        print(json.dumps(result, indent=2))
+        return
     if args.peer == args.port:
         parser.error('The peer must use a different port')
     report = {'passed': False, 'checks': [], 'cpu_sleep_measured': False, 'current_measured': False,

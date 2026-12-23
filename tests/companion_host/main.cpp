@@ -141,9 +141,9 @@ int main(){
  one.connect();CHECK(ask(header+"chats").at(0)[0]==RespErr);disconnected(LinkBle);
  Client custom{"M9DM1"};custom.connect();
  CHECK(ask(header+"chats").at(0)==header+char(1)+"[]\n");
- appLink::localDMReady();
+ CHECK(!pendingFrames());appLink::localDMReady();CHECK(pendingFrames());
  CHECK(drain()==std::vector<Bytes>{Bytes(1,char(PushMsgWaiting))});
- auto frame=ask("\x0a");
+ CHECK(!pendingFrames());auto frame=ask("\x0a");
  CHECK(frame==std::vector<Bytes>{Bytes("\x7dM9\x03",4)+Bytes(8,34)+le(1750000000)+"Ответ"});
  if(const char* path=getenv("M9_FRAME_PATH")){
   const auto info=ask(Bytes("\x16\x03",2)).at(0);

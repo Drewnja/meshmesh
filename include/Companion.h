@@ -13,6 +13,7 @@ size_t next(uint8_t out[MaxFrame],Link to);                   // the next frame 
 void disconnected(Link link);
 bool connected();                                            // an app spoke to the node and is still linked
 #if defined(MM_BOARD_M9)
+bool pendingFrames();
 void flush();                                                // waiting messages to storage: before a restart
 #endif
 }

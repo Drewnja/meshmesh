@@ -619,44 +619,44 @@ unsigned moduleStates(bool* state){bool s[]={meshRadio.ready,hardware.keyboardOk
 const int tileColumns=3;
 struct AppTile{Icon ic;uint16_t hue;String name,detail;unsigned badge;};
 // The tile of every app ID, in uiApps order.
-void appTiles(AppTile* out){
- unsigned unreadCount=unreadTotal(),near=0,total=meshRadio.peerCount;for(unsigned i=0;i<total;i++)if(meshRadio.peers[i].heard&&millis()-meshRadio.peers[i].seen<1800000)near++;
- String links=portalActive()?"Wi-Fi":internet.online()?t("Internet","Интернет"):"";if(bleActive())links+=links.length()?" + BLE":"Bluetooth";if(!links.length())links=t("All off","Всё выключено");unsigned faults=moduleStates(nullptr);
+// Defer dynamic strings and peer scans until a tile is actually needed.
+void appTiles(AppTile* out,uint32_t mask=UINT32_MAX){
+ static_assert(uiAppCount<=32,"tile mask");
 #if defined(MM_BOARD_T5)
  constexpr Icon spectrumIcon=IcSpectrum,packetsIcon=IcPackets;
 #else
  constexpr Icon spectrumIcon=IcRadar,packetsIcon=IcRadar;
 #endif
- AppTile tiles[]={
-  {IcChat,accent,t("Chats","Чаты"),unreadCount?count(unreadCount,"new","new","новое","новых","новых"):count(meshRadio.historyCount,"message","messages","сообщение","сообщения","сообщений"),unreadCount},
-  {IcSend,info,t("Quick send","Быстрая отправка"),quickSend::targetName(),0},
-  {IcMesh,violet,t("Nodes","Узлы"),String(near)+t(" of "," из ")+String(total)+t(" nearby"," рядом"),0},
-  {IcCompass,warn,t("Navigation","Навигация"),hardware.gpsFix()?"GPS: "+count(hardware.gps.satellites.value(),"sat","sats","спутник","спутника","спутников"):config.gps?t("GPS: searching","GPS: поиск"):t("GPS off","GPS выключен"),0},
-  {IcPin,ok,t("Map","Карта"),maps.title.length()&&maps.available?maps.title:internet.online()?t("Online map","Онлайн-карта"):!maps.available?t("No SD card","Нет SD-карты"):t("No maps yet","Карт пока нет"),0},
-  {IcRadar,accent,t("Radar","Радар"),"Wi-Fi, BLE, LoRa",0},
-  {spectrumIcon,accent,t("Spectrum","Спектр"),"LoRa RSSI",0},
-  {packetsIcon,accent,t("Packets","Пакеты"),"RX / TX",0},
-  {IcTower,wardrive::running()?ok:dim,t("Wardrive","Вардрайв"),wardrive::running()?count(wardrive::points(),"point","points","точка","точки","точек"):t("Off","Выключен"),0},
-  {IcTally,tallyHue(people::tally.current),t("Quick counter","Быстрый счётчик"),tallyTileDetail(),0},
-  {IcChess,ink,t("Chess","Шахматы"),chessTileDetail(),chessNet.waiting()},
-  {IcCheckers,rgb(0xf0d9b5),t("Checkers","Шашки"),duelTileDetail(Duel::Checkers),duels.waiting(Duel::Checkers)},
-  {IcShip,info,t("Sea battle","Морской бой"),duelTileDetail(Duel::Sea),duels.waiting(Duel::Sea)},
-  {IcPaw,creature.needsCare()?warn:creature.has()?rgb(0xf472b6):dim,t("Pet","Питомец"),petTileDetail(),0},
-  {IcDice,dicer.last()?warn:dim,t("Dice","Кости"),diceTileDetail(),0},
-  {IcCards,warn,t("Solitaire","Косынка"),gameTileDetail(),0},
-  {IcWifi,info,t("Connect","Связь"),links,0},
-  {IcPulse,faults?bad:ok,t("Module health","Модули"),faults?count(faults,"fault","faults","ошибка","ошибки","ошибок"):t("All OK","Всё в норме"),0},
-  {IcGear,dim,t("Settings","Настройки"),t("Radio, screen","Радио, экран"),0}
+ static AppTile (*const make[])()={
+  []()->AppTile{unsigned unreadCount=unreadTotal();return {IcChat,accent,t("Chats","Чаты"),unreadCount?count(unreadCount,"new","new","новое","новых","новых"):count(meshRadio.historyCount,"message","messages","сообщение","сообщения","сообщений"),unreadCount};},
+  []()->AppTile{return {IcSend,info,t("Quick send","Быстрая отправка"),quickSend::targetName(),0};},
+  []()->AppTile{unsigned near=0,total=meshRadio.peerCount;for(unsigned i=0;i<total;i++)if(meshRadio.peers[i].heard&&millis()-meshRadio.peers[i].seen<1800000)near++;return {IcMesh,violet,t("Nodes","Узлы"),String(near)+t(" of "," из ")+String(total)+t(" nearby"," рядом"),0};},
+  []()->AppTile{return {IcCompass,warn,t("Navigation","Навигация"),hardware.gpsFix()?"GPS: "+count(hardware.gps.satellites.value(),"sat","sats","спутник","спутника","спутников"):config.gps?t("GPS: searching","GPS: поиск"):t("GPS off","GPS выключен"),0};},
+  []()->AppTile{return {IcPin,ok,t("Map","Карта"),maps.title.length()&&maps.available?maps.title:internet.online()?t("Online map","Онлайн-карта"):!maps.available?t("No SD card","Нет SD-карты"):t("No maps yet","Карт пока нет"),0};},
+  []()->AppTile{return {IcRadar,accent,t("Radar","Радар"),"Wi-Fi, BLE, LoRa",0};},
+  []()->AppTile{return {spectrumIcon,accent,t("Spectrum","Спектр"),"LoRa RSSI",0};},
+  []()->AppTile{return {packetsIcon,accent,t("Packets","Пакеты"),"RX / TX",0};},
+  []()->AppTile{return {IcTower,wardrive::running()?ok:dim,t("Wardrive","Вардрайв"),wardrive::running()?count(wardrive::points(),"point","points","точка","точки","точек"):t("Off","Выключен"),0};},
+  []()->AppTile{return {IcTally,tallyHue(people::tally.current),t("Quick counter","Быстрый счётчик"),tallyTileDetail(),0};},
+  []()->AppTile{return {IcChess,ink,t("Chess","Шахматы"),chessTileDetail(),chessNet.waiting()};},
+  []()->AppTile{return {IcCheckers,rgb(0xf0d9b5),t("Checkers","Шашки"),duelTileDetail(Duel::Checkers),duels.waiting(Duel::Checkers)};},
+  []()->AppTile{return {IcShip,info,t("Sea battle","Морской бой"),duelTileDetail(Duel::Sea),duels.waiting(Duel::Sea)};},
+  []()->AppTile{return {IcPaw,creature.needsCare()?warn:creature.has()?rgb(0xf472b6):dim,t("Pet","Питомец"),petTileDetail(),0};},
+  []()->AppTile{return {IcDice,dicer.last()?warn:dim,t("Dice","Кости"),diceTileDetail(),0};},
+  []()->AppTile{return {IcCards,warn,t("Solitaire","Косынка"),gameTileDetail(),0};},
+  []()->AppTile{String links=portalActive()?"Wi-Fi":internet.online()?t("Internet","Интернет"):"";if(bleActive())links+=links.length()?" + BLE":"Bluetooth";if(!links.length())links=t("All off","Всё выключено");return {IcWifi,info,t("Connect","Связь"),links,0};},
+  []()->AppTile{unsigned faults=moduleStates(nullptr);return {IcPulse,faults?bad:ok,t("Module health","Модули"),faults?count(faults,"fault","faults","ошибка","ошибки","ошибок"):t("All OK","Всё в норме"),0};},
+  []()->AppTile{return {IcGear,dim,t("Settings","Настройки"),t("Radio, screen","Радио, экран"),0};},
 #if defined(MM_BOARD_T5) || defined(MM_BOARD_M9)
- ,{IcMail,ink,"MeshGazette",t("Daily paper","Газета дня"),0}
+  []()->AppTile{return {IcMail,ink,"MeshGazette",t("Daily paper","Газета дня"),0};},
 #endif
 #if defined(MM_BOARD_M9)
- ,{IcFolder,warn,t("Files","Файлы"),"SD · LAN",0}
- ,{IcMesh,violet,t("Trace Path","Трассировка"),t("Repeater route","Маршрут через репитеры"),0}
+  []()->AppTile{return {IcFolder,warn,t("Files","Файлы"),"SD · LAN",0};},
+  []()->AppTile{return {IcMesh,violet,t("Trace Path","Трассировка"),t("Repeater route","Маршрут через репитеры"),0};},
 #endif
  };
- static_assert(sizeof tiles/sizeof *tiles==sizeof uiApps/sizeof *uiApps,"a tile for every app ID");
- for(unsigned i=0;i<uiAppCount;i++)out[i]=tiles[i];
+ static_assert(sizeof make/sizeof *make==uiAppCount,"a tile for every app ID");
+ for(unsigned i=0;i<uiAppCount;i++)if(mask&(1u<<i))out[i]=make[i]();
 }
 // A folder's tile: the names of its shown apps and the sum of their badges (games waiting, new messages).
 AppTile folderTile(uint8_t f,const AppTile* tiles){
@@ -1551,6 +1551,9 @@ static unsigned editLimit(){return page==Map?16u: page==Network?64u:page==Radio|
 #if defined(MM_BOARD_M9)
 String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool spaceSwitch(String&,int);
 #include "UiM9Files.inc"
+#if defined(MM_M9_PANEL_LAB)
+#include "UiM9Idle.inc"
+#endif
 #endif
 void draw(){
  auto& c=g();c.fillScreen(bg);targetCount=hintCount=0;spinnerShown=false;
@@ -1784,6 +1787,9 @@ String uiStatus(){
  if(page==Nodes){d["saved_nodes"]=savedui::listed;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
  if(page==TonesView)tonesui::status(d);
+#if defined(MM_M9_PANEL_LAB)
+ d["ui_draws"]=idleDisplay::drawn;d["ui_skipped"]=idleDisplay::skipped;
+#endif
  d["saver"]=energy::active;d["saver_policy"]=energy::policy;d["backlight"]=energy::level;
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
  if(page==Chat){d["archive"]=archive::view.active();d["archive_loading"]=archive::view.loading();d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
@@ -1806,8 +1812,8 @@ if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==
 uint8_t uiPanelRenderer(){return mo::renderer;}
 // Short IRQ-interruptible waits are safe only for settled, passive pages.
 bool uiPanelIdle(){
- if(wakeOnly||dirty||mo::inputFrame||uiMotionBusy()||spinnerShown||lab::active||
-    maps.sdReading||maps.fetching||navigation.foreground||archive::view.loading()||
+ if(wakeOnly||energy::rising||dirty||meshRadio.dirty||internet.dirty||maps.dirty||mo::inputFrame||uiMotionBusy()||spinnerShown||lab::active||
+    maps.sdReading||maps.fetching||navigation.foreground||navigation.calibrating||archive::view.loading()||
     m9share::session().enabled()||millis()-lastInput<1200)return false;
  return locked||page==Home||page==Folder||page==Settings||page==Threads||
         page==Nodes||page==Chat||page==EnergyView;
@@ -2371,7 +2377,11 @@ void uiTick(){uint32_t now=millis();
   hudPeriod=5000;
  }
 #endif
- bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||now-lastDraw>=hudPeriod||(page==SpectrumView&&spectrum::fresh())||(page==PacketsView&&!packetFrozen&&!packetInfo&&packetDrawn!=packetlog::total());
+ bool hudDue=now-lastDraw>=hudPeriod;
+#if defined(MM_BOARD_M9) && defined(MM_M9_PANEL_LAB)
+ if(idleDisplay::valid&&now-idleDisplay::checked<hudPeriod)hudDue=false;
+#endif
+ bool update=dirty||meshRadio.dirty||maps.dirty||internet.dirty||animate||hudDue||(page==SpectrumView&&spectrum::fresh())||(page==PacketsView&&!packetFrozen&&!packetInfo&&packetDrawn!=packetlog::total());
 #endif
 #if defined(MM_BOARD_T5)
  // E-paper: compose only when the panel can take the frame (a refresh is running or one is queued: the newest frame
@@ -2399,6 +2409,16 @@ void uiTick(){uint32_t now=millis();
 #endif
 #if defined(MM_BOARD_M9)
  if(energy::refresh){update=true;gap=0;}
+#if defined(MM_M9_PANEL_LAB)
+ if(update&&!wakeOnly&&now-lastDraw>=gap){
+  bool timerOnly=!dirty&&!meshRadio.dirty&&!maps.dirty&&!internet.dirty&&!animate&&
+                 !energy::refresh&&!spinnerShown&&!uiMotionBusy()&&hudDue&&
+                 (locked||page==Home||page==Folder);
+  if(!timerOnly)idleDisplay::valid=false;
+  else if(idleDisplay::unchanged(now))update=false;
+  if(update)idleDisplay::drawn++;
+ }
+#endif
 #endif
 if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 #if defined(MM_BOARD_M9)

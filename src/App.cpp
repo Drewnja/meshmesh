@@ -68,6 +68,9 @@ String statusJson() {
   d["saved_nodes"]=n.nodes;d["nodes_sd"]=n.card;d["nodes_unsaved"]=n.unsaved;
   d["nodes_failed"]=n.failed;d["nodes_dropped"]=n.dropped;d["nodes_damaged"]=n.damaged;}
 #endif
+#if defined(MM_BOARD_M9)
+  d["idle_ble_events"]=powerBleEvents();
+#endif
   d["history_count"]=meshRadio.historyCount;d["idle_waits"]=powerIdleWaits();d["idle_wait_ms"]=powerIdleMs();d["idle_radio_events"]=powerRadioEvents();
   {int way=powerOnWay();d["power_on"]=way>=0?"button":way==-2?"power_key":"reset";
 #if defined(MM_BOARD_TDECK)

@@ -1,5 +1,10 @@
 #pragma once
 #include <Arduino.h>
+#if defined(MM_BOARD_M9)
+void powerBleNotify(); // NimBLE task, after successfully queueing an input
+bool bleTransferPending();
+uint32_t powerBleEvents();
+#endif
 // All boards: with the screen off, block the application task for up to 20 ms, woken by LoRa IRQ.
 // The RTOS idle task controls actual CPU sleep; its duration is not measured here.
 // Power saving on ESP32 boards:

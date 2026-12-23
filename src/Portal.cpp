@@ -98,17 +98,25 @@ bool authorized() {
 #include "M9FilesHttp.inc"
 #endif
 void answer(const String& value,bool success=true) {server.send(success?200:400,"application/json",value);}
+// Do not leave an incoming command waiting behind a keyboard or screen-off timer.
+template<class T> void postBle(QueueHandle_t queue,const T& item){
+  if(xQueueSend(queue,&item,0)==pdTRUE){
+#if defined(MM_BOARD_M9)
+    powerBleNotify();
+#endif
+  }
+}
 class BleCallbacks:public NimBLECharacteristicCallbacks {
  void onWrite(NimBLECharacteristic* c) override {
    auto value=c->getValue();if(value.size()>255 || !commands)return;
-   BleCommand command{};memcpy(command.text,value.data(),value.size());xQueueSend(commands,&command,0);
+   BleCommand command{};memcpy(command.text,value.data(),value.size());postBle(commands,command);
  }
 };
 BleCallbacks bleCallbacks;
 class AppCallbacks:public NimBLECharacteristicCallbacks {
  void onWrite(NimBLECharacteristic* c) override {
    auto value=c->getValue();if(!value.size()||value.size()>companion::MaxFrame||!appFrames)return;
-   AppFrame frame{};frame.length=value.size();memcpy(frame.data,value.data(),value.size());xQueueSend(appFrames,&frame,0);
+   AppFrame frame{};frame.length=value.size();memcpy(frame.data,value.data(),value.size());postBle(appFrames,frame);
  }
 };
 AppCallbacks appCallbacks;
@@ -157,6 +165,12 @@ String webRadarCommand(const String& line){
 }
 bool portalActive() {return wifiOn;}String portalPassword() {return password;}
 bool bleActive() {return bluetoothOn;}
+#if defined(MM_BOARD_M9)
+bool bleTransferPending(){
+  return (commands&&uxQueueMessagesWaiting(commands))||(appFrames&&uxQueueMessagesWaiting(appFrames))||
+         bleResponse.length()||bleStreaming()||companion::pendingFrames();
+}
+#endif
 uint32_t blePin() {return pinCode;}
 String connectionCredentials() {
   StaticJsonDocument<512> d;d["wifi"]=wifiOn;d["ssid"]="MM-"+meshRadio.idText(meshRadio.nodeId).substring(6);
