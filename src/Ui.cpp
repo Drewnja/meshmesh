@@ -1975,6 +1975,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(layoutHelp){layoutHelp=false;return;}
 #if defined(MM_BOARD_M9)
  if(page==Home&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
+ mo::soundHud::visible=false;
 #endif
 #if defined(MM_M9_PANEL_LAB)
  if(lab::active&&page==Display){lab::key(key);return;}

@@ -16,6 +16,13 @@
   uiKey('M');pass(250);must("\"sound\":true");hud("unmute");
   key(0x88);pass(500);uiKey('m');pass(100);must("\"sound\":true");
   key(0xa3);key(0x82);pass(500);
+  key(0x81);pass(500);uiKey(0x86);pass(100);uiKey('m');pass(350);
+  must("\"sound_hud\":true");
+  for(int y=80;y<240;y++)if(memcmp(previewPanel+y*320,hardware.canvas->getBuffer()+y*320,640)){
+   printf("FAIL mute interrupted final row %d\n",y);exit(1);
+  }
+  uiKey('m');pass(100);uiKey(0xb7);pass(450);
+  must("\"sound_hud\":false");panelCheck("mute then focus");
   toList();must("\"tones_selected\":0");must("\"tones_row\":0");shot("tones-list");
   // Listening does not choose; OK does. Leaving the page stops the sound.
   for(int i=0;i<6;i++)key(0xb6);uiKey(' ');must("\"tones_playing\":true");must("\"tones_selected\":0");

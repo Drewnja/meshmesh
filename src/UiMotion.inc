@@ -216,19 +216,22 @@ void composePage(int y,float e,uint16_t* out,int left=0,int right=W){
    if(!k||k==32)memcpy(out+left,(k?B:A)+left,(right-left)*2);
 #if defined(MM_M9_PANEL_LAB)
    else if(renderer){
-    // Identical and flat 8-pixel runs are common in icons, backgrounds and cards.
-    for(int x=left;x<right;){
-     if(right-x>=8){
-      if(!memcmp(A+x,B+x,16)){memcpy(out+x,A+x,16);x+=8;continue;}
-      if(!memcmp(A+x,A+x+1,14)&&!memcmp(B+x,B+x+1,14)){
-       uint16_t c=blend(A[x],B[x],k);
-       for(int n=0;n<8;n++)out[x++]=c;
-       continue;
-      }
+    // Two pixels per aligned load. Flat spans reuse the previous pair;
+    // a glyph no longer triggers several overlapping PSRAM comparisons.
+    uint32_t lastA=0,lastB=0,result=0;
+    int x=left;
+    if((x&1)&&x<right){out[x]=blend(A[x],B[x],k);++x;}
+    for(;x+1<right;x+=2){
+     uint32_t aa,bb;
+     memcpy(&aa,__builtin_assume_aligned(A+x,4),4);
+     memcpy(&bb,__builtin_assume_aligned(B+x,4),4);
+     if(aa!=lastA||bb!=lastB){
+      lastA=aa;lastB=bb;
+      result=aa==bb?aa:uint32_t(blend(aa,bb,k))|(uint32_t(blend(aa>>16,bb>>16,k))<<16);
      }
-     int end=min(x+8,right);
-     for(;x<end;x++)out[x]=blend(A[x],B[x],k);
+     memcpy(__builtin_assume_aligned(out+x,4),&result,4);
     }
+    if(x<right)out[x]=blend(A[x],B[x],k);
    }
 #endif
    else for(int x=left;x<right;x++)out[x]=blend(A[x],B[x],k);
@@ -373,12 +376,16 @@ bool toastWaits(uint32_t now){return toastShownAt&&int32_t(toastShownAt-now)>0;}
 #endif
 void frame(uint32_t now,bool intermediate=false){
  uint32_t began=usNow();lastFrame=now;
+#if defined(MM_BOARD_M9)
+ // The settling frame of a page transition still has to restore every row.
+ bool wasIdle=a.kind==Idle;
+#endif
  if(a.kind!=Idle&&a.tw.done(now))a.kind=Idle; // the end: B as it is, through the row diff below
  toastHold=toastWaits(now);
  float e=a.kind!=Idle?eased(now):1;
 #if defined(MM_BOARD_M9)
  if(a.kind==Camera)camera::prepare(e);
- bool soundOnly=intermediate&&panelOk&&a.kind==Idle&&toastBox.empty()&&soundHud::moving(now);
+ bool soundOnly=intermediate&&panelOk&&wasIdle&&toastBox.empty()&&soundHud::moving(now);
  bool soundOverlay=soundHud::paint(now);
 #endif
  float show=1;int rise=0;bool toastNow=a.kind==Idle&&!toastHold&&toastMoving(now,show,rise);
@@ -430,7 +437,7 @@ void frame(uint32_t now,bool intermediate=false){
    composePage(y,e,rowBuf);
 #if defined(MM_UI_PREVIEW) && defined(MM_BOARD_M9)
    // A strip boundary can cross the moving shadow. Check every rendered row.
-   uint16_t striped[W];
+   alignas(4) uint16_t striped[W];
    for(int x=W-32;x>=0;x-=32)composePage(y,e,striped,x,x+32);
    if(memcmp(rowBuf,striped,sizeof striped))abort();
 #endif
