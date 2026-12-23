@@ -2,6 +2,17 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
+## Notification shade
+
+On Home press **N** or the single speech bubble. The bubble still switches input languages while typing. Press **@** (Sym + P) on Home for diagnostics.
+
+The top banner shows the author, conversation and text. Press the double bubble **MSG** while it is visible to open the message. Banners stay hidden when locked. Turning off popups still lets you review notifications in the shade.
+
+- **Up / Down** move between tiles, brightness and messages. Select a tile with **Left / Right**, toggle it with **OK** or open settings with **S**. On the brightness bar use **Left / Right** to adjust the backlight.
+- **OK** expands a stack. On an individual alert it opens the chat.
+- **Left** offers an eight-hour or permanent mute for the chat or entire channel. Restore alerts on the chat card.
+- **Right** dismisses the selected alert or a whole collapsed stack. The shade keeps up to 32 recent alerts since boot. Messages and read receipts stay intact.
+
 ## Home screen
 
 Hold **OK** on an icon on the home screen or inside a folder. The header, grid and labels stay in place. Icons start to wiggle and the selected icon follows the arrow keys immediately. Press **OK** to drop it or pick up another one. **Home** saves changes and exits editing.

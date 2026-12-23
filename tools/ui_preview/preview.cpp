@@ -349,6 +349,7 @@ int main(int argc,char** argv){
 #include "scenario_sdlab.inc"
 #include "scenario_storage.inc"
 #include "scenario_wardrive.inc"
+#include "scenario_shade.inc"
 #if defined(MM_BOARD_M9)
  if(getenv("M9_HOME_CHECK")){homeScenario();return 0;}
 #endif

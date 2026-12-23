@@ -43,6 +43,7 @@ PLURALS = {
 FULL = ['src/UiPackets.inc', 'src/UiSpectrum.inc', 'src/Ui.cpp', 'src/UiServer.inc', 'src/UiSolitaire.inc', 'src/UiChess.inc', 'src/UiTour.inc', 'src/UiChannels.inc', 'src/UiPet.inc', 'src/UiDice.inc', 'src/UiTally.inc', 'src/UiRemote.inc', 'src/UiDuel.inc', 'src/UiT5.inc', 'src/UiT5Map.inc', 'src/UiT5Atlas.inc', 'src/UiT5Connections.inc', 'src/UiT5Gazette.inc', 'src/UiT5Group.inc', 'src/UiGroupModel.inc', 'src/UiGazetteModel.inc', 'src/UiM9Chat.inc', 'src/UiM9Search.inc', 'src/UiM9Field.inc', 'src/UiM9Map.inc', 'src/UiM9Route.inc', 'src/UiM9Scroll.inc', 'src/UiM9Files.inc', 'src/UiM9Lab.inc']
 COMPACT = ['src/UiHeltec.cpp', 'src/UiCompose.inc', 'src/UiChessCompact.inc', 'src/UiPetCompact.inc', 'src/UiDiceCompact.inc', 'src/UiHires.inc', 'src/UiDuelCompact.inc']
 FULL += ['src/UiM9Saved.inc', 'src/UiM9Directory.inc', 'src/UiM9Energy.inc', 'src/UiM9Tones.inc', 'src/UiM9Mute.inc', 'src/UiM9Layers.inc', 'src/UiM9Compass.inc', 'src/UiM9Node.inc', 'src/UiM9Trace.inc', 'src/UiM9Advanced.inc', 'src/UiM9Home.inc', 'src/UiM9SdLab.inc', 'src/UiM9Speed.inc', 'src/UiM9WardriveShare.inc', 'src/UiM9Heat.inc', 'src/UiM9Wardrive.inc']
+FULL += ["src/UiM9QuickPanel.inc", "src/UiM9Shade.inc", "src/UiM9Banner.inc", "src/UiM9Notifications.inc"]
 SHARED = ['src/ChessNet.cpp', 'src/ChessTour.cpp', 'src/ChessSync.cpp', 'src/MeshRadio.cpp', 'src/Internet.cpp', 'src/MeshServer.cpp', 'src/App.cpp', 'src/Pet.cpp', 'src/Dice.cpp', 'src/QuickSend.cpp', 'src/People.cpp', 'src/Duel.cpp', 'src/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'
@@ -281,13 +282,19 @@ def table(entries, family, games=True):
     out = [f'constexpr unsigned count={len(keys)};', 'const uint32_t keys[count]={' + ','.join(f'0x{k}' for k in keys) + '};']
     for code in TRANSLATED:
         data = load(code)
-        blob, offsets = b'', []
+        blob, offsets, positions = b'', [], {}
         for k in keys:
             item = data.get(k, {})
             if entries[k]['kind'] == 'text':
                 value = item.get('text', '')
             else:  # all six categories; an absent one falls back to other at run time
                 value = '\x1f'.join(item.get('forms', {}).get(c, '') for c in CATEGORIES)
+            # Several keys translate to the same label. Share its bytes to keep
+            # 16-bit offsets even in the largest full-screen dictionary.
+            if family == 'full' and value in positions:
+                offsets.append(positions[value])
+                continue
+            positions[value] = len(blob)
             offsets.append(len(blob))
             blob += value.encode() + b'\0'
         if len(blob) >= 1 << 16:

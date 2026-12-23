@@ -809,20 +809,10 @@
   "ru": ": нет подтверждения 24 ч",
   "text": ": sem confirmação em 24 h"
  },
- "576dfcbc": {
-  "en": "Paused: access point on",
-  "ru": "Пауза: включена точка доступа",
-  "text": "Pausa: ponto de acesso ligado"
- },
  "cb27d627": {
   "en": "Paused: radar open",
   "ru": "Пауза: открыт радар",
   "text": "Pausa: radar aberto"
- },
- "bc285d2c": {
-  "en": "Paused",
-  "ru": "Пауза",
-  "text": "Pausa"
  },
  "1d72981e": {
   "en": "Scanning...",
@@ -1158,6 +1148,26 @@
   "en": "Battery low",
   "ru": "Батарея садится",
   "text": "Bateria fraca"
+ },
+ "4dbd6570": {
+  "en": "Downloading map...",
+  "ru": "Загрузка карты из интернета...",
+  "text": "Baixando o mapa..."
+ },
+ "43fc9cc9": {
+  "en": "Reading map from SD...",
+  "ru": "Чтение карты с SD...",
+  "text": "Lendo mapa do SD..."
+ },
+ "7f780606": {
+  "en": "Tiles unavailable",
+  "ru": "Тайлы недоступны",
+  "text": "Blocos indisponíveis"
+ },
+ "947716e6": {
+  "en": "This zoom is not downloaded",
+  "ru": "Этот масштаб не загружен",
+  "text": "Este zoom não foi baixado"
  },
  "5d4af6bf": {
   "en": "+/- zoom · Wi-Fi internet loads maps",
@@ -1733,6 +1743,11 @@
   "en": "Mute",
   "ru": "Без звука",
   "text": "Silenciar"
+ },
+ "b0a2d7e0": {
+  "en": "Sound",
+  "ru": "Звук",
+  "text": "Som"
  },
  "369317f0": {
   "en": "Reset peak",
@@ -3254,6 +3269,11 @@
   "ru": "Имя: 1-24 байта UTF-8",
   "text": "Nome: 1-24 bytes UTF-8"
  },
+ "bdff656c": {
+  "en": "Contacts",
+  "ru": "Контакты",
+  "text": "Contatos"
+ },
  "0b2e473c": {
   "en": "Not in this mode: Settings > Device mode",
   "ru": "Недоступно в этом режиме: Настройки > Режим работы",
@@ -3269,10 +3289,15 @@
   "ru": "Не удалось объявить узел",
   "text": "Falha ao anunciar"
  },
- "bdff656c": {
-  "en": "Contacts",
-  "ru": "Контакты",
-  "text": "Contatos"
+ "84949ebc": {
+  "en": "On",
+  "ru": "Вкл",
+  "text": "Lig"
+ },
+ "f97b258a": {
+  "en": "Off",
+  "ru": "Выкл",
+  "text": "Desl"
  },
  "aa9ad8ae": {
   "en": "Message queued",
@@ -3283,16 +3308,6 @@
   "en": "Cannot send: empty, full queue or radio",
   "ru": "Не отправлено: текст, очередь или радио",
   "text": "Não enviada: vazia, fila cheia ou rádio"
- },
- "84949ebc": {
-  "en": "On",
-  "ru": "Вкл",
-  "text": "Lig"
- },
- "f97b258a": {
-  "en": "Off",
-  "ru": "Выкл",
-  "text": "Desl"
  },
  "7a7a7a09": {
   "en": "Waiting for GPS fix",
@@ -3464,6 +3479,11 @@
   "ru": "Ошибка передачи по радио",
   "text": "Erro de transmissão no rádio"
  },
+ "c7a51453": {
+  "en": "Reduced",
+  "ru": "Меньше движения",
+  "text": "Reduzidas"
+ },
  "ddebda8a": {
   "en": "No repeat heard",
   "ru": "Повтор не услышан",
@@ -3483,11 +3503,6 @@
   "en": " · Settings > Radio",
   "ru": " · Настройки › Радио",
   "text": " · Ajustes › Rádio"
- },
- "c7a51453": {
-  "en": "Reduced",
-  "ru": "Меньше движения",
-  "text": "Reduzidas"
  },
  "30b1f47d": {
   "en": "Channel",
@@ -4099,15 +4114,15 @@
   "ru": "Открыть",
   "text": "Abrir"
  },
+ "6f228773": {
+  "en": "Notifications",
+  "ru": "Уведомления",
+  "text": "Notificações"
+ },
  "64010381": {
   "en": "Lock",
   "ru": "Блок",
   "text": "Bloq."
- },
- "b0a2d7e0": {
-  "en": "Sound",
-  "ru": "Звук",
-  "text": "Som"
  },
  "8244dadc": {
   "en": " waiting",
@@ -4318,26 +4333,6 @@
   "en": "Connections > Internet over Wi-Fi",
   "ru": "Связь > Интернет по Wi-Fi",
   "text": "Conexão > Internet via Wi-Fi"
- },
- "4dbd6570": {
-  "en": "Downloading map...",
-  "ru": "Загрузка карты из интернета...",
-  "text": "Baixando o mapa..."
- },
- "43fc9cc9": {
-  "en": "Reading map from SD...",
-  "ru": "Чтение карты с SD...",
-  "text": "Lendo mapa do SD..."
- },
- "7f780606": {
-  "en": "Tiles unavailable",
-  "ru": "Тайлы недоступны",
-  "text": "Blocos indisponíveis"
- },
- "947716e6": {
-  "en": "This zoom is not downloaded",
-  "ru": "Этот масштаб не загружен",
-  "text": "Este zoom não foi baixado"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8434,6 +8429,11 @@
   "ru": "Карта найдена",
   "text": "Cartão detectado"
  },
+ "8a7c8241": {
+  "en": "Direct message",
+  "ru": "Личное сообщение",
+  "text": "Mensagem direta"
+ },
  "6b0d90ab": {
   "en": "reaction to an unknown message",
   "ru": "реакция на неизвестное сообщение",
@@ -8443,11 +8443,6 @@
   "en": "Reaction unavailable",
   "ru": "Реакция недоступна",
   "text": "Reação indisponível"
- },
- "6f228773": {
-  "en": "Notifications",
-  "ru": "Уведомления",
-  "text": "Notificações"
  },
  "8d1d7643": {
   "en": "React",
@@ -9089,6 +9084,31 @@
   "ru": "В контакты",
   "text": "Aos contatos"
  },
+ "576dfcbc": {
+  "en": "Paused: access point on",
+  "ru": "Пауза: включена точка доступа",
+  "text": "Pausa: ponto de acesso ligado"
+ },
+ "982dc93d": {
+  "en": "Bluetooth did not switch",
+  "ru": "Bluetooth не переключился",
+  "text": "O Bluetooth não mudou"
+ },
+ "bc285d2c": {
+  "en": "Paused",
+  "ru": "Пауза",
+  "text": "Pausa"
+ },
+ "67324490": {
+  "en": "No network",
+  "ru": "Нет сети",
+  "text": "Sem rede"
+ },
+ "1256899d": {
+  "en": "Saver",
+  "ru": "Эконом",
+  "text": "Economia"
+ },
  "efdfb967": {
   "en": " via repeaters",
   "ru": " через репитеры",
@@ -9388,6 +9408,31 @@
   "en": "SD test stopped",
   "ru": "Тест SD остановлен",
   "text": "Teste do SD parado"
+ },
+ "56711d68": {
+  "en": "Forever",
+  "ru": "Навсегда",
+  "text": "Sempre"
+ },
+ "d894aa45": {
+  "en": "DM",
+  "ru": "ЛС",
+  "text": "MD"
+ },
+ "592d35f9": {
+  "en": "Expand",
+  "ru": "Раскрыть",
+  "text": "Expandir"
+ },
+ "ae1ad60d": {
+  "en": "Collapse",
+  "ru": "Свернуть",
+  "text": "Recolher"
+ },
+ "9a765a12": {
+  "en": "All caught up",
+  "ru": "Новых нет",
+  "text": "Tudo em dia"
  },
  "adbce8cd": {
   "en": "Up to 10 seconds",

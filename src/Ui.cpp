@@ -401,7 +401,13 @@ unsigned unreadTotal(){
  }
  return n;
 }
+#if defined(MM_BOARD_M9)
+namespace shade {void forget(uint64_t chat);}
+#endif
 bool markReadFor(uint64_t id,bool persist=true){
+#if defined(MM_BOARD_M9)
+ shade::forget(id);
+#endif
  uint32_t at=0;for(unsigned i=0;i<meshRadio.historyCount;i++){auto& m=meshRadio.history[i];if(belongs(m,id)&&!m.outgoing){at=max(at,m.timestamp);m.seen=true;}}
  if(at<=readAt(id))return false;
  for(unsigned i=0;i<markCount;i++)if(marks[i].id==id)marks[i].at=at;
@@ -494,7 +500,14 @@ bool liveChatRows(){
  return false;
 }
 #endif
+#if defined(MM_BOARD_M9)
+void closeAlerts();
+namespace alertLink {extern bool pending;}
+#endif
 void change(Page next,bool back=false){
+#if defined(MM_BOARD_M9)
+ closeAlerts();alertLink::pending=false;
+#endif
 #if defined(MM_BOARD_M9)
  homeedit::arranging=false; // navigation suspends the draft until the next hold
 #endif
@@ -768,10 +781,13 @@ void drawHome(){
  if(homeedit::arranging){homeedit::draw(tiles);return;}
 #endif
  uint8_t order[AppEntriesMax];drawTiles(order,appsShown(order),tiles);
- footer({{"OK",t("Open","Открыть")},{"MSG",t("Chats","Чаты")},{"MAP",t("Map","Карта")},{LockKey,t("Lock","Блок")}
+ footer({{"OK",t("Open","Открыть")},{"MSG",t("Chats","Чаты")},
 #if defined(MM_BOARD_M9)
- ,{"M",t("Sound","Звук")}
+ {"N",t("Notifications","Уведомления")},
+#else
+ {"MAP",t("Map","Карта")},
 #endif
+ {LockKey,t("Lock","Блок")}
  });
 }
 // A folder: its apps in the same grid; folders are arranged on the web page or in the app.
@@ -1680,6 +1696,7 @@ static unsigned editLimit(){
 #include "UiM9Field.inc"
 #include "UiM9WardriveShare.inc"
 #include "UiM9Wardrive.inc"
+#include "UiM9Notifications.inc"
 #endif
 #if defined(MM_BOARD_M9)
 String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool spaceSwitch(String&,int);
@@ -1707,6 +1724,11 @@ void draw(){
  hardware.flush();
 #endif
  return;}
+#if defined(MM_BOARD_M9)
+ if(!locked&&!wakeOnly&&shade::cached()){
+  statusBar();mo::final=true;shade::draw();drawToast();motionPresent();return;
+ }
+#endif
  if(locked)drawLocked();
  else switch(page){
 #if defined(MM_BOARD_T5)
@@ -1741,11 +1763,21 @@ void draw(){
  case Folder:drawFolder();break;case CheckersList:case SeaList:drawDuelList();break;case DuelPick:drawDuelPick();break;case CheckersBoard:case SeaBoard:drawDuelGame();break;
  }
  if(page==Chat&&!locked&&!wakeOnly&&!layoutHelp&&!chatOffset
+#if defined(MM_BOARD_M9)
+    &&!shade::visible()
+#endif
 #if !defined(MM_TOUCH_UI)
     &&!inbox::browsing&&inbox::sheet==inbox::Closed&&chatScroll::position(millis())<=0
 #endif
  )markRead();
- statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();drawToast();t5View();
+ statusBar();if(editing&&!locked)drawEditing();if(layoutHelp&&!locked)drawLayoutHelp();
+#if defined(MM_BOARD_M9)
+ if(!locked&&!wakeOnly){
+  if(shade::visible()){mo::final=true;shade::draw();}
+  else if(banner::shown){mo::final=true;banner::draw();}
+ }
+#endif
+ drawToast();t5View();
 #if MM_MOTION
  motionPresent();
 #else
@@ -1939,6 +1971,7 @@ String uiStatus(){
 #if defined(MM_M9_PANEL_LAB)
  d["ui_draws"]=idleDisplay::drawn;d["ui_skipped"]=idleDisplay::skipped;
 #endif
+ shade::status(d);d["banner"]=banner::visible();d["notifications"]=shade::count();
  d["sound_hud"]=mo::soundHud::visible;d["sound"]=config.sound;d["saver"]=energy::active;d["saver_policy"]=energy::policy;d["backlight"]=energy::level;
  if(page==FilesView){d["files_layer"]=int(filesui::layer);d["files_count"]=filesui::rows.count;d["files_depth"]=filesui::depth;d["file_share"]=m9share::session().enabled();}
  if(page==Chat){d["archive"]=archive::view.active();d["archive_loading"]=archive::view.loading();d["sheet"]=int(inbox::sheet);d["browsing"]=inbox::browsing;d["new_messages"]=inbox::pending;d["alerts"]=int(inbox::mode(recipient));}
@@ -1961,7 +1994,7 @@ if(page==Game)gameStatus(d);chessStatus(d);duelStatus(d);tourStatus(d);if(page==
 uint8_t uiPanelRenderer(){return mo::renderer;}
 // Short IRQ-interruptible waits are safe only for settled, passive pages.
 bool uiPanelIdle(){
- if(wakeOnly||energy::rising||dirty||meshRadio.dirty||internet.dirty||maps.dirty||mo::inputFrame||uiMotionBusy()||spinnerShown||lab::active||
+ if(shade::moving||banner::moving(millis())||wakeOnly||energy::rising||dirty||meshRadio.dirty||internet.dirty||maps.dirty||mo::inputFrame||uiMotionBusy()||spinnerShown||lab::active||
     maps.sdReading||maps.fetching||navigation.foreground||navigation.calibrating||archive::view.loading()||
     m9share::session().enabled()||millis()-lastInput<1200)return false;
  return locked||page==Home||page==Folder||page==Settings||page==Threads||
@@ -2058,9 +2091,23 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  bool erase=realErase;realErase=false;
  if(key==Erase&&!erase&&!editing&&!(page==Chat&&composer.length()))key=KeyBack;
 #endif
- if(key==KeyMic){locked=true;return;}
+ if(key==KeyMic){
+#if defined(MM_BOARD_M9)
+  closeAlerts();
+#endif
+  locked=true;return;
+ }
  if(layoutHelp){layoutHelp=false;return;}
 #if defined(MM_BOARD_M9)
+ if(shade::visible()){
+  if(key==KeyAt){shade::toggle();return;}
+  if(shade::key(key))return;
+  if(key!=KeyHome&&key!=KeyMap&&key!=KeyMsg&&key!=KeySet)return;
+ }
+
+ if(page==Home&&!homeedit::arranging&&(key=='n'||key=='N'||key==KeyAt)){
+  mo::soundHud::visible=false;banner::reset();toast="";shade::toggle();return;
+ }
  if(page==Home&&!homeedit::arranging&&(key=='m'||key=='M')){mo::soundHud::toggle();return;}
  mo::soundHud::visible=false;
 #endif
@@ -2092,6 +2139,10 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   return;
  }
  if(page==Chat){
+  if(alertLink::pending){
+   if(key==KeyBack){alertLink::pending=false;chatScroll::newest();}
+   return;
+  }
   if(inbox::lookup::target!=UINT32_MAX){
    if(key==KeyBack){change(Threads,true);inbox::restoreSearch();}
    return;
@@ -2143,6 +2194,12 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   if(key==Enter||key==KeyHold){playChoose();return;}if(key==KeyBack||key==Erase){playMenu=false;return;}}
  if(page==Node&&key!=Enter&&key!=KeyHold)deleteArmed=false;
  if(page==RolePick&&rolePickKey(key))return;
+#if defined(MM_BOARD_M9)
+ if(key==KeyMsg&&banner::visible()&&!banner::fresh&&millis()-banner::liveAt>=240){
+  if(shadeOpenChat(banner::message()))shade::forget(recipient);
+  return;
+ }
+#endif
  if(key==KeyHome||key==KeyMsg||key==KeyMap||key==KeySet)appFolder=-1; // straight there, not back to a folder
  if(page==PacketsView&&key!=KeyHome&&key!=KeyMsg&&key!=KeyMap&&key!=KeySet&&packetsKey(key))return;
  if(page==ChannelInfo&&(key=='m'||key=='M')){StaticJsonDocument<96> j;j["action"]="policy";j["channel"]=meshRadio.idText(focusChannel);const auto* c=meshRadio.channel(focusChannel);j["muted"]=c&&!c->policy.muted?1:0;String r=channelPolicy::set(focusChannel,j.as<JsonObjectConst>());notice(r,r.startsWith("OK")?ok:bad);return;}
@@ -2206,6 +2263,12 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
   return;
  }
  if(key==KeyBack){change(page==ChannelAdd?Threads:page==ChannelInfo?infoReturn:page==NetList?Network:page==Homing?Scope:page==Chat?chatReturn:page==Node?Nodes:sharedPage(page)?subReturn:homePage(),true);return;}
+#if defined(MM_BOARD_M9)
+ if(key==KeyAt&&page!=Settings&&page!=Display&&page!=Radio&&page!=Network&&page!=AdvancedView&&page!=NetList){
+  banner::reset();toast="";shade::toggle();return;
+ }
+ if(key=='@'&&page==Home){change(Diagnostics);return;}
+#endif
  if(key==KeyAt){change(Diagnostics);return;}
  if(page==ChannelInfo){channelInfoKey(key);return;}
  if(page==Threads&&(key==KeyLeft||key==KeyRight)){threads();if(selected<int(conversationCount)&&channels::isChannel(conversations[selected]))openChannelInfo(conversations[selected],Threads);return;}
@@ -2433,6 +2496,7 @@ void uiTick(){uint32_t now=millis();
  }else if(!inbox::returnSearch&&inbox::lookup::data)inbox::lookup::clear();
  if(page==Chat&&!locked&&!wakeOnly){
   auto& v=archive::view;
+  if(!v.active())alertLink::pending=false;
   if(!inbox::browsing&&inbox::sheet==inbox::Closed&&v.active()&&liveChatRows()){
    v.close();chatScroll::reset();chatOffset=0;dirty=true;
   }
@@ -2440,7 +2504,8 @@ void uiTick(){uint32_t now=millis();
    v.tick();
    if(!v.loading()){
     dirty=true;
-    if(inbox::lookup::target!=UINT32_MAX){
+    if(alertLink::pending)alertLink::finish();
+    else if(inbox::lookup::target!=UINT32_MAX){
      inbox::locateResult();
     }else if(v.failed()||!v.size()){
      if(v.failed())notice(t("Read error","Ошибка чтения"),warn);
@@ -2458,7 +2523,11 @@ void uiTick(){uint32_t now=millis();
   const auto& msg=notification.message;
   if(inbox::attached(msg)){dirty=true;continue;}
   uint64_t id=channels::isChannel(msg.destination)?msg.destination:msg.source;
-  if(page==Chat&&id==recipient){
+  if(page==Chat&&id==recipient
+#if defined(MM_BOARD_M9)
+     &&!shade::visible()
+#endif
+  ){
    if(inbox::browsing||chatOffset||inbox::sheet!=inbox::Closed){
     ++inbox::pending; // The viewport resolves the selected message against the updated history.
     if(!locked&&!wakeOnly&&!layoutHelp){dirty=true;continue;}
@@ -2478,7 +2547,18 @@ void uiTick(){uint32_t now=millis();
 #endif
   }
   if(force||notifications::enabled(notifications::mode(notification.message,config.notifyWake,1),notification.mention)){wakeOnly=false;wakeDisplay();lastInput=now;}
-  if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
+#if defined(MM_BOARD_M9)
+  if(force||!notifications::muted(msg))shade::incoming(msg,notification.mention);
+  if(!locked&&!wakeOnly&&!editing&&!layoutHelp&&!shade::visible()&&!homeedit::arranging&&
+#if defined(MM_M9_PANEL_LAB)
+     !lab::active&&
+#endif
+     (force||notifications::enabled(notifications::mode(msg,config.notifyPopup,2),notification.mention)))
+   banner::incoming(msg,notification.mention);
+#else
+  if((force||notifications::enabled(notifications::mode(notification.message,config.notifyPopup,2),notification.mention))&&page!=DiceView&&page!=PeopleView)notice(t("New message from ","Сообщение от ")+notification.message.name,accent);
+#endif
+  dirty=true;}else if(config.notifyFailed&&(notification.kind==notifications::TxError||notification.kind==notifications::Unconfirmed)&&page!=DiceView&&page!=PeopleView){notice(notification.kind==notifications::TxError?t("Radio TX error","Ошибка передачи по радио"):channels::isChannel(notification.message.destination)?t("No repeat heard","Повтор не услышан"):t("No delivery ACK","Нет подтверждения доставки"),warn);}}
 
  if(powerOffPending()){static bool shown=false;if(!shown){shown=true;wakeOnly=locked=false;wakeDisplay();draw();}return;} // drawn once: the board turns off
  if(bootPick&&page==RolePick&&now-bootPickAt>=bootPickMs){bootPick=false;change(homePage());}
@@ -2501,7 +2581,12 @@ void uiTick(){uint32_t now=millis();
  if(config.autoLock&&now-lastInput>=config.autoLock*1000UL&&!locked){locked=true;dirty=true;}
 #if defined(MM_BOARD_M9)
  mo::soundHud::tick(now);
+ if(!wakeOnly&&meshRadio.dirty&&(shade::count()||banner::shown))alertLink::prune();
+ if(locked||wakeOnly)closeAlerts();
  if(!energy::tick(now))return;
+ bool bannerDue=banner::tick(now);
+ bool shadeDue=shade::tick(now);
+
 #else
  if(config.dimAfter&&now-lastInput>=config.dimAfter*1000UL){hardware.brightness(0);wakeOnly=true;}
 #endif
@@ -2588,10 +2673,11 @@ void uiTick(){uint32_t now=millis();
  if(navigation.foreground&&(dirty||!motionBusy(now))&&compassUi::frame()!=compassUi::drawn){update=true;gap=compassUi::frameGap;}
 #endif
 #if defined(MM_BOARD_M9)
+ if(shadeDue){update=true;gap=16;}
  if(energy::refresh){update=true;gap=0;}
 #if defined(MM_M9_PANEL_LAB)
  if(update&&!wakeOnly&&now-lastDraw>=gap){
-  bool timerOnly=!dirty&&!meshRadio.dirty&&!maps.dirty&&!internet.dirty&&!animate&&
+  bool timerOnly=!shadeDue&&!bannerDue&&!dirty&&!meshRadio.dirty&&!maps.dirty&&!internet.dirty&&!animate&&
                  !energy::refresh&&!spinnerShown&&!uiMotionBusy()&&hudDue&&
                  (locked||page==Home||page==Folder);
   if(!timerOnly)idleDisplay::valid=false;
@@ -2606,6 +2692,9 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 #endif
  lastDraw=now;dirty=false;meshRadio.dirty=false;maps.dirty=false;radar.dirty=false;internet.dirty=false;}
 #if MM_MOTION
+#if defined(MM_BOARD_M9)
+ else if(!wakeOnly&&bannerDue&&!locked)banner::present(now);
+#endif
  else if(!wakeOnly)motionTick(now); // the next frame of a motion under way: one frame per tick, the radio is served between them
 #endif
 }

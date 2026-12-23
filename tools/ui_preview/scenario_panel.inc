@@ -12,7 +12,7 @@ static void panelScenario(){
  check(hardware.panelDmaOn()&&hardware.panelHz()==80000000&&hardware.panelTeMode()==1&&
        command("").indexOf("\"scan\":0")>=0&&command("").indexOf("\"render\":1")>=0&&
        command("").indexOf("\"lcd_hz\":60")>=0,"boot preset");
- key(0x83);key('e');check(command("").indexOf("\"lab\":false")>=0,"removed diagnostic shortcut");key(0x86);
+ key('@');key('e');check(command("").indexOf("\"lab\":false")>=0,"removed diagnostic shortcut");key(0x86);
  key(0x90);key(0xb5);key(0xb5);key(13);
  check(uiStatus().indexOf("\"advanced\":\"menu\"")>=0&&uiStatus().indexOf("\"selected\":0")>=0,"display row of the advanced menu");
  key(13);check(command("").indexOf("\"lab\":true")>=0,"open advanced");key('g');
