@@ -1,5 +1,11 @@
 # MeshMesh verification
 
+> **M9 V1.1 · 23 December 2026 · `dfba767` · standard m9 build · boot 55.** Application hash and settings matched.
+> Boot selected M1, 80 MHz DMA, SIMD, XY Right, LCD 60 Hz and TE 1/1 (17.094 ms) without configuration commands.
+> Six USB-triggered Home/Chats transitions yielded a median of 41.35 FPS with zero DMA errors.
+> E opened the tests from Diagnostics only. Back returned to Diagnostics and then Settings.
+> SD, map provider and full contact table were available. Crash recovery was not exercised.
+
 > **M9 V1.1 · 23 December 2026 · `fd45cba` · `m9_panel_lab` · boot 53.** Verified running application hash and settings after flashing.
 > At 80 MHz SPI with DMA, 60 Hz and TE 1/1, eight USB-triggered Home/Chats transitions per mode yielded
 > median rates of 46.1 FPS for M0, 53.0 for M1 and 50.8 for M2. A second M1 run reached 52.9 with a maximum
