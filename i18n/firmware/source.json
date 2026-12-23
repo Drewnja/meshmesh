@@ -889,7 +889,7 @@
   ],
   "where": [
    "src/Ui.cpp:2367: else if(page==Network){if(selected==0)portalToggle();if(selected==1){if(config.role!=RoleNormal)notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);else change(NetList);}i",
-   "src/UiM9QuickPanel.inc:111: if(config.role!=RoleNormal){notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);return;}"
+   "src/UiM9QuickPanel.inc:101: if(config.role!=RoleNormal){notice(t(\"Internet over Wi-Fi is off in this mode\",\"Интернет по Wi-Fi выключен в этом режиме\"),warn);return;}"
   ]
  },
  "0ab238b8": {
@@ -1575,7 +1575,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9QuickPanel.inc:171: default:return energy::policy>1?named(t(\"Auto\",\"Авто\"),String(energy::policy)+\"%\"):named(t(\"Saver\",\"Эконом\"),flag(energy::policy));"
+   "src/UiM9QuickPanel.inc:161: default:return energy::policy>1?named(t(\"Auto\",\"Авто\"),String(energy::policy)+\"%\"):named(t(\"Saver\",\"Эконом\"),flag(energy::policy));"
   ]
  },
  "125b8379": {
@@ -7811,7 +7811,7 @@
    "shared"
   ],
   "where": [
-   "src/UiM9QuickPanel.inc:115: if(portalActive())notice(t(\"Paused: access point on\",\"Пауза: включена точка доступа\"),warn);",
+   "src/UiM9QuickPanel.inc:104: if(portalActive())notice(t(\"Paused: access point on\",\"Пауза: включена точка доступа\"),warn);",
    "src/Internet.cpp:484: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
   ]
  },
@@ -9024,7 +9024,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9QuickPanel.inc:167: if(internet.state==Internet::NoNetwork)return t(\"No network\",\"Нет сети\");"
+   "src/UiM9QuickPanel.inc:157: if(internet.state==Internet::NoNetwork)return t(\"No network\",\"Нет сети\");"
   ]
  },
  "674356ff": {
@@ -9781,7 +9781,7 @@
   "where": [
    "src/Ui.cpp:786: {\"N\",t(\"Notifications\",\"Уведомления\")},",
    "src/UiM9Chat.inc:375: text(24,92,t(\"Notifications\",\"Уведомления\"),accent,bold);",
-   "src/UiM9Shade.inc:368: String title=t(\"Notifications\",\"Уведомления\");"
+   "src/UiM9Shade.inc:365: text(12,from+Quick+14,t(\"Notifications\",\"Уведомления\"),dim);"
   ]
  },
  "6f3f3bbb": {
@@ -11852,7 +11852,7 @@
   "where": [
    "src/UiM9Energy.inc:12: return t(\"Auto\",\"Авто\")+\" · \"+String(v)+\"%\";",
    "src/UiM9SdLab.inc:16: String limitName(int i){return i?mhz(limits[i]):t(\"Auto\",\"Авто\")+\" · 40 \"+t(\"MHz\",\"МГц\");}",
-   "src/UiM9QuickPanel.inc:171: default:return energy::policy>1?named(t(\"Auto\",\"Авто\"),String(energy::policy)+\"%\"):named(t(\"Saver\",\"Эконом\"),flag(energy::policy));"
+   "src/UiM9QuickPanel.inc:161: default:return energy::policy>1?named(t(\"Auto\",\"Авто\"),String(energy::policy)+\"%\"):named(t(\"Saver\",\"Эконом\"),flag(energy::policy));"
   ]
  },
  "86199342": {
@@ -13100,7 +13100,7 @@
   ],
   "where": [
    "src/UiServer.inc:84: else footer({{\"OK\",r==RowForward||r==RowReadOnly?t(\"Switch\",\"Переключить\"):t(\"Open\",\"Открыть\")},{\"^v\",t(\"Select\",\"Выбор\")},{\"ADV\",t(\"Advertise\",\"Объявить\")},{\"P\",t(\"Pet\",\"Питомец\")}});",
-   "src/UiM9Shade.inc:343: else if(!f)hints({{\"OK\",t(\"Switch\",\"Переключить\")},{\"<>\",t(\"Select\",\"Выбор\")},{\"S\",t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:343: else if(!f)hints({{\"OK\",t(\"Switch\",\"Переключить\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "954a4260": {
@@ -13391,7 +13391,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9QuickPanel.inc:119: if(bleActive()==was)notice(t(\"Bluetooth did not switch\",\"Bluetooth не переключился\"),warn);"
+   "src/UiM9QuickPanel.inc:108: if(bleActive()==was)notice(t(\"Bluetooth did not switch\",\"Bluetooth не переключился\"),warn);"
   ]
  },
  "9846071d": {
@@ -13602,7 +13602,7 @@
    "full"
   ],
   "where": [
-   "src/UiM9Shade.inc:373: String none=t(\"All caught up\",\"Новых нет\");int w=measure(none)+22,x=(W-w)/2;"
+   "src/UiM9Shade.inc:369: String none=t(\"All caught up\",\"Новых нет\");int w=measure(none)+22,x=(W-w)/2;"
   ]
  },
  "9a8267a9": {
@@ -15585,7 +15585,7 @@
   "where": [
    "src/Ui.cpp:1260: footer({{\"OK\",radarSound?t(\"Mute\",\"Без звука\"):t(\"Sound\",\"Звук\")},{\"<>\",t(\"Reset peak\",\"Сброс пика\")},{\"BACK\",t(\"List\",\"Список\")}});",
    "src/UiM9Mute.inc:20: label=on?String(t(\"Sound\",\"Звук\"))+\" · \"+flag(true):String(t(\"Mute\",\"Без звука\"));",
-   "src/UiM9QuickPanel.inc:170: case Sound:return named(t(\"Sound\",\"Звук\"),flag(config.sound));"
+   "src/UiM9QuickPanel.inc:160: case Sound:return named(t(\"Sound\",\"Звук\"),flag(config.sound));"
   ]
  },
  "b0b95fe8": {
@@ -16442,7 +16442,7 @@
    "shared"
   ],
   "where": [
-   "src/UiM9QuickPanel.inc:166: if(internet.state==Internet::Paused)return t(\"Paused\",\"Пауза\");",
+   "src/UiM9QuickPanel.inc:156: if(internet.state==Internet::Paused)return t(\"Paused\",\"Пауза\");",
    "src/Internet.cpp:484: case Paused:return portalActive()?tr(\"Paused: access point on\",\"Пауза: включена точка доступа\"):radar.active?tr(\"Paused: radar open\",\"Пауза: открыт радар\"):tr(\"Paused\",\"Пауза\");"
   ]
  },
@@ -21080,7 +21080,7 @@
   ],
   "where": [
    "src/Ui.cpp:1392: const char* names[]={tr(\"Name\",\"Имя\"),tr(\"Language\",\"Язык\"),tr(\"Brightness\",\"Яркость\"),tr(\"Sounds\",\"Звуки\"),tr(\"Auto lock\",\"Автоблокировка\"),tr(\"Dim screen\",\"Гасить экран\"),tr(\"GPS receiver\",\"Приёмник GPS\"),tr(\"UTC offse",
-   "src/UiM9Shade.inc:342: if(!f&&quickpanel::slider)hints({{\"<>\",t(\"Brightness\",\"Яркость\")},{\"^v\",t(\"Select\",\"Выбор\")},{\"S\",t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
+   "src/UiM9Shade.inc:342: if(!f&&quickpanel::slider)hints({{\"<>\",t(\"Brightness\",\"Яркость\")},{t(\"hold OK\",\"удерж. OK\").c_str(),t(\"Settings\",\"Настройки\")},{\"BACK\",t(\"Close\",\"Закрыть\")}});"
   ]
  },
  "ee5c952a": {

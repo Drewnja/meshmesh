@@ -339,8 +339,8 @@ void hints(std::initializer_list<Hint> list){
 }
 void foot(){
  Item* f=buttons?nullptr:find(focused);
- if(!f&&quickpanel::slider)hints({{"<>",t("Brightness","Яркость")},{"^v",t("Select","Выбор")},{"S",t("Settings","Настройки")},{"BACK",t("Close","Закрыть")}});
- else if(!f)hints({{"OK",t("Switch","Переключить")},{"<>",t("Select","Выбор")},{"S",t("Settings","Настройки")},{"BACK",t("Close","Закрыть")}});
+ if(!f&&quickpanel::slider)hints({{"<>",t("Brightness","Яркость")},{t("hold OK","удерж. OK").c_str(),t("Settings","Настройки")},{"BACK",t("Close","Закрыть")}});
+ else if(!f)hints({{"OK",t("Switch","Переключить")},{t("hold OK","удерж. OK").c_str(),t("Settings","Настройки")},{"BACK",t("Close","Закрыть")}});
  else if(tray)hints({{"OK",choice?t("Forever","Навсегда"):"8"+t(" h"," ч")},{"<>",t("Select","Выбор")},{"BACK",t("Cancel","Отмена")}});
  else{
   const bool wide=isOpen(*f);
@@ -362,12 +362,8 @@ void draw(){
  if(edge>Top)d.fillRect(0,Top,W,min(edge,Foot)-Top,bg);
  if(from+Quick>Top||quickpanel::unfinished)quickpanel::draw(from,buttons&&!closing);
  if(from+ListY>Top){
-  int right=308;
-  const String& url=quickpanel::portalUrl;
-  if(url.length()){textRight(right,from+Quick+14,url,accent);right-=measure(url)+12;}
-  String title=t("Notifications","Уведомления");
-  if(total)title+=" · "+String(total);
-  text(12,from+Quick+14,fit(title,right-12),dim);
+  text(12,from+Quick+14,t("Notifications","Уведомления"),dim);
+  if(total)textRight(308,from+Quick+14,String(total),dim,bold);
  }
  if(blank.v>.05f){uint32_t k=mo::alpha(blank.v);int y=from+Quick+42;
   String none=t("All caught up","Новых нет");int w=measure(none)+22,x=(W-w)/2;

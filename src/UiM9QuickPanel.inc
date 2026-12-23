@@ -26,7 +26,6 @@ bool animated(){return mo::enabled()&&!energy::active;}
 bool full(){return animated()&&mo::mode==mo::Full;}
 float eased(uint32_t at,uint32_t now,uint32_t ms){return mo::EaseOut(min(1.f,(now-at)/float(ms)));}
 bool searching(){return internet.enabled&&!internet.online()&&internet.state!=Internet::NoNetwork&&internet.state!=Internet::Paused;}
-bool networkSaved(){for(unsigned i=0;i<Internet::MaxSaved;i++)if(internet.savedName(i).length())return true;return false;}
 
 float wanted(int i){
  switch(i){
@@ -45,17 +44,8 @@ mo::Rect ringNow(uint32_t now){
  r.w=mo::lerp(ringFrom.w,ringTo.w,e);r.h=mo::lerp(ringFrom.h,ringTo.h,e);return r;
 }
 // Takes the values from the device, whoever changed them (a key, the page, the app); true: the block looks different.
-String portalUrl;
-uint32_t addressAt=0;
 bool sync(uint32_t now){
  bool changed=!primed;
- // Avoid a Wi-Fi stack call per frame. Refresh the lease even if the SSID is unchanged.
- if(!primed||seenState!=internet.state||seenSsid!=internet.ssid||now-addressAt>=2000){
-  addressAt=now;
-  String ip=internet.online()?internet.address():String();
-  String url=ip.length()&&ip!="0.0.0.0"?"http://"+ip:String();
-  if(portalUrl!=url){portalUrl=url;changed=true;}
- }
  for(int i=0;i<Tiles;i++){
   float v=wanted(i);
   if(!primed){from[i]=goal[i]=v;turnedAt[i]=now-1000;}
@@ -111,7 +101,6 @@ void switchWifi(){
  if(config.role!=RoleNormal){notice(t("Internet over Wi-Fi is off in this mode","Интернет по Wi-Fi выключен в этом режиме"),warn);return;}
  internet.setEnabled(!internet.enabled); // the client keeps modem sleep on for BLE and yields to the access point
  if(!internet.enabled)return;
- if(!networkSaved()){flush();shadeSettings(NetList);return;}
  if(portalActive())notice(t("Paused: access point on","Пауза: включена точка доступа"),warn);
 }
 void switchBle(){
@@ -121,10 +110,11 @@ void switchBle(){
 void settings(){
  flush();
  Page target=slider?Display:column==Wifi?(config.role==RoleNormal&&!internet.online()?NetList:Network):column==Ble?Network:column==Sound?TonesView:EnergyView;
- if(page==target){shadeSettings(target);return;} // its draft, editor or selection stays
- if(target==EnergyView)energy::draftPolicy=energy::policy;
- if(target==TonesView)tonesui::open();
- int row=slider||column==Ble?2:target==Network&&internet.online()?1:0; // Brightness; Bluetooth LE
+ int row=slider||column==Ble?2:target==Network&&internet.online()?1:0;
+ if(page!=target){
+  if(target==EnergyView)energy::draftPolicy=energy::policy;
+  if(target==TonesView)tonesui::open();
+ }
  shadeSettings(target);
  if(row&&page==target)selected=row;
 }
@@ -220,7 +210,7 @@ void draw(int y,bool focused){
 // false: the focus leaves the block (down from the brightness, or BACK).
 bool key(int k){
  if(k==KeyBack)return false;
- if(k=='s'||k=='S'){settings();return true;}
+ if(k==KeyHold){settings();return true;}
  if(slider){
   if(k==KeyDown)return false;
   if(k==KeyUp)slider=false;

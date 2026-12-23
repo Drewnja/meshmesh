@@ -45,9 +45,12 @@
   previewMotion(2);key(0x82);pass(8000);banner(false,"nothing yet");shade(false,"closed at first");count(0,"empty at first");
   press('n');shade(true,"N on Home");look("shade-empty");
   internet.enabled=true;internet.state=Internet::Online;internet.ssid="Home-WiFi";
-  look("shade-lan");press('s');must("\"page\":\"network\"","S shows the LAN credentials");
-  must("\"selected\":1","the connected network card");press(0x82);
+  look("shade-lan");press('s');shade(true,"S no longer opens settings");press(0xa3);
+  check(internet.enabled&&internet.online(),"hold does not toggle the connection");must("\"page\":\"network\"","hold OK shows the LAN credentials");
+  must("\"selected\":1","the connected network card");look("shade-network");press(0x82);
   internet.enabled=false;internet.state=Internet::Off;internet.ssid="";press('n');
+  press(13);shade(true,"short Wi-Fi press stays in the shade");check(internet.enabled,"Wi-Fi on");
+  press(13);shade(true,"short Wi-Fi press does not open a list");check(!internet.enabled,"Wi-Fi off");
   const bool radioBefore=bleActive(),soundBefore=config.sound;
   press(0xb7);press(13);check(bleActive()!=radioBefore,"BLE tile");press(13);
   press(0xb7);press(13);check(config.sound!=soundBefore,"sound tile");press(13);

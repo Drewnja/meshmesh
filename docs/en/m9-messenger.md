@@ -7,9 +7,10 @@ Press **M** on the home screen to toggle device sound. A crossed-out bell in the
 On Home press **N** or the single speech bubble. The bubble still switches input languages while typing. Press **@** (Sym + P) on Home for diagnostics.
 
 The top banner shows the author, conversation and text. Press the double bubble **MSG** while it is visible to open the message. Banners stay hidden when locked. Turning off popups still lets you review notifications in the shade.
-On your home network the shade shows the web address next to the notification heading. Select Wi-Fi and press **S** to see the address and password on the network card. Use HTTP on a trusted network. The address can change with the network and the password changes on reboot.
 
-- **Up / Down** move between tiles, brightness and messages. Select a tile with **Left / Right**, toggle it with **OK** or open settings with **S**. On the brightness bar use **Left / Right** to adjust the backlight.
+To connect from home, select the connected Wi-Fi tile in the shade and hold **OK**. The network card shows the web address and password. Use HTTP on a trusted network. The address can change with the network and the password changes on reboot.
+
+- **Up / Down** move between tiles, brightness and messages. Select a tile with **Left / Right**, toggle it with **OK** or hold **OK** to open its settings. On the brightness bar use **Left / Right** to adjust the backlight.
 - **OK** expands a stack. On an individual alert it opens the chat.
 - **Left** offers an eight-hour or permanent mute for the chat or entire channel. Restore alerts on the chat card.
 - **Right** dismisses the selected alert or a whole collapsed stack. The shade keeps up to 32 recent alerts since boot. Messages and read receipts stay intact.
