@@ -2,6 +2,12 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
+## My profile
+
+The My profile tile appears at the end of the home screen. It shows the device name and full MeshCore public key. Press **OK** to show the QR code. On the other phone, open the contact QR scanner in MeshCore One, check the name and key, then confirm. Press **Back** to return to the profile.
+
+The `meshcore://contact/add` link contains only the name, public key and node type. It omits location, channel keys and the private key. Showing the code sends no radio advertisement.
+
 ## Notification shade
 
 Press the single speech bubble below and to the left of the D-pad to toggle the shade in any app while unlocked. **N** also opens it on Home. Double-tap space to switch input languages. Press **@** (Sym + P) on Home for diagnostics.

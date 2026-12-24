@@ -1149,6 +1149,16 @@
   "ru": "Батарея садится",
   "text": "Baterai lemah"
  },
+ "f70b6fa8": {
+  "en": "GPS will take over after a fix",
+  "ru": "После GPS-фиксации карта перейдёт к ней",
+  "text": "GPS mengambil alih setelah fix"
+ },
+ "088500dd": {
+  "en": "Connections > Internet over Wi-Fi",
+  "ru": "Связь > Интернет по Wi-Fi",
+  "text": "Koneksi > Internet via Wi-Fi"
+ },
  "4dbd6570": {
   "en": "Downloading map...",
   "ru": "Загрузка карты из интернета...",
@@ -3743,6 +3753,16 @@
   "ru": "Файлы",
   "text": "Berkas"
  },
+ "aad48095": {
+  "en": "My profile",
+  "ru": "Мой профиль",
+  "text": "Profil saya"
+ },
+ "900b5be3": {
+  "en": "Share contact",
+  "ru": "Поделиться контактом",
+  "text": "Bagikan kontak"
+ },
  "dd66c77b": {
   "en": "Node access",
   "ru": "Управление узлом",
@@ -4306,16 +4326,6 @@
   "en": "Connect Wi-Fi or load a map",
   "ru": "Подключите Wi-Fi или загрузите карту",
   "text": "Sambungkan Wi-Fi atau muat peta"
- },
- "f70b6fa8": {
-  "en": "GPS will take over after a fix",
-  "ru": "После GPS-фиксации карта перейдёт к ней",
-  "text": "GPS mengambil alih setelah fix"
- },
- "088500dd": {
-  "en": "Connections > Internet over Wi-Fi",
-  "ru": "Связь > Интернет по Wi-Fi",
-  "text": "Koneksi > Internet via Wi-Fi"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -9057,6 +9067,11 @@
   "en": "To contacts",
   "ru": "В контакты",
   "text": "Ke kontak"
+ },
+ "c768259a": {
+  "en": "Public key",
+  "ru": "Открытый ключ",
+  "text": "Kunci publik"
  },
  "576dfcbc": {
   "en": "Paused: access point on",

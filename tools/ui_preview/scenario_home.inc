@@ -23,7 +23,9 @@ static void homeScenario(){
   if(off!=2)fail("two hidden by default");
   for(const char* s:{"chats quick nodes nav map radar spectrum packets wardrive people {games chess checkers sea pet dice solitaire} connect health settings gazette files trace",
     "trace settings -{My_tools files -packets radar} chats {empty} -map quick people -{games pet -chess dice checkers sea solitaire} nodes nav spectrum wardrive connect health gazette"}){
-   if(!appsParse(s,m,true)||std::string(appsText(m).c_str())!=s||std::string(appsText(s).c_str())!=s)fail("a saved layout changes when it is read");}
+   const std::string migrated=std::string(s)+" profile";
+   if(!appsParse(s,m,true)||std::string(appsText(m).c_str())!=migrated||std::string(appsText(s).c_str())!=migrated)fail("append profile to old layouts");
+   if(std::string(appsText(migrated.c_str()).c_str())!=migrated)fail("a saved layout changes when it is read");}
   appsParse("nodes -settings",m,false);for(unsigned i=0;i<uiAppCount;i++)if(m.hidden[i])fail("a layout of the user's hides nothing by itself");}
  uint8_t shown[AppEntriesMax];for(unsigned i=0,n=appsShown(shown);i<n;i++)if(!(shown[i]&AppFolder)&&(!strcmp(uiApps[shown[i]],"quick")||!strcmp(uiApps[shown[i]],"people")))fail("hidden tile on the home screen");
  const std::string standard=appsText("").c_str();

@@ -154,7 +154,19 @@ static void scenario(){
   key(13);expect("click leaves the list for the next game of its folder","\"page\":\"checkers\"");
   chessNet.remove(*g);}
 #else
- shot("role-boot");key(0x86);shot("home");key(0x81);shot("threads");key(13);shot("chat-public");key(0x86);
+ shot("role-boot");key(0x86);shot("home");
+#if defined(MM_BOARD_M9)
+ {
+  auto verify=[](const char* part){if(uiStatus().indexOf(part)<0){printf("FAIL profile: %s\n",part);exit(1);}};
+  String old=config.name;strlcpy(config.name,"Маяк + & #1",sizeof config.name);
+  tile("profile");key(13);verify("\"page\":\"profile\"");shot("my-profile");
+  key(13);verify("\"page\":\"contact_qr\"");shot("contact-qr");
+  strlcpy(config.name,"АБВГДЕЖЗИЙКЛ",sizeof config.name);shot("contact-qr-long");
+  key(0x86);verify("\"page\":\"profile\"");key(0x86);verify("\"app_id\":\"profile\"");
+  strlcpy(config.name,old.c_str(),sizeof config.name);key(0x82);
+ }
+#endif
+ key(0x81);shot("threads");key(13);shot("chat-public");key(0x86);
  // Channels: the list, a hashtag channel's card, a private channel and its card, adding one, an invitation.
  key(0xb6);shot("threads-channels");key(0xb7);shot("channel-hashtag");key(0x86);
  key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);shot("channel-private");key(0xb7);shot("channel-region");key(0xb4);key(0xb6);key(0xb6);key(13);shot("channel-leave");key(0x86);key(0x86);

@@ -80,7 +80,7 @@ const char* const uiApps[]={"chats","quick","nodes","nav","map","radar","spectru
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files","trace"
+ ,"files","trace","profile"
 #endif
  };
 const uint8_t uiAppCount=sizeof uiApps/sizeof *uiApps;
@@ -90,7 +90,7 @@ enum Page {Home,Threads,Chat,Map,Nodes,Sensors,Settings,Radio,Display,Network,Di
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView,TraceView,EnergyView,TonesView,AdvancedView
+ ,FilesView,TraceView,EnergyView,TonesView,AdvancedView,ProfileView,ContactQr
 #endif
  };
 const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settings","radio","display","network","diagnostics","help","library","node","radar","homing","motion","solitaire","internet","chess","chess_pick","chess_board","role","server","channel_add","channel","chess_tour","chess_tour_new","pet","dice","remote","quick","people","wardrive","folder","checkers","sea","duel_pick","checkers_board","sea_board","spectrum","packets"
@@ -98,7 +98,7 @@ const char* pageNames[]={"home","threads","chat","map","nodes","sensors","settin
  ,"gazette"
 #endif
 #if defined(MM_BOARD_M9)
- ,"files","trace","energy","tones","advanced"
+ ,"files","trace","energy","tones","advanced","profile","contact_qr"
 #endif
  };
 enum Key {Enter=13,Erase=8,KeyMsg=0x81,KeyHome=0x82,KeyAt=0x83,KeyAdv=0x84,KeyMap=0x85,KeyBack=0x86,KeyGps=0x87,KeyMic=0x88,KeySet=0x90,KeyHold=0xa3,KeyLeft=0xb4,KeyUp=0xb5,KeyDown=0xb6,KeyRight=0xb7};
@@ -631,6 +631,8 @@ String title(){
  case EnergyView:return t("Battery saver","Энергосбережение");
  case FilesView:return t("Files","Файлы");
  case TraceView:return field::traceui::title();
+ case ProfileView:return t("My profile","Мой профиль");
+ case ContactQr:return t("Share contact","Поделиться контактом");
  case Remote:{auto* p=focusedPeer();return p&&(p->type==2||p->type==3)?t("Node access","Управление узлом"):t("Saved route","Сохранённый путь");}
 #endif
 #endif
@@ -737,6 +739,7 @@ void appTiles(AppTile* out,uint32_t mask=UINT32_MAX){
 #if defined(MM_BOARD_M9)
   []()->AppTile{return {IcFolder,warn,t("Files","Файлы"),"SD · LAN",0};},
   []()->AppTile{return {IcMesh,violet,t("Trace Path","Трассировка"),t("Repeater route","Маршрут через репитеры"),0};},
+  []()->AppTile{return {IcPerson,accent,t("My profile","Мой профиль"),config.name,0};},
 #endif
  };
  static_assert(sizeof make/sizeof *make==uiAppCount,"a tile for every app ID");
@@ -820,7 +823,7 @@ void openApp(uint8_t app,int folder){
  ,Gazette
 #endif
 #if defined(MM_BOARD_M9)
- ,FilesView,TraceView
+ ,FilesView,TraceView,ProfileView
 #endif
  }; // as uiApps
  static_assert(sizeof pages/sizeof *pages==sizeof uiApps/sizeof *uiApps,"a page for every app ID");
@@ -1711,6 +1714,7 @@ static unsigned editLimit(){
 #if defined(MM_BOARD_M9)
 String keyboard(int key);bool toggleLastCase(String&);void toggleLanguage();bool spaceSwitch(String&,int);
 #include "UiM9Files.inc"
+#include "UiM9Profile.inc"
 #if defined(MM_M9_PANEL_LAB)
 #include "UiM9Idle.inc"
 #endif
@@ -1755,6 +1759,7 @@ void draw(){
  case EnergyView:energy::draw();break;
  case AdvancedView:advanced::draw();break;
  case FilesView:filesui::draw();break;
+ case ProfileView:case ContactQr:myProfile::draw();break;
  case TraceView:field::traceui::draw();break;
 #endif
  case Home:drawHome();break;case Threads:drawThreads();break;case Chat:drawChat();break;case Map:
@@ -2244,6 +2249,11 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==Gazette&&field::paperKey(key))return;
  if(page==WardriveView&&wdui::key(key))return; // before the stack of returns: BACK leaves its layers first
  if(page==Map&&field::mapKey(key))return;
+ if(page==ProfileView&&(key==Enter||key==KeyRight)){
+  if(meshRadio.publicKeyText().length()==64)change(ContactQr);else notice(t("Unavailable","Недоступен"),warn);
+  return;
+ }
+ if(page==ContactQr&&(key==KeyBack||key==KeyLeft||key==Enter)){change(ProfileView,true);return;}
  if(page==TraceView&&field::traceui::key(key))return;
 #endif
  if(key==KeyHome){change(homePage());return;}if(config.role!=RoleNormal&&(key==KeyMsg||key==KeyMap)){notice(t("Not in this mode: Settings > Device mode","Недоступно в этом режиме: Настройки > Режим работы"),warn);return;}if(key==KeyMsg){change(Threads);return;}if(key==KeyMap){if(page!=Chat||!openMessagePath(chatOffset))change(Map);return;}if(key==KeySet){change(Settings);return;}if(key==KeyAdv){if(page==Threads){markAllRead();return;}if(page==Chat&&channels::isChannel(recipient)){channelReply(chatOffset);return;}bool sent=meshRadio.sendHello();notice(sent?t("Node announced","Узел объявлен"):t("Announcement failed","Не удалось объявить узел"),sent?ok:bad);return;}

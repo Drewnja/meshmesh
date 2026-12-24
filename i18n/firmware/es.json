@@ -1149,6 +1149,16 @@
   "ru": "Батарея садится",
   "text": "Batería baja"
  },
+ "f70b6fa8": {
+  "en": "GPS will take over after a fix",
+  "ru": "После GPS-фиксации карта перейдёт к ней",
+  "text": "Con posición GPS, el mapa la seguirá"
+ },
+ "088500dd": {
+  "en": "Connections > Internet over Wi-Fi",
+  "ru": "Связь > Интернет по Wi-Fi",
+  "text": "Conexiones > Internet por Wi-Fi"
+ },
  "4dbd6570": {
   "en": "Downloading map...",
   "ru": "Загрузка карты из интернета...",
@@ -3754,6 +3764,16 @@
   "ru": "Файлы",
   "text": "Archivos"
  },
+ "aad48095": {
+  "en": "My profile",
+  "ru": "Мой профиль",
+  "text": "Mi perfil"
+ },
+ "900b5be3": {
+  "en": "Share contact",
+  "ru": "Поделиться контактом",
+  "text": "Compartir contacto"
+ },
  "dd66c77b": {
   "en": "Node access",
   "ru": "Управление узлом",
@@ -4323,16 +4343,6 @@
   "en": "Connect Wi-Fi or load a map",
   "ru": "Подключите Wi-Fi или загрузите карту",
   "text": "Conecta Wi-Fi o carga un mapa"
- },
- "f70b6fa8": {
-  "en": "GPS will take over after a fix",
-  "ru": "После GPS-фиксации карта перейдёт к ней",
-  "text": "Con posición GPS, el mapa la seguirá"
- },
- "088500dd": {
-  "en": "Connections > Internet over Wi-Fi",
-  "ru": "Связь > Интернет по Wi-Fi",
-  "text": "Conexiones > Internet por Wi-Fi"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -9083,6 +9093,11 @@
   "en": "To contacts",
   "ru": "В контакты",
   "text": "A contactos"
+ },
+ "c768259a": {
+  "en": "Public key",
+  "ru": "Открытый ключ",
+  "text": "Clave pública"
  },
  "576dfcbc": {
   "en": "Paused: access point on",
