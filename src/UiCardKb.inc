@@ -79,6 +79,13 @@ unsigned kbInbox(KbThread* rows){
   uint64_t id=meshRadio.channelList[i].id;unsigned row=0;while(row<n&&rows[row].id!=id)row++;
   if(row==n)rows[n++]={id,-1,0};
  }
+ // Favourite contacts not written to yet.
+ unsigned order[MAX_CONTACTS],k=sortedNodes(order);
+ for(unsigned i=0;i<k&&n<KbInboxMax;i++){
+  const Peer& p=meshRadio.peers[order[i]];if(!p.favorite)break;if(p.type!=1)continue;
+  unsigned row=0;while(row<n&&rows[row].id!=p.id)row++;
+  if(row==n)rows[n++]={p.id,-1,0};
+ }
  return n;
 }
 unsigned kbInboxIndex(const KbThread* rows,unsigned n){
@@ -92,6 +99,18 @@ const ChatMessage* kbInboxMessage(){
 void kbMoveInbox(int step){
  KbThread rows[KbInboxMax];unsigned n=kbInbox(rows);if(!n)return;
  int i=constrain(int(kbInboxIndex(rows,n))+step,0,int(n)-1);kbInboxSelected=rows[i].id;
+}
+void drawStar(int x,int y,uint16_t ink){
+ static const uint8_t star[]={0x10,0x38,0xfe,0x7c,0x38,0x6c,0x44};hardware.canvas->drawBitmap(x,y,star,7,7,ink);
+}
+// Favourites: the node shown on Nodes (any type), the contact or room of the chat chosen in the inbox.
+const Peer* favoriteTarget(){return page==Nodes?shownNode():page==Messages&&kbMode?meshRadio.findContact(kbInboxSelected):nullptr;}
+String favoriteItem(){const Peer* p=favoriteTarget();return p&&p->favorite?t("Unfavorite","Убрать из избр."):t("Add to favorites","В избранное");}
+void toggleFavorite(){
+ const Peer* p=favoriteTarget();if(!p)return;uint64_t id=p->id;bool on=!p->favorite;
+ if(!meshRadio.setFavorite(id,on)){notice(t("Not saved","Не сохранено"));return;}
+ notice(on?t("Added to favorites","В избранном"):t("Not a favorite now","Убрано из избранного"));
+ if(page==Nodes){unsigned order[MAX_CONTACTS],n=sortedNodes(order);for(unsigned i=0;i<n;i++)if(meshRadio.peers[order[i]].id==id)nodeIndex=i;} // it moved in the list
 }
 void kbReadChat(){if(kbMarkRead(composeTo))kbSaveMarks();}
 void kbOpenInboxChat(){
@@ -107,7 +126,8 @@ void drawKbInbox(){
   int space=badge.length()?width(badge,small)+8:0;
   String name=kbChatName(row.id);
   if(channels::isChannel(row.id)&&row.id!=meshmesh::Broadcast&&!name.startsWith("#"))name="#"+name;
-  say(2,y+7,fitted(name,122-space,small),small,ink);
+  const Peer* p=meshRadio.findContact(row.id);bool star=p&&p->favorite;if(star)drawStar(2,y+1,ink);
+  say(star?11:2,y+7,fitted(name,(star?113:122)-space,small),small,ink);
   if(space){
    bool quiet=kbQuiet(row.id); // a muted chat: only the outline
    if(quiet)hardware.canvas->drawRoundRect(126-space,y+1,space,9,3,ink);else hardware.canvas->fillRoundRect(126-space,y+1,space,9,3,ink);

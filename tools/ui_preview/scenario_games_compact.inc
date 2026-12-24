@@ -50,6 +50,9 @@
 #if defined(MM_JOYSTICK)
   key(0xb6);key(0xb6);snap("node-checkers");key(0xb6);snap("node-sea");
 #else
+#if defined(MM_FAVORITES)
+  key(13); // "Add to favorites" stands before the games
+#endif
   key(13);key(13);snap("node-checkers");key(13);snap("node-sea");
 #endif
   previewSent.clear();key(run);must(has("\"page\":\"sea\"")&&has("\"duel_game\""),"the invitation opens its game");
@@ -64,6 +67,9 @@
 #if defined(MM_JOYSTICK)
   key(0xb6);key(0xb6);
 #else
+#if defined(MM_FAVORITES)
+  key(13);
+#endif
   key(13);key(13);
 #endif
   key(run);Duel* declined=latest(Duel::Checkers);must(declined&&declined->state==Duel::Inviting&&has("\"page\":\"checkers\""),"a checkers invitation");snap("checkers-invited");

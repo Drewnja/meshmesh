@@ -1,5 +1,11 @@
 # MeshMesh verification
 
+> **Favourite nodes on the Heltec V4** (24 December 2026, branch `heltec-v4-slidekb`, `docs/en/slidekb.md`). On the board (image
+> `CFD5BC826FAB…`, boots 91 and 92): settings, key, channels and 64 messages kept after the installation; `favorite` over USB for a
+> repeater and a chat contact, both marks survived a restart and were then cleared. On the computer: the `heltec` scenario (ru/en),
+> `gat562`, `t114`, `m9`, `tests/companion_host/run.sh` (7061 checks), builds of `heltec_v4` (2861233 bytes), `heltec_v4_r8`,
+> `heltec_t114`. After the installation the user confirmed that everything works; the mark in the MeshCore One app was not reported separately.
+
 > **SlideKB chat: reactions, notifications of a chat, finding messages and the phone queue** (24 December 2026, branch
 > `heltec-v4-slidekb`; taken from `m9-messenger`, `docs/en/slidekb.md`). A V4 bug is fixed: after a restart the whole restored
 > history counted as unread, because the marks were kept in memory only. Checked on the computer: the `heltec` scenario in

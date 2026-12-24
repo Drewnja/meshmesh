@@ -126,6 +126,11 @@ int main(){
  auto l=list(1799999999);CHECK(l.first==2&&l.second==1799999999);l=list(1799999999);CHECK(l.first==0&&l.second==0);
  core.table[0].lastmod=1800005000;l=list(1799999999);CHECK(l.first==1&&l.second==1800005000);l=list(0);CHECK(l.first==2);
  disconnected(LinkBle);open.connect();CHECK(list(1800005000).first==2&&list(1800005000).first==0);
+ // Favourites: the frame has the user's mark, not the protection bit; the app's edit sets and clears it.
+ auto frame=[&](const ContactInfo& c){auto v=ask("\x04"+le(0));for(auto& f:v)if(f[0]==RespContact&&!memcmp(f.data()+1,c.id.pub_key,32))return f;CHECK(false);return Bytes();};
+ core.table[1].flags=5;CHECK(frame(core.table[1])[34]==4);meshRadio.contact(aliasOf(core.table[1].id.pub_key))->favorite=true;CHECK(frame(core.table[1])[34]==5);
+ {Bytes edit=frame(core.table[1]);edit[0]=9;edit[34]=4;CHECK(ask(edit)[0][0]==RespOk);CHECK(!meshRadio.contact(aliasOf(core.table[1].id.pub_key))->favorite);
+  edit[34]=5;CHECK(ask(edit)[0][0]==RespOk);CHECK(meshRadio.contact(aliasOf(core.table[1].id.pub_key))->favorite);}
  auto gone=ask("\x0f"+Bytes((char*)anna.id.pub_key,32));CHECK(gone[0][0]==RespOk);
  // A burst of pushes never pushes out a reply.
  for(int i=0;i<20;i++)appLink::advert(anna,false);command((const uint8_t*)"\x0a",1,LinkBle);auto v=drain();CHECK(v.size()==6&&v.back()[0]==RespNoMore);

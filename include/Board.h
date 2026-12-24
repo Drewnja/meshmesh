@@ -177,6 +177,8 @@
 // (CompanionQueue.h), and outgoing ones remember their time on air, which reactions name them by (UiKbChat.inc).
 #if defined(MM_CARDKB)
 #define MM_APP_QUEUE 1
+// Favourite nodes marked on the device or by a companion app (Peer::favorite, /meshmesh/favorites.bin).
+#define MM_FAVORITES 1
 #endif
 // More keys than one button: the joystick, or the keyboard while it is plugged in.
 #if defined(MM_JOYSTICK) || defined(MM_CARDKB)

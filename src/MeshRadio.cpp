@@ -211,6 +211,9 @@ class MeshCoreBackend:public BaseChatMesh {
  uint32_t protectedAt=0;
  bool keep(uint64_t id,uint8_t type){
   if(type==ADV_TYPE_CHAT)return true;
+#if defined(MM_FAVORITES)
+  if(const Peer* p=owner.contact(id))if(p->favorite)return true;
+#endif
   for(unsigned i=0;i<owner.historyCount;i++){auto& m=owner.history[i];if(m.source==id||m.destination==id)return true;}
   for(auto& g:chessNet.matches)if(g.state!=ChessMatch::Free&&g.peer==id)return true;
   if(duels.playsWith(id))return true;
@@ -355,9 +358,41 @@ class MeshCoreBackend:public BaseChatMesh {
    if(found&&hardware.fsOk&&p.isKey("contacts")&&(!fromNvs||writeStored(ContactsFile,ContactsTemp,blob,sizeof(*blob))))p.remove("contacts");
    if(found)for(unsigned i=0;i<blob->count;i++){auto& saved=blob->contacts[i];if(!mesh::Packet::isValidPathLen(saved.pathLength)&&saved.pathLength!=OUT_PATH_UNKNOWN)continue;ContactInfo c={};c.id=mesh::Identity(saved.key);memcpy(c.name,saved.name,32);c.name[31]=0;if(!meshmesh::validUtf8((const uint8_t*)c.name,strlen(c.name)))continue;c.type=saved.type;c.out_path_len=saved.pathLength;memcpy(c.out_path,saved.path,64);c.last_advert_timestamp=saved.advert;c.lastmod=min(saved.advert,coreRtc.getCurrentTime());c.gps_lat=saved.lat;c.gps_lon=saved.lon;addContact(c);updateContact(c,false);} // last advert: the order of replacement
    delete blob;
-  }p.end();begin();return true;
+  }p.end();
+#if defined(MM_FAVORITES)
+  loadFavorites();
+#endif
+  begin();return true;
  }
- void saveContacts(){ContactBlob* blob=new ContactBlob;blob->count=min(getNumContacts(),MAX_CONTACTS);for(unsigned i=0;i<blob->count;i++){ContactInfo c;if(!getContactByIdx(i,c))continue;auto& dest=blob->contacts[i];memcpy(dest.key,c.id.pub_key,32);memcpy(dest.name,c.name,32);dest.type=c.type;dest.pathLength=c.out_path_len;memcpy(dest.path,c.out_path,64);dest.advert=c.last_advert_timestamp;dest.lat=c.gps_lat;dest.lon=c.gps_lon;}mesh::Utils::sha256(blob->hash,32,(const uint8_t*)blob,offsetof(ContactBlob,hash));
+#if defined(MM_FAVORITES)
+ // The user's mark is Peer::favorite, apart from bit 0 of ContactInfo::flags, which here protects every chat contact.
+ struct Favorites {uint32_t version=1,count=0;uint64_t ids[MAX_CONTACTS]={};uint8_t hash[32]={};};
+ uint8_t savedFavorites[32]={}; // the hash of what storage holds: written only when the list changes
+ void loadFavorites(){
+  std::unique_ptr<Favorites> f(new Favorites);uint8_t digest[32];
+  if(!readStored("/meshmesh/favorites.bin","/meshmesh/favorites.tmp",f.get(),sizeof *f))return;
+  mesh::Utils::sha256(digest,32,(const uint8_t*)f.get(),offsetof(Favorites,hash));if(f->version!=1||f->count>MAX_CONTACTS||memcmp(digest,f->hash,32))return;
+  memcpy(savedFavorites,digest,32);for(unsigned i=0;i<f->count;i++)if(Peer* p=owner.contact(f->ids[i]))p->favorite=true;
+ }
+ bool saveFavorites(){
+  std::unique_ptr<Favorites> f(new Favorites);for(unsigned i=0;i<owner.peerCount;i++)if(owner.peers[i].favorite)f->ids[f->count++]=owner.peers[i].id;
+  static const uint8_t none[32]={};if(!f->count&&!memcmp(savedFavorites,none,32))return true;
+  mesh::Utils::sha256(f->hash,32,(const uint8_t*)f.get(),offsetof(Favorites,hash));if(!memcmp(f->hash,savedFavorites,32))return true;
+  if(!writeStored("/meshmesh/favorites.bin","/meshmesh/favorites.tmp",f.get(),sizeof *f))return false;
+  memcpy(savedFavorites,f->hash,32);return true;
+ }
+ bool setFavorite(Peer& p,bool on){
+  if(p.favorite==on)return true;ContactInfo* c=lookupContactByPubKey(p.publicKey,32);if(!c)return false;
+  p.favorite=on;if(!saveFavorites()){p.favorite=!on;return false;}
+  if(on)c->flags|=1;c->lastmod=coreRtc.getCurrentTime(); // the app's next partial list has it
+  appLink::keyEvent(0x80,p.publicKey);return true; // as after an advert: the app reads the contact again
+ }
+#endif
+ void saveContacts(){
+#if defined(MM_FAVORITES)
+  saveFavorites();
+#endif
+  ContactBlob* blob=new ContactBlob;blob->count=min(getNumContacts(),MAX_CONTACTS);for(unsigned i=0;i<blob->count;i++){ContactInfo c;if(!getContactByIdx(i,c))continue;auto& dest=blob->contacts[i];memcpy(dest.key,c.id.pub_key,32);memcpy(dest.name,c.name,32);dest.type=c.type;dest.pathLength=c.out_path_len;memcpy(dest.path,c.out_path,64);dest.advert=c.last_advert_timestamp;dest.lat=c.gps_lat;dest.lon=c.gps_lon;}mesh::Utils::sha256(blob->hash,32,(const uint8_t*)blob,offsetof(ContactBlob,hash));
   // Only 24-contact builds fall back to NVS; larger lists require MeshMesh LittleFS.
   bool saved=writeStored(ContactsFile,ContactsTemp,blob,sizeof(*blob));
 #if MAX_CONTACTS<=24
@@ -433,6 +468,9 @@ bool MeshRadio::removeContact(uint64_t id){
  Peer* p=contact(id);if(!p||!core)return false;for(auto& wait:pending)if(wait.active&&wait.message.destination==id)return false;
  if(!core->forget(p->publicKey))return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;peers[peerCount]={};dirty=true;return true;
 }
+#if defined(MM_FAVORITES)
+bool MeshRadio::setFavorite(uint64_t id,bool on){Peer* p=contact(id);if(!p||!core||!core->setFavorite(*p,on))return false;dirty=true;return true;}
+#endif
 Peer* MeshRadio::contact(uint64_t id){for(unsigned i=0;i<peerCount;i++)if(peers[i].id==id)return &peers[i];return nullptr;}
 void MeshRadio::begin(){
  nodeId=ESP.getEfuseMac();loadChannels();

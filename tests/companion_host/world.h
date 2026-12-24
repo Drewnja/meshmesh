@@ -35,7 +35,7 @@ struct Packet {
 struct Utils {static void sha256(uint8_t* out,size_t n,const uint8_t* a,size_t,const uint8_t*,size_t){memset(out,a[5],n);}};
 }
 struct ContactInfo {mesh::Identity id;char name[32]={};uint8_t type=0,flags=0,out_path_len=255,out_path[64]={};uint32_t last_advert_timestamp=0,lastmod=0;int32_t gps_lat=0,gps_lon=0;};
-struct Peer {uint64_t id=0;char name[25]={};uint8_t publicKey[32]={},type=0;};
+struct Peer {uint64_t id=0;char name[25]={};uint8_t publicKey[32]={},type=0;bool favorite=false;};
 struct ChatMessage {
  uint64_t source=0,destination=meshmesh::Broadcast;uint32_t session=0,id=0,timestamp=0,sentStamp=0;bool app=false;
  char name[25]={},text[161]={};bool outgoing=false;uint8_t protocol=2;bool game=false;

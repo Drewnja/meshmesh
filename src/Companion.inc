@@ -184,7 +184,11 @@ struct CompanionCore {
  void clearLink(){outHead=outCount=0;listing=false;scope=0;}
 #endif
  void contactFrame(uint8_t code,const ContactInfo& c){
-  start(code);put(c.id.pub_key,32);u8(c.type);u8(c.flags);u8(c.out_path_len);put(c.out_path,MAX_PATH_SIZE);field(c.name,32);
+  uint8_t flags=c.flags;
+#if defined(MM_FAVORITES)
+  {const Peer* p=meshRadio.contact(aliasOf(c.id.pub_key));flags=(flags&~1)|(p&&p->favorite?1:0);} // bit 0 of ours protects a contact from replacement
+#endif
+  start(code);put(c.id.pub_key,32);u8(c.type);u8(flags);u8(c.out_path_len);put(c.out_path,MAX_PATH_SIZE);field(c.name,32);
   u32(c.last_advert_timestamp);u32(c.gps_lat);u32(c.gps_lon);u32(c.lastmod);
  }
 #if defined(MM_APP_QUEUE)
@@ -339,6 +343,9 @@ struct CompanionCore {
   if(old){old->type=c.type;old->flags=c.flags;old->out_path_len=c.out_path_len;memcpy(old->out_path,c.out_path,MAX_PATH_SIZE);memcpy(old->name,c.name,32);
    old->last_advert_timestamp=c.last_advert_timestamp;old->gps_lat=c.gps_lat;old->gps_lon=c.gps_lon;old->lastmod=lastmod;core()->updateContact(*old,false);}
   else{c.lastmod=lastmod;if(!core()->addContact(c)){err(ErrTableFull);return;}core()->updateContact(c,false);}
+#if defined(MM_FAVORITES)
+  if(Peer* p=meshRadio.contact(aliasOf(c.id.pub_key)))p->favorite=c.flags&1; // saved with the contacts
+#endif
   core()->contactsDue=millis()+2000;ok();
  }
  void stats(uint8_t type){

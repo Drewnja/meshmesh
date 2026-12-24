@@ -1,5 +1,8 @@
 // Radio actions added by the UI; kept here so the preview links.
 bool MeshRadio::resetPath(uint64_t id){Peer* p=contact(id);if(!p)return false;p->pathLength=255;return true;}
+#if defined(MM_FAVORITES)
+bool MeshRadio::setFavorite(uint64_t id,bool on){Peer* p=contact(id);if(!p)return false;p->favorite=on;return true;}
+#endif
 bool MeshRadio::removeContact(uint64_t id){Peer* p=contact(id);if(!p)return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;return true;}
 void Hardware::ping(uint16_t,uint16_t){}
 // Signal radar: synthetic sweep results; the table and trend logic are the real src/RadarModel.cpp.

@@ -93,8 +93,15 @@ Menu items that exist only with the keyboard:
 |---|---|---|
 | home, “Messages” | “Find chat…” | a search line over the channels and chat contacts, from two letters also over message text; Enter opens the chat, for a found message — at it |
 | “Nodes” | “Find node…” | a search over every node (repeaters and rooms too); Enter shows the chosen node |
+| “Nodes”, “Messages” | “Add to favorites” / “Unfavorite” | favourites: on Nodes — any node shown (contact, repeater, room), in the chats — the contact or room of the chosen chat |
 | home | “Join #channel…” | the name of a MeshCore hashtag channel (`#` is already there); Enter joins, the key comes from the name |
 | “Settings” | “Node name…” | edit the name (up to 24 bytes) with the same `set` command the web page uses |
+
+Favourite nodes have a star and come first on “Nodes”; a favourite chat contact is in the chats before its first message,
+and a new node never replaces a favourite in a full contact list. The item also works without the keyboard (the menu of
+“Nodes”, PRG held). The mark (`Peer::favorite`, `MM_FAVORITES`) is kept in `/meshmesh/favorites.bin` and shared with the
+MeshCore app, which sees it in the contact and can set or clear it. Over USB: `favorite NODE_ID [on|off]`; `nodes` has
+`favorite`. Before, the app saw every chat contact as a favourite: the board sent its own protection from replacement.
 
 The search ignores case and `#`, lists names that start with the typed text first, then those where a word starts with
 it, then other matches. Latin letters also find Cyrillic names by transliteration: `dru` — “Друзья”, `igor` — “Игорь”

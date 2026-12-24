@@ -59,6 +59,9 @@ struct Peer {
   float rssi=0,snr=0,latitude=0,longitude=0;
   uint8_t hops=0;bool position=false,heard=false;
   uint8_t publicKey[32]={},type=0,pathLength=255;
+#if defined(MM_FAVORITES)
+  bool favorite=false;
+#endif
 };
 class MeshRadio {
  public:
@@ -116,6 +119,9 @@ class MeshRadio {
   uint32_t diagnosticRx=0;bool busy() const;void cancelPending();void restoreHistory();void trimHistory();
   static bool clockSet();
   bool resetPath(uint64_t id);bool removeContact(uint64_t id);
+#if defined(MM_FAVORITES)
+  bool setFavorite(uint64_t id,bool on); // false: no such node, a server mode or the storage failed (nothing changes)
+#endif
   String idText(uint64_t id) const;String publicKeyText() const;
   // The node key signs rated chess results (ChessRating.h): nullptr / false before the identity is loaded.
   String privateKeyText() const;int restoreKey(const String& hex); // backup: the node key (docs/backup.md)

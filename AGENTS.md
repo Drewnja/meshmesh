@@ -518,6 +518,8 @@ littlefs v1) — там код заводской Meshtastic T114 (`foreignCode`
 `MM_APP_QUEUE` (`include/Board.h`, сейчас = `MM_CARDKB`): очередь companion на 256 кадров в PSRAM с копией `/meshmesh/app.queue`
 (`include/CompanionQueue.h`), MeshCore One получает написанное на плате в каналы и комнаты; остальные платы — прежний путь в `#else`
 `src/Companion.inc`. Проверки: `sh tests/companion_host/run.sh`, `sh tests/reactions_host.sh`, `tools/ui_preview/build.sh heltec`.
+Избранное (`MM_FAVORITES`, сейчас = `MM_CARDKB`): отметка пользователя — только `Peer::favorite` (`/meshmesh/favorites.bin`, меню «Узлов» и
+чатов, USB `favorite`); бит 0 `ContactInfo::flags` — внутренняя защита от замены, приложению вместо него отдаётся отметка.
 Из M9 не взято: архив на SD, карты, поездки Wardrive (на V4 нет SD). На железе не проверено.
 
 ## Анимации OLED (ветка heltec-v4-slidekb)

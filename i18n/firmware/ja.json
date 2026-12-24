@@ -4202,6 +4202,31 @@
   "ru": "Wi-Fi-клиент выключен",
   "text": "Wi-Fiクライアント オフ"
  },
+ "84cd22d0": {
+  "en": "Unfavorite",
+  "ru": "Убрать из избр.",
+  "text": "お気に入り解除"
+ },
+ "962b8723": {
+  "en": "Add to favorites",
+  "ru": "В избранное",
+  "text": "お気に入り追加"
+ },
+ "3ee60de4": {
+  "en": "Not saved",
+  "ru": "Не сохранено",
+  "text": "保存できません"
+ },
+ "963dd627": {
+  "en": "Added to favorites",
+  "ru": "В избранном",
+  "text": "追加しました"
+ },
+ "c218a777": {
+  "en": "Not a favorite now",
+  "ru": "Убрано из избранного",
+  "text": "解除しました"
+ },
  "935b8f1c": {
   "en": "Tab: menu",
   "ru": "Tab: меню",
@@ -4217,11 +4242,6 @@
   "ru": "Клавиатура отключена",
   "text": "キーボード未接続"
  },
- "91c52b1a": {
-  "en": "No matches",
-  "ru": "Не найдено",
-  "text": "該当なし"
- },
  "d56a7f6c": {
   "en": "charge it",
   "ru": "зарядите батарею",
@@ -4231,6 +4251,26 @@
   "en": "charge it or hold PRG",
   "ru": "зарядка или удержать PRG",
   "text": "充電かPRG長押し"
+ },
+ "5ec64b15": {
+  "en": "Battery empty",
+  "ru": "Батарея разряжена",
+  "text": "電池切れ"
+ },
+ "9bbb6f89": {
+  "en": "Battery low",
+  "ru": "Батарея села",
+  "text": "電池残量低下"
+ },
+ "91c52b1a": {
+  "en": "No matches",
+  "ru": "Не найдено",
+  "text": "該当なし"
+ },
+ "bae74430": {
+  "en": "Draft kept",
+  "ru": "Черновик сохранён",
+  "text": "下書きを保存"
  },
  "26b9fa6e": {
   "en": "Type a channel name",
@@ -4247,21 +4287,6 @@
   "ru": "Имя: ",
   "text": "名前: "
  },
- "5ec64b15": {
-  "en": "Battery empty",
-  "ru": "Батарея разряжена",
-  "text": "電池切れ"
- },
- "9bbb6f89": {
-  "en": "Battery low",
-  "ru": "Батарея села",
-  "text": "電池残量低下"
- },
- "bae74430": {
-  "en": "Draft kept",
-  "ru": "Черновик сохранён",
-  "text": "下書きを保存"
- },
  "ebec45ad": {
   "en": "To: ",
   "ru": "Кому: ",
@@ -4276,6 +4301,16 @@
   "en": "Enter: choose  Esc: back",
   "ru": "Enter: выбор  Esc: назад",
   "text": "Enter: 選択  Esc: 戻る"
+ },
+ "c12390ab": {
+  "en": "Find chat...",
+  "ru": "Найти чат...",
+  "text": "チャットを検索..."
+ },
+ "dd6d3e0d": {
+  "en": "Find node...",
+  "ru": "Найти узел...",
+  "text": "ノードを検索..."
  },
  "00d8d6c6": {
   "en": "Join a #channel",
@@ -4296,16 +4331,6 @@
   "en": "Enter: OK  Esc: back",
   "ru": "Enter: OK  Esc: назад",
   "text": "Enter: OK  Esc: 戻る"
- },
- "c12390ab": {
-  "en": "Find chat...",
-  "ru": "Найти чат...",
-  "text": "チャットを検索..."
- },
- "dd6d3e0d": {
-  "en": "Find node...",
-  "ru": "Найти узел...",
-  "text": "ノードを検索..."
  },
  "1702b0af": {
   "en": "Join #channel...",
@@ -8297,11 +8322,6 @@
   "en": "hold: send",
   "ru": "держ: слать",
   "text": "長押し：送信"
- },
- "3ee60de4": {
-  "en": "Not saved",
-  "ru": "Не сохранено",
-  "text": "保存できません"
  },
  "44e1f85a": {
   "en": "As in settings",

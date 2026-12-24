@@ -219,9 +219,13 @@ bool distanceTo(const Peer& p,float& metres,float& bearing){
  if(!p.position||!hardware.gpsFix())return false;double la1=hardware.gps.location.lat()*M_PI/180,la2=p.latitude*M_PI/180,dl=(p.longitude-hardware.gps.location.lng())*M_PI/180;
  double a=sin((la2-la1)/2)*sin((la2-la1)/2)+cos(la1)*cos(la2)*sin(dl/2)*sin(dl/2);metres=12742000*atan2(sqrt(a),sqrt(1-a));bearing=fmod(atan2(sin(dl)*cos(la2),cos(la1)*sin(la2)-sin(la1)*cos(la2)*cos(dl))*180/M_PI+360,360);return true;
 }
-// Nodes, most recently heard first.
+// Nodes, most recently heard first (favourites before the others).
 unsigned sortedNodes(unsigned* order){unsigned n=meshRadio.peerCount;uint32_t now=millis();for(unsigned i=0;i<n;i++)order[i]=i;
- auto before=[&](const Peer& a,const Peer& b){if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen;};
+ auto before=[&](const Peer& a,const Peer& b){
+#if defined(MM_FAVORITES)
+  if(a.favorite!=b.favorite)return a.favorite;
+#endif
+  if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen;};
  for(unsigned i=1;i<n;i++)for(unsigned j=i;j>0&&before(meshRadio.peers[order[j]],meshRadio.peers[order[j-1]]);j--)std::swap(order[j],order[j-1]);return n;}
 Peer* shownNode(){unsigned order[MAX_CONTACTS];unsigned n=sortedNodes(order);if(!n)return nullptr;nodeIndex%=n;return &meshRadio.peers[order[nodeIndex]];}
 const ChatMessage* shownMessage();
@@ -488,7 +492,7 @@ unsigned wdOrder(unsigned* order,const wardrive::Repeater*& list){unsigned n=war
 // Actions: a screen with one action runs it on hold; several open a menu.
 enum Act {ActFormat,ActJoin,ActJoinHeard,ActWrite,ActChess,ActChessOpen,ActChessNext,ActCheckers,ActSea,ActDuelOpen,ActDuelNext,ActSound,ActRole,ActForward,ActAdvert,ActReplyOk,ActReplyAck,ActOlder,ActNewer,ActNextNode,ActNodeOk,ActResetPath,ActGps,ActPosition,ActWifi,ActBle,ActLanguage,ActBattery,ActScreen,ActContrast,ActSelfTest,ActHoming,ActNextSignal,ActStopHoming,ActResetPeak,ActCsiBeacon,ActCsiSensor,ActCalibrate,ActPetCuddle,ActPetFeed,ActPetHeal,ActPetEgg,ActPetDeath,ActPetAdopt,ActPetRelease,
   ActPeopleMinus,ActPeopleNext,ActPeopleAdd,ActPeopleDelete,ActPeopleReset,ActPeopleBle,ActPeopleWifi,ActPeopleWindow,ActPeopleRssi,ActPeoplePersonal,ActPeopleClear,ActPeopleExit,ActQuick,ActNotify,ActNotifyLed,ActNotifyWake,ActNotifyPopup,ActNotifyFailed,ActPowerOff,ActRadio,ActDiceRoll,ActDiceSaved,ActDiceNextSaved,ActDiceCount,ActDiceType,ActDiceMod,ActDiceHero,ActDiceMode,ActDiceGridMore,ActDiceGridFive,ActDiceGridRow,ActDiceGridType,ActDiceThreshold,
-  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActFind,ActFindNode,ActJoinTag,ActName,ActClose};
+  ActDicePlus1,ActDiceMinus1,ActDicePlus5,ActDiceMinus5,ActDiceNextCounter,ActDiceAddCounter,ActDiceTap,ActDiceAct,ActDicePrevBlock,ActDiceAccept,ActDiceDecline,ActDiceExit,ActRemoteLogin,ActRemoteStatus,ActTrace,ActWardriveRun,ActWardrivePing,ActWardriveView,ActWardriveNets,ActDoubleBack,ActFind,ActFindNode,ActJoinTag,ActName,ActFavorite,ActClose};
 constexpr unsigned MenuMax=14;
 #if MM_DICE
 #include "UiDiceCompact.inc"
@@ -522,7 +526,7 @@ unsigned actions(Act* out){
   if(joy())out[n++]=ActWrite;
 #endif
 #if defined(MM_CARDKB)
-  if(kbMode)out[n++]=ActFind;
+  if(kbMode){out[n++]=ActFind;if(favoriteTarget())out[n++]=ActFavorite;}
 #endif
   if(shownMessage()){out[n++]=ActReplyOk;out[n++]=ActReplyAck;
 #if defined(MM_CARDKB)
@@ -536,6 +540,7 @@ unsigned actions(Act* out){
   out[n++]=ActNextNode;
 #if defined(MM_CARDKB)
   if(kbMode)out[n++]=ActFindNode;
+  out[n++]=ActFavorite;
 #endif
   if(p->type==1){if(MM_CHESS)out[n++]=ActChess;if(MM_CHECKERS)out[n++]=ActCheckers;if(MM_SEA)out[n++]=ActSea;} // games with a chat contact
   if(p->type==1)out[n++]=ActNodeOk;
@@ -627,7 +632,7 @@ String actName(Act a){
   :page==Messages&&m&&!publicChat?t("Write reply...","Ответить текстом..."):t("Write to channel...","Написать в канал...");
  case ActFormat:return t("Create storage...","Создать хранилище...");
 #if defined(MM_CARDKB)
- case ActFind:return kbFieldItem(FieldChat);case ActFindNode:return kbFieldItem(FieldNode);
+ case ActFavorite:return favoriteItem();case ActFind:return kbFieldItem(FieldChat);case ActFindNode:return kbFieldItem(FieldNode);
  case ActJoinTag:return kbFieldItem(FieldJoin);case ActName:return kbFieldItem(FieldName);
 #endif
  case ActJoin:{String name;uint8_t key[16];channels::parseLink(m?m->text:"",name,key);return t("Join ","Вступить: ")+name;}
@@ -713,7 +718,7 @@ void run(Act a){
   break;
 #if defined(MM_CARDKB)
  case ActFind:kbOpenField(FieldChat);break;
- case ActFindNode:kbOpenField(FieldNode);break;
+ case ActFindNode:kbOpenField(FieldNode);break;case ActFavorite:toggleFavorite();break;
  case ActJoinTag:kbOpenField(FieldJoin);break;
  case ActName:kbOpenField(FieldName);break;
 #endif
@@ -1097,7 +1102,11 @@ void draw(){
    String route=meshRadio.routeText(*m,true),st=m->outgoing?String(states[m->status])+(route.length()?" "+route:String()):(route.length()?route+" ":String())+clockText(m->timestamp);say(0,23,clipped(who,20-chars(st)),bold);sayRight(128,22,st);textLines(messageText(*m),36,2);}
   else{say(0,30,t("No messages yet","Сообщений ещё нет"));say(0,44,t("They appear here","Здесь появятся входящие"),small);}break;}
  case Nodes:{unsigned order[MAX_CONTACTS];unsigned n=sortedNodes(order);Peer* p=shownNode();title=t("Nodes","Узлы")+(n?" "+String(nodeIndex%n+1)+"/"+String(n):"");
-  if(p){say(0,23,clipped(p->name,21),bold);say(0,33,typeText(p->type)+", "+pathText(*p),small);
+  if(p){
+#if defined(MM_CARDKB)
+   if(p->favorite){drawStar(121,16,1);say(0,23,clipped(p->name,20),bold);}else
+#endif
+   say(0,23,clipped(p->name,21),bold);say(0,33,typeText(p->type)+", "+pathText(*p),small);
    String login=remoteLogin(*p),result=remoteResult(*p);
    if(login.length()||result.length()){say(0,42,login.length()?login:String(int(p->rssi))+" dBm SNR "+String(p->snr,1),small);say(0,51,result,small);break;}
    say(0,42,p->heard?String(int(p->rssi))+" dBm SNR "+String(p->snr,1)+", "+ago(millis()-p->seen):t("saved, not heard","сохранён, не слышен"),small);
@@ -1411,6 +1420,7 @@ d["chess_popup"]=chessPopupAt!=0;d["unread"]=unreadCount;{int f=pageFolder();if(
   d["alerts"]=kbAlert(composeTo);if(kbAlerts){d["alerts_open"]=true;d["alerts_choice"]=kbAlertSel;}}
  if(page==Messages&&kbMode){KbThread rows[KbInboxMax];unsigned n=kbInbox(rows);if(n){const auto& row=rows[kbInboxIndex(rows,n)];d["thread"]=meshRadio.idText(row.id);d["thread_unread"]=row.unread;}d["thread_count"]=n;}
  if(page==Nodes)if(Peer* p=shownNode())d["node"]=meshRadio.idText(p->id);
+ if(kbMode&&page==Messages&&!composing)d["chat"]=meshRadio.idText(kbInboxSelected); // the row chosen in the chats
  if(kbField){static const char* const fields[]={"","chat","node","join","name"};d["field"]=fields[kbField];d["line"]=kbLine;
   if(kbField==FieldChat||kbField==FieldNode){unsigned n=kbFound();d["matches"]=n;if(n){d["match"]=meshRadio.idText(kbHits[kbSel%n].id);d["match_message"]=kbHits[kbSel%n].message;}}}
 #endif

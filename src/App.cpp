@@ -120,7 +120,11 @@ String messagesJson() {
   for(unsigned i=0;i<meshRadio.historyCount;i++){record(i);if(i)s+=',';serializeJson(d,s);}
   s+=']';if(s.length()!=bytes)return "ERR history response truncated";return s;
 }
-String nodesJson(){DynamicJsonDocument d(MAX_CONTACTS>24?MAX_CONTACTS*512:16384);JsonArray a=d.to<JsonArray>();for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];JsonObject j=a.createNestedObject();char key[65];mesh::Utils::toHex(key,p.publicKey,32);j["public_key"]=key;j["type"]=p.type;j["heard"]=p.heard;j["path_length"]=p.pathLength;j["id"]=meshRadio.idText(p.id);j["name"]=p.name;j["rssi"]=p.rssi;j["snr"]=p.snr;if(p.heard)j["age_seconds"]=(millis()-p.seen)/1000;else j["age_seconds"]=nullptr;j["hops"]=p.hops;j["position"]=p.position;if(p.position){j["latitude"]=p.latitude;j["longitude"]=p.longitude;}}
+String nodesJson(){DynamicJsonDocument d(MAX_CONTACTS>24?MAX_CONTACTS*512:16384);JsonArray a=d.to<JsonArray>();for(unsigned i=0;i<meshRadio.peerCount;i++){auto& p=meshRadio.peers[i];JsonObject j=a.createNestedObject();char key[65];mesh::Utils::toHex(key,p.publicKey,32);j["public_key"]=key;j["type"]=p.type;
+#if defined(MM_FAVORITES)
+  if(p.favorite)j["favorite"]=true;
+#endif
+  j["heard"]=p.heard;j["path_length"]=p.pathLength;j["id"]=meshRadio.idText(p.id);j["name"]=p.name;j["rssi"]=p.rssi;j["snr"]=p.snr;if(p.heard)j["age_seconds"]=(millis()-p.seen)/1000;else j["age_seconds"]=nullptr;j["hops"]=p.hops;j["position"]=p.position;if(p.position){j["latitude"]=p.latitude;j["longitude"]=p.longitude;}}
 #if MAX_CONTACTS>24
  if(d.overflowed())return "ERR nodes JSON capacity";
 #endif
@@ -395,6 +399,13 @@ String executeCommand(const String& input) {
     if(reset)return meshRadio.resetPath(id)?"OK path reset; next message floods":"ERR path reset failed";
     return meshRadio.removeContact(id)?"OK contact removed; its next advert adds it again":"ERR contact not removed";
   }
+#if defined(MM_FAVORITES)
+  if(line.startsWith("favorite ")){
+    String hex=line.substring(9);bool on=!hex.endsWith(" off");if(!on)hex.remove(hex.length()-4);else if(hex.endsWith(" on"))hex.remove(hex.length()-3);
+    char* end=nullptr;uint64_t id=strtoull(hex.c_str(),&end,16);if(!id||!end||*end||hex.length()>16)return "ERR favorite NODE_ID [on|off]";
+    return meshRadio.setFavorite(id,on)?on?"OK favorite":"OK not a favorite":"ERR favorite not saved";
+  }
+#endif
   // The app over USB or BLE: text with line breaks, which a command line cannot carry.
   if(line.startsWith("sendjson ")){StaticJsonDocument<1024>d;if(deserializeJson(d,line.substring(9))||!d["to"].is<const char*>()||!d["text"].is<const char*>())return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";return executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());}
   if(line.startsWith("send ")) {

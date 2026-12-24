@@ -138,6 +138,18 @@
   go("nodes");String shown=field("node","");menuTo(tr("Find node...","Найти узел..."));must(has("\"field\":\"node\""),"find node");type("rpt");shot("heltec-kb-find-node");
   String found=field("match","");key(13);must(has("\"page\":\"nodes\"")&&!has("\"field\"")&&field("node","")==found&&found!=shown,"Enter shows the node");
   for(int i=0;i<MAX_CONTACTS&&field("node","")!=shown;i++)key(0xb6); // back to the node the games scenario expects
+  // Favourites: any node from the menu of Nodes, first in the list; a contact also in the chats, before it has messages.
+  {auto peer=[](uint64_t id)->Peer*{for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)return &meshRadio.peers[i];return nullptr;};Peer* node=nullptr;for(int i=0;i<MAX_CONTACTS;i++){key(0xb6);node=peer(strtoull(field("node","").c_str(),nullptr,16));if(node&&node->type==2)break;}
+   must(node&&node->type==2,"a repeater");uint64_t repeater=node->id;menuTo(tr("Add to favorites","В избранное"));must(node->favorite&&field("node","")==meshRadio.idText(repeater),"a favourite repeater, still shown");
+   for(int i=0;i<120;i++)tick();shot("heltec-kb-favorite");
+   Peer* mate=&meshRadio.peers[meshRadio.peerCount++];*mate=Peer();mate->id=0x7700112233445566ULL;strcpy(mate->name,"Nadia Tracker");mate->type=1; // no messages with this one
+   {String id=meshRadio.idText(mate->id);auto listed=[&]{for(int i=0;i<80;i++)key(0xb5);for(int i=0;i<80;i++){if(field("chat","")==id)return true;key(0xb6);}return false;};
+    go("messages");must(!listed(),"a contact without messages is not in the chats");mate->favorite=true;must(listed(),"a favourite one is");for(int i=0;i<20;i++)tick();shot("heltec-kb-favorite-chat");
+    menuTo(tr("Unfavorite","Убрать из избр."));must(!mate->favorite&&!listed(),"removed from the chats");}
+   *mate=Peer();meshRadio.peerCount--;
+   go("nodes");for(int i=0;i<MAX_CONTACTS&&field("node","")!=meshRadio.idText(repeater);i++)key(0xb6);
+   menuTo(tr("Unfavorite","Убрать из избр."));must(!peer(repeater)->favorite,"removed on Nodes");
+   for(int i=0;i<MAX_CONTACTS&&field("node","")!=shown;i++)key(0xb6);}
   // Home: join a hashtag channel; Settings: the node name.
   for(int i=0;i<20&&!has("\"page\":\"home\"");i++)key(0x86);
   unsigned channelsBefore=meshRadio.channelCount;menuTo(tr("Join #channel...","Вступить в #канал..."));must(has("\"line\":\"#\""),"join starts with #");
