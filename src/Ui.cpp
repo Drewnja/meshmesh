@@ -346,11 +346,56 @@ bool belongs(const ChatMessage& m,uint64_t id){
  if(strchr(m.text,'\n')&&inbox::attached(m))return false;
 #endif
  return channels::isChannel(id)?m.destination==id:(m.outgoing?m.destination==id:m.source==id&&(m.destination==meshRadio.nodeId||m.protocol==1));}
+#if defined(MM_BOARD_M9)
+// Keep the timestamp, snippet and position tied to the same visible message.
+// Only indices into the recent log are needed. Never fetch SD pages while drawing.
+uint8_t threadLast[65];
+void threads(){
+ uint8_t order[64];
+ auto& radio=meshRadio;
+ // The status bar also calls threads() on animation frames.
+ static uint32_t revision=0;
+ static unsigned count=~0u,joined=0;
+ static uint64_t ids[channels::Max];
+ bool same=count==radio.historyCount&&revision==radio.historyRevision()&&joined==radio.channelCount;
+ for(unsigned i=0;same&&i<joined;i++)same=ids[i]==radio.channelList[i].id;
+ if(same&&!radio.dirty)return;
+ revision=radio.historyRevision();count=radio.historyCount;joined=radio.channelCount;
+ for(unsigned i=0;i<joined;i++)ids[i]=radio.channelList[i].id;
+ for(unsigned i=0;i<radio.historyCount;i++)order[i]=i;
+ // An unset clock must not bury fresh messages received before time sync.
+ bool timed=true;
+ for(unsigned i=0;i<radio.historyCount;i++)if(!radio.history[i].timestamp)timed=false;
+ if(timed)std::sort(order,order+radio.historyCount,[&](uint8_t a,uint8_t b){
+  auto x=radio.history[a].timestamp,y=radio.history[b].timestamp;
+  return x!=y?x<y:a<b;
+ });
+ conversationCount=0;
+ auto append=[](uint64_t id,uint8_t last){
+  for(unsigned j=0;j<conversationCount;j++)if(conversations[j]==id)return;
+  conversations[conversationCount]=id;threadLast[conversationCount++]=last;
+ };
+ unsigned remaining=radio.channelCount;
+ for(unsigned i=radio.historyCount;i;i--){
+  auto index=order[i-1];const auto& m=radio.history[index];
+  bool group=channels::isChannel(m.destination);
+  uint64_t id=group||m.outgoing?m.destination:m.source;
+  if(!id||(group&&!radio.channel(id))||!belongs(m,id))continue;
+  // Reserve room for every joined channel and the add action.
+  if(!group&&conversationCount+remaining>=64)continue;
+  unsigned before=conversationCount;append(id,index);
+  if(group&&conversationCount!=before)--remaining;
+ }
+ for(unsigned i=0;i<radio.channelCount;i++)append(radio.channelList[i].id,255);
+ append(0,255);
+}
+#else
 // Chats: the joined channels (Public first), "add a channel" (ID 0), then direct conversations, newest first.
 // A left channel's messages stay in the history but out of the list.
 unsigned channelRows=1;
 void threads(){conversationCount=0;for(unsigned i=0;i<meshRadio.channelCount;i++)conversations[conversationCount++]=meshRadio.channelList[i].id;conversations[conversationCount++]=0;channelRows=conversationCount;
  for(int i=int(meshRadio.historyCount)-1;i>=0;i--){auto& m=meshRadio.history[i];if(channels::isChannel(m.destination))continue;uint64_t id=m.outgoing?m.destination:m.source;bool found=false;for(unsigned j=channelRows;j<conversationCount;j++)if(conversations[j]==id)found=true;if(!found&&conversationCount<65)conversations[conversationCount++]=id;}}
+#endif
 Peer* peerOf(uint64_t id){for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)return &meshRadio.peers[i];return nullptr;}
 String nameOf(uint64_t id){if(channels::isChannel(id)){const channels::Channel* c=meshRadio.channel(id);return c?String(c->name):t("Channel","Канал");}if(Peer* p=peerOf(id))return p->name;
 #if defined(MM_BOARD_M9)
@@ -851,7 +896,11 @@ void drawThreads(){
   Peer* p=id?peerOf(id):nullptr;avatar(32,y+22,15,id,nameOf(id),p?p->type:-1);
   if(!id){text(56,y+18,t("Add a channel","Добавить канал"),accent,bold);text(56,y+36,fit(t("Hashtag, name and key, new, heard on air","Хештег, ключ, новый, услышанный в эфире"),244),dim);continue;}
   const channels::Channel* c=meshRadio.channel(id);
+#if defined(MM_BOARD_M9)
+  const ChatMessage* last=threadLast[i]==255?nullptr:&meshRadio.history[threadLast[i]];
+#else
   const ChatMessage* last=nullptr;for(int j=meshRadio.historyCount-1;j>=0;j--)if(belongs(meshRadio.history[j],id)){last=&meshRadio.history[j];break;}
+#endif
   String when=last?timeText(last->timestamp):"";if(when.length())textRight(306,19+y,when,dim,small);
   text(56,y+18,fit(nameOf(id),240-measure(when,small),bold),ink,bold);
   String preview=last?(last->outgoing?t("You: ","Вы: "):c||isRoom(id)?String(last->name)+": ":String())+bubbleText(*last):!c?t("No messages yet","Сообщений ещё нет"):channels::isPublic(c->secret)?t("Open MeshCore channel","Открытый канал MeshCore"):channels::isHashtag(*c)?t("Open channel · no messages yet","Открытый канал · сообщений нет"):t("Private channel · no messages yet","Закрытый канал · сообщений нет");
@@ -1995,6 +2044,13 @@ String uiStatus(){
   if(field::traceui::destination){d["discover_node"]=meshRadio.idText(field::traceui::destination);d["discover_state"]=int(remote::discovery.id==field::traceui::destination?remote::discovery.state:remote::Idle);}
   else{d["trace_chain"]=field::traceui::count;d["trace_state"]=int(field::traceui::sentTrace?remote::manualTrace.state:remote::Idle);}
  }
+ if(page==Threads&&!inbox::searching){
+  d["thread_count"]=conversationCount-1;
+  auto times=d.createNestedArray("thread_times");
+  unsigned first=max(0,selected-3);
+  for(unsigned i=first;i<conversationCount&&i<first+4;i++)
+   times.add(threadLast[i]==255?0u:meshRadio.history[threadLast[i]].timestamp);
+ }
  if(page==Threads){d["searching"]=inbox::searching;if(inbox::searching){d["matches"]=inbox::lookup::base+inbox::lookup::used;d["scanning"]=inbox::lookup::running;}}
  if(page==Nodes){d["saved_nodes"]=true;d["node_filter"]=directory::kind;d["catalog_count"]=nodebook::count();d["contacts_only"]=contactsOnly;d["visible_nodes"]=nodeTotal;}
  if(page==Home&&!homeedit::arranging){uint8_t order[AppEntriesMax];int n=appsShown(order);if(selected>=0&&selected<n&&order[selected]<uiAppCount)d["app_id"]=uiApps[order[selected]];}
@@ -2785,6 +2841,7 @@ if(update&&!wakeOnly&&now-lastDraw>=gap){draw();
 }
 
 #if defined(MM_BOARD_M9) && defined(MM_UI_PREVIEW)
+uint64_t previewThread(unsigned i){return i<conversationCount?conversations[i]:UINT64_MAX;}
 String previewReactions(unsigned i){return inbox::reactionSummary(meshRadio.history[i]);}
 void previewMotion(uint8_t mode){mo::mode=mode;}
 bool previewSway(){return mo::grid::swayOn;}

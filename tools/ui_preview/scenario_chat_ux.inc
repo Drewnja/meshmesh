@@ -12,6 +12,11 @@ static void chatUxScenario(){
  meshRadio.peerCount=MAX_CONTACTS;tile("nodes");key(13);for(unsigned i=0;i<MAX_CONTACTS&&uiStatus().indexOf(meshRadio.idText(meshRadio.peers[MAX_CONTACTS-1].id))<0;i++)key(0xb6);
  must(uiStatus().indexOf(meshRadio.idText(meshRadio.peers[MAX_CONTACTS-1].id))>=0,"last of 100 nodes");shot("nodes-100");
  // The channel invitation picker used a separate 24-pointer buffer before the startup fix.
- key(0x81);key(0xb7);must(uiStatus().indexOf("\"page\":\"channel\"")>=0,"channel card with 100 contacts");shot("channel-100-contacts");
+ key(0x81);
+#if defined(MM_BOARD_M9)
+ extern uint64_t previewThread(unsigned);
+ for(unsigned i=0;i<65&&!channels::isChannel(previewThread(i));i++)key(0xb6);
+#endif
+ key(0xb7);must(uiStatus().indexOf("\"page\":\"channel\"")>=0,"channel card with 100 contacts");shot("channel-100-contacts");
  key(0x82);meshRadio.peerCount=peers;printf("chat UX checks passed\n");
 }

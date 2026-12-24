@@ -166,11 +166,29 @@ static void scenario(){
   strlcpy(config.name,old.c_str(),sizeof config.name);key(0x82);
  }
 #endif
- key(0x81);shot("threads");key(13);shot("chat-public");key(0x86);
+ key(0x81);shot("threads");
+#if defined(MM_BOARD_M9)
+ extern uint64_t previewThread(unsigned);
+ if(previewThread(0)!=peerId(3)||previewThread(1)!=peerId(5)||previewThread(2)!=peerId(0)||
+    previewThread(3)!=meshRadio.channelList[2].id||previewThread(4)!=meshRadio.channelList[1].id||
+    previewThread(5)!=meshmesh::Broadcast||previewThread(6)!=0){
+  puts("FAIL mixed chat order by last message time");exit(1);
+ }
+#endif
+ auto pickThread=[](uint64_t id,unsigned legacy){
+#if defined(MM_BOARD_M9)
+  extern uint64_t previewThread(unsigned);
+  for(unsigned i=0;i<65;i++){if(previewThread(i)==id)return;key(0xb6);}
+  puts("FAIL missing chat");exit(1);
+#else
+  for(unsigned i=0;i<legacy;i++)key(0xb6);
+#endif
+ };
+ pickThread(meshmesh::Broadcast,0);key(13);shot("chat-public");key(0x86);
  // Channels: the list, a hashtag channel's card, a private channel and its card, adding one, an invitation.
- key(0xb6);shot("threads-channels");key(0xb7);shot("channel-hashtag");key(0x86);
- key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);shot("channel-private");key(0xb7);shot("channel-region");key(0xb4);key(0xb6);key(0xb6);key(13);shot("channel-leave");key(0x86);key(0x86);
- key(0xb6);key(0xb6);key(0xb6);key(13);shot("channel-add");key(13);
+ pickThread(meshRadio.channelList[1].id,1);shot("threads-channels");key(0xb7);shot("channel-hashtag");key(0x86);
+ pickThread(meshRadio.channelList[2].id,2);key(13);shot("chat-channel");key(0xb4);shot("channel-private");key(0xb7);shot("channel-region");key(0xb4);key(0xb6);key(0xb6);key(13);shot("channel-leave");key(0x86);key(0x86);
+ pickThread(0,3);key(13);shot("channel-add");key(13);
  auto switchLayout=[](){
 #if defined(MM_BOARD_M9)
   uiKey(' ');uiKey(' ');tick();
@@ -179,9 +197,9 @@ static void scenario(){
 #endif
  };
  switchLayout();for(char ch:std::string("test"))key(ch);shot("channel-add-tag");switchLayout();key(0x86);key(0x86);
- for(int i=0;i<4;i++)key(0xb6);key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
+ pickThread(peerId(5),4);key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Походы")){printf("FAIL invitation not joined\n");exit(1);}
- for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
+ pickThread(peerId(0),6);key(13);shot("chat");
  for(char ch:std::string("Privet! Kak dela? 5to novogo @ 5"))key(ch);key(0xb7);shot("compose");key(0xa3);shot("layout");key(0x86);key(0x86);key(0x86);
  key(0x85);shot("map");key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  tile("nodes");key(13);shot("nodes");key(13);shot("node");

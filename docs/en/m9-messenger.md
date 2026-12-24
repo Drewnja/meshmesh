@@ -38,6 +38,8 @@ Open **Settings → Advanced settings**. From the first settings row press **↑
 - **[Wi-Fi speed test](m9-speed.md)** measures downloads from the internet or a computer on your LAN.
 - **Device resources** shows memory, CPU frequency and a chart. Press **←/→** to switch pages.
 
+Chats combines direct conversations and joined channels, newest visible message first. Sent messages count too. Empty channels follow, with Add a channel at the bottom. Before clock sync the list uses local message order. The list uses the 64 recent messages in memory. Search also covers the SD archive.
+
 Press **/** in the chat list to search names and history. Latin input also matches transliterated Cyrillic text. Press **OK** to open a result in context.
 
 Press **OK** with an empty composer to open a channel or contact card. Settings inherits channel and device rules. Choose all notifications, mentions only, mute, or a pause of 2, 6, 8 or 24 hours. A pause requires a clock and restores the previous mode when it expires. Rules live in LittleFS on the device. Phone notifications are independent. Individual chats retain their unread counts.
