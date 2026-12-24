@@ -1149,6 +1149,21 @@
   "ru": "Батарея садится",
   "text": "電池残量が少ない"
  },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "IPで位置を取得中..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "Wi-FiインターネットかSDカードが必要"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "Wi-Fiに接続するか地図を読み込む"
+ },
  "f70b6fa8": {
   "en": "GPS will take over after a fix",
   "ru": "После GPS-фиксации карта перейдёт к ней",
@@ -1253,6 +1268,11 @@
    "other": "SDに{n}タイル"
   }
  },
+ "a91b51f0": {
+  "en": "Press F on a node",
+  "ru": "Нажмите F на узле",
+  "text": "ノードを選んで F を押す"
+ },
  "5bf49151": {
   "en": "No nodes discovered yet",
   "ru": "Узлы пока не обнаружены",
@@ -1277,6 +1297,11 @@
   "en": "Announce",
   "ru": "Объявить",
   "text": "アドバート"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "フィルター"
  },
  "10322163": {
   "en": "On map",
@@ -3244,6 +3269,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "送信中は削除できません"
  },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "保存失敗: ストレージエラー"
+ },
  "bdff656c": {
   "en": "Contacts",
   "ru": "Контакты",
@@ -4311,21 +4341,6 @@
   "en": "2x space",
   "ru": "2×пробел",
   "text": "スペース2回"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "IPで位置を取得中..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "Wi-FiインターネットかSDカードが必要"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "Wi-Fiに接続するか地図を読み込む"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8498,6 +8513,11 @@
   "ru": "Комнаты",
   "text": "ルーム"
  },
+ "105c71a9": {
+  "en": "Favorites",
+  "ru": "Избранное",
+  "text": "お気に入り"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -9616,11 +9636,6 @@
   "en": "Test stopped",
   "ru": "Тест остановлен",
   "text": "テスト停止"
- },
- "4f338a8a": {
-  "en": "Not saved: storage error",
-  "ru": "Не сохранено: ошибка хранилища",
-  "text": "保存失敗: ストレージエラー"
  },
  "c45542c1": {
   "en": "Melody saved",

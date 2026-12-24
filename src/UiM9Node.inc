@@ -34,7 +34,9 @@ void drawNode(){
  const Peer& p=*peer;
  bool signal=p.heard||(saved&&saved->flags&nodebook::FlagSignal);
  avatar(29,43,16,p.id,p.name,p.type);
- text(53,42,fit(p.name,251,bold),ink,bold);
+ bool favorite=directory::starred(p.id);
+ if(favorite)directory::star(298,37);
+ text(53,42,fit(p.name,favorite?231:251,bold),ink,bold);
  String seen=p.heard?t("Heard ","Приём ")+ago(millis()-p.seen):t("Not heard since boot","После запуска не слышен");
  if(saved){seen=savedAge(*saved);seen=t("saved","сохранён")+(seen.length()?" · "+seen:String());}
  text(53,57,fit(typeText(p.type)+" · "+seen,250,small),typeColor(p.type),small);
@@ -78,6 +80,6 @@ void drawNode(){
   icon(icons[i],x+9,y+12,5,danger?(active&&deleteArmed?ink:bad):active?accent:dim,fill);
   text(x+17,y+16,fit(names[i],width-19,small),danger&&!deleteArmed?bad:ink,small);
  }
- footer({{"<>",t("Action","Действие")},{"OK",deleteArmed?t("Forget","Удалить"):t("Open","Открыть")},{"BACK",t("Back","Назад")}});
+ footer({{"<>",t("Action","Действие")},{"OK",deleteArmed?t("Forget","Удалить"):t("Open","Открыть")},{"F",directory::favoriteLabel()}});
  if(playMenu&&!saved)drawPlayMenu(p);
 }

@@ -1,5 +1,7 @@
 # MeshMesh verification
 
+**M9 · 2026-12-24 · Favorites.** Host tests covered storage at capacity, a new advert, a restart and removing a star. The 1,506-node preview covered starring a repeater, filtering, clearing the last star and opening a direct chat with a saved person. No hardware or live radio test.
+
 **M9 · 24 December 2026 · My profile · `98cb370`.** Verified navigation between the tile, card and QR and migration of saved layouts. In all 15 languages `tools/ui_preview/check_profile.py` decoded both synthetic QR codes using ZBar. A separate Swift check verified the name, key and contact type with MeshCore One’s `parseContactURL` function. Builds passed for M9, T-Deck, Heltec V4, T5, T5 QEMU and T114 including the Chinese package. Translation checks and QEMU mesh_check and screen_smoke passed. The M9 package was verified without installation. Scanning the physical display with a phone remains unverified.
 
 **M9 · 24 December 2026 · Shade and battery saver · `29b71f7`, boot 91.** The installed image matched the manifest. The node key and settings were unchanged. USB key 0x83 toggled the shade on Home, Settings and Radio while preserving selection.

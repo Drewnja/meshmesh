@@ -1149,6 +1149,21 @@
   "ru": "Батарея садится",
   "text": "Akku schwach"
  },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "Ermittle Standort per IP..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "Benötigt Wi-Fi-Internet oder SD-Karte"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "Wi-Fi verbinden oder Karte laden"
+ },
  "f70b6fa8": {
   "en": "GPS will take over after a fix",
   "ru": "После GPS-фиксации карта перейдёт к ней",
@@ -1254,6 +1269,11 @@
    "other": "{n} Kacheln auf SD"
   }
  },
+ "a91b51f0": {
+  "en": "Press F on a node",
+  "ru": "Нажмите F на узле",
+  "text": "F beim Knoten drücken"
+ },
  "5bf49151": {
   "en": "No nodes discovered yet",
   "ru": "Узлы пока не обнаружены",
@@ -1278,6 +1298,11 @@
   "en": "Announce",
   "ru": "Объявить",
   "text": "Ankündigen"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "Filter"
  },
  "10322163": {
   "en": "On map",
@@ -3254,6 +3279,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "Während des Sendens nicht möglich"
  },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "Nicht gespeichert: Speicherfehler"
+ },
  "bdff656c": {
   "en": "Contacts",
   "ru": "Контакты",
@@ -4328,21 +4358,6 @@
   "en": "2x space",
   "ru": "2×пробел",
   "text": "2×Leertaste"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "Ermittle Standort per IP..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "Benötigt Wi-Fi-Internet oder SD-Karte"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "Wi-Fi verbinden oder Karte laden"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8524,6 +8539,11 @@
   "ru": "Комнаты",
   "text": "Räume"
  },
+ "105c71a9": {
+  "en": "Favorites",
+  "ru": "Избранное",
+  "text": "Favoriten"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -9643,11 +9663,6 @@
   "en": "Test stopped",
   "ru": "Тест остановлен",
   "text": "Test gestoppt"
- },
- "4f338a8a": {
-  "en": "Not saved: storage error",
-  "ru": "Не сохранено: ошибка хранилища",
-  "text": "Nicht gespeichert: Speicherfehler"
  },
  "c45542c1": {
   "en": "Melody saved",

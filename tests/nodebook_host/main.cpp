@@ -116,8 +116,11 @@ static void damage(){
 static void fallback(){
  // No card: the internal storage, fewer nodes; the card takes them over later.
  wipe();for(unsigned i=0;i<50;i++)hear(i,2,900);settle();
- hardware.sdOk=false;reboot();CHECK(count()==0&&!status().card);for(unsigned i=40;i<700;i++)hear(i,2,901);CHECK(count()==MaxInternal);settle();
+ hardware.sdOk=false;reboot();CHECK(count()==0&&!status().card);CHECK(hear(39)&&toggleFavorite(id(39)));for(unsigned i=40;i<700;i++)hear(i,2,901);CHECK(count()==MaxInternal);settle();
  CHECK(LittleFS.disk["/meshmesh/nodes.bin"].size()<=(2*MaxInternal+1100)*sizeof(Node));reboot();CHECK(count()==MaxInternal);
+ CHECK(find(id(39))&&(find(id(39))->flags&FlagFavorite));
+ CHECK(hear(39,2,999)&&(find(id(39))->flags&FlagFavorite));
+ CHECK(toggleFavorite(id(39)));settle();reboot();CHECK(find(id(39))&&!(find(id(39))->flags&FlagFavorite));
  hear(9999,1);settle();hardware.sdOk=true;reboot();CHECK(count()>=MaxInternal&&find(id(0))&&find(id(9999))&&status().card);
  settle();run(10000);CHECK(!LittleFS.exists("/meshmesh/nodes.bin"));reboot();CHECK(find(id(0))&&find(id(9999)));
  // No storage and too little memory: a list for the session, never a crash.

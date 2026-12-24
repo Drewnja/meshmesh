@@ -1149,6 +1149,21 @@
   "ru": "Батарея садится",
   "text": "Baterai lemah"
  },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "Mencari lokasi via IP..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "Perlu internet Wi-Fi atau kartu SD"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "Sambungkan Wi-Fi atau muat peta"
+ },
  "f70b6fa8": {
   "en": "GPS will take over after a fix",
   "ru": "После GPS-фиксации карта перейдёт к ней",
@@ -1253,6 +1268,11 @@
    "other": "{n} tile di SD"
   }
  },
+ "a91b51f0": {
+  "en": "Press F on a node",
+  "ru": "Нажмите F на узле",
+  "text": "Tekan F pada simpul"
+ },
  "5bf49151": {
   "en": "No nodes discovered yet",
   "ru": "Узлы пока не обнаружены",
@@ -1277,6 +1297,11 @@
   "en": "Announce",
   "ru": "Объявить",
   "text": "Umumkan"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "Filter"
  },
  "10322163": {
   "en": "On map",
@@ -3244,6 +3269,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "Tak bisa hapus saat mengirim"
  },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "Tak tersimpan: galat penyimpanan"
+ },
  "bdff656c": {
   "en": "Contacts",
   "ru": "Контакты",
@@ -4311,21 +4341,6 @@
   "en": "2x space",
   "ru": "2×пробел",
   "text": "2x spasi"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "Mencari lokasi via IP..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "Perlu internet Wi-Fi atau kartu SD"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "Sambungkan Wi-Fi atau muat peta"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8498,6 +8513,11 @@
   "ru": "Комнаты",
   "text": "Room"
  },
+ "105c71a9": {
+  "en": "Favorites",
+  "ru": "Избранное",
+  "text": "Favorit"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -9616,11 +9636,6 @@
   "en": "Test stopped",
   "ru": "Тест остановлен",
   "text": "Uji dihentikan"
- },
- "4f338a8a": {
-  "en": "Not saved: storage error",
-  "ru": "Не сохранено: ошибка хранилища",
-  "text": "Tak tersimpan: galat penyimpanan"
  },
  "c45542c1": {
   "en": "Melody saved",

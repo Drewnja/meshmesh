@@ -1149,6 +1149,21 @@
   "ru": "Батарея садится",
   "text": "电量低"
  },
+ "191fb7b9": {
+  "en": "Finding location by IP...",
+  "ru": "Определяю положение по IP...",
+  "text": "正在通过 IP 定位..."
+ },
+ "57dea6ab": {
+  "en": "Needs Wi-Fi internet or an SD card",
+  "ru": "Нужен интернет по Wi-Fi или SD-карта",
+  "text": "需要 Wi-Fi 上网或 SD 卡"
+ },
+ "774f7d04": {
+  "en": "Connect Wi-Fi or load a map",
+  "ru": "Подключите Wi-Fi или загрузите карту",
+  "text": "请连接 Wi-Fi 或载入地图"
+ },
  "f70b6fa8": {
   "en": "GPS will take over after a fix",
   "ru": "После GPS-фиксации карта перейдёт к ней",
@@ -1253,6 +1268,11 @@
    "other": "SD 上 {n} 个瓦片"
   }
  },
+ "a91b51f0": {
+  "en": "Press F on a node",
+  "ru": "Нажмите F на узле",
+  "text": "选中节点后按 F"
+ },
  "5bf49151": {
   "en": "No nodes discovered yet",
   "ru": "Узлы пока не обнаружены",
@@ -1277,6 +1297,11 @@
   "en": "Announce",
   "ru": "Объявить",
   "text": "通告"
+ },
+ "59d7a83a": {
+  "en": "Filter",
+  "ru": "Фильтр",
+  "text": "筛选"
  },
  "10322163": {
   "en": "On map",
@@ -3244,6 +3269,11 @@
   "ru": "Нельзя удалить во время отправки",
   "text": "发送中无法删除"
  },
+ "4f338a8a": {
+  "en": "Not saved: storage error",
+  "ru": "Не сохранено: ошибка хранилища",
+  "text": "未保存: 存储错误"
+ },
  "bdff656c": {
   "en": "Contacts",
   "ru": "Контакты",
@@ -4311,21 +4341,6 @@
   "en": "2x space",
   "ru": "2×пробел",
   "text": "2x空格"
- },
- "191fb7b9": {
-  "en": "Finding location by IP...",
-  "ru": "Определяю положение по IP...",
-  "text": "正在通过 IP 定位..."
- },
- "57dea6ab": {
-  "en": "Needs Wi-Fi internet or an SD card",
-  "ru": "Нужен интернет по Wi-Fi или SD-карта",
-  "text": "需要 Wi-Fi 上网或 SD 卡"
- },
- "774f7d04": {
-  "en": "Connect Wi-Fi or load a map",
-  "ru": "Подключите Wi-Fi или загрузите карту",
-  "text": "请连接 Wi-Fi 或载入地图"
  },
  "588ee995": {
   "en": "OK: next   BACK: cancel",
@@ -8498,6 +8513,11 @@
   "ru": "Комнаты",
   "text": "房间"
  },
+ "105c71a9": {
+  "en": "Favorites",
+  "ru": "Избранное",
+  "text": "收藏"
+ },
  "786acbf5": {
   "en": "Dims after 4 s of inactivity",
   "ru": "Снижает яркость через 4 с покоя",
@@ -9616,11 +9636,6 @@
   "en": "Test stopped",
   "ru": "Тест остановлен",
   "text": "测试已停止"
- },
- "4f338a8a": {
-  "en": "Not saved: storage error",
-  "ru": "Не сохранено: ошибка хранилища",
-  "text": "未保存: 存储错误"
  },
  "c45542c1": {
   "en": "Melody saved",

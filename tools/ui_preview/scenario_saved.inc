@@ -54,10 +54,16 @@
 
   key(0x82);strlcpy(config.apps,"nodes",sizeof config.apps);key(13);
   require(on("nodes")&&has(String("\"visible_nodes\":")+String(nodebook::count())),"active and saved listed once");shot("saved-nodes");
+  key(0xb7);key(0xb7);require(has("\"node_filter\":2"),"repeater filter");
+  auto selection=[](){String s=uiStatus();int a=s.indexOf("\"selected_node\":\"");return s.substring(a+17,a+33);};
+  auto fav=strtoull(selection().c_str(),nullptr,16);key(13);key('f');
+  require(nodebook::find(fav)&&(nodebook::find(fav)->flags&nodebook::FlagFavorite),"star from repeater card");
+  key(0x86);key(0xb7);key(0xb7);
+  require(has("\"visible_nodes\":1")&&strtoull(selection().c_str(),nullptr,16)==fav,"favorites only");shot("saved-favorite");
+  key('F');require(has("\"visible_nodes\":0"),"remove last favorite");key(0xb7);
   key(0xb7);require(has("\"node_filter\":1"),"people filter");shot("saved-list-people");
   for(int i=0;i<20&&!savedCard();i++)key(0xb6);
   require(savedCard(),"a saved person is selectable");
-  auto selection=[](){String s=uiStatus();int a=s.indexOf("\"selected_node\":\"");return s.substring(a+17,a+33);};
   String who=selection();
   key(13);require(on("node")&&savedCard()&&selection()==who,"full card from list");shot("saved-card-chat");
   key(0x86);require(on("nodes")&&selection()==who,"focus survives viewing");

@@ -32,7 +32,7 @@ struct Node {
  bool positioned() const;           // a position the map can show
 };
 static_assert(sizeof(Node)==128,"node record");
-enum:uint8_t {FlagSignal=1};
+enum:uint8_t {FlagSignal=1,FlagFavorite=2};
 
 void begin();
 // Loads, saves and compacts in steps of 2 KB. quiet: false holds the storage back (a packet is on air).
@@ -61,6 +61,7 @@ struct Heard {bool now=false;float rssi=0,snr=0;uint8_t hops=255;};
 // unknown route (255) keeps the stored one. false: not kept (bad data or no memory).
 bool note(const uint8_t key[32],const char* name,uint8_t type,uint32_t advert,int32_t lat,int32_t lon,
           uint8_t pathLength,const uint8_t* path,const Heard& heard);
+bool toggleFavorite(uint64_t id);
 void resetPath(const uint8_t key[32]);
 bool forget(uint64_t id);           // only when the user asks to delete the node
 

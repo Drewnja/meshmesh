@@ -3,7 +3,20 @@
 namespace directory {
 uint8_t kind=0;
 bool refresh=true;
-String filterName(){return kind==1?t("People","Люди"):kind==2?t("Repeaters","Репитеры"):kind==3?t("Rooms","Комнаты"):t("All","Все");}
+constexpr unsigned Favorites=4;
+String favoriteLabel(){return t("Favorites","Избранное");}
+bool starred(uint64_t id){
+ auto* n=nodebook::find(id);return n&&(n->flags&nodebook::FlagFavorite);
+}
+void star(int x,int y){
+ // Five arms around a filled centre, readable even with the small bitmap font.
+ const int8_t dx[]={0,2,8,3,5,0,-5,-3,-8,-2},dy[]={-8,-2,-2,2,7,4,7,2,-2,-2};
+ for(int i=0;i<10;i++){
+  int j=(i+1)%10;
+  g().fillTriangle(x,y,x+dx[i],y+dy[i],x+dx[j],y+dy[j],warn);
+ }
+}
+String filterName(){return kind==Favorites?favoriteLabel():kind==1?t("People","Люди"):kind==2?t("Repeaters","Репитеры"):kind==3?t("Rooms","Комнаты"):t("All","Все");}
 struct Row{uint32_t seen;uint16_t slot;};
 constexpr unsigned Live=nodebook::Max;
 Row* rows=nullptr;
@@ -27,14 +40,14 @@ void sortNodes(){
   if(rows){
    for(unsigned i=0;i<nodebook::slots();i++){
     auto* n=nodebook::at(i);
-    if(n&&(!kind||n->type==kind))rows[nodeTotal++]={n->seen,uint16_t(i)};
+    if(n&&(kind==Favorites?(n->flags&nodebook::FlagFavorite):!kind||n->type==kind))rows[nodeTotal++]={n->seen,uint16_t(i)};
    }
   }else rows=fallback;
   unsigned catalogRows=nodeTotal;
   uint32_t now=millis(),epoch=uint32_t(time(nullptr));
   for(unsigned i=0;i<active;i++){
    auto& p=meshRadio.peers[i];
-   if(kind&&p.type!=kind)continue;
+   if(kind==Favorites?!starred(p.id):kind&&p.type!=kind)continue;
    uint32_t age=(now-p.seen)/1000;
    int slot=rows==fallback?-1:nodebook::liveSlot(p.id);
    if(slot>=0){

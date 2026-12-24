@@ -132,7 +132,9 @@ After four idle seconds the saver dims to 40% of the selected brightness. It cap
 
 ## Saved nodes and archive
 
-**Nodes** combines active contacts and catalogue entries. Press **←/→** to switch between all nodes, people, repeaters and rooms. Press **C** in **Chats** to go straight to people. The catalogue holds up to 4096 nodes on SD or 512 in internal storage without a card.
+**Nodes** combines active contacts and catalogue entries. Press **←/→** to switch between all nodes, people, repeaters, rooms and favorites. Press **C** in **Chats** to go straight to people. The catalogue holds up to 4096 nodes on SD or 512 in internal storage without a card.
+
+Press **F** on a row or node card to toggle the gold star. From All, press **←** once to see favorites. Stars belong to the local catalogue and protect nodes from automatic catalogue eviction. They do not occupy extra companion slots. The list keeps your selection as announcements arrive. Reopen Contacts to see the latest arrivals at the top.
 
 Viewing a card or conversation leaves the standard 100-entry companion table intact. M9 also uses people and rooms from the loaded catalogue to receive and send direct messages. Packet handling uses memory, and SD preserves the catalogue across boots. Sending via a short companion prefix requires an unambiguous match. Repeater management, games and some other actions still need a main table slot. Use **To contacts** to add a node manually. When full, M9 can replace an unused repeater whose key and route are safely stored. The catalogue cannot retain routes longer than 24 bytes. Messages without a route use flood.
 

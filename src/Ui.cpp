@@ -639,6 +639,7 @@ String title(){
  case Home:return "MeshMesh";case Threads:return t("Chats","Чаты");case Chat:return nameOf(recipient);case Map:return t("Map","Карта");case Nodes:
 #if defined(MM_BOARD_M9)
  if(contactsOnly)return contactsLabel();
+ if(directory::kind)return directory::filterName();
 #endif
  return t("Nodes","Узлы");
  case Node:
@@ -1047,6 +1048,11 @@ void drawLibrary(){
 }
 void drawNodes(){
  sortNodes();
+#if defined(MM_BOARD_M9)
+ if(!nodeTotal&&directory::kind==directory::Favorites){
+  directory::star(160,94);textCenter(160,129,t("Press F on a node","Нажмите F на узле"),dim);
+ }else
+#endif
  if(!nodeTotal){icon(IcMesh,160,86,16,faint);textCenter(160,126,t("No nodes discovered yet","Узлы пока не обнаружены"),ink);textCenter(160,144,t("ADV sends your announcement","ADV отправит ваше объявление"),dim,small);}
  int first=max(0,selected-3);uint32_t now=millis();
  for(unsigned i=first;i<nodeTotal&&i<unsigned(first+4);i++){
@@ -1059,6 +1065,7 @@ void drawNodes(){
   int y=24+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
   String age=p.heard?ago(now-p.seen):t("saved","сохранён");
 #if defined(MM_BOARD_M9)
+  if(directory::starred(p.id))directory::star(44,y+33);
   if(!p.heard)if(auto* n=nodebook::find(p.id)){auto a=savedAge(*n);if(a.length())age=a;}
 #endif
   textRight(306,y+18,age,p.heard&&now-p.seen<1800000?ok:dim,small);
@@ -1077,7 +1084,7 @@ void drawNodes(){
  }
 #endif
 #if defined(MM_BOARD_M9)
- footer({{"OK",t("Details","Карточка")},{"<>",directory::filterName()},{"P",t("On map","На карте")}});
+ footer({{"OK",t("Details","Карточка")},{"<>",t("Filter","Фильтр")},{"F",directory::favoriteLabel()}});
 #else
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
 #endif
@@ -2164,8 +2171,20 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  if(page==FilesView&&filesui::key(key))return;
  if(page==Threads&&inbox::searchKey(key))return;
  if(page==Threads&&(key=='c'||key=='C')){focusNode=0;change(Nodes);return;}
+ if((page==Nodes||(page==Node&&!playMenu))&&(key=='f'||key=='F')){
+  deleteArmed=false;
+  if(!focusNode)return;
+  if(!nodebook::toggleFavorite(focusNode)){
+   notice(nodebook::status().loading?t("Loading","Загрузка"):t("Not saved: storage error","Не сохранено: ошибка хранилища"),warn);
+  }else{
+   bool added=directory::starred(focusNode);
+   notice(String(added?"+ ":"– ")+directory::favoriteLabel(),added?ok:dim);
+   if(page==Nodes)sortNodes();
+  }
+  return;
+ }
  if(page==Nodes&&!contactsOnly&&(key==KeyLeft||key==KeyRight)){
-  directory::kind=(directory::kind+(key==KeyLeft?3:1))%4;
+  directory::kind=(directory::kind+(key==KeyLeft?directory::Favorites:1))%(directory::Favorites+1);
   directory::refresh=true;selected=0;focusNode=0;sortNodes();return;
  }
  if(page==Nodes&&contactsOnly&&(key==KeyRight||key==Enter)){

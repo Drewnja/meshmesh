@@ -100,7 +100,7 @@ void locate(unsigned slot){auto& n=node(slot);if(n.kind==Live&&n.positioned())pl
 int oldest(){
  int best=-1;
  for(unsigned i=0;i<used;i++){
-  auto& n=node(i);if(n.kind!=Live)continue;
+  auto& n=node(i);if(n.kind!=Live||(n.flags&FlagFavorite))continue;
   if(best<0){best=i;continue;}
   auto& b=node(best);bool chat=n.type==1,other=b.type==1;
   if(chat!=other?other:n.seen<b.seen)best=i;
@@ -165,7 +165,7 @@ void adopt(const Node& r){
  if(r.rev>lastRev)lastRev=r.rev;
  int slot=slotOf(r.key,32);
  if(slot>=0){if(r.rev<=node(slot).rev)return;if(node(slot).kind==Live)live--;}
- else{slot=allocate(r.seen,r.type,false);if(slot<0)return;state(slot)=0;}
+ else{slot=allocate(r.seen,r.type,r.kind==Live&&(r.flags&FlagFavorite));if(slot<0)return;state(slot)=0;}
  bool fresh=!node(slot).kind;
  node(slot)=r;node(slot).name[31]=0;if(r.kind==Live)live++;
  if(fresh)tableAdd(slot);
@@ -404,6 +404,11 @@ bool note(const uint8_t key[32],const char* name,uint8_t type,uint32_t advert,in
  for(auto& n:pending)if(!memcmp(n.key,key,32)){merge(n,u);return true;}
  if(pending.size()>=PendingMax)return false;
  pending.push_back(u);return true;
+}
+bool toggleFavorite(uint64_t id){
+ if(!store||phase==Loading||failed)return false;
+ int slot=liveSlot(id);if(slot<0)return false;
+ node(slot).flags^=FlagFavorite;touch(slot,Unsaved);return true;
 }
 void resetPath(const uint8_t key[32]){
  finishLoad();int i=slotOf(key,32);if(i<0||node(i).kind!=Live||node(i).pathLength==NoPath)return;
