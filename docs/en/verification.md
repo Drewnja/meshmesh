@@ -1,5 +1,11 @@
 # MeshMesh verification
 
+**M9 · 24 December 2026 · Shade and battery saver · `29b71f7`, boot 91.** The installed image matched the manifest. The node key and settings were unchanged. USB key 0x83 toggled the shade on Home, Settings and Radio while preserving selection.
+
+With one stack and full motion, the display transfer counters showed 50.8–53.4 fps over three openings and 51.4–51.7 over three closings. Tile focus moved at 53.6–59.3 fps, moving to brightness ran at 43.6 and showing and cancelling the mute menu at 41.2–41.6. Individual gaps reached 43 ms. These are firmware measurements with no optical tearing test. In battery saver 60 key events produced 57 frames in 7.46 s. Panel scan switched from 60 to 40 Hz and back.
+
+An intermediate build restored 45 unread messages in 15 stacks. Two physical arrow holds on that build produced one code each and no release. The experimental handler was removed. The host shade scenario with 64 notifications and a chat draft passed ASan and UBSan in Russian and English. Builds passed for m9, m9_panel_lab, tdeck, t5 and t5_qemu. QEMU passed mesh_check and screen_smoke. The full hardware suite was not run.
+
 **M9 · 24 December 2026 · Notification shade · `45254c5`, boot 86.** The installed image matched the manifest. The node key and settings stayed intact. USB key events verified both shade shortcuts, brightness adjustment, sound toggling, holding OK to reach the connected network without disconnecting, and locking. With the access point off, the home LAN served the page and the same device’s authenticated status. Unauthenticated status returned 401 and LAN key export was denied. M9_SHADE_CHECK tested banners, stacking, overflow, muting and opening a message in 15 languages with synthetic data. Physical keystrokes and new over-the-air messages were outside this run.
 
 **M9 · 24 December 2026 · WarDrive · `24cc4d6`, boot 84.** The installed hash matched the manifest. The node key, settings and history count were unchanged. Status showed SD, radio and BLE available. The board passed `wardrive trips` and USB key checks for trip setup without starting, history, comparison, options, toggling coverage, filtering, returning to the dashboard and locking. The boot counter stayed unchanged.
