@@ -1,5 +1,7 @@
 # MeshMesh verification
 
+**M9 · 24 December 2026 · My profile · `98cb370`.** Verified navigation between the tile, card and QR and migration of saved layouts. In all 15 languages `tools/ui_preview/check_profile.py` decoded both synthetic QR codes using ZBar. A separate Swift check verified the name, key and contact type with MeshCore One’s `parseContactURL` function. Builds passed for M9, T-Deck, Heltec V4, T5, T5 QEMU and T114 including the Chinese package. Translation checks and QEMU mesh_check and screen_smoke passed. The M9 package was verified without installation. Scanning the physical display with a phone remains unverified.
+
 **M9 · 24 December 2026 · Shade and battery saver · `29b71f7`, boot 91.** The installed image matched the manifest. The node key and settings were unchanged. USB key 0x83 toggled the shade on Home, Settings and Radio while preserving selection.
 
 With one stack and full motion, the display transfer counters showed 50.8–53.4 fps over three openings and 51.4–51.7 over three closings. Tile focus moved at 53.6–59.3 fps, moving to brightness ran at 43.6 and showing and cancelling the mute menu at 41.2–41.6. Individual gaps reached 43 ms. These are firmware measurements with no optical tearing test. In battery saver 60 key events produced 57 frames in 7.46 s. Panel scan switched from 60 to 40 Hz and back.
