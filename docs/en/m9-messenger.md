@@ -2,6 +2,8 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
+In **Settings → Melodies**, press **W** to jump to Whoosh 6.6.7. Use **←/→** to page through the bank, **Space** to preview or stop and **OK** to choose. 000 is silent. The 57 sounds play at the supplied frequencies and timings, with approximate buzzer volume. These presets are read-only. The ten original RTTTL presets and eight user slots keep their IDs.
+
 ## My profile
 
 The My profile tile appears at the end of the home screen. It shows the device name and full MeshCore public key. Press **OK** to show the QR code. On the other phone, open the contact QR scanner in MeshCore One, check the name and key, then confirm. Press **Back** to return to the profile.

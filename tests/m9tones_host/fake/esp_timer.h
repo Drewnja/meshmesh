@@ -10,6 +10,7 @@ esp_err_t esp_timer_create(const esp_timer_create_args_t*,esp_timer_handle_t*);
 esp_err_t esp_timer_start_once(esp_timer_handle_t,uint64_t us);
 esp_err_t esp_timer_stop(esp_timer_handle_t);
 int64_t esp_timer_get_time();
+void ledcWrite(uint8_t,uint32_t);
 uint32_t ledcWriteTone(uint8_t channel,uint32_t hz);
 void ledcAttachPin(uint8_t pin,uint8_t channel);
 void ledcDetachPin(uint8_t pin);

@@ -16,7 +16,13 @@ bool parse(const char* text,Tune& out);
 
 // Library: built-in melodies 0..BuiltIn-1 (their order is stored, append only), the user's from Own up to Own+Slots-1.
 constexpr int BuiltIn=10,Own=64;
-const char* text(int id); // nullptr: no such melody
+// Keep the original RTTTL and user slot IDs intact.
+constexpr int Whoosh=Own+Slots,WhooshCount=58;
+inline bool whoosh(int id){return id>=Whoosh&&id<Whoosh+WhooshCount;}
+const char* title(int id);
+bool describe(int id,Tune& out);
+bool previewClip(int id);
+const char* text(int id); // nullptr for native clips or unknown IDs
 int selected();
 bool select(int id);      // false: not stored, the previous one stays
 enum SaveError {NoSlot=-1,NotStored=-2,Invalid=-3};

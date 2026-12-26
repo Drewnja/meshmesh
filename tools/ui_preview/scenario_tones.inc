@@ -52,11 +52,13 @@
   // Built-in melodies are copied, not changed or deleted; a storage failure keeps the editor open.
   for(int i=0;i<10;i++)key(0xb5);must("\"tones_row\":0");key(8);must("\"tones_layer\":0");key('e');must("Drop:");
   hardware.fsOk=false;key(13);must("\"tones_layer\":1");shot("tones-nostore");hardware.fsOk=true;key(13);must("\"tones_row\":11");
-  for(int i=0;i<6;i++){key('n');type("c");key(13);must("\"tones_layer\":0");}must("\"tones_total\":18");
+  for(int i=0;i<6;i++){key('n');type("c");key(13);must("\"tones_layer\":0");}must("\"tones_total\":76");
   key('n');must("\"tones_layer\":0");shot("tones-full");
   // Deleting the chosen one returns the first built-in melody.
-  for(int i=0;i<30&&!has("\"tones_row\":10,");i++)key(0xb5);key(8);must("\"tones_layer\":2");shot("tones-delete");key(13);must("\"tones_total\":18");
-  key(8);key(0xb7);key(13);must("\"tones_total\":17");must("\"tones_selected\":0");
+  for(int i=0;i<30&&!has("\"tones_row\":10,");i++)key(0xb5);key(8);must("\"tones_layer\":2");shot("tones-delete");key(13);must("\"tones_total\":76");
+  key(8);key(0xb7);key(13);must("\"tones_total\":75");must("\"tones_selected\":0");
+  key('w');must("\"tones_row\":17");key(0xb7);must("\"tones_row\":23");shot("whoosh");
+  key(13);must("\"tones_selected\":78");key(8);must("\"tones_layer\":0");key(0x86);
   puts("M9 melodies: screens passed");return 0;
  }
 #endif

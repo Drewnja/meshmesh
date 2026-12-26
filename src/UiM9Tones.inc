@@ -6,7 +6,7 @@ namespace tonesui {
 enum Layer:uint8_t {List,Edit,Delete,Discard};
 Layer layer=List;
 constexpr int Draft=-2,Nothing=-1; // values of "sounding" besides the melody IDs
-int ids[tones::BuiltIn+tones::Slots],total=0,pos=0; // the row after the last melody is "New melody"
+uint8_t ids[tones::BuiltIn+tones::Slots+tones::WhooshCount];int total=0,pos=0; // the row after the last melody is "New melody"
 int editId=0,choice=0,sounding=Nothing;
 String original,value;unsigned at=0; // the text being edited, the cursor's byte
 int topRow=0;
@@ -28,6 +28,7 @@ String builtInName(int id){
  }
 }
 String nameOfTone(int id){
+ if(tones::whoosh(id))return tones::title(id);
  if(id<tones::BuiltIn)return builtInName(id);
  String s=tones::text(id);s=s.substring(0,max(0,s.indexOf(':')));s.trim();return s;
 }
@@ -53,6 +54,7 @@ void load(int focus){
  total=0;
  for(int i=0;i<tones::BuiltIn;i++)ids[total++]=i;
  for(unsigned i=0;i<tones::Slots;i++)if(tones::text(tones::Own+i))ids[total++]=tones::Own+i;
+ for(int i=0;i<tones::WhooshCount;i++)ids[total++]=tones::Whoosh+i;
  pos=min(pos,total);for(int i=0;i<total;i++)if(ids[i]==focus)pos=i;
 }
 bool memory(){
@@ -72,7 +74,7 @@ void silence(){if(sounding!=Nothing){tones::stop();sounding=Nothing;}}
 void play(int id,const char* text){
  if(sounding==id&&tones::previewing()){silence();return;}
  if(!config.sound){notice(t("Device sound is off in settings","Звук устройства выключен в настройках"),warn);return;}
- sounding=tones::preview(text)?id:Nothing;
+ sounding=(tones::whoosh(id)?tones::previewClip(id):tones::preview(text))?id:Nothing;
  if(sounding==Nothing)notice(t("Cannot play the melody","Не удалось воспроизвести мелодию"),bad);
 }
 // Every uiTick. shown: this page is on a lit, unlocked screen; a preview does not outlive it.
@@ -143,6 +145,9 @@ bool key(int k){
  if(k>='A'&&k<='Z')k+=32;
  if(k==KeyBack){silence();change(Settings,true);selected=9;} // the Melodies row of the settings
  else if(k==KeyUp||k==KeyDown)pos=(pos+(k==KeyUp?total:1))%(total+1);
+ else if(k=='w')load(tones::Whoosh);
+ else if(k==KeyLeft)pos=max(0,pos-Visible);
+ else if(k==KeyRight&&tones::whoosh(id))pos=min(total,pos+Visible);
  else if(k=='n'||(k==Enter&&id==Nothing))edit(Nothing);
  else if(id==Nothing)return k!=KeyAt&&k!=KeyAdv&&k!=KeyGps;
  else if(k==Enter){
@@ -150,6 +155,7 @@ bool key(int k){
   else if(sounding!=id||!tones::previewing())play(id,tones::text(id)); // the mark in the row shows the choice
  }
  else if(k==' ')play(id,tones::text(id));
+ else if(tones::whoosh(id)&&(k=='e'||k==Erase))notice(t("Built-in melodies stay","Встроенные мелодии не удаляются"),dim);
  else if(k=='e'||k==KeyRight)edit(id);
  else if(k==Erase){
   if(id<tones::BuiltIn)notice(t("Built-in melodies stay","Встроенные мелодии не удаляются"),dim);
@@ -187,8 +193,8 @@ void drawList(){
   int id=ids[i];bool on=id==chosen;int played=heard(id);
   g().drawCircle(26,y+15,7,on?accent:faint);if(on)g().fillCircle(26,y+15,4,accent);
   text(46,y+14,fit(nameOfTone(id),142,bold),ink,bold);
-  if(tones::parse(tones::text(id),*row)){
-   String detail=seconds(row->ms)+" · "+(id<tones::BuiltIn?t("built-in","встроенная"):t("yours","своя"));
+  if(tones::describe(id,*row)){
+   String detail=seconds(row->ms)+" · "+(tones::whoosh(id)?"Whoosh":id<tones::BuiltIn?t("built-in","встроенная"):t("yours","своя"));
    text(46,y+26,fit(detail,142,small),on?accent:dim,small);
    roll(*row,194,y+6,88,18,focus?dim:faint,played);
   }
@@ -196,7 +202,8 @@ void drawList(){
  }
  scrollbar(first,Visible,rows,24,190);
  if(pos==total)footer({{"OK",t("New melody","Новая мелодия")},{"BACK",t("Back","Назад")}});
- else{bool builtIn=ids[pos]<tones::BuiltIn;footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"E",builtIn?t("Copy","Копия"):t("Edit","Править")},{builtIn?"N":"DEL",builtIn?t("New","Новая"):t("Remove","Удалить")}});}
+ else if(tones::whoosh(ids[pos]))footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"<>",t("Page","Страница")},{"N",t("New","Новая")}});
+ else{bool builtIn=ids[pos]<tones::BuiltIn;footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"E",builtIn?t("Copy","Копия"):t("Edit","Править")},{builtIn?"W":"DEL",builtIn?String("Whoosh"):t("Remove","Удалить")}});}
 }
 void drawEditor(){
  auto& c=g();bool good=tune->error==tones::Fine,empty=tune->error==tones::NoNotes;int played=heard(Draft);

@@ -84,6 +84,7 @@ const char* const builtIn[BuiltIn]={
   "Mesh:d=16,o=7,b=140:8a,p,8a,8p,e8",
   "Waltz:d=8,o=7,b=230:c,g,g,d,g,g,4c8",
   "Beep:d=32,o=7,b=120:c#"};
+#include "M9Whoosh.inc"
 struct Library {
   uint32_t version=1;int32_t selected=0;
   char own[Slots][MaxText+1]={};
@@ -100,9 +101,20 @@ const char* text(int id){
   if(id>=0&&id<BuiltIn)return builtIn[id];
   return library&&own(id)&&library->own[id-Own][0]?library->own[id-Own]:nullptr;
 }
-int selected(){return library&&text(library->selected)?library->selected:0;}
+const char* title(int id){return whoosh(id)?clips[id-Whoosh].title:nullptr;}
+bool describe(int id,Tune& out){
+  if(!whoosh(id))return text(id)&&parse(text(id),out);
+  const auto& c=clips[id-Whoosh];
+  out.count=c.count;out.ms=0;out.error=Fine;
+  for(unsigned i=0;i<c.count;i++){
+    auto& e=events[c.first+i];auto& n=out.notes[i];
+    n.hz=e.hz;n.ms=(e.us+500)/1000;out.ms+=n.ms;
+  }
+  return true;
+}
+int selected(){return library&&(whoosh(library->selected)||text(library->selected))?library->selected:0;}
 bool select(int id){
-  if(!library||!text(id))return false;
+  if(!library||(!whoosh(id)&&!text(id)))return false;
   if(id==selected())return true;
   int before=library->selected;library->selected=id;if(store())return true;
   library->selected=before;return false;
@@ -132,7 +144,7 @@ namespace {
 enum Source:uint8_t {Silent,Effect,Alert,Preview};
 constexpr unsigned Waiting=16; // interface sounds in the queue
 struct Player {
-  Source source=Silent;Note notes[MaxNotes];unsigned count=0,at=0;uint16_t rest=0;
+  const Event* clip=nullptr;Source source=Silent;Note notes[MaxNotes];unsigned count=0,at=0;uint16_t rest=0;
   int64_t started=0,due=0;
   // The next stretch of one level: a note of a melody ends with a short silence, or equal notes would run together.
   bool next(uint16_t& hz,uint16_t& ms){
@@ -147,14 +159,17 @@ struct Player {
 // On the host the melody follows millis(): playing() and elapsed() move it.
 struct Lock {};
 int64_t now(){return int64_t(millis())*1000;}
-void output(uint16_t){}void pinOn(){}void pinOff(){}void arm(int64_t){}void disarm(){}
+void output(uint16_t,uint8_t){}void pinOn(){}void pinOff(){}void arm(int64_t){}void disarm(){}
 bool ready(){return true;}
 #else
 constexpr uint8_t Channel=0; // LEDC timer 0; the backlight has channel 7 (timer 3)
 SemaphoreHandle_t mutex=nullptr;esp_timer_handle_t timer=nullptr;
 struct Lock {Lock(){xSemaphoreTake(mutex,portMAX_DELAY);}~Lock(){xSemaphoreGive(mutex);}};
 int64_t now(){return esp_timer_get_time();}
-void output(uint16_t hz){ledcWriteTone(Channel,hz);} // 0: duty 0, the driver transistor is closed
+void output(uint16_t hz,uint8_t volume){
+  // ledcWriteTone configures 10-bit PWM. Map the source level to 0..50% duty.
+  if(ledcWriteTone(Channel,hz)&&volume<100)ledcWrite(Channel,(511u*volume+50)/100);
+} // 0: duty 0, the driver transistor is closed
 void pinOn(){ledcAttachPin(pins::buzzer,Channel);}
 void pinOff(){ledcWriteTone(Channel,0);ledcDetachPin(pins::buzzer);pinMode(pins::buzzer,OUTPUT);digitalWrite(pins::buzzer,LOW);}
 void arm(int64_t us){esp_timer_start_once(timer,us>50?us:50);}
@@ -165,14 +180,30 @@ void finish(){if(player.source!=Silent){player.source=Silent;pinOff();}}
 void advance(){
   if(player.source==Silent)return;
   if(!config.sound){finish();return;}
-  int64_t t=now();uint16_t hz=0,ms=0;bool changed=false;
+  int64_t t=now();uint16_t hz=0,ms=0;uint8_t level=100;bool changed=false;
   // Notes start by the plan, not by the time of the call: a delayed timer does not stretch the melody.
-  while(t>=player.due){if(!player.next(hz,ms)){finish();return;}player.due+=int64_t(ms)*1000;changed=true;}
-  if(changed)output(hz);
+  while(t>=player.due){
+    if(player.clip){
+      if(player.at>=player.count){finish();return;}
+      const auto& e=player.clip[player.at++];hz=e.hz;level=e.volume;player.due+=e.us;
+    }else{
+      if(!player.next(hz,ms)){finish();return;}
+      player.due+=int64_t(ms)*1000;
+    }
+    changed=true;
+  }
+  if(changed)output(hz,level);
   arm(player.due-t);
 }
-void start(Source source){
+void start(Source source,const Event* clip=nullptr){
+  player.clip=clip;
   disarm();player.source=source;player.at=0;player.rest=0;player.started=player.due=now();pinOn();advance();
+}
+bool playClip(Source source,int id){
+  if(!whoosh(id)||!ready()||!config.sound)return false;
+  Lock lock;(void)lock;
+  if(source==Alert&&(player.source==Alert||player.source==Preview))return false;
+  const auto& c=clips[id-Whoosh];player.count=c.count;start(source,events+c.first);return true;
 }
 bool play(Source source,const char* value){
   if(!ready()||!config.sound||!value)return false;
@@ -198,7 +229,8 @@ void begin(){
   if(esp_timer_create(&args,&timer)!=ESP_OK)timer=nullptr;
 #endif
 }
-bool notify(){return play(Alert,text(selected()));}
+bool notify(){int id=selected();return whoosh(id)?playClip(Alert,id):play(Alert,text(id));}
+bool previewClip(int id){return playClip(Preview,id);}
 bool preview(const char* value){return play(Preview,value);}
 // As an interface sound: a message is heard over it. Five notes for the five nodes of the mark (BootSplash.cpp).
 bool startup(){return play(Effect,"Start:d=16,o=6,b=180:c,g,e,g,8c.");}
