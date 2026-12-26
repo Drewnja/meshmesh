@@ -1,8 +1,27 @@
 // One navigation index over the catalogue and any live contacts not yet in it.
 // Rows hold slots, never pointers into storage. The stable selection is an ID.
+namespace inbox {String kbLatin(const String& name);}
 namespace directory {
-uint8_t kind=0;
 bool refresh=true;
+String query;
+bool searching=false;
+bool matches(const char* name,uint64_t id){
+ if(!query.length()||inbox::kbLatin(name).indexOf(query)>=0)return true;
+ return inbox::kbLatin(meshRadio.idText(id)).indexOf(query)>=0;
+}
+bool searchKey(int key){
+ if(!searching){
+  if(key<32||key>=127||key=='p'||key=='P'||key=='f'||key=='F')return false;
+  searching=true;query="";
+  if(key=='/'||key==' ')return true;
+ }
+ if(key==KeyBack){searching=false;query="";}
+ else if(key==Erase){if(query.length())query.remove(query.length()-1);}
+ else if(key>=32&&key<127){if(query.length()<24)query+=char(key>='A'&&key<='Z'?key+32:key);}
+ else return false;
+ refresh=true;selected=0;focusNode=0;return true;
+}
+uint8_t kind=0;
 constexpr unsigned Favorites=4;
 String favoriteLabel(){return t("Favorites","Избранное");}
 bool starred(uint64_t id){
@@ -40,7 +59,7 @@ void sortNodes(){
   if(rows){
    for(unsigned i=0;i<nodebook::slots();i++){
     auto* n=nodebook::at(i);
-    if(n&&(kind==Favorites?(n->flags&nodebook::FlagFavorite):!kind||n->type==kind))rows[nodeTotal++]={n->seen,uint16_t(i)};
+    if(n&&(kind==Favorites?(n->flags&nodebook::FlagFavorite):!kind||n->type==kind)&&matches(n->name,n->id()))rows[nodeTotal++]={n->seen,uint16_t(i)};
    }
   }else rows=fallback;
   unsigned catalogRows=nodeTotal;
@@ -48,6 +67,7 @@ void sortNodes(){
   for(unsigned i=0;i<active;i++){
    auto& p=meshRadio.peers[i];
    if(kind==Favorites?!starred(p.id):kind&&p.type!=kind)continue;
+   if(!matches(p.name,p.id))continue;
    uint32_t age=(now-p.seen)/1000;
    int slot=rows==fallback?-1:nodebook::liveSlot(p.id);
    if(slot>=0){

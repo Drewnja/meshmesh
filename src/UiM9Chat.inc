@@ -246,8 +246,9 @@ void quote(){
 bool searchKey(int k){
  using namespace lookup;
  if(!searching){
-  if(k!='/')return false;
-  clear();searching=true;hit=0;query="";return true;
+  if(k<32||k>=127||k=='c'||k=='C')return false;
+  clear();searching=true;hit=0;query="";
+  if(k=='/'||k==' ')return true;
  }
  if(k==KeyBack){searching=false;clear();return true;}
  if(k==KeyHome||k==KeyMap||k==KeyMsg||k==KeySet)return false;

@@ -72,7 +72,7 @@ button.row:hover,button.row:focus-visible,.row.sel{background:var(--hi);outline:
 .notice-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--card);border-radius:10px;padding:18px 20px;text-align:center;width:min(86%,340px)}.notice-card .ic{font-size:28px;color:var(--faint)}
 details.more{margin-top:10px;background:var(--card);border-radius:10px;padding:0 12px}details.more summary{cursor:pointer;padding:12px 0;font-weight:600}details.more[open]{padding-bottom:12px}
 label.field{display:grid;gap:5px;margin:8px 0;font-size:13px;color:var(--dim)}
-input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea.plain{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;color:var(--ink)}
+input[type=search],input[type=text],input[type=password],input[type=number],input:not([type]),select,textarea.plain{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;color:var(--ink)}
 input:focus,select:focus,textarea.plain:focus{outline:0;border-color:var(--accent)}input[type=file]{width:100%;margin:6px 0;color:var(--dim)}
 progress{width:100%;height:10px;accent-color:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row.pick{background:var(--hi);box-shadow:inset 0 0 0 2px var(--accent)}#rptOut{white-space:pre-wrap;word-break:break-word;background:var(--card);border-radius:8px;padding:8px 10px;margin:8px 0 0;max-height:220px;overflow:auto;font-size:12px}#rptOut:empty{display:none}.set input.pw{width:130px}
@@ -261,7 +261,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <main class="wrap" id="app" hidden>
 <section class="page" id="p-home"><div class="card ident" id="ident"></div><div id="storeWarn"></div><div class="tiles" id="tiles"></div><p class="foot">MeshMesh <span class="version">0.3.6</span> · локальная сеть, без интернета</p></section>
 
-<section class="page" id="p-chats" hidden><div class="list" id="conversations"></div></section>
+<section class="page" id="p-chats" hidden><input type="search" id="chatFind" autocomplete="off" placeholder="Поиск…" aria-label="Чаты" oninput="renderThreads()"><div class="list" id="conversations"></div></section>
 
 <section class="page" id="p-chat" hidden><div class="sub"><span id="chatSub"></span><span id="chatHint"></span></div><div class="messages" id="messages"></div>
 <form class="composer" id="chatForm"><button type="button" class="tobottom" id="toBottom" aria-label="К последним сообщениям" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg><span class="pill" id="toBottomN" hidden></span></button><div class="reply" id="replyBar" hidden><span id="replyText"></span><button type="button" id="replyCancel" aria-label="Не отвечать">×</button></div><div class="box" id="composeBox"><textarea id="text" rows="1" placeholder="Сообщение…" enterkeyhint="send"></textarea><button class="send" id="sendButton" aria-label="Отправить" disabled><svg class="ic"><use href="#i-send"/></svg></button></div><div class="count" id="byteCount">0 / 151 байт</div></form></section>
@@ -278,7 +278,13 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <section class="page" id="p-chinfo" hidden><div id="chanCard"></div></section>
 <section class="page" id="p-msg" hidden><div id="msgCard"></div></section>
 
-<section class="page" id="p-nodes" hidden><div class="btns"><button class="btn" data-cmd="hello"><svg class="ic acc"><use href="#i-radio"/></svg>Объявить узел</button><button class="btn" data-cmd="position"><svg class="ic ok"><use href="#i-pin"/></svg>Передать позицию</button></div><h3>Узлы сети</h3><div class="list" id="nodeList"></div></section>
+<section class="page" id="p-nodes" hidden><div class="btns"><button class="btn" data-cmd="hello"><svg class="ic acc"><use href="#i-radio"/></svg>Объявить узел</button><button class="btn" data-cmd="position"><svg class="ic ok"><use href="#i-pin"/></svg>Передать позицию</button></div><details class="card" style="padding:12px;margin-top:12px"><summary class="acc" style="cursor:pointer">Добавить контакт по ссылке</summary>
+<form id="contactLinkForm" style="margin-top:12px">
+<input type="text" id="contactLink" placeholder="meshcore://contact/add?…" aria-label="Ссылка" autocomplete="off" spellcheck="false" maxlength="1024" required>
+<div id="contactPreview" aria-live="polite" style="overflow-wrap:anywhere;white-space:pre-line;margin:10px 0"></div>
+<button class="btn primary" id="contactSubmit" disabled>Добавить</button>
+</form></details>
+<h3>Узлы сети</h3><input type="search" id="nodeFind" placeholder="Поиск…" aria-label="Узлы сети" autocomplete="off" oninput="renderNodes()"><div class="list" id="nodeList"></div></section>
 
 <section class="page" id="p-node" hidden><div id="nodeCard"></div></section>
 
@@ -984,10 +990,17 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.targ
 
 // Chats.
 function readAllChats(){for(const id of conversationIds())markRead(id);render()}
-function renderThreads(){const ids=conversationIds(),k=ids.findIndex(id=>!isChan(id));
+function foldSearch(s){
+ const abc='a b v g d e zh z i y k l m n o p r s t u f h ts ch sh sch  y  e yu ya'.split(' ');
+ return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[а-я]/g,c=>abc[c.charCodeAt(0)-1072])
+}
+function renderThreads(){
+ const q=foldSearch($('chatFind').value.trim());
+ const ids=conversationIds().filter(id=>!q||foldSearch(nodeName(id)).includes(q)||foldSearch(id).includes(q)||history.some(m=>matches(m,id)&&foldSearch(m.text).includes(q))),k=ids.findIndex(id=>!isChan(id));
  const rows=ids.map(id=>{const rows=history.filter(m=>matches(m,id)).concat(outbox.filter(m=>m.destination===id)),last=rows.at(-1),n=unread(id),p=peer(id),l=last&&parseLink(last.text),a=alertMode(id),at=n&&a!=='off'&&unreadMentions(id);
   const preview=last?(last.outgoing?L('Вы: '):isChan(id)?last.name+': ':'')+(l?L`Приглашение в канал «${l.name}»`:last.text.replace(/\n/g,' ')):id==='ALL'?L('Открытый канал MeshCore'):isChan(id)?chanKind(chan(id)):L('Сообщений ещё нет');
   return `<button class="row" data-go="chat/${encodeURIComponent(id)}">${avatar(id,nodeName(id),p?p.type:-1)}<span class="main"><b>${esc(nodeName(id))}${a==='off'?ic('belloff','faint'):a==='mention'?ic('bell','faint'):''}</b><small class="${n?'new':''}">${esc(preview)}</small></span><span class="side"><span>${last?timeText(last.time):''}</span>${n?`<span class="pills">${at?'<span class="pill at">@</span>':''}<span class="pill${a==='all'?'':' mute'}">${n}</span></span>`:''}</span></button>`});
+ if(q){$('conversations').innerHTML=rows.join('')||'<div class="empty">'+L('Ничего не найдено')+'</div>';return}
  if(status.channels!==undefined)rows.splice(k<0?rows.length:k,0,`<button class="row" data-go="addch"><span class="av" style="background:var(--card);color:var(--accent);font-size:24px;font-weight:400">+</span><span class="main"><b>${L`Добавить канал`}</b><small>${L`Хештег, ссылка, QR или новый`}</small></span><span class="go">${ic('next')}</span></button>`);
  const mentions=ids.reduce((n,id)=>n+(alertMode(id)==='off'?0:unreadMentions(id)),0);
  rows.push(`<button class="row" data-go="alerts"><span class="av" style="--s:36px;background:var(--card);color:var(--warn)">${ic('bell')}</span><span class="main"><b>${L`Уведомления`}</b><small>${mentions?plural(mentions,'новое упоминание','новых упоминания','новых упоминаний'):L('Лента, упоминания, что и откуда присылать')}</small></span><span class="side">${mentions?'<span class="pill at">@</span>':''}</span></button>`);
@@ -1214,7 +1227,45 @@ function qrCode(text){
 
 // Nodes: most recently heard first, then the node card with its actions.
 function sortedPeers(){return [...peers].sort((a,b)=>a.heard!==b.heard?(a.heard?-1:1):a.heard?a.age_seconds-b.age_seconds:0)}
-function renderNodes(){const list=sortedPeers();
+// The public contact URI printed by the M9 profile QR. Never forward the original URL.
+function parseContactUri(raw){
+ const value=raw.trim();
+ if(value.length>1024||!/^meshcore:\/\/contact\/add\?/i.test(value)||/[\x00-\x1f#]/.test(value))return null;
+ const fields=new URLSearchParams(value.slice(value.indexOf('?')+1));
+ if(['name','public_key','type'].some(k=>fields.getAll(k).length!==1))return null;
+ const name=fields.get('name').trim(),key=fields.get('public_key').toLowerCase(),type=fields.get('type');
+ if(!name||bytes(name)>31||/[\x00-\x1f\x7f\ufffd]/.test(name)||!/^[a-f0-9]{64}$/.test(key)||/^0{16}/.test(key)||!/^[1-4]$/.test(type))return null;
+ return {name,key,type:Number(type)}
+}
+function linkedPeer(key){return peers.find(p=>String(p.public_key||'').toLowerCase()===key)}
+function contactPreview(){
+ const value=$('contactLink').value,c=parseContactUri(value),ok=c&&c.key.slice(0,16)!==String(status.public_key||'').slice(0,16).toLowerCase()&&!peers.some(p=>{const key=String(p.public_key||'').toLowerCase();return key!==c.key&&key.slice(0,16)===c.key.slice(0,16)});
+ $('contactPreview').textContent=ok?c.name+' · '+typeText(c.type)+'\n'+c.key:value.trim()?L('Неверный контакт'):'';
+ $('contactSubmit').disabled=!ok;
+ $('contactSubmit').textContent=ok&&linkedPeer(c.key)?L('Открыть'):L('Добавить');
+ return ok?c:null
+}
+$('contactLink').oninput=contactPreview;
+$('contactLinkForm').onsubmit=async e=>{
+ e.preventDefault();const c=contactPreview();if(!c)return;
+ const input=$('contactLink');if(input.disabled)return;
+ input.disabled=$('contactSubmit').disabled=true;
+ try{
+  let p=linkedPeer(c.key);
+  if(!p){
+   const answer=await bkCommand('contact add '+JSON.stringify(c));
+   if(answer!=='OK contact saved')throw Error(L('Неверный контакт'));
+   notify(L('Сохранено'),'ok');
+   $('nodeFind').value=c.key;refreshSoon()
+  }
+  input.value='';if(p)go('node/'+p.id)
+ }catch(err){notify(err.message,'bad')}
+ finally{input.disabled=false;contactPreview()}
+};
+function renderNodes(){
+ const q=foldSearch($('nodeFind').value.trim());
+ const list=sortedPeers().filter(p=>!q||[p.name,p.id,p.public_key].some(v=>foldSearch(v).includes(q)));
+ if(q&&!list.length){$('nodeList').textContent=L('Ничего не найдено');return}
  $('nodeList').innerHTML=list.length?list.map(p=>{const a=age(p),d=distance(p);let detail=typeText(p.type)+' · '+pathText(p);if(p.heard)detail+=` · ${Math.round(p.rssi)} dBm`;detail+=d?' · '+d:p.position?' · GPS':'';
   return `<button class="row" data-go="node/${p.id}">${avatar(p.id,p.name,p.type)}<span class="main"><b>${esc(p.name)}</b><small class="${p.type===1?'':typeClass(p.type)}">${esc(detail)}</small></span><span class="side"><span class="${p.heard&&a<1800?'ok':''}">${p.heard?ago(a):L('сохранён')}</span>${p.heard?bars(snrLevel(p.snr)):''}</span></button>`}).join(''):`<div class="empty">${L`${ic('mesh')}Узлы пока не обнаружены`}<small>${L`«Объявить узел» отправит ваше объявление`}</small></div>`}
 // Repeaters and rooms of the mesh: login, status, CLI and route trace ("remote" USB commands); answers are polled while awaited.

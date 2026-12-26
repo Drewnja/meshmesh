@@ -67,7 +67,12 @@
   String who=selection();
   key(13);require(on("node")&&savedCard()&&selection()==who,"full card from list");shot("saved-card-chat");
   key(0x86);require(on("nodes")&&selection()==who,"focus survives viewing");
-  key(0x81);key('c');key(0xb5);
+  key(0x81);key('m');require(has("\"searching\":true"),"typing starts chat search");key(0x86);
+  key('c');for(char k:std::string("MaYaK"))key(k);
+  require(on("nodes")&&savedCard()&&!has("\"visible_nodes\":0,"),"transliterated contact");shot("contact-find");
+  key('x');require(has("\"visible_nodes\":0"),"no false match");key(8);
+  who=selection();key(13);require(on("chat"),"filtered DM");key(0x86);
+  require(on("nodes")&&selection()==who,"return to filtered list");key(0x86);key(0xb5);
   require(on("nodes")&&savedCard(),"saved people also in contacts");
   who=selection();key(13);require(on("chat")&&!meshRadio.findContact(strtoull(who.c_str(),nullptr,16)),"open DM directly");
   key(0x86);require(on("nodes")&&selection()==who,"DM returns to selected person");

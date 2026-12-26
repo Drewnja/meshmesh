@@ -50,11 +50,18 @@ String errorText(tones::Error e){
  }
 }
 
+bool searching=false;
+String query;
 void load(int focus){
  total=0;
  for(int i=0;i<tones::BuiltIn;i++)ids[total++]=i;
  for(unsigned i=0;i<tones::Slots;i++)if(tones::text(tones::Own+i))ids[total++]=tones::Own+i;
  for(int i=0;i<tones::WhooshCount;i++)ids[total++]=tones::Whoosh+i;
+ if(searching){
+  int n=0;
+  for(int i=0;i<total;i++)if(inbox::kbMatch(nameOfTone(ids[i]),query))ids[n++]=ids[i];
+  total=n;
+ }
  pos=min(pos,total);for(int i=0;i<total;i++)if(ids[i]==focus)pos=i;
 }
 bool memory(){
@@ -67,7 +74,7 @@ bool changed(){return value!=original;}
 // Before change(TonesView). A text left unsaved by HOME or another key is still here.
 void open(){
  if((layer==Edit||layer==Discard)&&changed()){layer=Edit;notice(t("Unsaved melody","Несохранённая мелодия"),warn);return;}
- layer=List;load(tones::selected());
+ searching=false;query="";layer=List;load(tones::selected());
  if(!config.sound)notice(t("Device sound is off in settings","Звук устройства выключен в настройках"),warn);
 }
 void silence(){if(sounding!=Nothing){tones::stop();sounding=Nothing;}}
@@ -143,6 +150,17 @@ bool key(int k){
  }
  int id=pos<total?ids[pos]:Nothing;
  if(k>='A'&&k<='Z')k+=32;
+ if(!searching&&k=='/'){silence();searching=true;query="";pos=0;load(Nothing);return true;}
+ if(searching){
+  if(k==KeyBack){silence();searching=false;query="";load(id==Nothing?tones::selected():id);return true;}
+  if(k==KeyUp||k==KeyDown){if(total)pos=(pos+total+(k==KeyUp?-1:1))%total;return true;}
+  if(k==Enter||k==' '){if(!total)return true;}
+  else if(k==Erase||(k>32&&k<127)){
+   if(k==Erase){if(query.length())query.remove(query.length()-1);}
+   else if(query.length()<24)query+=char(k);
+   silence();pos=0;load(Nothing);return true;
+  }else return true;
+ }
  if(k==KeyBack){silence();change(Settings,true);selected=9;} // the Melodies row of the settings
  else if(k==KeyUp||k==KeyDown)pos=(pos+(k==KeyUp?total:1))%(total+1);
  else if(k=='i'||k=='o'||k=='-'||k=='+'){
@@ -193,13 +211,18 @@ void playMark(int x,int y,bool on){if(on)g().fillRect(x-4,y-4,8,8,accent);else t
 void drawList(){
  int volume=tones::volume();bool boosted=volume==tones::Boost;
  panel(8,23,304,23,card,7);
+ if(searching){
+  text(16,39,fit(t("Search","Искать")+"  "+query,235),ink,small);
+  textRight(304,39,String(total),accent,small);
+ }else{
  g().fillRect(17,32,4,6,ink);g().fillTriangle(20,35,26,29,26,41,ink);
  if(!config.sound)g().drawLine(15,41,29,28,bad);
  text(35,39,"I −",dim,small);
  for(int i=0;i<10;i++)g().fillRoundRect(62+i*18,31,16,8,2,i*10<volume?(config.sound?(boosted?warn:accent):dim):faint);
  text(246,39,"O +",dim,small);textRight(305,39,boosted?String("MAX"):String(volume)+"%",boosted?warn:ink,small);
+ }
  selected=pos; // the scrolling row for the compositor
- int rows=total+1,first=constrain(pos-Visible+1,0,max(0,rows-Visible)),chosen=tones::selected();
+ int rows=total+!searching,first=constrain(pos-Visible+1,0,max(0,rows-Visible)),chosen=tones::selected();
  for(int i=first;i<rows&&i<first+Visible;i++){
   int y=48+(i-first)*28;bool focus=i==pos;listRow(y,27,focus);uint16_t fill=focus?cardHi:bg;
   if(i==total){
@@ -217,7 +240,8 @@ void drawList(){
   g().fillRect(286,y+8,20,14,fill);playMark(297,y+15,played>=0);
  }
  scrollbar(first,Visible,rows,48,167);
- if(pos==total)footer({{"OK",t("New melody","Новая мелодия")},{"BACK",t("Back","Назад")}});
+ if(searching)footer({{"OK",t("Choose","Выбрать")},{"SPC",t("Listen","Слушать")},{"BACK",t("Back","Назад")}});
+ else if(pos==total)footer({{"OK",t("New melody","Новая мелодия")},{"BACK",t("Back","Назад")}});
  else if(tones::whoosh(ids[pos]))footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"<>",t("Page","Страница")},{"N",t("New","Новая")}});
  else{bool builtIn=ids[pos]<tones::BuiltIn;footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"E",builtIn?t("Copy","Копия"):t("Edit","Править")},{builtIn?"W":"DEL",builtIn?String("Whoosh"):t("Remove","Удалить")}});}
 }

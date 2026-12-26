@@ -562,7 +562,7 @@ void change(Page next,bool back=false){
 #if defined(MM_BOARD_M9)
  // Preserve the SD window across route details, including a return via Back.
  if(next!=Map&&next!=Diagnostics&&!(back&&next==Chat))archive::view.close();
- if(next==Nodes&&!back){contactsOnly=page==Threads;directory::kind=contactsOnly?1:0;focusNode=0;}
+ if(next==Nodes&&!back){directory::searching=false;directory::query="";contactsOnly=page==Threads;directory::kind=contactsOnly?1:0;focusNode=0;}
  if(next==Nodes)directory::refresh=true;
  if(next!=page)visibleNodeAction={};
  if(next==Home||next==Folder||next==Settings||next==Threads)returns::count=0;
@@ -1097,21 +1097,27 @@ void drawLibrary(){
 }
 void drawNodes(){
  sortNodes();
+ int top=24,visible=4;
 #if defined(MM_BOARD_M9)
- if(!nodeTotal&&directory::kind==directory::Favorites){
+ if(directory::searching){
+  top=62;visible=3;
+  panel(8,25,304,29,card,7);
+  text(16,44,fit(directory::query.length()?directory::query:t("Search","Искать"),224),ink);
+  textRight(304,44,String(nodeTotal),accent,small);
+ }else if(!nodeTotal&&directory::kind==directory::Favorites){
   directory::star(160,94);textCenter(160,129,t("Press F on a node","Нажмите F на узле"),dim);
  }else
 #endif
  if(!nodeTotal){icon(IcMesh,160,86,16,faint);textCenter(160,126,t("No nodes discovered yet","Узлы пока не обнаружены"),ink);textCenter(160,144,t("ADV sends your announcement","ADV отправит ваше объявление"),dim,small);}
- int first=max(0,selected-3);uint32_t now=millis();
- for(unsigned i=first;i<nodeTotal&&i<unsigned(first+4);i++){
+ int first=max(0,selected-visible+1);uint32_t now=millis();
+ for(unsigned i=first;i<nodeTotal&&i<unsigned(first+visible);i++){
 #if defined(MM_BOARD_M9)
   auto* peer=anyPeer(nodeIdAt(i));if(!peer)continue;
   const auto& p=*peer;
 #else
   auto& p=meshRadio.peers[nodeOrder[i]];
 #endif
-  int y=24+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
+  int y=top+(i-first)*48;bool focus=selected==int(i);listRow(y,45,focus);target(8,y,304,45,i);avatar(32,y+22,15,p.id,p.name,p.type);
   String age=p.heard?ago(now-p.seen):t("saved","сохранён");
 #if defined(MM_BOARD_M9)
   if(directory::starred(p.id))directory::star(44,y+33);
@@ -1125,15 +1131,19 @@ void drawNodes(){
   if(p.heard)detail+=" · "+String(int(p.rssi))+" dBm";if(distanceTo(p,metres,bearing))detail+=" · "+distanceText(metres,bearing);else if(p.position)detail+=" · GPS";
   text(56,y+36,fit(detail,250,small),typeColor(p.type)==accent?dim:typeColor(p.type),small);
  }
- scrollbar(first,4,nodeTotal,24,190);
+ scrollbar(first,visible,nodeTotal,top,visible*48-2);
 #if defined(MM_BOARD_M9)
+ if(directory::searching){
+  footer({{"OK",contactsOnly?t("Message","Написать"):t("Details","Карточка")},{"DEL",t("Erase","Стереть")},{"BACK",t("Back","Назад")}});
+  return;
+ }
  if(contactsOnly){
-  footer({{"OK",t("Message","Написать")},{">",t("Details","Карточка")},{"ADV",t("Announce","Объявить")}});
+  footer({{"OK",t("Message","Написать")},{">",t("Details","Карточка")},{"/",t("Search","Искать")}});
   return;
  }
 #endif
 #if defined(MM_BOARD_M9)
- footer({{"OK",t("Details","Карточка")},{"<>",t("Filter","Фильтр")},{"F",directory::favoriteLabel()}});
+ footer({{"OK",t("Details","Карточка")},{"<>",t("Filter","Фильтр")},{"/",t("Search","Искать")},{"F",directory::favoriteLabel()}});
 #else
  footer({{"OK",t("Details","Карточка")},{"P",t("On map","На карте")},{"ADV",t("Announce","Объявить")},{"BACK",t("Back","Назад")}});
 #endif
@@ -2225,6 +2235,7 @@ lastInput=millis();wakeDisplay();wakeOnly=false;dirty=true;if(locked){ // a hold
  }
 #endif
  if(page==FilesView&&filesui::key(key))return;
+ if(page==Nodes&&directory::searchKey(key)){sortNodes();return;}
  if(page==Threads&&inbox::searchKey(key))return;
  if(page==Threads&&(key=='c'||key=='C')){focusNode=0;change(Nodes);return;}
  if((page==Nodes||(page==Node&&!playMenu))&&(key=='f'||key=='F')){

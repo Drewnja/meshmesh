@@ -12,6 +12,10 @@ The My profile tile appears at the end of the home screen. It shows the device n
 
 The `meshcore://contact/add` link contains only the name, public key and node type. It omits location, channel keys and the private key. Showing the code sends no radio advertisement.
 
+On the device web page, open **Nodes → Add contact by link**, paste a MeshCore contact link, check the name, role and public key, then press **Add**. Existing contacts open without being imported again. The search boxes filter the node list and chats, including messages loaded in the browser.
+
+Start typing in Chats, Contacts or Nodes. Press **/** or Space first to search for a word starting with a shortcut key (**C** in Chats, **F/P** in Contacts and Nodes). Try **mayak** for **Маяк**. In Melodies press **/** to search by name or number. Back closes the search.
+
 ## Notification shade
 
 Press the single speech bubble below and to the left of the D-pad to toggle the shade in any app while unlocked. **N** also opens it on Home. Double-tap space to switch input languages. Press **@** (Sym + P) on Home for diagnostics.
