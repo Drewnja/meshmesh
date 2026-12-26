@@ -146,7 +146,7 @@ bool key(int k){
  if(k==KeyBack){silence();change(Settings,true);selected=9;} // the Melodies row of the settings
  else if(k==KeyUp||k==KeyDown)pos=(pos+(k==KeyUp?total:1))%(total+1);
  else if(k=='i'||k=='o'||k=='-'||k=='+'){
-  int value=constrain(tones::volume()+((k=='i'||k=='-')?-10:10),10,100);
+  int value=constrain(tones::volume()+((k=='i'||k=='-')?-10:10),10,tones::Boost);
   if(!tones::setVolume(value))notice(t("Not saved: storage error","Не сохранено: ошибка хранилища"),bad);
   else if(config.sound){
    silence();int sample=id==Nothing||id==tones::Whoosh?tones::selected():id;
@@ -191,13 +191,13 @@ void roll(const tones::Tune& m,int x,int y,int w,int h,uint16_t color,int heard)
 int heard(int id){return sounding==id&&tones::previewing()?int(tones::elapsed()):-1;}
 void playMark(int x,int y,bool on){if(on)g().fillRect(x-4,y-4,8,8,accent);else tri(x,y,1,4,faint);}
 void drawList(){
- int volume=tones::volume();
+ int volume=tones::volume();bool boosted=volume==tones::Boost;
  panel(8,23,304,23,card,7);
  g().fillRect(17,32,4,6,ink);g().fillTriangle(20,35,26,29,26,41,ink);
  if(!config.sound)g().drawLine(15,41,29,28,bad);
  text(35,39,"I −",dim,small);
- for(int i=0;i<10;i++)g().fillRoundRect(62+i*18,31,16,8,2,i*10<volume?(config.sound?accent:dim):faint);
- text(246,39,"O +",dim,small);textRight(305,39,String(volume)+"%",ink,small);
+ for(int i=0;i<10;i++)g().fillRoundRect(62+i*18,31,16,8,2,i*10<volume?(config.sound?(boosted?warn:accent):dim):faint);
+ text(246,39,"O +",dim,small);textRight(305,39,boosted?String("MAX"):String(volume)+"%",boosted?warn:ink,small);
  selected=pos; // the scrolling row for the compositor
  int rows=total+1,first=constrain(pos-Visible+1,0,max(0,rows-Visible)),chosen=tones::selected();
  for(int i=first;i<rows&&i<first+Visible;i++){

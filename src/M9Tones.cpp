@@ -118,7 +118,7 @@ bool describe(int id,Tune& out){
 }
 int volume(){return levelPercent.load();}
 bool setVolume(int percent){
-  if(percent<10||percent>100||percent%10)return false;
+  if(percent<10||percent>Boost||percent%10)return false;
   if(percent==volume())return true;
   uint8_t bytes[]={uint8_t(percent),uint8_t(~percent)};
   if(!writeStored(VolumePath,VolumeTemp,bytes,sizeof bytes))return false;
@@ -156,6 +156,7 @@ namespace {
 enum Source:uint8_t {Silent,Effect,Alert,Preview};
 constexpr unsigned Waiting=16; // interface sounds in the queue
 struct Player {
+  uint8_t octaves=0;
   const Event* clip=nullptr;Source source=Silent;Note notes[MaxNotes];unsigned count=0,at=0;uint16_t rest=0;
   int64_t started=0,due=0;
   // The next stretch of one level: a note of a melody ends with a short silence, or equal notes would run together.
@@ -181,7 +182,8 @@ int64_t now(){return esp_timer_get_time();}
 void output(uint16_t hz,uint8_t volume){
   // Set the duty directly. ledcWriteTone would briefly start every note at full level.
   if(!hz||!ledcSetup(Channel,hz,10)){ledcWrite(Channel,0);return;}
-  uint32_t duty=(511u*volume*levelPercent.load()+5000)/10000;
+  unsigned master=levelPercent.load();
+  uint32_t duty=master==Boost&&volume?511u:(511u*volume*master+5000)/10000;
   ledcWrite(Channel,duty);
 }
 void pinOn(){ledcAttachPin(pins::buzzer,Channel);}
@@ -206,11 +208,22 @@ void advance(){
     }
     changed=true;
   }
-  if(changed)output(hz,level);
+  if(changed)output(uint16_t(hz<<player.octaves),level);
   arm(player.due-t);
 }
 void start(Source source,const Event* clip=nullptr){
   player.clip=clip;
+  player.octaves=0;
+  if(volume()==Boost&&source!=Effect){
+    // Shift the entire melody together, keeping intervals, rests and timing intact.
+    // Aim the highest note at the octave around the buzzer's 4 kHz resonance.
+    unsigned peak=0;
+    for(unsigned i=0;i<player.count;i++){
+      unsigned hz=clip?clip[i].hz:player.notes[i].hz;
+      if(hz>peak)peak=hz;
+    }
+    while(peak&&peak<2828){peak*=2;player.octaves++;}
+  }
   disarm();player.source=source;player.at=0;player.rest=0;player.started=player.due=now();pinOn();advance();
 }
 bool playClip(Source source,int id){
@@ -231,7 +244,7 @@ void begin(){
   if(!library){
     uint8_t bytes[2];
     if(readStored(VolumePath,VolumeTemp,bytes,sizeof bytes)&&uint8_t(~bytes[0])==bytes[1]&&
-       bytes[0]>=10&&bytes[0]<=100&&bytes[0]%10==0)levelPercent.store(bytes[0]);
+       bytes[0]>=10&&bytes[0]<=Boost&&bytes[0]%10==0)levelPercent.store(bytes[0]);
     library=new(std::nothrow) Library;
     if(library&&(!readStored(Path,Temp,library,sizeof *library)||library->version!=1||library->check!=checksum(*library)))new(library) Library(); // in place: a temporary would take 3 KB of the stack
     if(library)for(auto& s:library->own)s[MaxText]=0;

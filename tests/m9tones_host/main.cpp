@@ -99,6 +99,18 @@ static void player(){
   assert(tones::setVolume(50));tones::ping(1000,30);assert(lastDuty==256);run(40000);
   assert(tones::previewClip(tones::Whoosh+1)&&lastDuty==102);tones::stop();
   assert(tones::setVolume(100));
+  heard.clear();assert(tones::previewClip(tones::Whoosh+42));run(5000000);
+  auto original=heard;
+  heard.clear();int64_t start=clockUs;
+  assert(tones::setVolume(tones::Boost)&&!tones::setVolume(120));
+  assert(tones::select(tones::Whoosh+42)&&tones::notify());run(5000000);
+  assert(heard.size()==original.size());
+  for(unsigned i=0;i<heard.size();i++){
+    assert(heard[i].hz==original[i].hz*32);
+    assert(heard[i].at-start==original[i].at-original.front().at);
+  }
+  assert(tones::previewClip(tones::Whoosh+1)&&lastDuty==511&&heard.back().hz==4186);
+  tones::stop();assert(tones::setVolume(100));
   unsigned events=0;
   for(int id=tones::Whoosh;id<tones::Whoosh+tones::WhooshCount;id++){
     tones::Tune t;assert(tones::describe(id,t)&&t.count&&t.ms&&t.count<=tones::MaxNotes);

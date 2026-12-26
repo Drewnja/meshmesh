@@ -23,6 +23,7 @@ const char* title(int id);
 bool describe(int id,Tune& out);
 bool previewClip(int id);
 const char* text(int id); // nullptr for native clips or unknown IDs
+constexpr int Boost=110; // mode after 100%, never a PWM percentage
 int volume(); // 10..100 percent, independent of global mute
 bool setVolume(int percent);
 int selected();
