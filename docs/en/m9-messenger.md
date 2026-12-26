@@ -2,7 +2,9 @@
 
 Press **M** on the home screen to toggle device sound. A crossed-out bell in the status bar means sound is off. The choice survives a restart. Popups and per-chat notification rules stay unchanged. A yellow battery means battery saver is active.
 
-In **Settings → Melodies**, press **W** to jump to Whoosh 6.6.7. Use **←/→** to page through the bank, **Space** to preview or stop and **OK** to choose. 000 is silent. The 57 sounds play at the supplied frequencies and timings, with approximate buzzer volume. These presets are read-only. The ten original RTTTL presets and eight user slots keep their IDs.
+In the melody list **I / O** adjust the buzzer level from 10% to 100% and preview the highlighted tone. The level is saved independently of the chosen melody and the **M** mute switch. PWM levels are approximate.
+
+In **Settings → Melodies**, press **W** to jump to Whoosh 6.6.7. Use **←/→** to page through the bank, **Space** to preview or stop and **OK** to choose. 000 is silent. Pitches follow the supplied notes and timings match the WAV files. These presets are read-only. The ten original RTTTL presets and eight user slots keep their IDs.
 
 ## My profile
 

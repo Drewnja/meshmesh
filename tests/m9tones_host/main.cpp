@@ -25,7 +25,9 @@ SemaphoreHandle_t xSemaphoreCreateMutex(){return &mutexObject;}
 int xSemaphoreTake(SemaphoreHandle_t,uint32_t){assert(!held);held++;return 1;}
 int xSemaphoreGive(SemaphoreHandle_t){assert(held);held--;return 1;}
 struct Level{int64_t at;uint32_t hz;};static std::vector<Level> heard;static bool attached=false;
-void ledcWrite(uint8_t channel,uint32_t duty){assert(channel==0&&held&&duty<=511);}
+static uint32_t lastDuty;
+uint32_t ledcSetup(uint8_t channel,uint32_t hz,uint8_t bits){assert(bits==10&&hz);return ledcWriteTone(channel,hz);}
+void ledcWrite(uint8_t channel,uint32_t duty){assert(channel==0&&held&&duty<=511);lastDuty=duty;if(!duty)heard.push_back({clockUs,0});}
 uint32_t ledcWriteTone(uint8_t channel,uint32_t hz){assert(channel==0&&held);heard.push_back({clockUs,hz});return hz;}
 void ledcAttachPin(uint8_t pin,uint8_t channel){assert(pin==pins::buzzer&&pin==9&&channel==0);attached=true;}
 void ledcDetachPin(uint8_t pin){assert(pin==9&&heard.back().hz==0);attached=false;}
@@ -92,6 +94,11 @@ static void library(){
   assert(tones::remove(id)&&!tones::text(id)&&tones::selected()==0&&tones::freeSlot()==id);
 }
 static void player(){
+  assert(tones::volume()==100&&!tones::setVolume(0)&&!tones::setVolume(101));
+  diskFull=true;assert(!tones::setVolume(50)&&tones::volume()==100);diskFull=false;
+  assert(tones::setVolume(50));tones::ping(1000,30);assert(lastDuty==256);run(40000);
+  assert(tones::previewClip(tones::Whoosh+1)&&lastDuty==102);tones::stop();
+  assert(tones::setVolume(100));
   unsigned events=0;
   for(int id=tones::Whoosh;id<tones::Whoosh+tones::WhooshCount;id++){
     tones::Tune t;assert(tones::describe(id,t)&&t.count&&t.ms&&t.count<=tones::MaxNotes);

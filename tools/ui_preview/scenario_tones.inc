@@ -57,7 +57,8 @@
   // Deleting the chosen one returns the first built-in melody.
   for(int i=0;i<30&&!has("\"tones_row\":10,");i++)key(0xb5);key(8);must("\"tones_layer\":2");shot("tones-delete");key(13);must("\"tones_total\":76");
   key(8);key(0xb7);key(13);must("\"tones_total\":75");must("\"tones_selected\":0");
-  key('w');must("\"tones_row\":17");key(0xb7);must("\"tones_row\":23");shot("whoosh");
+  key('w');must("\"tones_row\":17");key(0xb7);must("\"tones_row\":23");key('i');must("\"tones_volume\":90");must("\"tones_selected\":0");snap("whoosh");
+  key('o');must("\"tones_volume\":100");
   key(13);must("\"tones_selected\":78");key(8);must("\"tones_layer\":0");key(0x86);
   puts("M9 melodies: screens passed");return 0;
  }

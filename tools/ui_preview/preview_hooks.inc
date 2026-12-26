@@ -148,17 +148,19 @@ String use(uint8_t){return "OK radio test";}
 int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // MeshMesh storage files: none in the preview (read marks fall back to the Preferences shim).
 static std::string alertStore;
-static std::string toneStore;
+static std::string toneStore,volumeStore;
 bool readStored(const char* path,const char*,void* dst,size_t len){
- bool tone=!strcmp(path,"/meshmesh/tones.bin");
- auto& data=tone?toneStore:alertStore;
+ bool volume=!strcmp(path,"/meshmesh/volume.bin");
+ bool tone=volume||!strcmp(path,"/meshmesh/tones.bin");
+ auto& data=volume?volumeStore:tone?toneStore:alertStore;
  if((tone?!hardware.fsOk:strcmp(path,"/meshmesh/alerts.bin"))||data.size()!=len)return false;
  memcpy(dst,data.data(),len);return true;
 }
 bool writeStored(const char* path,const char*,const void* src,size_t len){
- bool tone=!strcmp(path,"/meshmesh/tones.bin");
+ bool volume=!strcmp(path,"/meshmesh/volume.bin");
+ bool tone=volume||!strcmp(path,"/meshmesh/tones.bin");
  if(tone?!hardware.fsOk:strcmp(path,"/meshmesh/alerts.bin"))return false;
- (tone?toneStore:alertStore).assign((const char*)src,len);return true;
+ (volume?volumeStore:tone?toneStore:alertStore).assign((const char*)src,len);return true;
 }
 bool MeshRadio::clockSet(){return time(nullptr)>=1735689600;}
 #if defined(MM_BOARD_M9)

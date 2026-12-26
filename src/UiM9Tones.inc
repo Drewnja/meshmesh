@@ -145,6 +145,15 @@ bool key(int k){
  if(k>='A'&&k<='Z')k+=32;
  if(k==KeyBack){silence();change(Settings,true);selected=9;} // the Melodies row of the settings
  else if(k==KeyUp||k==KeyDown)pos=(pos+(k==KeyUp?total:1))%(total+1);
+ else if(k=='i'||k=='o'||k=='-'||k=='+'){
+  int value=constrain(tones::volume()+((k=='i'||k=='-')?-10:10),10,100);
+  if(!tones::setVolume(value))notice(t("Not saved: storage error","Не сохранено: ошибка хранилища"),bad);
+  else if(config.sound){
+   silence();int sample=id==Nothing||id==tones::Whoosh?tones::selected():id;
+   if(sample==tones::Whoosh)sample=0;
+   play(sample,tones::text(sample));
+  }else notice(t("Device sound is off in settings","Звук устройства выключен в настройках"),warn);
+ }
  else if(k=='w')load(tones::Whoosh);
  else if(k==KeyLeft)pos=max(0,pos-Visible);
  else if(k==KeyRight&&tones::whoosh(id))pos=min(total,pos+Visible);
@@ -182,25 +191,32 @@ void roll(const tones::Tune& m,int x,int y,int w,int h,uint16_t color,int heard)
 int heard(int id){return sounding==id&&tones::previewing()?int(tones::elapsed()):-1;}
 void playMark(int x,int y,bool on){if(on)g().fillRect(x-4,y-4,8,8,accent);else tri(x,y,1,4,faint);}
 void drawList(){
+ int volume=tones::volume();
+ panel(8,23,304,23,card,7);
+ g().fillRect(17,32,4,6,ink);g().fillTriangle(20,35,26,29,26,41,ink);
+ if(!config.sound)g().drawLine(15,41,29,28,bad);
+ text(35,39,"I −",dim,small);
+ for(int i=0;i<10;i++)g().fillRoundRect(62+i*18,31,16,8,2,i*10<volume?(config.sound?accent:dim):faint);
+ text(246,39,"O +",dim,small);textRight(305,39,String(volume)+"%",ink,small);
  selected=pos; // the scrolling row for the compositor
  int rows=total+1,first=constrain(pos-Visible+1,0,max(0,rows-Visible)),chosen=tones::selected();
  for(int i=first;i<rows&&i<first+Visible;i++){
-  int y=24+(i-first)*32;bool focus=i==pos;listRow(y,30,focus);uint16_t fill=focus?cardHi:bg;
+  int y=48+(i-first)*28;bool focus=i==pos;listRow(y,27,focus);uint16_t fill=focus?cardHi:bg;
   if(i==total){
    g().fillRect(20,y+14,13,3,accent);g().fillRect(25,y+9,3,13,accent);
-   text(46,y+14,t("New melody","Новая мелодия"),ink,bold);text(46,y+26,t("Type it as RTTTL","Набрать в формате RTTTL"),dim,small);continue;
+   text(46,y+14,t("New melody","Новая мелодия"),ink,bold);text(46,y+24,t("Type it as RTTTL","Набрать в формате RTTTL"),dim,small);continue;
   }
   int id=ids[i];bool on=id==chosen;int played=heard(id);
   g().drawCircle(26,y+15,7,on?accent:faint);if(on)g().fillCircle(26,y+15,4,accent);
   text(46,y+14,fit(nameOfTone(id),142,bold),ink,bold);
   if(tones::describe(id,*row)){
    String detail=seconds(row->ms)+" · "+(tones::whoosh(id)?"Whoosh":id<tones::BuiltIn?t("built-in","встроенная"):t("yours","своя"));
-   text(46,y+26,fit(detail,142,small),on?accent:dim,small);
+   text(46,y+24,fit(detail,142,small),on?accent:dim,small);
    roll(*row,194,y+6,88,18,focus?dim:faint,played);
   }
   g().fillRect(286,y+8,20,14,fill);playMark(297,y+15,played>=0);
  }
- scrollbar(first,Visible,rows,24,190);
+ scrollbar(first,Visible,rows,48,167);
  if(pos==total)footer({{"OK",t("New melody","Новая мелодия")},{"BACK",t("Back","Назад")}});
  else if(tones::whoosh(ids[pos]))footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"<>",t("Page","Страница")},{"N",t("New","Новая")}});
  else{bool builtIn=ids[pos]<tones::BuiltIn;footer({{"OK",t("Choose","Выбрать")},{"SPC",sounding==ids[pos]?t("Stop","Стоп"):t("Listen","Слушать")},{"E",builtIn?t("Copy","Копия"):t("Edit","Править")},{builtIn?"W":"DEL",builtIn?String("Whoosh"):t("Remove","Удалить")}});}
@@ -248,7 +264,7 @@ void draw(){
 }
 // For the UI status of the checks.
 template<class D> void status(D& d){
- d["tones_layer"]=int(layer);d["tones_row"]=pos;d["tones_total"]=total;d["tones_selected"]=tones::selected();d["tones_playing"]=sounding!=Nothing;
+ d["tones_volume"]=tones::volume();d["tones_layer"]=int(layer);d["tones_row"]=pos;d["tones_total"]=total;d["tones_selected"]=tones::selected();d["tones_playing"]=sounding!=Nothing;
  if(layer==Edit&&tune){
   d["tones_cursor"]=at;d["tones_error"]=int(tune->error);
 #if defined(MM_UI_PREVIEW)

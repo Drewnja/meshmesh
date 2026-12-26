@@ -3,6 +3,7 @@
 #include "M9Tones.h"
 #include "Config.h"
 #include <memory>
+#include <atomic>
 #include <new>
 #if !defined(MM_UI_PREVIEW)
 #include "BoardPins.h"
@@ -91,6 +92,9 @@ struct Library {
   uint32_t check=0;
 };
 Library* library=nullptr;
+std::atomic<uint8_t> levelPercent{100};
+constexpr const char* VolumePath="/meshmesh/volume.bin";
+constexpr const char* VolumeTemp="/meshmesh/volume.tmp";
 constexpr const char* Path="/meshmesh/tones.bin";
 constexpr const char* Temp="/meshmesh/tones.tmp";
 uint32_t checksum(const Library& l){const auto* p=(const uint8_t*)&l;uint32_t h=2166136261u;for(size_t n=offsetof(Library,check);n--;)h=(h^*p++)*16777619u;return h;}
@@ -111,6 +115,14 @@ bool describe(int id,Tune& out){
     n.hz=e.hz;n.ms=(e.us+500)/1000;out.ms+=n.ms;
   }
   return true;
+}
+int volume(){return levelPercent.load();}
+bool setVolume(int percent){
+  if(percent<10||percent>100||percent%10)return false;
+  if(percent==volume())return true;
+  uint8_t bytes[]={uint8_t(percent),uint8_t(~percent)};
+  if(!writeStored(VolumePath,VolumeTemp,bytes,sizeof bytes))return false;
+  levelPercent.store(bytes[0]);return true;
 }
 int selected(){return library&&(whoosh(library->selected)||text(library->selected))?library->selected:0;}
 bool select(int id){
@@ -167,9 +179,11 @@ SemaphoreHandle_t mutex=nullptr;esp_timer_handle_t timer=nullptr;
 struct Lock {Lock(){xSemaphoreTake(mutex,portMAX_DELAY);}~Lock(){xSemaphoreGive(mutex);}};
 int64_t now(){return esp_timer_get_time();}
 void output(uint16_t hz,uint8_t volume){
-  // ledcWriteTone configures 10-bit PWM. Map the source level to 0..50% duty.
-  if(ledcWriteTone(Channel,hz)&&volume<100)ledcWrite(Channel,(511u*volume+50)/100);
-} // 0: duty 0, the driver transistor is closed
+  // Set the duty directly. ledcWriteTone would briefly start every note at full level.
+  if(!hz||!ledcSetup(Channel,hz,10)){ledcWrite(Channel,0);return;}
+  uint32_t duty=(511u*volume*levelPercent.load()+5000)/10000;
+  ledcWrite(Channel,duty);
+}
 void pinOn(){ledcAttachPin(pins::buzzer,Channel);}
 void pinOff(){ledcWriteTone(Channel,0);ledcDetachPin(pins::buzzer);pinMode(pins::buzzer,OUTPUT);digitalWrite(pins::buzzer,LOW);}
 void arm(int64_t us){esp_timer_start_once(timer,us>50?us:50);}
@@ -215,6 +229,9 @@ bool play(Source source,const char* value){
 }
 void begin(){
   if(!library){
+    uint8_t bytes[2];
+    if(readStored(VolumePath,VolumeTemp,bytes,sizeof bytes)&&uint8_t(~bytes[0])==bytes[1]&&
+       bytes[0]>=10&&bytes[0]<=100&&bytes[0]%10==0)levelPercent.store(bytes[0]);
     library=new(std::nothrow) Library;
     if(library&&(!readStored(Path,Temp,library,sizeof *library)||library->version!=1||library->check!=checksum(*library)))new(library) Library(); // in place: a temporary would take 3 KB of the stack
     if(library)for(auto& s:library->own)s[MaxText]=0;

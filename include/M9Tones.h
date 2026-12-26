@@ -23,6 +23,8 @@ const char* title(int id);
 bool describe(int id,Tune& out);
 bool previewClip(int id);
 const char* text(int id); // nullptr for native clips or unknown IDs
+int volume(); // 10..100 percent, independent of global mute
+bool setVolume(int percent);
 int selected();
 bool select(int id);      // false: not stored, the previous one stays
 enum SaveError {NoSlot=-1,NotStored=-2,Invalid=-3};
