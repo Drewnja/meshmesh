@@ -71,6 +71,8 @@ class MeshRadio {
   float lastRssi=0,lastSnr=0;uint32_t lastRxAt=0;
   // On the heap: in static memory it does not fit the classic ESP32 boards (dram0 segment).
 #if defined(MM_BOARD_M9)
+  // Time from the chip's IRQ until startReceive succeeds, in microseconds.
+  uint32_t deafUs=0,deafMaxUs=0,deafLong=0,txToRxUs=0,txToRxMaxUs=0,rxRestartErrors=0;
   uint32_t historyRevision()const{return historyGeneration;}
 #endif
   ChatMessage* const history=new ChatMessage[64];unsigned historyCount=0;

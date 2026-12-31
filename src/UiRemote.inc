@@ -11,9 +11,18 @@ unsigned remoteActs(const Peer& p,RemoteAct* out){
 String remoteState(remote::State s,const String& done){
  switch(s){case remote::Waiting:return t("waiting for an answer...","ждём ответа...");case remote::Done:return done;case remote::Refused:return t("refused","отказ");case remote::Silent:return t("no answer","нет ответа");default:return "";}
 }
+#if defined(MM_BOARD_M9)
+String remoteAttempt(uint8_t n){return String(n)+"/"+String(remote::Attempts)+" · ";}
+#endif
 String loginText(const Peer& p){
  remote::Session* s=remote::find(p.id);
  if(!s||s->login==remote::Idle)return remote::saved(p.id)?t("not logged in · password saved","вход не выполнен · пароль сохранён"):t("not logged in","вход не выполнен");
+#if defined(MM_BOARD_M9)
+ if(s->login==remote::Waiting){
+  if(s->probing)return remoteState(remote::Silent,"");
+  return remoteAttempt(s->loginTries)+remoteState(s->login,"");
+ }
+#endif
  return remoteState(s->login,s->admin?t("logged in as admin","вход: администратор"):t("logged in","вход выполнен"));
 }
 void drawRemote(){
@@ -26,6 +35,11 @@ void drawRemote(){
  text(54,58,fit(typeText(p->type)+(server?" · "+loginText(*p):String()),256,small),s&&s->login==remote::Done?ok:dim,small);
  int y=80;
  if(server){
+#if defined(MM_BOARD_M9)
+  if(s&&s->status==remote::Waiting)
+   text(14,y,t("Status: ","Статус: ")+remoteAttempt(s->statusTries)+remoteState(s->status,""),dim,small);
+  else
+#endif
   if(!s||s->status==remote::Idle||(s->status!=remote::Done&&!s->statusAt))text(14,y,s&&s->status!=remote::Idle?t("Status: ","Статус: ")+remoteState(s->status,""):t("Status: not asked yet","Статус: не запрашивался"),dim,small);
   else{
    String cells[6]={t("Battery ","Батарея ")+String(s->battery/1000.0f,2)+t(" V"," В"),t("Up ","Работает ")+uptimeText(s->uptime),t("Rx/tx ","Приём/передача ")+String(s->received)+"/"+String(s->sent),
@@ -37,8 +51,12 @@ void drawRemote(){
  }
  if(remote::trace.id==p->id&&remote::trace.state!=remote::Idle){
   auto& tr=remote::trace;String line=t("Trace: ","Трассировка: ");
+#if defined(MM_BOARD_M9)
+  if(tr.state==remote::Waiting)line+=remoteAttempt(tr.tries);
+  if(tr.state==remote::Done)line+=String(tr.elapsed)+" ms · ";
+#endif
   if(tr.state!=remote::Done)line+=remoteState(tr.state,"");
-  else{for(unsigned i=0;i<tr.hops;i++){char h[3];snprintf(h,3,"%02X",tr.hashes[i]);line+=String(h)+" "+String(tr.snr[i]/4.0f,1)+" > ";}line+=t("you ","вы ")+String(tr.snr[tr.hops]/4.0f,1);}
+  else{for(unsigned i=0;i<tr.hops;i++){char h[9];remote::traceHash(tr,i,h);line+=String(h)+" "+String(tr.snr[i]/4.0f,1)+" > ";}line+=t("you ","вы ")+String(tr.snr[tr.hops]/4.0f,1);}
   String rows[2];unsigned n=wrap(line,rows,2,292,small);for(unsigned i=0;i<n;i++)text(14,y+i*12,rows[i],tr.state==remote::Done?ink:dim,small);y+=n*12+6;
  } else if(!server){text(14,y,remote::traceable(p->id)?t("Trace shows the SNR at every repeater of the route","Трассировка покажет SNR на каждом ретрансляторе маршрута"):t("No route through repeaters to trace","Нет маршрута через ретрансляторы"),dim,small);y+=18;}
  if(s&&s->replies){text(14,y,t("Replies:","Ответы:"),dim,small);y+=12;for(unsigned i=0;i<s->replies&&y<178;i++,y+=12)text(14,y,fit(s->reply[i],292,small),ink,small);}
@@ -63,11 +81,7 @@ void remoteRun(){
  case RemLogin:remoteEdit=EditPassword;edit="";editing=true;break;
  case RemCommand:remoteEdit=EditCommand;edit="";editing=true;break;
  case RemStatus:{
-#if defined(MM_BOARD_M9)
-  bool sent=remote::statusOnce(p->id);
-#else
   bool sent=remote::status(p->id);
-#endif
   notice(sent?t("Status requested","Статус запрошен"):t("Not sent: radio or contact","Не отправлено: радио или контакт"),sent?dim:bad);break;}
  case RemTrace:{bool sent=remote::traceTo(p->id);notice(sent?t("Trace sent","Трассировка отправлена"):t("Not sent: radio or route","Не отправлено: радио или маршрут"),sent?dim:bad);break;}
  }

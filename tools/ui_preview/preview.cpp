@@ -46,15 +46,14 @@ bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;}uint32_t blePin(){
 namespace remote{Session sessions[MaxSessions];Trace trace;unsigned legacyTraceCalls=0;
 #if defined(MM_BOARD_M9)
 ManualTrace manualTrace;Discovery discovery;
-bool statusOnce(uint64_t id){return status(id);}
 bool traceRoute(const uint8_t* hashes,uint8_t hops,uint8_t size){
  if(manualTrace.state==Waiting)return false;
- manualTrace=ManualTrace();manualTrace.state=Waiting;manualTrace.hops=hops;manualTrace.size=size;
+ manualTrace=ManualTrace();manualTrace.state=Waiting;manualTrace.tries=1;manualTrace.hops=hops;manualTrace.size=size;
  memcpy(manualTrace.hashes,hashes,hops*size);return true;
 }
 bool discoverPath(uint64_t id){
  if(discovery.state==Waiting)return false;
- discovery=Discovery();discovery.id=id;discovery.state=Waiting;return true;
+ discovery=Discovery();discovery.id=id;discovery.state=Waiting;discovery.tries=1;return true;
 }
 #endif
 Session* find(uint64_t id){for(auto& x:sessions)if(x.id&&x.id==id)return &x;return nullptr;}

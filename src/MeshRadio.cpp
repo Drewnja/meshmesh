@@ -91,8 +91,31 @@ constexpr uint32_t irqTxDone=RADIOLIB_SX127X_CLEAR_IRQ_FLAG_TX_DONE,irqPreamble=
 constexpr uint32_t irqTxDone=RADIOLIB_LR11X0_IRQ_TX_DONE,irqPreamble=RADIOLIB_LR11X0_IRQ_PREAMBLE_DETECTED,irqRxDone=RADIOLIB_LR11X0_IRQ_RX_DONE;
 #endif
 static volatile bool radioIrq=false;
+#if defined(MM_BOARD_M9)
+static volatile uint32_t radioIrqUs=0;
+static uint32_t lastTxMs=0;
+static bool replyWindow(){
+ if(!lastTxMs)return false;
+ if(millis()-lastTxMs<4000)return true;
+ lastTxMs=0;return false;
+}
+static void noteRestart(MeshRadio& owner,uint32_t irqUs,int16_t rc,bool tx){
+ if(rc){owner.rxRestartErrors++;return;}
+ if(!irqUs)return; // timeout or wake without a timestamped edge
+ uint32_t us=micros()-irqUs;
+ owner.deafUs=us;owner.deafMaxUs=max(owner.deafMaxUs,us);
+ if(us>100000)owner.deafLong++;
+ if(tx){owner.txToRxUs=us;owner.txToRxMaxUs=max(owner.txToRxMaxUs,us);}
+}
+static void IRAM_ATTR onRadioIrq(){
+ if(!radioIrq)radioIrqUs=micros();
+ radioIrq=true;powerRadioIrq();
+}
+void radioIrqPending(){if(!radioIrq){radioIrqUs=0;radioIrq=true;}}
+#else
 static void IRAM_ATTR onRadioIrq(){radioIrq=true;powerRadioIrq();}
 void radioIrqPending(){radioIrq=true;}
+#endif
 static uint64_t aliasOf(const uint8_t* key){uint64_t n=0;for(unsigned i=0;i<8;i++)n=(n<<8)|key[i];return n;}
 static void copyUtf8(char* dest,const char* src,size_t cap){size_t n=strnlen(src,cap);if(n>=cap){n=cap-1;while(n&&(uint8_t(src[n])&0xc0)==0x80)n--;}memcpy(dest,src,n);dest[n]=0;}
 #if defined(MM_QEMU)
@@ -119,12 +142,20 @@ class MeshCoreRadioAdapter:public mesh::Radio {
  public:
  explicit MeshCoreRadioAdapter(MeshRadio& o):owner(o){}
  int recvRaw(uint8_t* bytes,int cap) override {
-  if(owner.transmitting||!radioIrq)return 0;radioIrq=false;
+  if(owner.transmitting||!radioIrq)return 0;
+#if defined(MM_BOARD_M9)
+  uint32_t edge=radioIrqUs;
+#endif
+  radioIrq=false;
   int result=0;size_t n=owner.radio.getPacketLength();
   if((owner.radio.getIrqFlags()&irqRxDone)&&n>=2&&n<=size_t(cap)){
    int rc=owner.radio.readData(bytes,n);if(!rc){owner.lastRssi=owner.radio.getRSSI();owner.lastSnr=owner.radio.getSNR();owner.lastRxAt=millis();owner.rxCount++;result=n;}else owner.rejected++;
   }else owner.rejected++;
-  owner.radioError=owner.startReceiving();owner.dirty=true;return result;
+  owner.radioError=owner.startReceiving();
+#if defined(MM_BOARD_M9)
+  noteRestart(owner,edge,owner.radioError,false);
+#endif
+  owner.dirty=true;return result;
  }
  uint32_t getEstAirtimeFor(int len) override{return max(uint32_t(1),uint32_t(owner.radio.getTimeOnAir(len)/1000));}
  float packetScore(float snr,int) override{return constrain((snr+20.0f)/30.0f,0.0f,1.0f);}
@@ -136,9 +167,14 @@ class MeshCoreRadioAdapter:public mesh::Radio {
   owner.transmitting=owner.radioError==0;if(owner.transmitting){memcpy(owner.lastFrame,bytes,len);owner.lastFrameSize=len;}else owner.startReceiving();return owner.transmitting;
  }
  bool isSendComplete() override{return owner.transmitting&&radioIrq&&(owner.radio.getIrqFlags()&irqTxDone);}
- void onSendFinished() override{owner.radioError=owner.radio.finishTransmit();owner.transmitting=false;radioIrq=false;
+ void onSendFinished() override{
+#if defined(MM_BOARD_M9)
+  uint32_t edge=radioIrq?radioIrqUs:0;
+#endif
+  owner.radioError=owner.radio.finishTransmit();owner.transmitting=false;radioIrq=false;
 #if defined(MM_BOARD_M9)
   int16_t rx=owner.startReceiving();if(!owner.radioError)owner.radioError=rx; // a deaf receiver proves no silence (M9Discovery.h)
+  noteRestart(owner,edge,rx,true);
 #else
   owner.startReceiving();
 #endif
@@ -263,7 +299,9 @@ class MeshCoreBackend:public BaseChatMesh {
   gatherBusy();
   for(int i=0;i<getNumContacts();i++){
    ContactInfo c;if(!getContactByIdx(i,c))continue;uint64_t id=aliasOf(c.id.pub_key);
-   uint8_t mark=c.type==ADV_TYPE_CHAT||std::find(busyIds,busyIds+busyCount,id)!=busyIds+busyCount||duels.playsWith(id)?1:0;
+   auto* entry=nodebook::find(c.id.pub_key);
+   uint8_t mark=c.type==ADV_TYPE_CHAT||std::find(busyIds,busyIds+busyCount,id)!=busyIds+busyCount||
+                duels.playsWith(id)||remote::keeps(c.id.pub_key)||(entry&&(entry->flags&nodebook::FlagFavorite));
    if((c.flags&1)==mark)continue;
    ContactInfo* p=lookupContactByPubKey(c.id.pub_key,32);if(p)p->flags=(p->flags&~1)|mark;
   }
@@ -472,6 +510,7 @@ class MeshCoreBackend:public BaseChatMesh {
 #endif
  void logTx(mesh::Packet* packet,int len) override{
 #if defined(MM_BOARD_M9)
+  lastTxMs=millis();remote::txFinished(packet,true);
   if(packet->getPayloadType()==PAYLOAD_TYPE_CONTROL)m9discovery::onSent(packet->payload,packet->payload_len);
 #endif
 #if !defined(MM_NRF52)
@@ -488,6 +527,7 @@ class MeshCoreBackend:public BaseChatMesh {
  }
  void logTxFail(mesh::Packet* packet,int) override{
 #if defined(MM_BOARD_M9)
+  remote::txFinished(packet,false);
   if(packet->getPayloadType()==PAYLOAD_TYPE_CONTROL)m9discovery::onSendFailed(packet->payload,packet->payload_len);
 #endif
   uint8_t hash[8];packet->calculatePacketHash(hash);uint32_t id;memcpy(&id,hash,4);for(auto& p:owner.pending)if(p.active&&p.hash==id){p.active=false;owner.status(p.message.id,ChatMessage::Failed,true);}owner.radioError=owner.radioError?owner.radioError:RADIOLIB_ERR_TX_TIMEOUT;owner.event="Radio TX error "+String(owner.radioError);owner.dirty=true;}
@@ -602,9 +642,23 @@ class MeshCoreBackend:public BaseChatMesh {
   nodebook::flush();
 #endif
   if(contactsDue)saveContacts();}
- void tick(){if(!protectedAt||millis()-protectedAt>=5000)protectContacts();loop();if(contactsDue&&int32_t(millis()-contactsDue)>=0)saveContacts();
-#if MM_NODEBOOK
-  nodebook::tick(!owner.busy()&&!radioIrq);
+ void tick(){
+#if defined(MM_BOARD_M9)
+  loop(); // service IRQ before any contact and storage work
+  if(owner.transmitting||radioIrq)return;
+  if(!protectedAt||millis()-protectedAt>=5000)protectContacts();
+  // Avoid a long LittleFS commit just when a repeater might answer. Under
+  // sustained traffic, bound the deferral. Explicit flush() still writes now.
+  bool expecting=replyWindow();
+  uint32_t now=millis();
+  if(contactsDue&&int32_t(now-contactsDue)>=(expecting?30000:0))saveContacts();
+  static uint32_t lastStep=0;
+  if(!owner.busy()&&!radioIrq&&(!expecting||now-lastStep>=15000)){
+   nodebook::tick();lastStep=now;
+  }
+#else
+  if(!protectedAt||millis()-protectedAt>=5000)protectContacts();
+  loop();if(contactsDue&&int32_t(millis()-contactsDue)>=0)saveContacts();
 #endif
  }
 };
@@ -706,6 +760,7 @@ bool MeshRadio::cancelDiscovery(uint32_t tag){
 #endif
 void MeshRadio::cancelPending(){
 #if defined(MM_BOARD_M9)
+ remote::cancelPending();
  m9discovery::abort();
 #endif
  for(auto& p:pending)if(p.active){status(p.message.id,ChatMessage::Failed);p.active=false;}while(corePool.getOutboundTotal()){auto* packet=corePool.removeOutboundByIdx(0);corePool.free(packet);}}
@@ -871,8 +926,16 @@ void MeshRadio::stampLate(){
 }
 // After the last failed attempt a known path is reset: the next message floods and learns a new one.
 void MeshRadio::tick(){
+#if defined(MM_BOARD_M9)
+ static uint32_t maintenanceAt=0;
+ if(!radioIrq&&!transmitting&&(!replyWindow()||millis()-maintenanceAt>=15000)){
+  if(unstamped&&clockSet())stampLate();
+  tickEchoes();compactHistoryTick();maintenanceAt=millis();
+ }
+#else
  if(unstamped&&clockSet())stampLate();
  tickEchoes();compactHistoryTick();
+#endif
  uint32_t now=millis();
 #if !defined(MM_NRF52)
  if(held)return;
@@ -887,7 +950,11 @@ void MeshRadio::tick(){
    else if(!c)resetPath(p.message.destination);
 #endif
   }}else if(!core->startMessage(p)){p.active=false;status(p.message.id,ChatMessage::Failed);}}}
- if(autoHelloDue&&int32_t(now-autoHelloDue)>=0&&!busy()){if(sendHello())autoHelloDue=0;else autoHelloDue=now+5000;}
+ if(autoHelloDue&&int32_t(now-autoHelloDue)>=0&&!busy()
+#if defined(MM_BOARD_M9)
+    &&!replyWindow()
+#endif
+ ){if(sendHello())autoHelloDue=0;else autoHelloDue=now+5000;}
 }
 bool MeshRadio::selfTest(){const mesh::LocalIdentity* self=selfIdentity(core);if(!self||(core&&!core->identitySaved)||!mesh::Utils::selfTestAES())return false;const uint8_t text[]="MeshCore: Привет";uint8_t signature[64];self->sign(signature,text,sizeof(text)-1);if(!self->verify(signature,text,sizeof(text)-1))return false;signature[0]^=1;if(self->verify(signature,text,sizeof(text)-1))return false;uint8_t secret[32]={},cipher[64],plain[64];esp_fill_random(secret,32);int n=mesh::Utils::encryptThenMAC(secret,cipher,text,sizeof(text)-1);int len=mesh::Utils::MACThenDecrypt(secret,plain,cipher,n);if(len<int(sizeof(text)-1)||memcmp(text,plain,sizeof(text)-1))return false;cipher[n-1]^=1;if(mesh::Utils::MACThenDecrypt(secret,plain,cipher,n))return false;SHA256 hmac;hmac.resetHMAC(secret,32);hmac.update(cipher+2,n-3);hmac.finalizeHMAC(secret,32,cipher,2);if(mesh::Utils::MACThenDecrypt(secret,plain,cipher,n-1))return false;return meshmesh::validUtf8(text,sizeof(text)-1);}
 String MeshRadio::diagnosticFrame() const{String result;result.reserve(lastFrameSize*2);char hex[3];for(size_t i=0;i<lastFrameSize;i++){snprintf(hex,3,"%02x",lastFrame[i]);result+=hex;}return result;}

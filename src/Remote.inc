@@ -34,7 +34,14 @@ MeshCoreBackend* core(){return RemoteAccess::core();}
 ContactInfo* contactOf(uint64_t id){Peer* p=RemoteAccess::peer(id);return p&&core()?core()->lookupContactByPubKey(p->publicKey,32):nullptr;}
 Session* open(uint64_t id){
  Session* s=find(id);if(s)return s;
- Session* oldest=&sessions[0];for(auto& x:sessions){if(!x.id){oldest=&x;break;}if(x.loginAt<oldest->loginAt)oldest=&x;}
+ Session* oldest=nullptr;
+ for(auto& x:sessions){
+  if(!x.id){oldest=&x;break;}
+#if defined(MM_BOARD_M9)
+  if(x.login==Waiting||x.command==Waiting||x.status==Waiting)continue;
+#endif
+  if(!oldest||x.loginAt<oldest->loginAt)oldest=&x;
+ }
  *oldest=Session();oldest->id=id;return oldest;
 }
 bool ready(){return core()&&meshRadio.ready&&config.bootCounter;}
@@ -42,79 +49,207 @@ void waitFor(Session& s,int result,uint32_t timeout){s.due=millis()+timeout+3000
 const char* stateName(State s){const char* n[]={"idle","waiting","done","refused","silent"};return n[s];}
 }
 Session* find(uint64_t id){for(auto& s:sessions)if(s.id==id)return &s;return nullptr;}
+#if defined(MM_BOARD_M9)
+bool saved(uint64_t id){
+ auto* p=RemoteAccess::peer(id);
+ auto* entry=p?savedLogin(p->publicKey):nullptr;
+ return entry&&entry->password[0];
+}
+bool keeps(const uint8_t* key){
+ auto* s=find(aliasOf(key));
+ return (s&&s->login==Waiting)||savedLogin(key);
+}
+// Use T5's direct/flood response windows, extended for slower LoRa profiles.
+static uint32_t attemptMs(uint8_t hops,bool flood,uint32_t air){
+ if(flood)return max(9000u,1500u+air*4);
+ return 2500u+900u*hops+(air>450?(air-450)*2u*(hops+1):0u);
+}
+// MeshCore appends a packet synchronously. Its dispatcher can then spend
+// several seconds waiting for a free channel. Start the response timer only
+// in logTx(), and never queue a second copy while the first is still pending.
+static bool arm(TxWait& tx,uint32_t& due,int before,uint32_t window){
+ if(corePool.getOutboundTotal()!=before+1)return false;
+ tx.queued=corePool.getOutboundByIdx(before);tx.window=window;due=millis()+20000;
+ return true;
+}
+static void cancelQueued(TxWait& tx){
+ if(!tx.queued)return;
+ for(int i=0;i<corePool.getOutboundTotal();i++)if(corePool.getOutboundByIdx(i)==tx.queued){
+  corePool.free(corePool.removeOutboundByIdx(i));break;
+ }
+ tx.queued=nullptr;
+}
+void txFinished(const mesh::Packet* packet,bool sent){
+ uint32_t now=millis();
+ auto finish=[&](TxWait& tx,uint32_t& due){
+  if(tx.queued!=packet)return false;
+  tx.queued=nullptr;due=now+(sent?tx.window:500u);return true;
+ };
+ for(auto& s:sessions)if(finish(s.tx,s.due))return;
+ if(finish(discovery.tx,discovery.due))return;
+ for(ManualTrace* t:{&manualTrace,static_cast<ManualTrace*>(&trace)})
+  if(finish(t->tx,t->due)){t->started[t->tries-1]=now;return;}
+}
+void cancelPending(){
+ for(auto& s:sessions){
+  s.tx={};s.probing=false;
+  if(s.login==Waiting)s.login=Silent;
+  if(s.status==Waiting)s.status=Silent;
+ }
+ auto cancel=[](Probe& p){p.tx={};if(p.state==Waiting)p.state=Silent;};
+ cancel(trace);cancel(manualTrace);cancel(discovery);
+}
+static bool sendServerTry(const ContactInfo& contact,const char* password,uint8_t attempt,TxWait& tx,uint32_t& due,uint32_t& tag){
+ if(!ready()||netfind::running())return false;
+ ContactInfo target=contact;
+ // A stale saved route should not hide a reachable server. Only a genuine
+ // PATH reply may replace the stored route.
+ if(attempt==Attempts)target.out_path_len=OUT_PATH_UNKNOWN;
+ uint32_t timeout;
+ int before=corePool.getOutboundTotal();
+ int result=password?core()->sendLogin(target,password,timeout):core()->sendRequest(target,REQ_TYPE_GET_STATUS,tag,timeout);
+ if(result==MSG_SEND_FAILED)return false;
+ bool flood=target.out_path_len==OUT_PATH_UNKNOWN;
+ uint32_t window=attemptMs(flood?0:target.out_path_len&63,flood,coreRadio.getEstAirtimeFor(80));
+ if(!arm(tx,due,before,window))return false;
+ meshRadio.dirty=true;
+ return true;
+}
+static bool pending(const Session& s){return s.login==Waiting||s.command==Waiting||s.status==Waiting;}
+static bool canStart(uint64_t id){
+ if(discovery.state==Waiting&&discovery.id==id)return false;
+ if(auto* s=find(id))return !pending(*s);
+ for(auto& s:sessions)if(!pending(s))return true;
+ return false;
+}
+#else
 bool saved(uint64_t id){Peer* p=RemoteAccess::peer(id);return p&&savedLogin(p->publicKey);}
+#endif
 bool login(uint64_t id,const String& password,bool useSaved){
  ContactInfo* c=contactOf(id);if(!c||!ready()||password.length()>15)return false;
  String pass=password;if(!pass.length()&&useSaved)if(SavedLogin* s=savedLogin(c->id.pub_key))pass=s->password;
+#if defined(MM_BOARD_M9)
+ TxWait tx;uint32_t due,tag=0;
+ if(!canStart(id)||!sendServerTry(*c,pass.c_str(),1,tx,due,tag))return false;
+ Session& s=*open(id);s.tx=tx;
+ s.login=Waiting;s.loginAt=millis();s.loginTries=1;s.probing=false;s.admin=false;s.due=due;
+ s.room=c->type==ADV_TYPE_ROOM;strlcpy(s.password,pass.c_str(),sizeof(s.password));
+ return true;
+#else
  uint32_t timeout;int result=core()->sendLogin(*c,pass.c_str(),timeout);if(result==MSG_SEND_FAILED)return false;
  Session& s=*open(id);s.login=Waiting;s.loginAt=millis();s.room=c->type==ADV_TYPE_ROOM;strlcpy(s.password,pass.c_str(),sizeof(s.password));waitFor(s,result,timeout);return true;
+#endif
 }
-static bool requestStatus(uint64_t id,bool retry){
- ContactInfo* c=contactOf(id);if(!c||!ready())return false;uint32_t tag,timeout;int result=core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout);if(result==MSG_SEND_FAILED)return false;
- Session& s=*open(id);s.status=Waiting;s.statusTries=retry?1:2;s.room=c->type==ADV_TYPE_ROOM;waitFor(s,result,timeout);return true;
-}
-bool status(uint64_t id){return requestStatus(id,true);}
+bool status(uint64_t id){
 #if defined(MM_BOARD_M9)
-bool statusOnce(uint64_t id){return requestStatus(id,false);}
+ auto* c=contactOf(id);
+ TxWait tx;uint32_t due,tag;
+ if(!c||!canStart(id)||!sendServerTry(*c,nullptr,1,tx,due,tag))return false;
+ Session& s=*open(id);s.tx=tx;s.due=due;s.statusTags[0]=tag;
+ s.status=Waiting;s.statusTries=1;s.room=c->type==ADV_TYPE_ROOM;return true;
+#else
+ ContactInfo* c=contactOf(id);if(!c||!ready())return false;uint32_t tag,timeout;int result=core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout);if(result==MSG_SEND_FAILED)return false;
+ Session& s=*open(id);s.status=Waiting;s.statusTries=1;s.room=c->type==ADV_TYPE_ROOM;waitFor(s,result,timeout);return true;
+#endif
+}
+#if defined(MM_BOARD_M9)
 #include "RemoteTrace.inc"
 #endif
 bool command(uint64_t id,const String& line){
  ContactInfo* c=contactOf(id);Session* s=find(id);if(!c||!ready()||!s||s->login!=Done||!s->admin||!line.length()||line.length()>MAX_TEXT_LEN)return false;
+#if defined(MM_BOARD_M9)
+ if(s->command==Waiting||s->status==Waiting)return false;
+#endif
  uint32_t timeout;int result=core()->sendCommandData(*c,coreRtc.getCurrentTimeUnique(),0,line.c_str(),timeout);if(result==MSG_SEND_FAILED)return false;
  s->command=Waiting;s->commandAt=millis();waitFor(*s,result,timeout);return true;
 }
+#if !defined(MM_BOARD_M9)
 // The route's repeaters (first byte of each hash), the repeater itself when it is the target, then the way back.
 static uint8_t tracePath(const ContactInfo& c,uint8_t path[16]){
  uint8_t n=0;
-#if defined(MM_BOARD_M9)
- // This legacy contact trace and its JSON expose only one-byte hashes and 16 entries.
- // The map's manual trace supports its own larger route and wider hashes.
- const bool repeater=c.type==ADV_TYPE_REPEATER;
- if(c.out_path_len!=OUT_PATH_UNKNOWN){
-  n=c.out_path_len&63;
-  if((n&&(c.out_path_len>>6))||n+repeater>8)return 0;
-  memcpy(path,c.out_path,n);
- }
- if(repeater)path[n++]=c.id.pub_key[0];
-#else
  if(c.out_path_len!=OUT_PATH_UNKNOWN){uint8_t size=(c.out_path_len>>6)+1,count=c.out_path_len&63;for(uint8_t i=0;i<count&&n<8;i++)path[n++]=c.out_path[i*size];}
  if(c.type==ADV_TYPE_REPEATER&&n<8)path[n++]=c.id.pub_key[0];
-#endif
  if(!n)return 0;for(int i=n-2;i>=0;i--)path[n++]=path[i];return n;
 }
 bool traceable(uint64_t id){ContactInfo* c=contactOf(id);uint8_t path[16];return c&&tracePath(*c,path);}
 bool traceTo(uint64_t id){
  ContactInfo* c=contactOf(id);uint8_t path[16];uint8_t n=c?tracePath(*c,path):0;if(!n||!ready())return false;
-#if defined(MM_BOARD_M9)
- if(netfind::running()||meshRadio.busy()||trace.state==Waiting)return false;
-#endif
  uint32_t tag;coreRandom.random((uint8_t*)&tag,4);mesh::Packet* p=core()->createTrace(tag,0,0);if(!p)return false;
  core()->sendDirect(p,path,n);uint32_t air=coreRadio.getEstAirtimeFor(p->payload_len+2);
  trace=Trace();trace.id=id;trace.state=Waiting;trace.at=millis();trace.tag=tag;trace.due=millis()+RemoteAccess::directTimeout(air,n)+3000;
-#if defined(MM_BOARD_M9)
- trace.hops=n;memcpy(trace.hashes,path,n);
-#endif
  meshRadio.dirty=true;return true;
 }
+#else
+static bool retryServer(Session& s,bool loggingIn){
+ if(s.tx.queued){cancelQueued(s.tx);return false;} // the transmit queue timed out
+ auto* c=contactOf(s.id);
+ auto& tries=loggingIn?s.loginTries:s.statusTries;
+ if(!c||tries>=Attempts)return false;
+ uint32_t tag=0;
+ if(!sendServerTry(*c,loggingIn?s.password:nullptr,tries+1,s.tx,s.due,tag))return false;
+ if(!loggingIn)s.statusTags[tries]=tag;
+ tries++;return true;
+}
+static void loginTick(Session& s,uint32_t now){
+ if(s.probing){
+  if(trace.id==s.id&&trace.state==Waiting&&int32_t(now-s.due)<0)return;
+ }else{
+  if(int32_t(now-s.due)<0)return;
+  if(s.loginTries<Attempts){
+   if(retryServer(s,true))return;
+  }else if(s.tx.queued){
+   cancelQueued(s.tx);
+  }else if(!s.room&&(trace.state==Waiting?trace.id==s.id:traceTo(s.id))){
+   // The reachability test has its own result. A returned TRACE cannot prove
+   // which credentials were accepted or whether the login reply was lost.
+   s.probing=true;s.due=now+30000;return;
+  }
+ }
+ s.login=Silent;s.probing=false;meshRadio.dirty=true;
+}
+#endif
 void tick(){
  uint32_t now=millis();
- for(auto& s:sessions)if(s.id&&(s.login==Waiting||s.status==Waiting||s.command==Waiting)&&int32_t(now-s.due)>=0){
-  if(s.status==Waiting&&s.statusTries==1&&s.login!=Waiting&&s.command!=Waiting){ // a room busy pushing posts after a login may miss it
-   ContactInfo* c=contactOf(s.id);uint32_t tag,timeout;if(c&&ready()&&core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout)!=MSG_SEND_FAILED){s.statusTries=2;waitFor(s,0,timeout);continue;}}
-  if(s.login==Waiting)s.login=Silent;if(s.status==Waiting)s.status=Silent;if(s.command==Waiting)s.command=s.replies?Done:Silent;meshRadio.dirty=true;}
- if(trace.state==Waiting&&int32_t(now-trace.due)>=0){trace.state=Silent;meshRadio.dirty=true;}
 #if defined(MM_BOARD_M9)
  traceTick(now);
+ for(auto& s:sessions)if(s.id&&s.login==Waiting)loginTick(s,now);
+#endif
+ for(auto& s:sessions)if(s.id&&(s.login==Waiting||s.status==Waiting||s.command==Waiting)&&int32_t(now-s.due)>=0){
+#if defined(MM_BOARD_M9)
+  if(s.login==Waiting)continue;
+  if(s.status==Waiting&&retryServer(s,false))continue;
+#else
+  if(s.status==Waiting&&s.statusTries==1&&s.login!=Waiting&&s.command!=Waiting){ // a room busy pushing posts after a login may miss it
+   ContactInfo* c=contactOf(s.id);uint32_t tag,timeout;if(c&&ready()&&core()->sendRequest(*c,REQ_TYPE_GET_STATUS,tag,timeout)!=MSG_SEND_FAILED){s.statusTries=2;waitFor(s,0,timeout);continue;}}
+  if(s.login==Waiting)s.login=Silent;
+#endif
+  if(s.status==Waiting)s.status=Silent;
+  if(s.command==Waiting)s.command=s.replies?Done:Silent;
+  meshRadio.dirty=true;
+ }
+#if !defined(MM_BOARD_M9)
+ if(trace.state==Waiting&&int32_t(now-trace.due)>=0){trace.state=Silent;meshRadio.dirty=true;}
 #endif
 }
 String json(){
- DynamicJsonDocument d(3072);JsonArray a=d.createNestedArray("sessions");
+#if defined(MM_BOARD_M9)
+ DynamicJsonDocument d(6144); // three complete sessions plus a 23-hop return path
+#else
+ DynamicJsonDocument d(3072);
+#endif
+ JsonArray a=d.createNestedArray("sessions");
  for(auto& s:sessions){if(!s.id)continue;JsonObject o=a.createNestedObject();o["id"]=meshRadio.idText(s.id);Peer* p=RemoteAccess::peer(s.id);if(p)o["name"]=p->name;
+#if defined(MM_BOARD_M9)
+  o["login_tries"]=s.loginTries;o["status_tries"]=s.statusTries;
+#endif
   o["room"]=s.room;o["login"]=stateName(s.login);o["admin"]=s.admin;o["saved"]=saved(s.id);o["status_state"]=stateName(s.status);o["command_state"]=stateName(s.command);
   if(s.statusAt&&s.status==Done){JsonObject st=o.createNestedObject("status");st["battery_mv"]=s.battery;st["uptime"]=s.uptime;st["received"]=s.received;st["sent"]=s.sent;st["airtime"]=s.airtime;st["queue"]=s.queue;st["noise"]=s.noise;st["rssi"]=s.rssi;st["snr"]=s.snr/4.0f;if(s.room)st["posts"]=s.posted;st["age"]=(millis()-s.statusAt)/1000;}
   JsonArray r=o.createNestedArray("replies");for(unsigned i=0;i<s.replies;i++)r.add(s.reply[i]);}
  if(trace.id){JsonObject t=d.createNestedObject("trace");t["id"]=meshRadio.idText(trace.id);t["state"]=stateName(trace.state);
-  if(trace.state==Done){JsonArray h=t.createNestedArray("hops");for(unsigned i=0;i<trace.hops;i++){JsonObject x=h.createNestedObject();char hash[3];snprintf(hash,3,"%02X",trace.hashes[i]);x["hash"]=hash;x["snr"]=trace.snr[i]/4.0f;}t["snr"]=trace.snr[trace.hops]/4.0f;}}
+#if defined(MM_BOARD_M9)
+  t["tries"]=trace.tries;if(trace.state==Done)t["elapsed_ms"]=trace.elapsed;
+#endif
+  if(trace.state==Done){JsonArray h=t.createNestedArray("hops");for(unsigned i=0;i<trace.hops;i++){JsonObject x=h.createNestedObject();char hash[9];traceHash(trace,i,hash);x["hash"]=hash;x["snr"]=trace.snr[i]/4.0f;}t["snr"]=trace.snr[trace.hops]/4.0f;}}
  String out;serializeJson(d,out);return out;
 }
 String usbCommand(const String& line){
@@ -132,12 +267,23 @@ String usbCommand(const String& line){
 bool onResponse(const ContactInfo& c,const uint8_t* data,uint8_t len){
  Session* s=find(aliasOf(c.id.pub_key));if(!s||len<5)return false;
  if(s->login==Waiting){
-  bool ok=!memcmp(data+4,"OK",2)||(len>=7&&data[4]==RESP_SERVER_LOGIN_OK);
+#if defined(MM_BOARD_M9)
+  // A full status reply is not a login, even if its battery field starts with zero.
+  if(len<6||len>=32||(s->tx.queued&&s->loginTries==1))return false;
+  cancelQueued(s->tx);s->probing=false;
+#endif
+  bool ok=(len>=6&&!memcmp(data+4,"OK",2))||(len>=7&&data[4]==RESP_SERVER_LOGIN_OK);
   s->login=ok?Done:Refused;s->admin=ok&&len>=7&&data[4]==RESP_SERVER_LOGIN_OK&&(data[6]&1);s->loginAt=millis();
   if(ok){keep(c.id.pub_key,s->password);uint16_t keepAlive=len>=6&&data[4]==RESP_SERVER_LOGIN_OK?uint16_t(data[5])*16:0;if(keepAlive)RemoteAccess::keepAlive(c,keepAlive);}
   meshRadio.event=ok?String("Logged in: ")+c.name:String("Login refused: ")+c.name;meshRadio.dirty=true;return true;
  }
  if(s->status==Waiting&&len>=4+28){
+#if defined(MM_BOARD_M9)
+  uint32_t tag;memcpy(&tag,data,4);
+  auto end=s->statusTags+s->statusTries-(s->tx.queued?1:0);
+  if(std::find(s->statusTags,end,tag)==end)return false;
+  cancelQueued(s->tx);
+#endif
   const uint8_t* b=data+4;memcpy(&s->battery,b,2);memcpy(&s->queue,b+2,2);memcpy(&s->noise,b+4,2);memcpy(&s->rssi,b+6,2);memcpy(&s->received,b+8,4);memcpy(&s->sent,b+12,4);
   memcpy(&s->airtime,b+16,4);memcpy(&s->uptime,b+20,4);if(len>=4+44)memcpy(&s->snr,b+42,2);if(s->room&&len>=4+50)memcpy(&s->posted,b+48,2);
   s->status=Done;s->statusAt=millis();meshRadio.dirty=true;return true;
@@ -151,13 +297,12 @@ void onCli(const ContactInfo& c,const char* text){
 }
 bool onTrace(const mesh::Packet* packet,uint32_t tag,uint8_t flags,const uint8_t* snrs,const uint8_t* hashes,uint8_t pathLen){
 #if defined(MM_BOARD_M9)
- if(onManualTrace(packet,tag,flags,snrs,hashes,pathLen))return true;
-#endif
+ return acceptTrace(manualTrace,packet,tag,flags,snrs,hashes,pathLen)||
+        acceptTrace(trace,packet,tag,flags,snrs,hashes,pathLen);
+#else
  if(trace.state!=Waiting||tag!=trace.tag||(flags&3))return false;
-#if defined(MM_BOARD_M9)
- if(int32_t(millis()-trace.due)>=0||pathLen!=trace.hops||packet->path_len!=trace.hops||memcmp(hashes,trace.hashes,pathLen))return false;
-#endif
  uint8_t n=min<uint8_t>(pathLen,16);trace.hops=n;memcpy(trace.hashes,hashes,n);memcpy(trace.snr,snrs,n);trace.snr[n]=int8_t(packet->getSNR()*4);
  trace.state=Done;meshRadio.dirty=true;return true;
+#endif
 }
 }

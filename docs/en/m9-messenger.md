@@ -94,6 +94,14 @@ Transfers are limited to 64 MiB per file. Listings use pages of 12 with a 1024-e
 - P enables node selection with arrows. OK opens details. Management accesses remote repeater or room commands. In Trace Path, OK adds a repeater, U removes the last one, T sends and H shows SNR. F opens separate flood discovery. Press OK to send.
 - H on the map toggles Live Map. It replays local packet log events with illustrative timing. Unknown positions break the line.
 
+### Repeater communication
+
+In Management, **1/3** indicates the current attempt. The M9 makes up to three attempts for login, status, trace and path discovery, including the initial request. The response timer starts when transmission finishes. The final login or status attempt uses flood to bypass a stale route. Administrative commands never retry automatically.
+
+After three unanswered login attempts the M9 checks repeater reachability separately with a trace. A successful trace still requires a server reply to confirm login. A trace from the node card preserves one- and two-byte hashes. For a saved route with three-byte intermediate hashes, select repeaters manually in Trace Path.
+
+The USB command `remote` reports `login_tries`, `status_tries`, and the trace fields `tries` and `elapsed_ms`. In `status`, `radio_tx_rx_us` and `radio_tx_rx_max_us` report the latest and maximum time in microseconds from the transmit completion interrupt to a successful receiver restart. The `radio_deaf_long` counter tracks delays over 100 ms after receive or transmit events. The `radio_rx_restart_errors` counter tracks failed receiver restarts.
+
 ## Navigation and files
 
 To calibrate, keep the unit flat and turn it slowly through a full circle. When the ring fills, press OK. BACK retains the old calibration.

@@ -48,7 +48,11 @@
 #endif
 #include <time.h>
 String statusJson() {
+#if defined(MM_BOARD_M9)
+  RequestJson<3584> d;
+#else
   RequestJson<3072> d;
+#endif
   d["version"]=MESHMM_VERSION;d["revision"]=MESHMM_REVISION;
   d["board"]=MM_BOARD_ID;d["board_name"]=MM_BOARD_NAME;d["max_power"]=MM_MAX_POWER;
 #if defined(MM_COMPACT)
@@ -71,6 +75,8 @@ String statusJson() {
   d["nodes_failed"]=n.failed;d["nodes_dropped"]=n.dropped;d["nodes_damaged"]=n.damaged;}
 #endif
 #if defined(MM_BOARD_M9)
+  d["radio_deaf_us"]=meshRadio.deafUs;d["radio_deaf_max_us"]=meshRadio.deafMaxUs;d["radio_deaf_long"]=meshRadio.deafLong;
+  d["radio_tx_rx_us"]=meshRadio.txToRxUs;d["radio_tx_rx_max_us"]=meshRadio.txToRxMaxUs;d["radio_rx_restart_errors"]=meshRadio.rxRestartErrors;
   d["idle_ble_events"]=powerBleEvents();
   d["ble_buffers"]=bleFreeBuffers();d["ble_pending"]=bleTransferPending();
 #endif

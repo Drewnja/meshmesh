@@ -167,6 +167,7 @@ void drawManual(){
                state==remote::Done?t("Trace returned · H for SNR","Трасса вернулась · H покажет SNR"):
                state==remote::Silent?t("No trace reply","Трасса не вернулась"):
                focus?t("OK adds the focused repeater","OK добавляет выбранный репитер"):t("No repeaters with a position","Нет репитеров с координатами");
+ if(state==remote::Waiting)result=remoteAttempt(trace.tries)+result;
  statusPanel(summary,result,state==remote::Done?ok:state==remote::Silent?warn:dim);
  if(state==remote::Waiting)footer({{"BACK",t("Back","Назад")}});
  else if(editingRoute)footer({{"OK",t("Add","Добавить")},{"U",t("Undo","Убрать")},{"T",t("Send trace","Отправить")},{"F",t("Flood","Флуд")}});
@@ -247,6 +248,7 @@ void drawDiscovery(){
  String detail=state==remote::Waiting?t("Waiting for a route response","Ждём ответ с маршрутом"):
                state==remote::Silent?t("The node did not return a path","Узел не вернул маршрут"):
                t("Ask the node for both paths via flood","Запросить оба пути флудом");
+ if(state==remote::Waiting)detail=remoteAttempt(found.tries)+detail;
  statusPanel(peer?String(peer->name):stopName(node(nullptr)),detail,state==remote::Silent?warn:dim);
  if(state==remote::Waiting)footer({{"BACK",t("Back","Назад")}});
  else footer({{"OK",t("Send flood request","Отправить флуд")},{"BACK",t("Back","Назад")}});
