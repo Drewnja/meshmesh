@@ -1,5 +1,9 @@
 # MeshMesh verification
 
+**M9 · 31 December 2026 · Repeater login and trace · `2f8ad57`, boot 125.** On one M9 and one direct repeater, 10 of 10 traces, 4 of 4 saved logins and 5 of 5 status requests succeeded. One status request needed a retry and took 4.1 s. On the previous `a61ed29` build both baseline status requests needed a second transmission and took 15.5 and 19.3 s. Times include USB polling from the host. One trace on the new firmware took 5.1 s overall with 302 ms from transmission completion to reply processing.
+
+Across both runs TX rose from 0 to 24 and RX from 2 to 46. The `diagnostic_rx` counter stayed at zero. Maximum TX completion IRQ to receiver restart time was 16.824 ms. Two restarts following reception exceeded 100 ms, peaking at 117.44 ms. There were no receiver restart errors or reboots. The running image hash matched the manifest, and identity and settings were unchanged. Flood retries, late replies and multi-hop routes were tested on the host. This was a targeted check without the full `finish_on_hardware.py` suite.
+
 **M9 · 2026-12-24 · Favorites.** Host tests covered storage at capacity, a new advert, a restart and removing a star. The 1,506-node preview covered starring a repeater, filtering, clearing the last star and opening a direct chat with a saved person. No hardware or live radio test.
 
 **M9 · 24 December 2026 · My profile · `98cb370`.** Verified navigation between the tile, card and QR and migration of saved layouts. In all 15 languages `tools/ui_preview/check_profile.py` decoded both synthetic QR codes using ZBar. A separate Swift check verified the name, key and contact type with MeshCore One’s `parseContactURL` function. Builds passed for M9, T-Deck, Heltec V4, T5, T5 QEMU and T114 including the Chinese package. Translation checks and QEMU mesh_check and screen_smoke passed. The M9 package was verified without installation. Scanning the physical display with a phone remains unverified.
